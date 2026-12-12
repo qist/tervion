@@ -77,6 +77,16 @@
   - 新增 `SetPairValue`（两键同值原子写入）与 `MigrateFileExcept`（禁止把主密钥顺带复制进 `.env`）。
 - 新增 8 组回归测试，覆盖双键同值、旧文件迁移、全新节点、`reset-init`、`.env` 优先级、搬家补别名等。
 
+### 2.4 Agent mTLS ML-DSA-65 双栈（未发布）
+
+- **CA**：`ca_roots` 新增 `algorithm` 列；启动时确保 `ecdsa-p256` 与 `ml-dsa-65` 两套 CA 都存在（旧库首次升级会自动补 ML-DSA CA）。CA 私钥仍以 AES-256-GCM 加密存库。
+- **证书签发**：`IssueAgentCertificatePair` 同时签发 ECDSA 与 ML-DSA-65 证书，二者共享 serial（吊销一次即覆盖两套）；ECDSA 字段保持为主证书，旧 Agent 与回滚路径不变。
+- **面板 gRPC**：同时持有 ECDSA + ML-DSA-65 服务证书。新 Agent 通过 ALPN `tervion-mtls-pq` 显式选择 ML-DSA 服务证书；旧 Agent 不声明该 ALPN，继续走 ECDSA。不能仅依赖 Go 的多证书自动选择（会打断只信任旧 CA 的新客户端）。
+- **Agent 端**：新增 `certs/agent-pq-cert.pem` / `agent-pq-key.pem`，与旧 `agent-cert.pem` / `agent-key.pem` 并存；连接时优先携带 ML-DSA 客户端证书，同时保留 ECDSA 供旧面板选择。收到续期命令后写盘并立即重连，使 PQ 认证生效。
+- **续期与信任锚**：`RenewCertCommand` 新增 ML-DSA 证书/私钥、双 CA bundle 字段；旧 Agent 忽略未知字段。PQ 材料只通过已认证的 mTLS 流下发，不经 bootstrap HTTP（避免 CDN 替换信任锚）。Agent 的 CA bundle 包含新旧两套 CA。
+- **兼容矩阵**：新 Agent/新面板走 ML-DSA；新 Agent/旧面板回退 ECDSA；旧 Agent/新面板保持 ECDSA；回滚旧 Agent 仍读 ECDSA 主证书。
+- **测试**：`internal/runtime/agent/pq_mtls_test.go` 覆盖双 CA 生成、证书对签发、ALPN 选择、生产配置下的真实 mTLS 握手（新 Agent 选 ML-DSA、旧 Agent 选 ECDSA、新 Agent 连旧面板回退 ECDSA）；`cmd/agent/pq_cert_test.go` 覆盖 PQ 证书加载与续期落盘。
+
 ## 3. 验证证据（当前源码）
 
 以下命令均在 `/opt/tervion` 当前提交上执行过：

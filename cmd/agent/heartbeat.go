@@ -234,9 +234,19 @@ func (a *AgentApp) panelHTTPBaseURL() string {
 
 // dialPanel establishes a gRPC connection to the Panel using mTLS.
 func (a *AgentApp) dialPanel(ctx context.Context) (*grpc.ClientConn, error) {
-	cert, err := tls.LoadX509KeyPair(a.certPath, a.keyPath)
+	legacyCert, err := tls.LoadX509KeyPair(a.certPath, a.keyPath)
 	if err != nil {
 		return nil, fmt.Errorf("load cert: %w", err)
+	}
+
+	// Prefer the ML-DSA-65 client certificate when present, while keeping the
+	// ECDSA certificate in the list so an old panel (ECDSA-only ClientCAs) can
+	// still select it.
+	certs := []tls.Certificate{legacyCert}
+	nextProtos := []string{"h2"}
+	if pqCert, ok := a.loadPanelPQCertificate(); ok {
+		certs = append([]tls.Certificate{pqCert}, certs...)
+		nextProtos = append(nextProtos, constants.AgentPQALPN)
 	}
 
 	caPEM, err := os.ReadFile(a.caPath)
@@ -254,7 +264,7 @@ func (a *AgentApp) dialPanel(ctx context.Context) (*grpc.ClientConn, error) {
 	var failures []string
 	for _, addr := range a.panelGRPCAddresses() {
 		for _, serverName := range panelCertServerNames {
-			tlsConfig := buildPanelTLSConfig(cert, caPool, serverName)
+			tlsConfig := buildPanelTLSConfig(certs, caPool, serverName, nextProtos)
 			conn, err := a.dialPanelAddr(ctx, addr, tlsConfig)
 			if err == nil {
 				a.setLastGoodGRPCAddr(addr)
@@ -271,6 +281,20 @@ func (a *AgentApp) dialPanel(ctx context.Context) (*grpc.ClientConn, error) {
 		return nil, fmt.Errorf("dial panel: no candidate address configured")
 	}
 	return nil, fmt.Errorf("dial panel: %s", strings.Join(failures, "; "))
+}
+
+// loadPanelPQCertificate loads the ML-DSA-65 client certificate if the panel
+// pushed one. A missing/invalid PQ pair simply falls back to ECDSA.
+func (a *AgentApp) loadPanelPQCertificate() (tls.Certificate, bool) {
+	if a.pqCertPath == "" || a.pqKeyPath == "" {
+		return tls.Certificate{}, false
+	}
+	cert, err := tls.LoadX509KeyPair(a.pqCertPath, a.pqKeyPath)
+	if err != nil {
+		log.Printf("[Agent] ML-DSA client certificate unavailable (%v); using ECDSA", err)
+		return tls.Certificate{}, false
+	}
+	return cert, true
 }
 
 // dialPanelAddr 对单个地址建立 gRPC 连接并等待 Ready。
@@ -331,12 +355,22 @@ func isPanelCertNameMismatch(err error) bool {
 // 以 **root** 写任意路径、执行命令——
 // 相当于把整条控制面交出去。`RootCAs` 本来就已由 bootstrap 落盘的 CA 建好，
 // 这里改成正常校验 + 显式 ServerName 即可，不需要任何"开发用"放松。
-func buildPanelTLSConfig(cert tls.Certificate, caPool *x509.CertPool, serverName string) *tls.Config {
+func buildPanelTLSConfig(certs []tls.Certificate, caPool *x509.CertPool, serverName string, nextProtos []string) *tls.Config {
 	return &tls.Config{
-		Certificates: []tls.Certificate{cert},
+		Certificates: certs,
 		RootCAs:      caPool,
 		MinVersion:   tls.VersionTLS13,
 		ServerName:   serverName,
+		NextProtos:   nextProtos,
+		// 私有 mTLS 的近期后量子方案：认证证书支持 ECDSA 与 ML-DSA-65 双栈，
+		// 密钥交换优先混合后量子（X25519MLKEM768 / SecP256r1MLKEM768），
+		// 再回退 X25519 / P-256。显式设置可防止环境里的 GODEBUG 把 ML-KEM 关掉。
+		CurvePreferences: []tls.CurveID{
+			tls.X25519MLKEM768,
+			tls.SecP256r1MLKEM768,
+			tls.X25519,
+			tls.CurveP256,
+		},
 	}
 }
 
@@ -354,6 +388,14 @@ func buildPanelTLSConfig(cert tls.Certificate, caPool *x509.CertPool, serverName
 // from the panel (PanelCommand). If no message arrives within recvTimeout
 // (90s), we proactively close the stream and reconnect.
 func (a *AgentApp) connectAndStream(ctx context.Context) error {
+	// Drop a stale reconnect request from a previous certificate update so it
+	// does not immediately tear down the fresh connection.
+	if a.reconnectCh != nil {
+		select {
+		case <-a.reconnectCh:
+		default:
+		}
+	}
 	conn, err := a.dialPanel(ctx)
 	if err != nil {
 		return err
@@ -422,6 +464,10 @@ func (a *AgentApp) connectAndStream(ctx context.Context) error {
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
+		case <-a.reconnectCh:
+			// A new mTLS certificate (especially ML-DSA-65) was written to
+			// disk; drop this stream so the next dial uses it immediately.
+			return fmt.Errorf("reconnect requested after mTLS certificate update")
 		case err := <-recvErr:
 			return err
 		case rep := <-certRenewReports:

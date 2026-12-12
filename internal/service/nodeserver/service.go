@@ -2338,9 +2338,12 @@ func (s *Service) RenewAgentCertificate(ctx context.Context, serverID int64) err
 	if err != nil {
 		return fmt.Errorf("server not found: %w", err)
 	}
-	result, err := s.caService.IssueAgentCertificate(ctx, serverID, server.Hostname)
+	result, err := s.caService.IssueAgentCertificatePair(ctx, serverID, server.Hostname)
 	if err != nil {
 		return fmt.Errorf("issue cert: %w", err)
+	}
+	if result.PQExpiresAt == nil {
+		return fmt.Errorf("issue cert: PQ certificate missing from result")
 	}
 	// Push new cert to Agent FIRST. Only update DB if push succeeds.
 	if s.nodeMgr != nil && s.nodeMgr.IsOnlineForServer(serverID) {
@@ -2350,7 +2353,8 @@ func (s *Service) RenewAgentCertificate(ctx context.Context, serverID int64) err
 	} else {
 		return fmt.Errorf("agent offline, cannot push cert (DB not updated, will retry on reconnect)")
 	}
-	if err := s.repo.UpdateAgentCert(ctx, serverID, result.Serial, result.ExpiresAt); err != nil {
+	if err := s.repo.UpdateAgentCertPair(ctx, serverID, result.Serial, result.ExpiresAt,
+		result.Serial, *result.PQExpiresAt); err != nil {
 		return fmt.Errorf("update agent cert: %w", err)
 	}
 	return nil

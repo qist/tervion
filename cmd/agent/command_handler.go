@@ -297,13 +297,52 @@ func (a *AgentApp) handlePanelCommand(cmd *agentpb.PanelCommand, stream agentpb.
 		}
 
 	case *agentpb.PanelCommand_RenewCert:
-		log.Printf("[Agent] renewing mTLS certificate (expires %v)", time.Unix(c.RenewCert.ExpiresAt, 0))
-		if err := os.WriteFile(a.certPath, c.RenewCert.NewCertPem, 0640); err != nil {
-			log.Printf("[Agent] write renewed cert: %v", err)
-		} else if err := os.WriteFile(a.keyPath, c.RenewCert.NewKeyPem, 0600); err != nil {
-			log.Printf("[Agent] write renewed key: %v", err)
-		} else {
-			log.Println("[Agent] mTLS certificate renewed successfully")
+		rc := c.RenewCert
+		log.Printf("[Agent] renewing mTLS certificates (ecdsa expires %v, pq expires %v)",
+			time.Unix(rc.ExpiresAt, 0), time.Unix(rc.PqExpiresAt, 0))
+
+		if len(rc.NewCertPem) > 0 && len(rc.NewKeyPem) > 0 {
+			if err := os.WriteFile(a.certPath, rc.NewCertPem, 0640); err != nil {
+				log.Printf("[Agent] write renewed cert: %v", err)
+			} else if err := os.WriteFile(a.keyPath, rc.NewKeyPem, 0600); err != nil {
+				log.Printf("[Agent] write renewed key: %v", err)
+			}
+		}
+
+		// ML-DSA-65 fallback. Old panels never send these fields; old Agents
+		// ignore them, so the wire format stays compatible in both directions.
+		pqUpdated := false
+		if len(rc.NewPqCertPem) > 0 && len(rc.NewPqKeyPem) > 0 && a.pqCertPath != "" && a.pqKeyPath != "" {
+			if err := os.WriteFile(a.pqCertPath, rc.NewPqCertPem, 0640); err != nil {
+				log.Printf("[Agent] write PQ cert: %v", err)
+			} else if err := os.WriteFile(a.pqKeyPath, rc.NewPqKeyPem, 0600); err != nil {
+				log.Printf("[Agent] write PQ key: %v", err)
+			} else {
+				pqUpdated = true
+			}
+		}
+
+		// The bundle contains both ECDSA and ML-DSA CA roots; it was delivered
+		// over the authenticated mTLS stream, so updating the trust anchors here
+		// is safe (unlike an unauthenticated bootstrap HTTP response).
+		caUpdated := false
+		if len(rc.NewCaBundlePem) > 0 && a.caPath != "" {
+			if err := os.WriteFile(a.caPath, rc.NewCaBundlePem, 0640); err != nil {
+				log.Printf("[Agent] write CA bundle: %v", err)
+			} else {
+				caUpdated = true
+			}
+		}
+
+		log.Println("[Agent] mTLS certificates renewed successfully")
+
+		// Reconnect immediately once both the PQ certificate and the matching
+		// CA bundle are on disk, so the next handshake uses ML-DSA-65.
+		if pqUpdated && caUpdated && a.reconnectCh != nil {
+			select {
+			case a.reconnectCh <- struct{}{}:
+			default:
+			}
 		}
 
 	case *agentpb.PanelCommand_IssuePublicCert:

@@ -119,14 +119,17 @@ func (r *CertRenewer) RenewServerCertIfNeeded(ctx context.Context, serverID int6
 		return // No cert to renew
 	}
 
-	// Check if the cert is within the renewal window
+	// Renew when either the legacy ECDSA cert or the ML-DSA-65 fallback is
+	// missing/expiring. A missing PQ cert triggers the one-time upgrade push.
 	threshold := time.Now().Add(AgentCertRenewBefore)
-	if server.AgentCertExpiresAt.After(threshold) {
-		return // Cert is still fresh, no need to renew
+	ecdsaFresh := server.AgentCertExpiresAt.After(threshold)
+	pqFresh := server.AgentCertExpiresAtPQ != nil && server.AgentCertExpiresAtPQ.After(threshold)
+	if ecdsaFresh && pqFresh {
+		return // Both certs are still fresh, no need to renew
 	}
 
-	log.Printf("[CertRenewer] server %d (%s) cert expiring at %v, renewing on reconnect...",
-		server.ID, server.Hostname, server.AgentCertExpiresAt)
+	log.Printf("[CertRenewer] server %d (%s) cert needs renewal (ecdsa=%v pq=%v), renewing on reconnect...",
+		server.ID, server.Hostname, server.AgentCertExpiresAt, server.AgentCertExpiresAtPQ)
 
 	r.renewServerCert(ctx, server)
 }
@@ -146,10 +149,14 @@ func (r *CertRenewer) renewServerCert(ctx context.Context, server *entity.NodeSe
 	log.Printf("[CertRenewer] server %d (%s) cert expiring at %v, renewing...",
 		server.ID, server.Hostname, server.AgentCertExpiresAt)
 
-	// Issue new certificate
-	certResult, err := r.ca.IssueAgentCertificate(ctx, server.ID, server.Hostname)
+	// Issue both the legacy ECDSA and the ML-DSA-65 certificate.
+	certResult, err := r.ca.IssueAgentCertificatePair(ctx, server.ID, server.Hostname)
 	if err != nil {
 		log.Printf("[CertRenewer] failed to renew cert for server %d: %v", server.ID, err)
+		return
+	}
+	if certResult.PQExpiresAt == nil {
+		log.Printf("[CertRenewer] server %d: PQ certificate missing from renewal result", server.ID)
 		return
 	}
 
@@ -163,10 +170,11 @@ func (r *CertRenewer) renewServerCert(ctx context.Context, server *entity.NodeSe
 	}
 
 	// Push succeeded — now safe to update DB
-	if err := r.serverRepo.UpdateAgentCert(ctx, server.ID, certResult.Serial, certResult.ExpiresAt); err != nil {
+	if err := r.serverRepo.UpdateAgentCertPair(ctx, server.ID, certResult.Serial, certResult.ExpiresAt,
+		certResult.Serial, *certResult.PQExpiresAt); err != nil {
 		log.Printf("[CertRenewer] failed to update cert record for server %d: %v", server.ID, err)
 		return
 	}
 
-	log.Printf("[CertRenewer] server %d cert renewed and pushed, new expiry %v", server.ID, certResult.ExpiresAt)
+	log.Printf("[CertRenewer] server %d certs renewed and pushed (ecdsa=%v pq=%v)", server.ID, certResult.ExpiresAt, *certResult.PQExpiresAt)
 }

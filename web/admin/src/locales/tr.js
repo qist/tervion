@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "CA sertifikası yolu",
       "uploadCA": "CA yükle",
       "webPath": "URL kök yolu",
+      "webPathRandom": "Rastgele oluştur",
+      "webPathRestartHint": "Panel yolu kaydedildi. Uygulamak için paneli yeniden başlatın. Yeni URL: {path}",
       "timezone": "Saat dilimi",
       "subPort": "Abonelik bağlantı noktası",
       "subPortHint": "Bağımsız bağlantı noktası: alan adı:bağlantı noktası/Token ile doğrudan erişim; boş bırakın veya 0 girin: ana bağlantı noktası paylaşılır, yol /sub/Token olur",

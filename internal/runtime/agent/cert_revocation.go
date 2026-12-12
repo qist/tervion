@@ -73,9 +73,12 @@ func (crl *CertRevocationList) RevokeCertificate(ctx context.Context, serverID i
 		crl.nodeMgr.DisconnectServer(ctx, serverID)
 	}
 
-	// Clear server cert info
+	// Clear server cert info (the serial is shared by the ECDSA and ML-DSA
+	// certificates, so revoking it covers both).
 	server.AgentCertSerial = ""
 	server.AgentCertExpiresAt = nil
+	server.AgentCertSerialPQ = ""
+	server.AgentCertExpiresAtPQ = nil
 	server.AgentCertLastRenewedAt = nil
 	server.AgentStatus = "revoked"
 	if err := crl.serverRepo.Update(ctx, server); err != nil {

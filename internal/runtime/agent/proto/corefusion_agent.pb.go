@@ -4,6 +4,9 @@
 // 	protoc        v3.21.12
 // source: internal/runtime/agent/proto/corefusion_agent.proto
 
+// 包名是 gRPC 线协议标识：旧版 Agent 只认 corefusion.agent.v1，
+// 改名需要 Panel 同时注册两套服务，因此当前版本继续保留。
+
 package agentpb
 
 import (
@@ -1283,7 +1286,7 @@ func (x *GetRateLimitStatusRequest) GetSubscriptionId() int64 {
 }
 
 // IP 黑名单下发（Panel→Agent，运维配置的面板级策略）。
-// Agent 在本机 nft 表 corefusion_ratelimit 的 blocked_chain 里维护
+// Agent 在本机限流 nft 表的 blocked_chain 里维护
 // ip_blacklist / ip_blacklist6 两个 interval 集合 + drop 规则，对**核心入站**
 // 流量按源地址阻断（面板面拦截由面板自身中间件负责，两者互补）。
 type SetIPBlacklistRequest struct {
@@ -2511,9 +2514,8 @@ type ProxyInfo struct {
 	Managed   bool                   `protobuf:"varint,7,opt,name=managed,proto3" json:"managed,omitempty"`
 	// capabilities 是代理二进制的可选能力标记（探针读 `nginx -V` 等得到）。
 	// 目前用到：
-	//
-	//	"stream_pp_var"        — 支持 proxy_protocol 取变量（按 SNI 分别发 v1/v2/off）
-	//	"stream_ssl_preread"   — 编译了 stream_ssl_preread_module
+	//   "stream_pp_var"        — 支持 proxy_protocol 取变量（按 SNI 分别发 v1/v2/off）
+	//   "stream_ssl_preread"   — 编译了 stream_ssl_preread_module
 	Capabilities  []string `protobuf:"bytes,8,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5001,12 +5003,19 @@ func (x *UpdateAgentCommand) GetSignature() string {
 
 // 证书续签指令（面板→Agent，通过流推送）
 type RenewCertCommand struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	NewCertPem    []byte                 `protobuf:"bytes,1,opt,name=new_cert_pem,json=newCertPem,proto3" json:"new_cert_pem,omitempty"` // 新的 Agent mTLS 证书
-	NewKeyPem     []byte                 `protobuf:"bytes,2,opt,name=new_key_pem,json=newKeyPem,proto3" json:"new_key_pem,omitempty"`    // 新的 Agent 私钥
-	ExpiresAt     int64                  `protobuf:"varint,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`     // 新证书过期时间戳
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	NewCertPem []byte                 `protobuf:"bytes,1,opt,name=new_cert_pem,json=newCertPem,proto3" json:"new_cert_pem,omitempty"` // 新的 Agent mTLS 证书（ECDSA，旧 Agent 兼容）
+	NewKeyPem  []byte                 `protobuf:"bytes,2,opt,name=new_key_pem,json=newKeyPem,proto3" json:"new_key_pem,omitempty"`    // 新的 Agent 私钥
+	ExpiresAt  int64                  `protobuf:"varint,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`     // 新证书过期时间戳
+	// ML-DSA-65 后量子证书与双 CA bundle。旧 Agent 会忽略这些未知字段，
+	// 继续只用上面的 ECDSA 字段；新 Agent 同时保存两套证书。
+	NewPqCertPem   []byte `protobuf:"bytes,4,opt,name=new_pq_cert_pem,json=newPqCertPem,proto3" json:"new_pq_cert_pem,omitempty"`
+	NewPqKeyPem    []byte `protobuf:"bytes,5,opt,name=new_pq_key_pem,json=newPqKeyPem,proto3" json:"new_pq_key_pem,omitempty"`
+	PqExpiresAt    int64  `protobuf:"varint,6,opt,name=pq_expires_at,json=pqExpiresAt,proto3" json:"pq_expires_at,omitempty"`
+	NewCaBundlePem []byte `protobuf:"bytes,7,opt,name=new_ca_bundle_pem,json=newCaBundlePem,proto3" json:"new_ca_bundle_pem,omitempty"` // ECDSA + ML-DSA CA bundle
+	PqKeyAlgorithm string `protobuf:"bytes,8,opt,name=pq_key_algorithm,json=pqKeyAlgorithm,proto3" json:"pq_key_algorithm,omitempty"`   // 固定为 "ml-dsa-65"
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *RenewCertCommand) Reset() {
@@ -5058,6 +5067,41 @@ func (x *RenewCertCommand) GetExpiresAt() int64 {
 		return x.ExpiresAt
 	}
 	return 0
+}
+
+func (x *RenewCertCommand) GetNewPqCertPem() []byte {
+	if x != nil {
+		return x.NewPqCertPem
+	}
+	return nil
+}
+
+func (x *RenewCertCommand) GetNewPqKeyPem() []byte {
+	if x != nil {
+		return x.NewPqKeyPem
+	}
+	return nil
+}
+
+func (x *RenewCertCommand) GetPqExpiresAt() int64 {
+	if x != nil {
+		return x.PqExpiresAt
+	}
+	return 0
+}
+
+func (x *RenewCertCommand) GetNewCaBundlePem() []byte {
+	if x != nil {
+		return x.NewCaBundlePem
+	}
+	return nil
+}
+
+func (x *RenewCertCommand) GetPqKeyAlgorithm() string {
+	if x != nil {
+		return x.PqKeyAlgorithm
+	}
+	return ""
 }
 
 // 外部服务证书分发（面板→Agent）
@@ -9465,7 +9509,7 @@ type PublicCertIssuedReport struct {
 	Ca           string                 `protobuf:"bytes,9,opt,name=ca,proto3" json:"ca,omitempty"`
 	// ── 挑战方式与 DNS 通道（2026-09-23 补 ✓）──
 	// ⚠ 为什么必须回传 ✗：面板此前只按"有没有 dnsProvider"猜挑战方式 ✗
-	// （见 certificates.challenge_type 的注释 ✓）→
+	//（见 certificates.challenge_type 的注释 ✓）→
 	// 节点本机签出来的证书**落库时不知道自己是 dns-01 还是 http-01** ✗
 	// → 之后每次续期都只能靠"含通配符"兜底 ✗（真机现象：dns-01 的证书续期被跳过 ✓）。
 	// 现在节点把**自己实际用的**挑战方式原样带回来 ✓ → 面板落库即"创建时的选择" ✓。
@@ -10220,13 +10264,18 @@ const file_internal_runtime_agent_proto_corefusion_agent_proto_rawDesc = "" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12!\n" +
 	"\fdownload_url\x18\x02 \x01(\tR\vdownloadUrl\x12\x1a\n" +
 	"\bchecksum\x18\x03 \x01(\tR\bchecksum\x12\x1c\n" +
-	"\tsignature\x18\x04 \x01(\tR\tsignature\"s\n" +
+	"\tsignature\x18\x04 \x01(\tR\tsignature\"\xb8\x02\n" +
 	"\x10RenewCertCommand\x12 \n" +
 	"\fnew_cert_pem\x18\x01 \x01(\fR\n" +
 	"newCertPem\x12\x1e\n" +
 	"\vnew_key_pem\x18\x02 \x01(\fR\tnewKeyPem\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\x03R\texpiresAt\"\xee\x01\n" +
+	"expires_at\x18\x03 \x01(\x03R\texpiresAt\x12%\n" +
+	"\x0fnew_pq_cert_pem\x18\x04 \x01(\fR\fnewPqCertPem\x12#\n" +
+	"\x0enew_pq_key_pem\x18\x05 \x01(\fR\vnewPqKeyPem\x12\"\n" +
+	"\rpq_expires_at\x18\x06 \x01(\x03R\vpqExpiresAt\x12)\n" +
+	"\x11new_ca_bundle_pem\x18\a \x01(\fR\x0enewCaBundlePem\x12(\n" +
+	"\x10pq_key_algorithm\x18\b \x01(\tR\x0epqKeyAlgorithm\"\xee\x01\n" +
 	"\x15DistributeCertCommand\x12\x1b\n" +
 	"\tcert_name\x18\x01 \x01(\tR\bcertName\x12\x19\n" +
 	"\bcert_pem\x18\x02 \x01(\fR\acertPem\x12\x17\n" +
@@ -10740,7 +10789,7 @@ const file_internal_runtime_agent_proto_corefusion_agent_proto_rawDesc = "" +
 	"\x06Stream\x12 .corefusion.agent.v1.AgentReport\x1a!.corefusion.agent.v1.PanelCommand(\x010\x01\x12o\n" +
 	"\x10GetRuntimeConfig\x12,.corefusion.agent.v1.GetRuntimeConfigRequest\x1a-.corefusion.agent.v1.GetRuntimeConfigResponse2n\n" +
 	"\x13RegistrationService\x12W\n" +
-	"\bRegister\x12$.corefusion.agent.v1.RegisterRequest\x1a%.corefusion.agent.v1.RegisterResponseB1Z/corefusion/internal/runtime/agent/proto;agentpbb\x06proto3"
+	"\bRegister\x12$.corefusion.agent.v1.RegisterRequest\x1a%.corefusion.agent.v1.RegisterResponseB>Z<github.com/qist/tervion/internal/runtime/agent/proto;agentpbb\x06proto3"
 
 var (
 	file_internal_runtime_agent_proto_corefusion_agent_proto_rawDescOnce sync.Once

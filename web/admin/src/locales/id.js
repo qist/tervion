@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "Path sertifikat CA",
       "uploadCA": "Unggah CA",
       "webPath": "Path root URL",
+      "webPathRandom": "Buat acak",
+      "webPathRestartHint": "Jalur panel disimpan. Mulai ulang panel untuk menerapkannya. URL baru: {path}",
       "timezone": "Zona waktu",
       "subPort": "Port langganan",
       "subPortHint": "Port terpisah: akses langsung domain:port/Token; kosongkan atau 0: gunakan port utama bersama, path /sub/Token",

@@ -21,6 +21,7 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/peer"
 
+	"github.com/qist/tervion/internal/constants"
 	"github.com/qist/tervion/internal/model/dto"
 	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 	"github.com/qist/tervion/internal/runtime/agent/ratelimit"
@@ -483,6 +484,20 @@ func (m *NodeServerManager) WithCertRenewer(r *CertRenewer) *NodeServerManager {
 	return m
 }
 
+// selectServerCertificate chooses the ML-DSA-65 server certificate only when
+// the Agent explicitly advertises the PQ ALPN. Agents that do not (old Agents,
+// or new Agents before their first PQ renewal) keep the ECDSA certificate.
+func selectServerCertificate(hello *tls.ClientHelloInfo, ecdsaCert, pqCert *tls.Certificate) *tls.Certificate {
+	if hello != nil {
+		for _, proto := range hello.SupportedProtos {
+			if proto == constants.AgentPQALPN {
+				return pqCert
+			}
+		}
+	}
+	return ecdsaCert
+}
+
 // StartGRPCServer starts the gRPC server that Agents connect to.
 // The server uses mTLS with the internal CA.
 func (m *NodeServerManager) StartGRPCServer(ctx context.Context, addr string) error {
@@ -490,20 +505,32 @@ func (m *NodeServerManager) StartGRPCServer(ctx context.Context, addr string) er
 		return fmt.Errorf("CA not initialized")
 	}
 
-	// Issue a server certificate for the Panel's gRPC server (presented to Agents during TLS handshake)
-	serverCert, err := m.ca.IssueServerCertificate()
+	// Issue both server certificates. The legacy ECDSA certificate is used by
+	// old Agents; Agents that advertise AgentPQALPN get the ML-DSA-65 one.
+	ecdsaServerCert, pqServerCert, err := m.ca.IssueServerCertificates()
 	if err != nil {
-		return fmt.Errorf("issue server certificate: %w", err)
+		return fmt.Errorf("issue server certificates: %w", err)
 	}
 
 	tlsConfig := &tls.Config{
-		Certificates: []tls.Certificate{serverCert},
-		MinVersion:   tls.VersionTLS13,
-		ClientAuth:   tls.RequireAndVerifyClientCert,
+		Certificates: []tls.Certificate{ecdsaServerCert},
+		GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+			return selectServerCertificate(hello, &ecdsaServerCert, &pqServerCert), nil
+		},
+		MinVersion: tls.VersionTLS13,
+		ClientAuth: tls.RequireAndVerifyClientCert,
 		// Trust all valid CA roots (both the outgoing and incoming CA during a
 		// rotation) so Agents keep working while their short-lived certificates
 		// re-enroll onto the new CA.
 		ClientCAs: m.ca.ClientCAPool(),
+		// 密钥交换优先混合后量子；证书认证支持 ECDSA 与 ML-DSA-65 双栈。
+		// 保留 X25519 / P-256 供旧 Agent 回退。
+		CurvePreferences: []tls.CurveID{
+			tls.X25519MLKEM768,
+			tls.SecP256r1MLKEM768,
+			tls.X25519,
+			tls.CurveP256,
+		},
 	}
 
 	// Add CRL verification if available
@@ -1717,12 +1744,21 @@ func (m *NodeServerManager) PushAgentCertificate(ctx context.Context, serverID i
 	if m.isLocalServer(serverID) {
 		return nil // local server: no remote Agent to push to
 	}
+	var pqExpiresAt int64
+	if cert.PQExpiresAt != nil {
+		pqExpiresAt = cert.PQExpiresAt.Unix()
+	}
 	cmd := &agentpb.PanelCommand{
 		Command: &agentpb.PanelCommand_RenewCert{
 			RenewCert: &agentpb.RenewCertCommand{
-				NewCertPem: cert.CertPEM,
-				NewKeyPem:  cert.KeyPEM,
-				ExpiresAt:  cert.ExpiresAt.Unix(),
+				NewCertPem:     cert.CertPEM,
+				NewKeyPem:      cert.KeyPEM,
+				ExpiresAt:      cert.ExpiresAt.Unix(),
+				NewPqCertPem:   cert.PQCertPEM,
+				NewPqKeyPem:    cert.PQKeyPEM,
+				PqExpiresAt:    pqExpiresAt,
+				NewCaBundlePem: cert.CACertPEM,
+				PqKeyAlgorithm: cert.PQKeyAlgo,
 			},
 		},
 	}

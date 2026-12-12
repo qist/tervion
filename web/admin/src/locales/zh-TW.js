@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "CA 憑證路徑",
       "uploadCA": "上傳 CA",
       "webPath": "URL 根路徑",
+      "webPathRandom": "隨機產生",
+      "webPathRestartHint": "面板路徑已儲存，重新啟動面板後生效。新網址：{path}",
       "timezone": "時區",
       "subPort": "訂閱連接埠",
       "subPortHint": "獨立連接埠：使用 網域:連接埠/Token 直接存取；留空或 0：共用主連接埠，路徑為 /sub/Token",

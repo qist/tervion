@@ -12,6 +12,7 @@ import "time"
 type CARoot struct {
 	ID         int64     `gorm:"primaryKey;autoIncrement" json:"id"`
 	CommonName string    `gorm:"column:common_name;type:varchar(255);not null" json:"common_name"`
+	Algorithm  string    `gorm:"column:algorithm;type:varchar(32);not null;default:'ecdsa-p256'" json:"algorithm"`
 	CertPEM    string    `gorm:"column:cert_pem;type:longtext;not null" json:"cert_pem"` // CA root cert (plaintext PEM)
 	KeyPEMEnc  string    `gorm:"column:key_pem_enc;type:longtext;not null" json:"-"`     // CA private key (encrypted via crypto.EncryptSecret)
 	ExpiresAt  time.Time `gorm:"column:expires_at;not null" json:"expires_at"`

@@ -2621,6 +2621,8 @@ export default {
       mtlsCAPath: 'CA 证书路径',
       uploadCA: '上传 CA',
       webPath: 'URL 根路径',
+      webPathRandom: '随机生成',
+      webPathRestartHint: '面板路径已保存，重启面板后生效。新地址：{path}',
       timezone: '时区',
       subPort: '订阅端口',
       subPortHint: '独立端口：域名:端口/Token 直接访问；留空或0：共用主端口，路径为 /sub/Token',

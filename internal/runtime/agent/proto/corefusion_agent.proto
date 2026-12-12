@@ -1,7 +1,7 @@
 syntax = "proto3";
 
 // 包名是 gRPC 线协议标识：旧版 Agent 只认 corefusion.agent.v1，
-// 改名需要 Panel 同时注册两套服务，因此 v1.0.0 继续保留。
+// 改名需要 Panel 同时注册两套服务，因此当前版本继续保留。
 package corefusion.agent.v1;
 
 option go_package = "github.com/qist/tervion/internal/runtime/agent/proto;agentpb";
@@ -719,9 +719,17 @@ message UpdateAgentCommand {
 
 // 证书续签指令（面板→Agent，通过流推送）
 message RenewCertCommand {
-  bytes  new_cert_pem = 1;     // 新的 Agent mTLS 证书
+  bytes  new_cert_pem = 1;     // 新的 Agent mTLS 证书（ECDSA，旧 Agent 兼容）
   bytes  new_key_pem = 2;      // 新的 Agent 私钥
   int64  expires_at = 3;       // 新证书过期时间戳
+
+  // ML-DSA-65 后量子证书与双 CA bundle。旧 Agent 会忽略这些未知字段，
+  // 继续只用上面的 ECDSA 字段；新 Agent 同时保存两套证书。
+  bytes  new_pq_cert_pem = 4;
+  bytes  new_pq_key_pem = 5;
+  int64  pq_expires_at = 6;
+  bytes  new_ca_bundle_pem = 7; // ECDSA + ML-DSA CA bundle
+  string pq_key_algorithm = 8;  // 固定为 "ml-dsa-65"
 }
 
 // 外部服务证书分发（面板→Agent）

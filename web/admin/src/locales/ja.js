@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "CA 証明書パス",
       "uploadCA": "CA をアップロード",
       "webPath": "URL ルートパス",
+      "webPathRandom": "ランダム生成",
+      "webPathRestartHint": "パネルのパスを保存しました。反映するにはパネルを再起動してください。新しい URL: {path}",
       "timezone": "タイムゾーン",
       "subPort": "サブスクリプションポート",
       "subPortHint": "専用ポート：ドメイン:ポート/Token で直接アクセス。空欄または 0：メインポートを共用し、パスは /sub/Token",

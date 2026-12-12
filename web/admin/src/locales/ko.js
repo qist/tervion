@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "CA 인증서 경로",
       "uploadCA": "CA 업로드",
       "webPath": "URL 루트 경로",
+      "webPathRandom": "무작위 생성",
+      "webPathRestartHint": "패널 경로가 저장되었습니다. 적용하려면 패널을 다시 시작하세요. 새 URL: {path}",
       "timezone": "시간대",
       "subPort": "구독 포트",
       "subPortHint": "독립 포트: 도메인:포트/Token으로 직접 접속, 비워 두거나 0: 메인 포트 공유, 경로는 /sub/Token",

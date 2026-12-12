@@ -107,8 +107,9 @@ func (r *NodeServerRepository) ListBillingEnabled(ctx context.Context) ([]entity
 func (r *NodeServerRepository) ListCertExpiringSoon(ctx context.Context, before time.Time) ([]entity.NodeServer, error) {
 	var servers []entity.NodeServer
 	err := r.db.WithContext(ctx).
-		Where("is_local = ? AND agent_cert_expires_at IS NOT NULL AND agent_cert_expires_at < ?",
-			false, before).
+		Where("is_local = ? AND agent_cert_expires_at IS NOT NULL AND "+
+			"(agent_cert_expires_at < ? OR agent_cert_expires_at_pq IS NULL OR agent_cert_expires_at_pq < ?)",
+			false, before, before).
 		Find(&servers).Error
 	return servers, err
 }
@@ -166,6 +167,22 @@ func (r *NodeServerRepository) UpdateAgentCert(ctx context.Context, id int64, se
 			"agent_cert_serial":          serial,
 			"agent_cert_expires_at":      expiresAt,
 			"agent_cert_last_renewed_at": now,
+			"updated_at":                 now,
+		}).Error
+}
+
+// UpdateAgentCertPair records both the legacy ECDSA and the ML-DSA-65
+// certificate. Both certificates share one serial, so revocation is unchanged.
+func (r *NodeServerRepository) UpdateAgentCertPair(ctx context.Context, id int64, serial string, expiresAt time.Time, pqSerial string, pqExpiresAt time.Time) error {
+	now := time.Now()
+	return r.db.WithContext(ctx).Model(&entity.NodeServer{}).
+		Where("id = ?", id).
+		Updates(map[string]interface{}{
+			"agent_cert_serial":          serial,
+			"agent_cert_expires_at":      expiresAt,
+			"agent_cert_last_renewed_at": now,
+			"agent_cert_serial_pq":       pqSerial,
+			"agent_cert_expires_at_pq":   pqExpiresAt,
 			"updated_at":                 now,
 		}).Error
 }

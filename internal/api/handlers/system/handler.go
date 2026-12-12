@@ -185,13 +185,19 @@ func (h *Handler) UpdatePanelConfig(c *gin.Context) {
 		response.BadRequest(c, "INVALID_REQUEST", err.Error())
 		return
 	}
+	webPath, werr := normalizeWebPath(config.WebPath)
+	if werr != nil {
+		response.BadRequest(c, "INVALID_WEB_PATH", werr.Error())
+		return
+	}
+	config.WebPath = webPath
 	if err := h.settingSvc.UpdatePanelConfig(c.Request.Context(), &config); err != nil {
 		response.InternalError(c, "UPDATE_FAILED", err.Error())
 		return
 	}
 	// TLS 证书与 mTLS 客户端 CA 已支持热加载（见 cmd/tervion/panel_tls.go）→
-	// 只有监听地址/端口变更才需要重启，别再让用户误以为换证书也要重启。
-	response.OK(c, gin.H{"message": "panel config updated; restart required only for listen_addr/port changes (TLS certificate and mTLS reload automatically)"})
+	// 只有监听地址/端口/管理路径变更才需要重启。
+	response.OK(c, gin.H{"message": "panel config updated; restart required only for listen_addr/port/web_path changes (TLS certificate and mTLS reload automatically)"})
 }
 
 // --- Notification Config ---
@@ -594,6 +600,38 @@ const bootstrapCompletedKey = bootstrap.BootstrapCompletedKey
 // webPathPattern 校验管理面板访问路径：以 "/" 开头，仅字母/数字/连字符/下划线（设计 3.3.3）。
 var webPathPattern = regexp.MustCompile(`^/[A-Za-z0-9_-]*$`)
 
+// reservedWebPaths 是面板/门户自身占用的一级路径；隐藏管理路径不能与它们冲突。
+var reservedWebPaths = map[string]struct{}{
+	"/api":     {},
+	"/p":       {},
+	"/sub":     {},
+	"/legal":   {},
+	"/init":    {},
+	"/static":  {},
+	"/assets":  {},
+	"/health":  {},
+	"/metrics": {},
+	"/agent":   {},
+	"/portal":  {},
+}
+
+// normalizeWebPath 规范化并校验管理路径；空值视为站点根 "/"。
+func normalizeWebPath(p string) (string, error) {
+	p = strings.TrimSpace(p)
+	if p == "" {
+		p = "/"
+	}
+	if !webPathPattern.MatchString(p) {
+		return "", fmt.Errorf("web_path must start with '/' and contain only letters, digits, '-' or '_'")
+	}
+	if p != "/" {
+		if _, reserved := reservedWebPaths[strings.ToLower(p)]; reserved {
+			return "", fmt.Errorf("web_path %q conflicts with a reserved panel route", p)
+		}
+	}
+	return p, nil
+}
+
 // GetBootstrapState handles GET /api/v1/system/bootstrap-state.
 // initialized 保留既有语义（是否已存在管理员）；bootstrap_completed 表示首次启动
 // 初始化向导是否已走完 FinishBootstrap，前端据此决定是否进入初始化向导。
@@ -736,9 +774,11 @@ func validateBootstrapConfig(config *system.PanelConfig) error {
 	if err := validatePort("portal_port", config.PortalPort, false); err != nil {
 		return err
 	}
-	if !webPathPattern.MatchString(config.WebPath) {
-		return fmt.Errorf("web_path must start with '/' and contain only letters, digits, '-' or '_'")
+	webPath, err := normalizeWebPath(config.WebPath)
+	if err != nil {
+		return err
 	}
+	config.WebPath = webPath
 	if config.TLSEnabled && (config.TLSCertPath == "" || config.TLSKeyPath == "") {
 		return fmt.Errorf("tls_cert_path and tls_key_path are required when tls_enabled is true")
 	}

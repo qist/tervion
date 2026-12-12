@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "Đường dẫn chứng chỉ CA",
       "uploadCA": "Tải lên CA",
       "webPath": "Đường dẫn gốc URL",
+      "webPathRandom": "Tạo ngẫu nhiên",
+      "webPathRestartHint": "Đã lưu đường dẫn bảng điều khiển. Khởi động lại bảng điều khiển để áp dụng. URL mới: {path}",
       "timezone": "Múi giờ",
       "subPort": "Cổng đăng ký",
       "subPortHint": "Cổng riêng: truy cập trực tiếp qua tên miền:cổng/Token; để trống hoặc 0: dùng chung cổng chính, đường dẫn /sub/Token",

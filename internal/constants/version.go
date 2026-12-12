@@ -23,6 +23,11 @@ var versionFile string
 //	go build -ldflags "-X github.com/qist/tervion/internal/constants.Version=v2.0" ./cmd/agent
 var Version = ""
 
+// AgentPQALPN is advertised by Agent TLS clients that hold an ML-DSA-65
+// certificate and trust the post-quantum CA. The panel gRPC server uses it to
+// select the ML-DSA server certificate; Agents without it stay on ECDSA.
+const AgentPQALPN = "tervion-mtls-pq"
+
 func init() {
 	if Version == "" {
 		Version = strings.TrimSpace(versionFile)

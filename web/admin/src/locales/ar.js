@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "مسار شهادة CA",
       "uploadCA": "رفع CA",
       "webPath": "المسار الجذري لـ URL",
+      "webPathRandom": "توليد عشوائي",
+      "webPathRestartHint": "تم حفظ مسار اللوحة. أعد تشغيل اللوحة لتطبيقه. الرابط الجديد: {path}",
       "timezone": "المنطقة الزمنية",
       "subPort": "منفذ الاشتراك",
       "subPortHint": "منفذ مستقل: الوصول المباشر عبر النطاق:المنفذ/Token؛ اتركه فارغًا أو 0: مشاركة المنفذ الرئيسي، المسار /sub/Token",

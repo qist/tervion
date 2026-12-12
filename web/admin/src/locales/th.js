@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "พาธใบรับรอง CA",
       "uploadCA": "อัปโหลด CA",
       "webPath": "พาธรากของ URL",
+      "webPathRandom": "สร้างแบบสุ่ม",
+      "webPathRestartHint": "บันทึกเส้นทางแผงแล้ว รีสตาร์ทแผงเพื่อใช้งาน URL ใหม่: {path}",
       "timezone": "เขตเวลา",
       "subPort": "พอร์ต Subscription",
       "subPortHint": "พอร์ตแยก: เข้าถึงโดยตรงผ่าน โดเมน:พอร์ต/Token; เว้นว่างหรือ 0: ใช้พอร์ตหลักร่วมกัน พาธเป็น /sub/Token",

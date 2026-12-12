@@ -28,7 +28,11 @@
               </div>
             </el-form-item>
             <el-form-item :label="t('settings.panel.webPath')">
-              <el-input v-model="panelForm.web_path" placeholder="/" />
+              <el-input v-model="panelForm.web_path" placeholder="/">
+                <template #append>
+                  <el-button :title="t('settings.panel.webPathRandom')" @click="genPanelPath">🎲</el-button>
+                </template>
+              </el-input>
             </el-form-item>
             <el-form-item :label="t('settings.panel.timezone')">
               <el-select v-model="panelForm.timezone" filterable style="width:100%">
@@ -1396,6 +1400,7 @@ async function handleMTLSUpload(file) {
 
 async function savePanelConfig() {
   const prevMode = panelForm.value.mode
+  const prevWebPath = panelForm.value.web_path
   panelSaving.value = true
   try {
     await client.put('/system/panel-config', panelForm.value)
@@ -1403,7 +1408,24 @@ async function savePanelConfig() {
     await fetchPanelConfig()
     // 面板模式只在启动时读取，变更需重启面板生效（设计 §4.4）
     if (panelForm.value.mode !== prevMode) ElMessage.warning(t('settings.panel.modeRestartHint'), { duration: 6000 })
+    if (panelForm.value.web_path !== prevWebPath) {
+      const base = panelForm.value.web_path && panelForm.value.web_path !== '/' ? panelForm.value.web_path : ''
+      await ElMessageBox.alert(
+        t('settings.panel.webPathRestartHint', { path: `${window.location.origin}${base}/` }),
+        t('common.tip'),
+        { type: 'warning' }
+      )
+    }
   } catch (e) { ElMessage.error(t('common.failed')) } finally { panelSaving.value = false }
+}
+
+function genPanelPath() {
+  const charset = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  const a = new Uint32Array(12)
+  crypto.getRandomValues(a)
+  let s = ''
+  for (let i = 0; i < a.length; i++) s += charset[a[i] % charset.length]
+  panelForm.value.web_path = '/' + s
 }
 
 // 「把当前访问域名加入 Passkey 白名单」：管理员确认一次，而非每次请求自动信任。

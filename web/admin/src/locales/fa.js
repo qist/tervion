@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "مسیر گواهی CA",
       "uploadCA": "بارگذاری CA",
       "webPath": "مسیر ریشه URL",
+      "webPathRandom": "تولید تصادفی",
+      "webPathRestartHint": "مسیر پنل ذخیره شد. برای اعمال، پنل را دوباره راه‌اندازی کنید. نشانی جدید: {path}",
       "timezone": "منطقه زمانی",
       "subPort": "پورت اشتراک",
       "subPortHint": "پورت مستقل: دسترسی مستقیم با دامنه:پورت/Token؛ خالی یا 0: استفاده از پورت اصلی مشترک با مسیر /sub/Token",

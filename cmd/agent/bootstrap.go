@@ -289,6 +289,15 @@ func (a *AgentApp) installBootstrapResult(result bootstrapResult, source string)
 	if err := os.WriteFile(a.keyPath, []byte(result.KeyPEM), 0600); err != nil {
 		return fmt.Errorf("write key: %w", err)
 	}
+	// A fresh bootstrap issues only the legacy ECDSA certificate. Drop any PQ
+	// material copied from a previous identity so a revoked PQ cert cannot be
+	// reused; the next mTLS renewal will receive a fresh pair.
+	if a.pqCertPath != "" {
+		_ = os.Remove(a.pqCertPath)
+	}
+	if a.pqKeyPath != "" {
+		_ = os.Remove(a.pqKeyPath)
+	}
 	if result.CACertPEM != "" {
 		info, statErr := os.Stat(a.caPath)
 		if os.IsNotExist(statErr) || (statErr == nil && info.Size() == 0) {
@@ -414,7 +423,17 @@ func (a *AgentApp) bootstrapTLSConfig(serverName string) (*tls.Config, error) {
 		return nil, nil
 	}
 
-	cfg := &tls.Config{MinVersion: tls.VersionTLS13, ServerName: serverName}
+	cfg := &tls.Config{
+		MinVersion: tls.VersionTLS13,
+		ServerName: serverName,
+		// 与心跳 mTLS 一致：直连 TLS 1.3 的密钥交换优先后量子混合方案。
+		CurvePreferences: []tls.CurveID{
+			tls.X25519MLKEM768,
+			tls.SecP256r1MLKEM768,
+			tls.X25519,
+			tls.CurveP256,
+		},
+	}
 
 	if caPEM, err := os.ReadFile(a.caPath); err == nil && len(caPEM) > 0 {
 		pool := x509.NewCertPool()

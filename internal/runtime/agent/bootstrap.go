@@ -100,6 +100,10 @@ func (m *BootstrapTokenManager) ValidateBootstrapToken(ctx context.Context, serv
 	server.BootstrapToken = "" // Clear hash
 	server.AgentCertSerial = certResult.Serial
 	server.AgentCertExpiresAt = &certResult.ExpiresAt
+	// Bootstrap issues only the ECDSA certificate; clearing the PQ fields
+	// ensures the next mTLS renewal issues a fresh pair for this identity.
+	server.AgentCertSerialPQ = ""
+	server.AgentCertExpiresAtPQ = nil
 	server.AgentCertLastRenewedAt = &now
 	server.AgentStatus = entity.AgentStatusOnline
 

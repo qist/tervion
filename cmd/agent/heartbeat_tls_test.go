@@ -94,7 +94,7 @@ func handshakeOK(t *testing.T, serverCert tls.Certificate, pool *x509.CertPool, 
 		}
 	}()
 
-	cfg := buildPanelTLSConfig(tls.Certificate{}, pool, serverName)
+	cfg := buildPanelTLSConfig([]tls.Certificate{}, pool, serverName, nil)
 	dialer := &net.Dialer{Timeout: 3 * time.Second}
 	conn, err := tls.DialWithDialer(dialer, "tcp", ln.Addr().String(), cfg)
 	if err != nil {
@@ -106,7 +106,7 @@ func handshakeOK(t *testing.T, serverCert tls.Certificate, pool *x509.CertPool, 
 
 func TestBuildPanelTLSConfigNeverSkipsVerification(t *testing.T) {
 	pool := x509.NewCertPool()
-	cfg := buildPanelTLSConfig(tls.Certificate{}, pool, panelCertServerName)
+	cfg := buildPanelTLSConfig([]tls.Certificate{}, pool, panelCertServerName, nil)
 
 	if cfg.InsecureSkipVerify {
 		t.Fatal("不得关闭服务端证书校验 —— Agent 不校验对端身份就能被人冒充面板并以 root 接管节点")
@@ -119,6 +119,9 @@ func TestBuildPanelTLSConfigNeverSkipsVerification(t *testing.T) {
 	}
 	if cfg.MinVersion != tls.VersionTLS13 {
 		t.Errorf("最低 TLS 版本应为 1.3，得到 %x", cfg.MinVersion)
+	}
+	if len(cfg.CurvePreferences) == 0 || cfg.CurvePreferences[0] != tls.X25519MLKEM768 {
+		t.Errorf("首选密钥交换应为 X25519MLKEM768，得到 %v", cfg.CurvePreferences)
 	}
 }
 

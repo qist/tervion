@@ -62,6 +62,9 @@ type NodeServer struct {
 	AgentCertSerial        string     `json:"-" gorm:"size:128"`
 	AgentCertExpiresAt     *time.Time `json:"agent_cert_expires_at"`
 	AgentCertLastRenewedAt *time.Time `json:"agent_cert_last_renewed_at"`
+	// ML-DSA-65 后量子证书（与 ECDSA 证书同 serial；用于判断是否需要补发）
+	AgentCertSerialPQ    string     `json:"-" gorm:"size:128"`
+	AgentCertExpiresAtPQ *time.Time `json:"agent_cert_expires_at_pq"`
 
 	// 外部服务证书关联（TLS 入站用）
 	CertificateID int64 `json:"certificate_id" gorm:"not null;default:0;index"`

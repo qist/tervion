@@ -2,8 +2,10 @@ package agent
 
 import (
 	"context"
+	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/tls"
@@ -22,7 +24,7 @@ import (
 	"time"
 
 	"github.com/qist/tervion/internal/model/entity"
-	"github.com/qist/tervion/internal/security/crypto"
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
 	"github.com/qist/tervion/internal/store/repository"
 )
 
@@ -53,6 +55,17 @@ const (
 	CAOverlapWindow = 90 * 24 * time.Hour // 提前 90 天开始生成新 CA
 )
 
+// CA algorithms supported for the panel's private mTLS PKI.
+//
+// ECDSA P-256 is the legacy/compatibility CA. ML-DSA-65 is the post-quantum
+// authentication CA; both coexist during the migration window.
+const (
+	CAAlgorithmECDSA = "ecdsa-p256"
+	CAAlgorithmMLDSA = "ml-dsa-65"
+)
+
+var caAlgorithms = []string{CAAlgorithmECDSA, CAAlgorithmMLDSA}
+
 // AgentCertResult holds the result of issuing an Agent mTLS certificate.
 type AgentCertResult struct {
 	Serial    string    `json:"serial"`
@@ -60,14 +73,24 @@ type AgentCertResult struct {
 	KeyPEM    []byte    `json:"key_pem"`
 	CACertPEM []byte    `json:"ca_cert_pem"` // CA 根证书 bundle（Agent 需要用于验证面板，含所有有效 CA）
 	ExpiresAt time.Time `json:"expires_at"`
+
+	// Post-quantum (ML-DSA-65) fallback certificate. The ECDSA fields above
+	// remain the primary/legacy certificate so older Agents and rollbacks keep
+	// working; new Agents also receive and use this pair.
+	PQCertPEM    []byte     `json:"pq_cert_pem,omitempty"`
+	PQKeyPEM     []byte     `json:"pq_key_pem,omitempty"`
+	PQExpiresAt  *time.Time `json:"pq_expires_at,omitempty"`
+	PQKeyAlgo    string     `json:"pq_key_algorithm,omitempty"`
+	KeyAlgorithm string     `json:"key_algorithm,omitempty"`
 }
 
 // caEntry is a single loaded CA root (cert + decrypted key) held in memory.
 type caEntry struct {
-	cert    *x509.Certificate
-	key     *ecdsa.PrivateKey
-	certPEM []byte
-	keyPEM  []byte
+	algorithm string
+	cert      *x509.Certificate
+	key       crypto.Signer
+	certPEM   []byte
+	keyPEM    []byte
 }
 
 // CertificateAuthority manages the panel's internal CA roots used to sign
@@ -106,22 +129,26 @@ func EnsureCA(dataDir string, caRepo *repository.CARootRepository) (*Certificate
 	}
 	ca.sortEntries()
 
-	// First run: no CA at all -> generate the initial root.
-	if len(ca.entries) == 0 {
-		if _, err := ca.generateAndPersist(ctx, caRepo); err != nil {
-			return nil, fmt.Errorf("create initial CA: %w", err)
+	// Ensure every supported algorithm has a CA root. Existing installations
+	// only have the ECDSA CA; the ML-DSA-65 CA is created on the first start
+	// after upgrading, without disturbing the legacy CA.
+	for _, algorithm := range caAlgorithms {
+		entries := ca.entriesFor(algorithm)
+		if len(entries) == 0 {
+			if _, err := ca.generateAndPersist(ctx, caRepo, algorithm); err != nil {
+				return nil, fmt.Errorf("create initial %s CA: %w", algorithm, err)
+			}
+			continue
 		}
-	} else if ca.needsNewCA() {
-		// A new CA is needed only if no existing CA already extends past the
-		// overlap window of the soonest-expiring CA.
+		if !needsNewCAFor(entries) {
+			continue
+		}
+		// A new CA is needed only if no existing CA of this algorithm already
+		// extends past the overlap window of the soonest-expiring one.
 		threshold := time.Now().Add(CAOverlapWindow)
-		has, err := caRepo.HasValidWithin(ctx, threshold)
-		if err != nil {
-			return nil, fmt.Errorf("check incoming CA: %w", err)
-		}
-		if !has {
-			if _, err := ca.generateAndPersist(ctx, caRepo); err != nil {
-				return nil, fmt.Errorf("rotate CA: %w", err)
+		if !hasCAValidAfter(entries, threshold) {
+			if _, err := ca.generateAndPersist(ctx, caRepo, algorithm); err != nil {
+				return nil, fmt.Errorf("rotate %s CA: %w", algorithm, err)
 			}
 		}
 	}
@@ -144,29 +171,94 @@ func EnsureCA(dataDir string, caRepo *repository.CARootRepository) (*Certificate
 	return ca, nil
 }
 
-// needsNewCA reports whether the soonest-expiring CA is within CAOverlapWindow
-// of expiry (i.e. it is time to start rotating).
-func (ca *CertificateAuthority) needsNewCA() bool {
-	if len(ca.entries) == 0 {
-		return true
+// caEntryAlgorithm returns the entry's algorithm, treating entries created
+// before the algorithm field existed as the legacy ECDSA CA.
+func caEntryAlgorithm(e caEntry) string {
+	if e.algorithm == "" {
+		return CAAlgorithmECDSA
 	}
-	soonest := ca.entries[0].cert.NotAfter
-	return time.Until(soonest) <= CAOverlapWindow
+	return e.algorithm
 }
 
-// generateAndPersist self-signs a new CA root, encrypts its key, persists it to
-// the database, and loads it into memory.
-func (ca *CertificateAuthority) generateAndPersist(ctx context.Context, caRepo *repository.CARootRepository) (*caEntry, error) {
-	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+// entriesFor returns the loaded CA roots for one algorithm, oldest first.
+func (ca *CertificateAuthority) entriesFor(algorithm string) []caEntry {
+	out := make([]caEntry, 0, len(ca.entries))
+	for _, e := range ca.entries {
+		if caEntryAlgorithm(e) == algorithm {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// needsNewCAFor reports whether the soonest-expiring CA of an algorithm is
+// within CAOverlapWindow of expiry (i.e. it is time to start rotating it).
+func needsNewCAFor(entries []caEntry) bool {
+	if len(entries) == 0 {
+		return true
+	}
+	return time.Until(entries[0].cert.NotAfter) <= CAOverlapWindow
+}
+
+// hasCAValidAfter reports whether any CA in entries expires after t.
+func hasCAValidAfter(entries []caEntry, t time.Time) bool {
+	for _, e := range entries {
+		if e.cert.NotAfter.After(t) {
+			return true
+		}
+	}
+	return false
+}
+
+// generateAndPersist self-signs a new CA root for the given algorithm, encrypts
+// its key, persists it to the database, and loads it into memory.
+func (ca *CertificateAuthority) generateAndPersist(ctx context.Context, caRepo *repository.CARootRepository, algorithm string) (*caEntry, error) {
+	var (
+		signer crypto.Signer
+		pub    any
+		keyPEM []byte
+		cn     string
+	)
+
+	switch algorithm {
+	case CAAlgorithmECDSA:
+		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		if err != nil {
+			return nil, fmt.Errorf("generate ECDSA CA key: %w", err)
+		}
+		keyDER, err := x509.MarshalECPrivateKey(key)
+		if err != nil {
+			return nil, fmt.Errorf("marshal ECDSA CA key: %w", err)
+		}
+		signer, pub = key, &key.PublicKey
+		keyPEM = pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
+		cn = "TERVION Agent CA (ECDSA P-256)"
+	case CAAlgorithmMLDSA:
+		key, err := mldsa.GenerateKey(mldsa.MLDSA65())
+		if err != nil {
+			return nil, fmt.Errorf("generate ML-DSA CA key: %w", err)
+		}
+		keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+		if err != nil {
+			return nil, fmt.Errorf("marshal ML-DSA CA key: %w", err)
+		}
+		signer, pub = key, key.Public()
+		keyPEM = pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
+		cn = "TERVION Agent CA (ML-DSA-65)"
+	default:
+		return nil, fmt.Errorf("unsupported CA algorithm %q", algorithm)
+	}
+
+	serialNumber, err := rand.Int(rand.Reader, big.NewInt(1<<62))
 	if err != nil {
-		return nil, fmt.Errorf("generate CA key: %w", err)
+		return nil, fmt.Errorf("generate CA serial: %w", err)
 	}
 
 	template := &x509.Certificate{
-		SerialNumber: big.NewInt(time.Now().UnixNano()),
+		SerialNumber: serialNumber,
 		Subject: pkix.Name{
 			Organization: []string{"TERVION"},
-			CommonName:   "TERVION Agent CA",
+			CommonName:   cn,
 		},
 		NotBefore:             time.Now().Add(-5 * time.Minute),
 		NotAfter:              time.Now().Add(CAValidity),
@@ -176,47 +268,44 @@ func (ca *CertificateAuthority) generateAndPersist(ctx context.Context, caRepo *
 		MaxPathLen:            1,
 	}
 
-	caCertDER, err := x509.CreateCertificate(rand.Reader, template, template, &caKey.PublicKey, caKey)
+	caCertDER, err := x509.CreateCertificate(rand.Reader, template, template, pub, signer)
 	if err != nil {
-		return nil, fmt.Errorf("create CA cert: %w", err)
+		return nil, fmt.Errorf("create %s CA cert: %w", algorithm, err)
 	}
 
 	caCert, err := x509.ParseCertificate(caCertDER)
 	if err != nil {
-		return nil, fmt.Errorf("parse CA cert: %w", err)
+		return nil, fmt.Errorf("parse %s CA cert: %w", algorithm, err)
 	}
 
 	caCertPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: caCertDER})
 
-	keyDER, err := x509.MarshalECPrivateKey(caKey)
+	encKey, err := seccrypto.EncryptSecret(string(keyPEM))
 	if err != nil {
-		return nil, fmt.Errorf("marshal CA key: %w", err)
-	}
-	caKeyPEM := pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
-
-	encKey, err := crypto.EncryptSecret(string(caKeyPEM))
-	if err != nil {
-		return nil, fmt.Errorf("encrypt CA key: %w", err)
+		return nil, fmt.Errorf("encrypt %s CA key: %w", algorithm, err)
 	}
 
 	if err := caRepo.Create(ctx, &entity.CARoot{
+		Algorithm:  algorithm,
 		CommonName: template.Subject.CommonName,
 		CertPEM:    string(caCertPEM),
 		KeyPEMEnc:  encKey,
 		ExpiresAt:  template.NotAfter,
 	}); err != nil {
-		return nil, fmt.Errorf("persist CA to DB: %w", err)
+		return nil, fmt.Errorf("persist %s CA to DB: %w", algorithm, err)
 	}
 
-	entry := &caEntry{cert: caCert, key: caKey, certPEM: caCertPEM, keyPEM: caKeyPEM}
+	entry := &caEntry{
+		algorithm: algorithm,
+		cert:      caCert,
+		key:       signer,
+		certPEM:   caCertPEM,
+		keyPEM:    keyPEM,
+	}
 	ca.entries = append(ca.entries, *entry)
 	ca.sortEntries()
 
-	if len(ca.entries) == 1 {
-		log.Printf("[CA] self-signed initial CA root (expires %v)", template.NotAfter)
-	} else {
-		log.Printf("[CA] rotated: new CA root created and stored encrypted (expires %v)", template.NotAfter)
-	}
+	log.Printf("[CA] created %s CA root (serial=%s, expires %v)", algorithm, serialNumber, template.NotAfter)
 	return entry, nil
 }
 
@@ -236,11 +325,21 @@ func (ca *CertificateAuthority) latest() *caEntry {
 	return &ca.entries[len(ca.entries)-1]
 }
 
+// latestFor returns the newest CA root for one algorithm.
+func (ca *CertificateAuthority) latestFor(algorithm string) *caEntry {
+	for i := len(ca.entries) - 1; i >= 0; i-- {
+		if caEntryAlgorithm(ca.entries[i]) == algorithm {
+			return &ca.entries[i]
+		}
+	}
+	return nil
+}
+
 // loadEntryFromDB decrypts a single CA root row and parses it.
 func loadEntryFromDB(row *entity.CARoot) (*caEntry, error) {
 	certPEM := []byte(row.CertPEM)
 
-	keyPEM, err := crypto.DecryptSecret(row.KeyPEMEnc)
+	keyPEM, err := seccrypto.DecryptSecret(row.KeyPEMEnc)
 	if err != nil {
 		return nil, fmt.Errorf("decrypt CA key: %w", err)
 	}
@@ -258,12 +357,56 @@ func loadEntryFromDB(row *entity.CARoot) (*caEntry, error) {
 	if keyBlock == nil {
 		return nil, fmt.Errorf("failed to decode CA key PEM")
 	}
-	caKey, err := x509.ParseECPrivateKey(keyBlock.Bytes)
+	var key any
+	switch keyBlock.Type {
+	case "EC PRIVATE KEY":
+		key, err = x509.ParseECPrivateKey(keyBlock.Bytes)
+	case "PRIVATE KEY":
+		key, err = x509.ParsePKCS8PrivateKey(keyBlock.Bytes)
+	default:
+		return nil, fmt.Errorf("unsupported CA private key type %q", keyBlock.Type)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("parse CA key: %w", err)
 	}
+	signer, ok := key.(crypto.Signer)
+	if !ok {
+		return nil, fmt.Errorf("CA key type %T does not implement crypto.Signer", key)
+	}
 
-	return &caEntry{cert: caCert, key: caKey, certPEM: certPEM, keyPEM: []byte(keyPEM)}, nil
+	algorithm := row.Algorithm
+	switch caCert.PublicKey.(type) {
+	case *ecdsa.PublicKey:
+		algorithm = CAAlgorithmECDSA
+	case *mldsa.PublicKey:
+		algorithm = CAAlgorithmMLDSA
+	default:
+		return nil, fmt.Errorf("unsupported CA public key type %T", caCert.PublicKey)
+	}
+	if !samePublicKey(caCert.PublicKey, signer.Public()) {
+		return nil, fmt.Errorf("CA certificate and private key do not match (algorithm=%s)", algorithm)
+	}
+
+	return &caEntry{
+		algorithm: algorithm,
+		cert:      caCert,
+		key:       signer,
+		certPEM:   certPEM,
+		keyPEM:    []byte(keyPEM),
+	}, nil
+}
+
+// samePublicKey compares two public keys in their PKIX encoding.
+func samePublicKey(a, b any) bool {
+	aDER, err := x509.MarshalPKIXPublicKey(a)
+	if err != nil {
+		return false
+	}
+	bDER, err := x509.MarshalPKIXPublicKey(b)
+	if err != nil {
+		return false
+	}
+	return string(aDER) == string(bDER)
 }
 
 // writePEMToDisk materializes the CA certificate bundle (all valid CA certs
@@ -282,9 +425,13 @@ func (ca *CertificateAuthority) writePEMToDisk() error {
 		return fmt.Errorf("write CA bundle: %w", err)
 	}
 
-	// ca-key.pem holds the latest CA private key (used by the panel process only;
-	// on rotation the newest key is the one that signs new certificates).
-	latest := ca.latest()
+	// ca-key.pem holds the legacy ECDSA CA private key (used by the panel
+	// process and external compatibility tooling only; on rotation the newest
+	// ECDSA key is the one that signs new legacy certificates).
+	latest := ca.latestFor(CAAlgorithmECDSA)
+	if latest == nil {
+		latest = ca.latest()
+	}
 	if latest != nil {
 		if err := os.WriteFile(filepath.Join(ca.caDir, "ca-key.pem"), latest.keyPEM, 0600); err != nil {
 			return fmt.Errorf("write CA key: %w", err)
@@ -294,12 +441,16 @@ func (ca *CertificateAuthority) writePEMToDisk() error {
 }
 
 // GetCABundlePEM returns all valid CA root certificates concatenated as PEM.
-// Agents use this bundle as their RootCAs pool so they trust both the outgoing
-// and incoming CA during a rotation.
+// ECDSA roots come first so older parsers that only understand the first
+// certificate keep working; ML-DSA roots follow for upgraded Agents.
 func (ca *CertificateAuthority) GetCABundlePEM() []byte {
 	var bundle []byte
-	for _, e := range ca.entries {
-		bundle = append(bundle, e.certPEM...)
+	for _, algorithm := range caAlgorithms {
+		for _, e := range ca.entries {
+			if caEntryAlgorithm(e) == algorithm {
+				bundle = append(bundle, e.certPEM...)
+			}
+		}
 	}
 	return bundle
 }
@@ -320,12 +471,14 @@ func (ca *CertificateAuthority) ClientCAPool() *x509.CertPool {
 // CAFingerprint 返回当前 CA 证书的 SHA-256 指纹（hex）。安装脚本会把它随 CA 证书一起
 // 下发给 Agent，Agent 引导阶段据此**真正校验面板身份** —— 全程自动，不需要任何人手工填。
 func (ca *CertificateAuthority) CAFingerprint() string {
-	pemBytes := ca.GetCACertPEM()
-	block, _ := pem.Decode(pemBytes)
-	if block == nil {
+	latest := ca.latestFor(CAAlgorithmECDSA)
+	if latest == nil {
+		latest = ca.latest()
+	}
+	if latest == nil {
 		return ""
 	}
-	sum := sha256.Sum256(block.Bytes)
+	sum := sha256.Sum256(latest.cert.Raw)
 	return hex.EncodeToString(sum[:])
 }
 
@@ -336,6 +489,7 @@ func (ca *CertificateAuthority) GetCACertPEM() []byte {
 // CAStatus describes a single CA root for observability/ops.
 type CAStatus struct {
 	Subject      string    `json:"subject"`
+	Algorithm    string    `json:"algorithm"`
 	NotBefore    time.Time `json:"not_before"`
 	NotAfter     time.Time `json:"not_after"`
 	ExpiresIn    string    `json:"expires_in"`  // human-readable remaining validity
@@ -345,40 +499,50 @@ type CAStatus struct {
 	SerialNumber string    `json:"serial_number"`
 }
 
-// ListCAStatus returns the status of all loaded (valid) CA roots, soonest-
-// expiring first. Useful for ops to observe rotation state.
+// ListCAStatus returns the status of all loaded (valid) CA roots, grouped by
+// algorithm and soonest-expiring first within each group.
 func (ca *CertificateAuthority) ListCAStatus() []CAStatus {
 	out := make([]CAStatus, 0, len(ca.entries))
-	for i, e := range ca.entries {
-		remaining := time.Until(e.cert.NotAfter)
-		st := CAStatus{
-			Subject:      e.cert.Subject.CommonName,
-			NotBefore:    e.cert.NotBefore,
-			NotAfter:     e.cert.NotAfter,
-			ExpiresIn:    remaining.Round(time.Hour).String(),
-			IsOutgoing:   i == 0 && len(ca.entries) > 1,
-			IsIncoming:   i == len(ca.entries)-1,
-			InOverlap:    remaining <= CAOverlapWindow,
-			SerialNumber: e.cert.SerialNumber.String(),
+	for _, algorithm := range caAlgorithms {
+		entries := ca.entriesFor(algorithm)
+		for i, e := range entries {
+			remaining := time.Until(e.cert.NotAfter)
+			out = append(out, CAStatus{
+				Subject:      e.cert.Subject.CommonName,
+				Algorithm:    caEntryAlgorithm(e),
+				NotBefore:    e.cert.NotBefore,
+				NotAfter:     e.cert.NotAfter,
+				ExpiresIn:    remaining.Round(time.Hour).String(),
+				IsOutgoing:   i == 0 && len(entries) > 1,
+				IsIncoming:   i == len(entries)-1,
+				InOverlap:    remaining <= CAOverlapWindow,
+				SerialNumber: e.cert.SerialNumber.String(),
+			})
 		}
-		out = append(out, st)
 	}
 	return out
 }
 
-// GetCACert returns the newest CA certificate.
+// GetCACert returns the newest legacy (ECDSA) CA certificate, falling back to
+// the newest CA of any algorithm.
 func (ca *CertificateAuthority) GetCACert() *x509.Certificate {
-	latest := ca.latest()
+	latest := ca.latestFor(CAAlgorithmECDSA)
+	if latest == nil {
+		latest = ca.latest()
+	}
 	if latest == nil {
 		return nil
 	}
 	return latest.cert
 }
 
-// GetCAKey returns the newest CA private key (used for CRL signing and issuing
-// new certificates).
-func (ca *CertificateAuthority) GetCAKey() *ecdsa.PrivateKey {
-	latest := ca.latest()
+// GetCAKey returns the newest legacy (ECDSA) CA private key (used for CRL
+// signing for backward compatibility with existing verifiers).
+func (ca *CertificateAuthority) GetCAKey() crypto.Signer {
+	latest := ca.latestFor(CAAlgorithmECDSA)
+	if latest == nil {
+		latest = ca.latest()
+	}
 	if latest == nil {
 		return nil
 	}
@@ -387,13 +551,13 @@ func (ca *CertificateAuthority) GetCAKey() *ecdsa.PrivateKey {
 
 // GetCAKeyForCA returns the private key matching a specific CA certificate
 // (selected by SKI/AKI) so the correct key signs a CRL issued by that CA.
-func (ca *CertificateAuthority) GetCAKeyForCA(caCert *x509.Certificate) *ecdsa.PrivateKey {
+func (ca *CertificateAuthority) GetCAKeyForCA(caCert *x509.Certificate) crypto.Signer {
 	for _, e := range ca.entries {
 		if e.cert.Equal(caCert) {
 			return e.key
 		}
 	}
-	return ca.latest().key
+	return ca.GetCAKey()
 }
 
 // BuildCertSANs 组装证书的 DNS / IP SAN。
@@ -472,24 +636,65 @@ func localIPStrings() []string {
 	return out
 }
 
-// IssueAgentCertificate signs an mTLS client certificate for an Agent using the
-// newest (incoming) CA root. The returned bundle contains all valid CA certs.
+// generateKeyForAlgorithm creates a fresh key pair for the given CA algorithm
+// and returns the signer, public key, and PEM-encoded private key.
+func generateKeyForAlgorithm(algorithm string) (crypto.Signer, any, []byte, error) {
+	switch algorithm {
+	case CAAlgorithmECDSA:
+		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("generate ECDSA key: %w", err)
+		}
+		keyDER, err := x509.MarshalECPrivateKey(key)
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("marshal ECDSA key: %w", err)
+		}
+		return key, &key.PublicKey, pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER}), nil
+	case CAAlgorithmMLDSA:
+		key, err := mldsa.GenerateKey(mldsa.MLDSA65())
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("generate ML-DSA key: %w", err)
+		}
+		keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("marshal ML-DSA key: %w", err)
+		}
+		return key, key.Public(), pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
+	default:
+		return nil, nil, nil, fmt.Errorf("unsupported key algorithm %q", algorithm)
+	}
+}
+
+// IssueAgentCertificate signs a legacy ECDSA mTLS client certificate for an
+// Agent. New code should prefer IssueAgentCertificatePair.
 func (ca *CertificateAuthority) IssueAgentCertificate(ctx context.Context, serverID int64, hostname string, extraIPs ...string) (*AgentCertResult, error) {
-	latest := ca.latest()
-	if latest == nil {
-		return nil, fmt.Errorf("no CA root available")
-	}
+	return ca.IssueAgentCertificateForAlgorithm(ctx, serverID, hostname, CAAlgorithmECDSA, extraIPs...)
+}
 
-	// Generate Agent-specific key pair
-	agentKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		return nil, fmt.Errorf("generate agent key: %w", err)
-	}
-
+// IssueAgentCertificateForAlgorithm signs an mTLS client certificate with the
+// newest CA of the requested algorithm.
+func (ca *CertificateAuthority) IssueAgentCertificateForAlgorithm(ctx context.Context, serverID int64, hostname, algorithm string, extraIPs ...string) (*AgentCertResult, error) {
 	serialNumber, err := rand.Int(rand.Reader, big.NewInt(1<<62))
 	if err != nil {
 		return nil, fmt.Errorf("generate serial number: %w", err)
 	}
+	return ca.issueAgentCertificateWithSerial(ctx, serverID, hostname, algorithm, serialNumber, extraIPs...)
+}
+
+// issueAgentCertificateWithSerial signs one Agent certificate with the given
+// serial. Pair issuance reuses the same serial for both algorithms so a single
+// revocation entry covers the legacy and post-quantum certificates.
+func (ca *CertificateAuthority) issueAgentCertificateWithSerial(ctx context.Context, serverID int64, hostname, algorithm string, serialNumber *big.Int, extraIPs ...string) (*AgentCertResult, error) {
+	latest := ca.latestFor(algorithm)
+	if latest == nil {
+		return nil, fmt.Errorf("no %s CA root available", algorithm)
+	}
+
+	_, pub, keyPEM, err := generateKeyForAlgorithm(algorithm)
+	if err != nil {
+		return nil, err
+	}
+
 	expiresAt := time.Now().Add(AgentCertValidity)
 
 	// 节点 IP 也要进 SAN（"基于节点 IP 的证书签发"）✓ —— 调用方传节点的 public_ip / internal_ip
@@ -504,50 +709,86 @@ func (ca *CertificateAuthority) IssueAgentCertificate(ctx context.Context, serve
 		},
 		NotBefore:   time.Now().Add(-5 * time.Minute), // allow 5 min clock skew
 		NotAfter:    expiresAt,
-		KeyUsage:    x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
+		KeyUsage:    x509.KeyUsageDigitalSignature,
 		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth, x509.ExtKeyUsageServerAuth},
 		DNSNames:    dnsNames,
 		IPAddresses: ipAddrs,
 	}
 
-	certDER, err := x509.CreateCertificate(rand.Reader, template, latest.cert, &agentKey.PublicKey, latest.key)
+	certDER, err := x509.CreateCertificate(rand.Reader, template, latest.cert, pub, latest.key)
 	if err != nil {
-		return nil, fmt.Errorf("create agent cert: %w", err)
+		return nil, fmt.Errorf("create %s agent cert: %w", algorithm, err)
 	}
 
 	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDER})
 
-	keyDER, err := x509.MarshalECPrivateKey(agentKey)
-	if err != nil {
-		return nil, fmt.Errorf("marshal agent key: %w", err)
-	}
-	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
-
-	log.Printf("[CA] agent certificate issued for server-%d (%s), serial=%s, expires=%v",
-		serverID, hostname, serialNumber.String(), expiresAt)
+	log.Printf("[CA] agent certificate issued for server-%d (%s), algorithm=%s, serial=%s, expires=%v",
+		serverID, hostname, algorithm, serialNumber.String(), expiresAt)
 
 	return &AgentCertResult{
-		Serial:    serialNumber.String(),
-		CertPEM:   certPEM,
-		KeyPEM:    keyPEM,
-		CACertPEM: ca.GetCABundlePEM(),
-		ExpiresAt: expiresAt,
+		Serial:       serialNumber.String(),
+		CertPEM:      certPEM,
+		KeyPEM:       keyPEM,
+		CACertPEM:    ca.GetCABundlePEM(),
+		ExpiresAt:    expiresAt,
+		KeyAlgorithm: algorithm,
 	}, nil
 }
 
-// IssueServerCertificate signs a TLS server certificate for the Panel's gRPC
-// server using the newest CA root. This certificate is presented to Agents
-// during the mTLS handshake; Agents trust it because their CA bundle includes
-// the newest CA.
-func (ca *CertificateAuthority) IssueServerCertificate() (tls.Certificate, error) {
-	latest := ca.latest()
-	if latest == nil {
-		return tls.Certificate{}, fmt.Errorf("no CA root available")
+// IssueAgentCertificatePair issues both the legacy ECDSA and the ML-DSA-65
+// Agent certificate. The ECDSA fields stay primary so older Agents and
+// rollbacks keep working; new Agents additionally receive the PQ fields.
+func (ca *CertificateAuthority) IssueAgentCertificatePair(ctx context.Context, serverID int64, hostname string, extraIPs ...string) (*AgentCertResult, error) {
+	serialNumber, err := rand.Int(rand.Reader, big.NewInt(1<<62))
+	if err != nil {
+		return nil, fmt.Errorf("generate serial number: %w", err)
 	}
 
-	serverKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	legacy, err := ca.issueAgentCertificateWithSerial(ctx, serverID, hostname, CAAlgorithmECDSA, serialNumber, extraIPs...)
 	if err != nil {
-		return tls.Certificate{}, fmt.Errorf("generate server key: %w", err)
+		return nil, err
+	}
+	pq, err := ca.issueAgentCertificateWithSerial(ctx, serverID, hostname, CAAlgorithmMLDSA, serialNumber, extraIPs...)
+	if err != nil {
+		return nil, err
+	}
+
+	legacy.PQCertPEM = pq.CertPEM
+	legacy.PQKeyPEM = pq.KeyPEM
+	legacy.PQExpiresAt = &pq.ExpiresAt
+	legacy.PQKeyAlgo = pq.KeyAlgorithm
+	return legacy, nil
+}
+
+// IssueServerCertificate signs a legacy ECDSA TLS server certificate for the
+// Panel's gRPC server.
+func (ca *CertificateAuthority) IssueServerCertificate() (tls.Certificate, error) {
+	return ca.issueServerCertificateForAlgorithm(CAAlgorithmECDSA)
+}
+
+// IssueServerCertificates returns both the ECDSA and ML-DSA-65 server
+// certificates. The gRPC server picks one based on the Agent's ALPN capability.
+func (ca *CertificateAuthority) IssueServerCertificates() (tls.Certificate, tls.Certificate, error) {
+	ecdsaCert, err := ca.issueServerCertificateForAlgorithm(CAAlgorithmECDSA)
+	if err != nil {
+		return tls.Certificate{}, tls.Certificate{}, err
+	}
+	pqCert, err := ca.issueServerCertificateForAlgorithm(CAAlgorithmMLDSA)
+	if err != nil {
+		return tls.Certificate{}, tls.Certificate{}, err
+	}
+	return ecdsaCert, pqCert, nil
+}
+
+func (ca *CertificateAuthority) issueServerCertificateForAlgorithm(algorithm string) (tls.Certificate, error) {
+	latest := ca.latestFor(algorithm)
+	if latest == nil {
+		return tls.Certificate{}, fmt.Errorf("no %s CA root available", algorithm)
+	}
+
+	_, pub, keyPEM, err := generateKeyForAlgorithm(algorithm)
+	if err != nil {
+		return tls.Certificate{}, err
 	}
 
 	serialNumber, err := rand.Int(rand.Reader, big.NewInt(1<<62))
@@ -577,29 +818,24 @@ func (ca *CertificateAuthority) IssueServerCertificate() (tls.Certificate, error
 		},
 		NotBefore:   time.Now().Add(-5 * time.Minute),
 		NotAfter:    expiresAt,
-		KeyUsage:    x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
+		KeyUsage:    x509.KeyUsageDigitalSignature,
 		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth},
 		DNSNames:    serverDNSNames,
 		IPAddresses: serverIPs,
 	}
 
-	certDER, err := x509.CreateCertificate(rand.Reader, template, latest.cert, &serverKey.PublicKey, latest.key)
+	certDER, err := x509.CreateCertificate(rand.Reader, template, latest.cert, pub, latest.key)
 	if err != nil {
-		return tls.Certificate{}, fmt.Errorf("create server cert: %w", err)
+		return tls.Certificate{}, fmt.Errorf("create %s server cert: %w", algorithm, err)
 	}
 
 	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDER})
-	keyDER, err := x509.MarshalECPrivateKey(serverKey)
-	if err != nil {
-		return tls.Certificate{}, fmt.Errorf("marshal server key: %w", err)
-	}
-	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
-
 	serverCert, err := tls.X509KeyPair(certPEM, keyPEM)
 	if err != nil {
-		return tls.Certificate{}, fmt.Errorf("load server key pair: %w", err)
+		return tls.Certificate{}, fmt.Errorf("load %s server key pair: %w", algorithm, err)
 	}
 
-	log.Printf("[CA] panel gRPC server certificate issued (serial=%s, expires=%v)", serialNumber.String(), expiresAt)
+	log.Printf("[CA] panel gRPC server certificate issued (algorithm=%s, serial=%s, expires=%v)",
+		algorithm, serialNumber.String(), expiresAt)
 	return serverCert, nil
 }

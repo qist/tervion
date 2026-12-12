@@ -52,7 +52,7 @@ body:
     attributes:
       label: TERVION 版本 / Version
       description: 面板页脚或 `./tervion --version` 的输出。 / Output of `./tervion --version`.
-      placeholder: "v1.0.0"
+      placeholder: "v1.1.0"
     validations:
       required: true
 

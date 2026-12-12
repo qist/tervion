@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "Caminho do certificado CA",
       "uploadCA": "Carregar CA",
       "webPath": "Caminho raiz do URL",
+      "webPathRandom": "Gerar aleatoriamente",
+      "webPathRestartHint": "Caminho do painel salvo. Reinicie o painel para aplicar. Novo URL: {path}",
       "timezone": "Fuso horário",
       "subPort": "Porta de subscrição",
       "subPortHint": "Porta dedicada: acesso direto via domínio:porta/Token; em branco ou 0: porta principal partilhada, com o caminho /sub/Token",

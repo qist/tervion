@@ -2598,6 +2598,8 @@ export default {
       "mtlsCAPath": "CA-Zertifikatspfad",
       "uploadCA": "CA hochladen",
       "webPath": "URL-Stammpfad",
+      "webPathRandom": "Zufällig generieren",
+      "webPathRestartHint": "Panel-Pfad gespeichert. Starten Sie das Panel neu, um ihn anzuwenden. Neue URL: {path}",
       "timezone": "Zeitzone",
       "subPort": "Abonnement-Port",
       "subPortHint": "Eigener Port: direkter Zugriff über Domain:Port/Token; leer oder 0: gemeinsamer Hauptport, Pfad /sub/Token",

@@ -4,6 +4,9 @@
 // - protoc             v3.21.12
 // source: internal/runtime/agent/proto/corefusion_agent.proto
 
+// 包名是 gRPC 线协议标识：旧版 Agent 只认 corefusion.agent.v1，
+// 改名需要 Panel 同时注册两套服务，因此当前版本继续保留。
+
 package agentpb
 
 import (

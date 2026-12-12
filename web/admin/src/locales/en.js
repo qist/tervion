@@ -2616,6 +2616,8 @@ export default {
       mtlsCAPath: 'CA Cert Path',
       uploadCA: 'Upload CA',
       webPath: 'URL Root Path',
+      webPathRandom: 'Random Generate',
+      webPathRestartHint: 'Panel path saved. Restart the panel to apply it. New URL: {path}',
       timezone: 'Timezone',
       subPort: 'Subscription Port',
       subPortHint: 'Dedicated port: domain:port/Token direct access; Leave empty or 0: share main port, path is /sub/Token',

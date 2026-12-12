@@ -41,6 +41,13 @@ type AgentApp struct {
 	certPath   string
 	keyPath    string
 	caPath     string
+	// pqCertPath/pqKeyPath 是 ML-DSA-65 客户端证书。它们与 legacy ECDSA
+	// 证书同时存在：新面板走 PQ，旧面板/回滚继续用 ECDSA。
+	pqCertPath string
+	pqKeyPath  string
+	// reconnectCh 让心跳循环在新证书（尤其 ML-DSA）落盘后立即重连，
+	// 这样下一次握手就会用新证书，而不是等下一次网络断线。
+	reconnectCh chan struct{}
 
 	// Reused infrastructure (same as Panel)
 	procMgr     *process.Manager
@@ -290,6 +297,9 @@ func NewAgentApp(cfg *AgentConfig) (*AgentApp, error) {
 		certPath:           filepath.Join(dataDir, "certs", "agent-cert.pem"),
 		keyPath:            filepath.Join(dataDir, "certs", "agent-key.pem"),
 		caPath:             caPath,
+		pqCertPath:         filepath.Join(dataDir, "certs", "agent-pq-cert.pem"),
+		pqKeyPath:          filepath.Join(dataDir, "certs", "agent-pq-key.pem"),
+		reconnectCh:        make(chan struct{}, 1),
 		procMgr:            procMgr,
 		proxyMgr:           proxyMgr,
 		localAgent:         localAgent,
