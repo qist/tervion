@@ -10,20 +10,22 @@
 |---|---|
 | 仓库 | `/opt/tervion` → `https://github.com/qist/tervion.git` |
 | 当前分支 | `main`（`rebrand/tervion` 同步） |
-| 当前提交 | `a5033adc feat: add ML-DSA-65 mTLS and random panel path (v1.1.0)`（发布提交） |
+| 当前提交 | 以 `git log -1` 为准（本文件随发布状态更新） |
 | 版本 | `v1.1.0`（`internal/constants/version`） |
 | 构建 | 面板与 Agent 已按当前源码重建，`./tervion --version` 输出 `tervion v1.1.0` |
 | 远端 | `qist/tervion` 已创建（Public）；`main` 已推送；tag `v1.1.0` 与 Release 已发布 |
 | 线上验证 | v1.0.0 → v1.1.0 面板在线自更新通过；v0.17.1 旧面板数据/密钥原地切换通过；v0.17.1 Agent 在线升级到 v1.1.0 通过 |
-| 旧仓库 | `/opt/corefusion` @ `657f4529b`，工作树干净，未做任何改动 |
+| 旧仓库桥接 | `qist/corefusion` 的 `v0.17.2` 桥接 Release 已发布；旧 v0.17.1 面板实测更新到 `tervion v1.1.0` 通过（§5.5） |
+| 旧仓库状态 | `qist/corefusion` 已归档为只读；远端仅保留 `v0.17.1`（回滚）与 `v0.17.2`（桥接），旧 Release/Artifacts 已清理 |
+| 本地旧代码 | `/opt/corefusion` @ `657f4529b` 保留；归档 bundle：`/opt/corefusion-v0.17.1-20261212.bundle`（74 MB，含 `v0.17.2` tag，附 `.sha256`） |
 | 主密钥 | `.env.secret` 加固已完成：新旧键名同值，禁止静默换钥 |
 
-当前没有待确认的发布动作；旧仓库桥接 Release 仍需用户再次明确授权（§5.5）。发布顺序见 §5。
+当前没有待确认的发布动作；旧仓库桥接、远端清理与本地代码归档均已完成。发布顺序见 §5。
 
 ## 1. 仓库、身份与备份
 
 - 新仓库 `origin`：`https://github.com/qist/tervion.git`。该远端仓库已于 2026-12-12 创建为 Public，`main` 已推送，tag `v1.0.0` 与 `v1.1.0` 已发布。
-- 旧仓库 `/opt/corefusion`：冻结。不改、不 rebase、不 push；唯一例外见 §5.5 的桥接 Release（只推 tag 和资产，不改源码历史），且必须再次获得用户明确授权。
+- 旧仓库 `qist/corefusion`：已于 2026-12-12 归档为只读，桥接 Release `v0.17.2` 已发布并验证（§5.5）。远端仅保留 `v0.17.1` 与 `v0.17.2`，其余 Release 与 Actions Artifacts 已清理。`/opt/corefusion` 本地目录按用户要求保留，不再改、不 rebase、不 push。
 - 提交身份固定：
 
   ```text
@@ -133,7 +135,9 @@ python3 scripts/gen-install-i18n.py --check
 | v1.0.0 → v1.1.0 在线升级 | 已完成（面板自更新；`.env`/`.env.secret` 不变，CA 自动补 ML-DSA-65） | — |
 | CoreFusion v0.17.1 → TERVION v1.1.0 | 已完成（二进制原位替换模拟桥接；旧目录/旧 `.env`/旧 `.env.secret`/旧数据库/旧 CA 原地切换；管理员登录正常） | — |
 | v0.17.1 Agent → v1.1.0 | 已完成（旧 Agent 连接新面板后由面板在线升级；二进制 SHA 与 Release 一致） | — |
-| 旧仓库桥接 Release | 未执行 | 用户再次明确授权 |
+| 旧仓库桥接 Release | 已完成：`qist/corefusion` `v0.17.2`，旧 v0.17.1 面板实测更新到 `tervion v1.1.0` | — |
+| 旧仓库清理与归档 | 已完成：保留 `v0.17.1`/`v0.17.2`；删除其余 134 个 Release 与 52 个 Artifacts；仓库已归档 | — |
+| 本地旧代码归档 | 已完成：`/opt/corefusion-v0.17.1-20261212.bundle`（74 MB，含 `v0.17.2` tag） | — |
 | Logo / wordmark / 社交预览图 | 未完成 | 设计资源 |
 | `tervion.ai` 等商标检索 | 未完成 | 发布前人工检索 |
 | 可选 Docker / 包管理器 / 官网 | 未开始 | 后续版本 |
@@ -208,44 +212,51 @@ journalctl -u tervion -n 100 --no-pager
 - 首次启动生成 `.env.secret`（0600），其中新旧两个键名同值。
 - 旧 `/opt/corefusion` 与 `corefusion.service` 完全不受影响。
 
-### 5.5 旧仓库桥接 Release（需再次授权）
+### 5.5 旧仓库桥接 Release（已完成）
 
 目的：让仍在跑旧 CoreFusion 面板的机器自动升级到 TERVION。
 
-原因：旧面板写死 `PanelGitHubRepo = qist/corefusion`，资产名写死 `corefusion-linux-<arch>`；它只跳过 draft，取 releases 列表第一条作为最新版本，并用**字符串比较**判断是否有更新。因此必须在旧仓库发布一个比现有 `v0.17.1` 新的非 draft Release，资产名沿用旧名。
+原因：旧面板写死 `PanelGitHubRepo = qist/corefusion`，资产名写死 `corefusion-linux-<arch>`；它只跳过 draft，取 releases 列表第一条作为最新版本，并用**字符串比较**判断是否有更新。因此必须在旧仓库发布一个比 `v0.17.1` 新的非 draft Release，资产名沿用旧名。
 
-前置条件：
+执行结果（2026-12-12）：
 
-1. `qist/tervion` 的 `v1.1.0` Release 已发布，资产已校验。
-2. 用户明确授权在旧仓库创建 tag/Release（这是旧仓库唯一的例外动作）。
+- Release：`qist/corefusion` `v0.17.2`，官方 Release（非 prerelease，Latest），tag 指向旧 HEAD `657f4529b93d1e3c4a37da9d8ee789566e05bcf9`，不改源码历史。
+- 资产：`corefusion-linux-{amd64,arm64}`、`corefusion-agent-linux-{amd64,arm64}`，附同名 `.sha256`、`SHA256SUMS.txt`、`BUILD-INFO.txt`、许可证文件。资产内容与 Tervion `v1.1.0` 官方二进制 SHA256 完全一致。
+- 实测：用旧 `v0.17.1` 面板在容器中检查更新，识别到 `v0.17.2`，下载并校验成功，原地替换二进制并重启；`/api/v1/system/stats` 返回 `version: v1.1.0`，旧管理员账号可登录。
+- 数据：旧数据库、`.env`、`.env.secret` 保留；`.env` 自动补出 `TERVION_*` 同义键，`.env.secret` 双键同值；`ca_roots` 自动补出 `ml-dsa-65` CA，旧 `ecdsa-p256` CA 保留。
+- 清理：删除其余 134 个 Release（约 33 GB）与 52 个 Actions Artifacts（约 2.1 GB），仅保留 `v0.17.1`（回滚）与 `v0.17.2`（桥接，约 685 MB）；随后仓库归档为只读。
+- 归档后再次验证：`releases/latest` 仍为 `v0.17.2`，资产可匿名下载，`SHA256SUMS.txt` 正常。
+- 本地归档：`/opt/corefusion` 保留，代码 bundle 为 `/opt/corefusion-v0.17.1-20261212.bundle`（74 MB，含全部分支与 `v0.17.2` tag），校验和见同名 `.sha256`。
 
-建议步骤：
+关键命令（复盘）：
 
 ```bash
-mkdir -p /tmp/tervion-bridge && cd /tmp/tervion-bridge
-gh release download v1.1.0 --repo qist/tervion \
-  -p 'tervion-linux-amd64' -p 'tervion-linux-arm64'
-
+# 下载并校验 Tervion 官方资产后，按旧名生成桥接资产
 cp tervion-linux-amd64 corefusion-linux-amd64
-cp tervion-linux-arm64 corefusion-linux-arm64
 sha256sum corefusion-linux-amd64 > corefusion-linux-amd64.sha256
-sha256sum corefusion-linux-arm64 > corefusion-linux-arm64.sha256
 
+# 先发 prerelease 做旧面板测试，通过后转正
 gh release create v0.17.2 --repo qist/corefusion \
-  --target 657f4529b \
-  --title "v0.17.2 bridge to TERVION" \
-  --notes "Bridge release: installs the TERVION v1.1.0 panel binary using the legacy corefusion-linux-* asset names. Subsequent updates use qist/tervion." \
-  corefusion-linux-amd64 corefusion-linux-amd64.sha256 \
-  corefusion-linux-arm64 corefusion-linux-arm64.sha256
+  --target 657f4529b93d1e3c4a37da9d8ee789566e05bcf9 \
+  --prerelease --latest=false --title "v0.17.2 bridge to TERVION v1.1.0" ...
+gh release edit v0.17.2 --repo qist/corefusion --prerelease=false --latest ...
+
+# 清理旧 Release/Artifacts，最后归档
+gh release delete <old-tag> --repo qist/corefusion --yes
+gh api -X DELETE repos/qist/corefusion/actions/artifacts/<id>
+gh api -X PATCH repos/qist/corefusion -F archived=true
+
+# 本地代码归档
+cd /opt/corefusion
+git bundle create /opt/corefusion-v0.17.1-20261212.bundle --all
+git bundle verify /opt/corefusion-v0.17.1-20261212.bundle
 ```
 
 说明：
 
-- `--target 657f4529b` 把 tag 指向旧仓库当前 HEAD，不修改源码历史；tag 本身是新增 ref，需要用户授权。
-- 资产内容是 TERVION `v1.1.0` 二进制，只是文件名沿用旧名。旧面板原地替换后，下次启动报告 `tervion v1.1.0`，之后的更新走 `qist/tervion`。
-- 旧 Agent 不必强制做桥接资产：新面板可以直接在线更新旧 Agent；如确实需要旧面板更新 Agent，再按同样方式提供 `corefusion-agent-linux-*`。
-- 建议先在测试机用旧 `v0.17.1` 面板验证：能看到 `v0.17.2`、更新成功、重启后版本变为 `tervion v1.1.0`、原有数据与 `.env.secret` 仍可用。
-- 旧面板更新会保留 `.bak`，出问题可回滚；但回滚后的旧二进制仍读旧键名，`.env.secret` 双键同值正是为此准备。
+- 旧面板更新会保留 `.bak`，出问题可回滚；回滚后的旧二进制仍读旧键名，`.env.secret` 双键同值正是为此准备。
+- 归档仓库不影响 Release 资产下载；旧面板仍能检查并安装 `v0.17.2`。
+- 后续如需在旧仓库做任何写入，必须先取消归档并重新获得用户明确授权。
 
 ### 5.6 品牌资产与商标
 
@@ -336,9 +347,9 @@ gh release create v0.17.2 --repo qist/corefusion \
 
 在新仓库开始新会话时，按顺序确认：
 
-1. `cd /opt/tervion && git status --short && git log --oneline -3`，确认 HEAD 是 `a5f5f389` 且工作树干净。
+1. `cd /opt/tervion && git status --short && git log --oneline -3`，确认工作树干净、HEAD 与远端关系符合预期。
 2. 读本文件与 `docs/TERVION-REBRAND-PLAN.md`。
-3. 确认远端仓库是否已创建、可见性如何，并询问用户是否授权创建仓库与 push；未授权前不要推送、不要打 tag、不要动旧仓库。
-4. push 后按 §5.2 → §5.3 → §5.4 发布并验证。
-5. 桥接 Release 单独再问一次授权，按 §5.5 执行。
+3. 远端仓库 `qist/tervion` 已创建并发布；未获得用户明确授权前，仍不要 push、不要打 tag、不要发布 Release。
+4. 后续版本按 §5.2 → §5.3 → §5.4 发布并验证。
+5. 旧仓库桥接已完成并归档，见 §5.5；如需在旧仓库做新的写入，先取消归档并重新获得用户明确授权。
 6. 任何涉及 `.env.secret` 的改动，先对照 §6 的不变量，不要生成、覆盖或删除主密钥。
