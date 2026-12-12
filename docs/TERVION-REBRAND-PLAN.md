@@ -1,11 +1,11 @@
 # TERVION 改名与迁移计划
 
-- 状态：P0–P4 已完成；P5 发布准备中（已构建并验证，未 push、未发版）；加密主密钥加固已完成
+- 状态：P0–P5 已完成；v1.0.0 已发布并完成线上安装验证
 - 基线：CoreFusion `v0.17.1` / `657f4529b`
-- 新仓库：`qist/tervion`（本地 `/opt/tervion`）
+- 新仓库：`qist/tervion`（本地 `/opt/tervion`，Public）
 - 旧仓库：`qist/corefusion`（冻结，不再改动）
-- 当前分支：`rebrand/tervion`（与 `main` 同步）
-- 当前提交：`a5f5f389`
+- 当前分支：`main`（`rebrand/tervion` 同步）
+- 当前提交：`4658c34e`
 - 目标首版：`v1.0.0`（已确认）
 - 最后更新：2026-12-12
 
@@ -169,15 +169,15 @@ git switch -c rebrand/tervion
 ### P5：CI、发布与安装
 
 - [x] `.github/workflows/ci.yml`、`release.yml` 的 artifact 名、路径、二进制名
-- [ ] Release 资产发布：`tervion-linux-amd64`、`tervion-linux-arm64`、`tervion-agent-linux-*`（workflow 已能生成，尚未发版）
+- [x] Release 资产发布：`tervion-linux-amd64`、`tervion-linux-arm64`、`tervion-agent-linux-*`（已发布并验证）
 - [x] 安装脚本 `REPO`、默认目录、raw URL 改为 `qist/tervion`
 - [x] 版本号构建参数改为 `v1.0.0`
-- [ ] `CHANGELOG/v1.0.md` 写 TERVION 首版说明
-- [ ] GitHub Release、tag、校验和、许可证附件
-- [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v1.0.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。
+- [x] `CHANGELOG/v1.0.md` 写 TERVION 首版说明
+- [x] GitHub Release、tag、校验和、许可证附件
+- [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v1.0.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。**需要用户再次明确授权。**
 - [ ] 可选：Docker 镜像、包管理器、官网下载页
 
-验收：在测试机用安装脚本装到 `/opt/tervion`，Panel/Agent 能启动；旧 `/opt/corefusion` 不受影响。
+验收（已完成）：Docker `ubuntu:22.04` 干净容器使用 `install.sh --version v1.0.0` 安装到 `/opt/tervion`，面板 `v1.0.0` 启动并进入首启向导；旧 `/opt/corefusion` 不受影响。
 
 ### P6：迁移与兼容（不做数据迁移）
 
@@ -238,8 +238,9 @@ bash -n scripts/install.sh
 
 ## 10. 交接状态
 
-- 当前提交 `a5f5f389`：`fix(security): never lose or silently rotate the encryption master key`。
+- 发布提交 `4658c34e`：`feat: rebrand as TERVION v1.0.0`。
 - `main` 与 `rebrand/tervion` 已同步；`origin` 为 `https://github.com/qist/tervion.git`。
-- 远端仓库 `qist/tervion` **尚未创建**，也尚未 push。
+- 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.0.0` 与 Release 已发布。
+- 线上验证：CI/Release workflow、Release 资产匿名下载与校验和、Docker 干净安装、首启向导均通过。
 - 详细状态、验证证据、发布步骤、主密钥操作规范见 `docs/TERVION-HANDOFF.md`。
-- 下一步：确认仓库可见性并创建 `qist/tervion` → 用户授权后 push → 写 `CHANGELOG/v1.0.md` → 打 tag `v1.0.0` 触发 release → 干净机器安装验证 →（可选，需再次授权）旧仓库桥接 Release。
+- 下一步：旧仓库桥接 Release（需再次授权）；Logo/wordmark/商标检索等品牌资产。

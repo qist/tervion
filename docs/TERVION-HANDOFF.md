@@ -9,19 +9,20 @@
 | 项 | 值 |
 |---|---|
 | 仓库 | `/opt/tervion` → `https://github.com/qist/tervion.git` |
-| 当前分支 | `rebrand/tervion`，与 `main` 同步 |
-| 当前提交 | `a5f5f389 fix(security): never lose or silently rotate the encryption master key` |
+| 当前分支 | `main`（`rebrand/tervion` 同步） |
+| 当前提交 | `4658c34e feat: rebrand as TERVION v1.0.0`（发布提交；文档更新提交在其后） |
 | 版本 | `v1.0.0`（`internal/constants/version`） |
 | 构建 | 面板与 Agent 已按当前源码重建，`./tervion --version` 输出 `tervion v1.0.0` |
-| 远端 | `qist/tervion` 仓库**尚未创建**（`gh repo view` 返回 not found）；未 push、未打 tag、未发 Release |
+| 远端 | `qist/tervion` 已创建（Public）；`main` 已推送；tag `v1.0.0` 与 Release 已发布 |
+| 线上验证 | CI/Release workflow 通过；Release 资产匿名下载、sha256、Docker 干净安装与首启向导均通过 |
 | 旧仓库 | `/opt/corefusion` @ `657f4529b`，工作树干净，未做任何改动 |
 | 主密钥 | `.env.secret` 加固已完成：新旧键名同值，禁止静默换钥 |
 
-当前需要用户确认后才能继续的动作是：**创建远端仓库（可见性）并 push**。发布顺序见 §5。
+当前没有待确认的发布动作；旧仓库桥接 Release 仍需用户再次明确授权（§5.5）。发布顺序见 §5。
 
 ## 1. 仓库、身份与备份
 
-- 新仓库 `origin`：`https://github.com/qist/tervion.git`。该远端仓库目前**尚未创建**（2026-12-12 用 `gh repo view` 与 GitHub API 均返回 not found），也从未推送过。
+- 新仓库 `origin`：`https://github.com/qist/tervion.git`。该远端仓库已于 2026-12-12 创建为 Public，`main` 已推送，tag `v1.0.0` 已发布。
 - 旧仓库 `/opt/corefusion`：冻结。不改、不 rebase、不 push；唯一例外见 §5.5 的桥接 Release（只推 tag 和资产，不改源码历史），且必须再次获得用户明确授权。
 - 提交身份固定：
 
@@ -110,15 +111,15 @@ python3 scripts/gen-install-i18n.py --check
 
 最终发布前如再改 Go 代码，必须重新执行 `make backend && make agent`，不要直接使用旧二进制。
 
-## 4. 未完成事项
+## 4. 发布状态与剩余事项
 
 | 事项 | 状态 | 需要 |
 |---|---|---|
-| 推送到 `qist/tervion` | 未执行 | 用户明确授权 |
-| `CHANGELOG/v1.0.md` | 未写 | 无 |
-| tag `v1.0.0` + GitHub Release | 未执行 | push 之后 |
-| Release 资产与校验和 | workflow 已就绪，未发布 | push tag |
-| 干净测试机安装验证 | 未执行 | 发布后 |
+| 推送到 `qist/tervion` | 已完成（Public，`main` = `4658c34e`） | — |
+| `CHANGELOG/v1.0.md` | 已完成 | — |
+| tag `v1.0.0` + GitHub Release | 已发布 | — |
+| Release 资产与校验和 | 已发布并验证（amd64/arm64 + sha256） | — |
+| 干净测试机安装验证 | 已完成（Docker ubuntu:22.04，`install.sh` + 首启向导） | — |
 | 旧仓库桥接 Release | 未执行 | 用户再次明确授权 |
 | Logo / wordmark / 社交预览图 | 未完成 | 设计资源 |
 | `tervion.ai` 等商标检索 | 未完成 | 发布前人工检索 |
@@ -126,14 +127,12 @@ python3 scripts/gen-install-i18n.py --check
 
 ## 5. 发布步骤（建议顺序）
 
-### 5.1 创建远端仓库并 push
+### 5.1 创建远端仓库并 push（已完成）
 
-前置：`qist/tervion` 目前不存在（`gh repo view qist/tervion` 返回 not found）。本机 `gh` 已登录 `qist`。
-
-先与用户确认仓库可见性，再创建（不要加 `--push`）：
+2026-12-12 已按 **Public** 可见性创建 `qist/tervion` 并推送 `main`；以下命令保留作复盘：
 
 ```bash
-gh repo create qist/tervion --private   # 或 --public，按用户选择
+gh repo create qist/tervion --public
 ```
 
 然后推送：
@@ -147,7 +146,7 @@ git push origin rebrand/tervion    # 可选，保留工作分支
 
 若用户已手动创建仓库，跳过创建命令直接 push。不要 force push。
 
-### 5.2 写首版 CHANGELOG
+### 5.2 写首版 CHANGELOG（已完成）
 
 新建 `CHANGELOG/v1.0.md`，可参考 `CHANGELOG/v0.17.md` 的格式。至少写清：
 
@@ -157,7 +156,7 @@ git push origin rebrand/tervion    # 可选，保留工作分支
 - `.env.secret` 主密钥安全保证（新旧键同值、拒绝静默换钥）。
 - 不提供数据迁移脚本；旧安装可继续运行。
 
-### 5.3 打 tag 并发布
+### 5.3 打 tag 并发布（已完成）
 
 release workflow 会校验 **tag 必须等于 `internal/constants/version`**（当前是 `v1.0.0`）：
 
@@ -174,8 +173,11 @@ workflow 会构建并上传：
 - 对应 `.sha256` 与 `SHA256SUMS.txt`
 
 发布后检查 Release 页面资产完整、`./tervion --version` 为 `tervion v1.0.0`。
+2026-12-12 已验证：Release 非 draft、资产齐全（面板/Agent 双架构 + sha256 + 许可证），匿名下载与校验和通过。
 
-### 5.4 干净机器安装验证
+### 5.4 干净机器安装验证（已完成）
+
+2026-12-12 已在 Docker `ubuntu:22.04` 容器中使用 `install.sh --version v1.0.0` 完成安装：release 下载、sha256、安装到 `/opt/tervion`、`tervion v1.0.0`、首启初始化向导（`:18720`）均通过。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
