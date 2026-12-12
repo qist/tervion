@@ -48,9 +48,9 @@ git switch -c rebrand/tervion
 ```
 
 - `origin`：新仓库 `qist/tervion`，暂时不 push。
-- `upstream`：`/opt/corefusion`，只读参考，用来对比和 cherry-pick 修复。
+- `upstream`：已移除，避免旧 ref 重新带入个人邮箱；需要对比时直接用 `/opt/corefusion` 或临时加回。
 - 旧仓库 `/opt/corefusion` 不改、不 rebase、不 push。
-- 新仓库保留历史；第一版发布前可以 squash 改名提交，但不强求。
+- 新仓库保留历史；本地三个改名提交已压成一个匿名提交，历史对象已 gc。
 
 ## 5. 改名矩阵
 
