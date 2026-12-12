@@ -777,11 +777,18 @@ func (s *Server) handleEnvSecretFile(c *gin.Context) {
 		key = seccrypto.ReadSecretEnvValue(seccrypto.SecretEncryptionKeyName)
 	}
 	if key == "" {
+		key = seccrypto.ReadSecretEnvValue(seccrypto.LegacySecretEncryptionKeyName)
+	}
+	if key == "" {
 		response.NotFound(c, "SECRET_KEY_MISSING", ".env.secret 尚未生成（完成初始化后才有）")
 		return
 	}
+	// 同时写新旧两个键名：这是「与 .env 成对备份」的文件，恢复到旧版二进制
+	// （只认 CF_SECRET_ENCRYPTION_KEY）时也必须能直接使用。
 	content := "# TERVION 加密主密钥（0600）。必须与 .env 一起备份；丢失后库内密文不可恢复。" + string(rune(10)) +
-		seccrypto.SecretEncryptionKeyName + "=" + key + string(rune(10))
+		seccrypto.SecretEncryptionKeyName + "=" + key + string(rune(10)) +
+		"# CoreFusion compatibility (same key, kept for binary rollback)" + string(rune(10)) +
+		seccrypto.LegacySecretEncryptionKeyName + "=" + key + string(rune(10))
 	c.Header("Content-Disposition", "attachment; filename=tervion.env.secret")
 	c.Data(http.StatusOK, "text/plain; charset=utf-8", []byte(content))
 }

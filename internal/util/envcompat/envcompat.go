@@ -168,6 +168,13 @@ func MigrateProcess() {
 // legacy lines are kept intentionally so that a binary rollback still reads
 // the same deployment configuration. Returns the number of keys added/filled.
 func MigrateFile(path string) (int, error) {
+	return MigrateFileExcept(path)
+}
+
+// MigrateFileExcept is MigrateFile with specific new key names skipped.
+// It is used for .env: the encryption master key belongs only in .env.secret,
+// so it must never be copied into .env as a side effect of key migration.
+func MigrateFileExcept(path string, skip ...string) (int, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -177,9 +184,16 @@ func MigrateFile(path string) (int, error) {
 	}
 	lines := strings.Split(string(data), "\n")
 	values := parseLines(lines)
+	skipKeys := make(map[string]bool, len(skip))
+	for _, key := range skip {
+		skipKeys[key] = true
+	}
 
 	changed := 0
 	for _, item := range mappings {
+		if skipKeys[item.key] {
+			continue
+		}
 		if values[item.key] != "" {
 			continue
 		}
@@ -224,20 +238,38 @@ func SetValueExact(path, key, value string) error {
 }
 
 func setValue(path, key, value string, mirror bool) error {
+	keys := []string{key}
+	if mirror {
+		keys = append(keys, LegacyKeys(key)...)
+	}
+	return setValues(path, keys, value)
+}
+
+// SetPairValue writes key and alias with the same value. It is used for the
+// encryption master key in .env.secret so that both the TERVION spelling and
+// the CoreFusion legacy spelling always carry the same key. Existing missing
+// keys are appended; both are updated atomically (0600).
+func SetPairValue(path, key, alias, value string) error {
+	keys := []string{key}
+	if alias != "" && alias != key {
+		keys = append(keys, alias)
+	}
+	return setValues(path, keys, value)
+}
+
+func setValues(path string, keys []string, value string) error {
 	data, err := os.ReadFile(path)
 	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
 	lines := strings.Split(string(data), "\n")
-	keys := []string{key}
-	if mirror {
-		keys = append(keys, LegacyKeys(key)...)
-	}
-	foundPrimary := false
 	wanted := make(map[string]bool, len(keys))
 	for _, k := range keys {
-		wanted[k] = true
+		if k != "" {
+			wanted[k] = true
+		}
 	}
+	found := make(map[string]bool, len(wanted))
 	for i, line := range lines {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
@@ -252,16 +284,19 @@ func setValue(path, key, value string, mirror bool) error {
 			continue
 		}
 		lines[i] = name + "=" + value
-		if name == key {
-			foundPrimary = true
+		found[name] = true
+	}
+	missing := make([]string, 0, len(keys))
+	for _, k := range keys {
+		if k != "" && !found[k] {
+			missing = append(missing, k+"="+value)
 		}
 	}
-	if !foundPrimary {
+	if len(missing) > 0 {
 		if len(lines) > 0 && lines[len(lines)-1] == "" {
-			lines[len(lines)-1] = key + "=" + value
-			lines = append(lines, "")
+			lines = append(lines[:len(lines)-1], append(missing, "")...)
 		} else {
-			lines = append(lines, key+"="+value, "")
+			lines = append(append(lines, missing...), "")
 		}
 	}
 	return writeAtomic(path, strings.Join(lines, "\n"))

@@ -43,3 +43,41 @@ func TestCompleteKeepsDraftSecretKey(t *testing.T) {
 		t.Fatalf(".env.secret 内容异常: %v %q", err, string(b))
 	}
 }
+
+// reset-init 只删 .env、保留数据目录；重新初始化必须复用 .env.secret 里
+// 已有的主密钥，否则新随机密钥会把库里所有 enc: 密文变成永久不可解。
+func TestNewDraftReusesExistingEncryptionKey(t *testing.T) {
+	chdir(t)
+	const oldKey = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	if err := os.WriteFile(".env.secret", []byte(seccrypto.LegacySecretEncryptionKeyName+"="+oldKey+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	d := NewDraft(t.TempDir())
+	if d.SecretEncryptionKey != oldKey {
+		t.Fatalf("NewDraft generated a new key %q, want existing %q", d.SecretEncryptionKey, oldKey)
+	}
+}
+
+// 老 .env.secret 只有旧键名时，初始化保存后新旧键名必须同时存在且值不变。
+func TestSaveEnvKeepsExistingKeyAndWritesBothNames(t *testing.T) {
+	chdir(t)
+	const oldKey = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	if err := os.WriteFile(".env.secret", []byte(seccrypto.LegacySecretEncryptionKeyName+"="+oldKey+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	d := NewDraft(t.TempDir())
+	if d.SecretEncryptionKey != oldKey {
+		t.Fatalf("draft key = %q, want %q", d.SecretEncryptionKey, oldKey)
+	}
+	if err := SaveEnv(t.TempDir(), d); err != nil {
+		t.Fatalf("SaveEnv: %v", err)
+	}
+	if got := seccrypto.ReadSecretEnvValue(seccrypto.SecretEncryptionKeyName); got != oldKey {
+		t.Fatalf("new key = %q, want %q", got, oldKey)
+	}
+	if got := seccrypto.ReadSecretEnvValue(seccrypto.LegacySecretEncryptionKeyName); got != oldKey {
+		t.Fatalf("legacy key = %q, want %q", got, oldKey)
+	}
+}

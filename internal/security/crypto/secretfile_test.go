@@ -42,6 +42,100 @@ func TestSaveSecretEnvValuePermissions(t *testing.T) {
 	}
 }
 
+// 主密钥写入必须同时保留新旧两个键名且同值：旧二进制回滚只认旧名，
+// 缺了它就会重新生成随机密钥，已有密文全部解不开。
+func TestSaveSecretEnvValueWritesBothKeyNames(t *testing.T) {
+	inTempDir(t)
+	if err := SaveSecretEnvValue(SecretEncryptionKeyName, testKey); err != nil {
+		t.Fatal(err)
+	}
+	if got := ReadSecretEnvValue(SecretEncryptionKeyName); got != testKey {
+		t.Fatalf("%s = %q, want %q", SecretEncryptionKeyName, got, testKey)
+	}
+	if got := ReadSecretEnvValue(LegacySecretEncryptionKeyName); got != testKey {
+		t.Fatalf("%s = %q, want %q", LegacySecretEncryptionKeyName, got, testKey)
+	}
+}
+
+// 存量 Agent 的 .env.secret 只有旧键名：首次启动必须原值复用，
+// 并在同一文件里补出新键名，绝不能重新生成密钥。
+func TestEnsureSecretKeyAtMigratesLegacyFile(t *testing.T) {
+	dir := t.TempDir()
+	os.Unsetenv("TERVION_SECRET_ENCRYPTION_KEY")
+	os.Unsetenv("CF_SECRET_ENCRYPTION_KEY")
+	path := filepath.Join(dir, SecretEnvFile)
+	if err := os.WriteFile(path, []byte(LegacySecretEncryptionKeyName+"="+testKey+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := EnsureSecretKeyAt(dir, SecretEncryptionKeyName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != testKey {
+		t.Fatalf("key changed during migration: got %q, want %q", got, testKey)
+	}
+	if v := ReadEnvFileValue(path, LegacySecretEncryptionKeyName); v != testKey {
+		t.Fatalf("legacy key lost: %q", v)
+	}
+	if v := ReadEnvFileValue(path, SecretEncryptionKeyName); v != testKey {
+		t.Fatalf("new key alias = %q, want %q", v, testKey)
+	}
+}
+
+// 全新节点生成密钥时也要同时写新旧两个键，保证二进制回滚可用。
+func TestEnsureSecretKeyAtCreatesBothKeyNames(t *testing.T) {
+	dir := t.TempDir()
+	os.Unsetenv("TERVION_SECRET_ENCRYPTION_KEY")
+	os.Unsetenv("CF_SECRET_ENCRYPTION_KEY")
+
+	got, err := EnsureSecretKeyAt(dir, SecretEncryptionKeyName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, SecretEnvFile)
+	if v := ReadEnvFileValue(path, SecretEncryptionKeyName); v != got {
+		t.Fatalf("new key = %q, want %q", v, got)
+	}
+	if v := ReadEnvFileValue(path, LegacySecretEncryptionKeyName); v != got {
+		t.Fatalf("legacy alias = %q, want %q", v, got)
+	}
+}
+
+// `.env` 里只有新键（此前版本写下的状态）时，搬家必须顺手补出旧键别名。
+func TestRelocateAddsLegacyAliasForRollback(t *testing.T) {
+	inTempDir(t)
+	if err := os.WriteFile(".env", []byte("SAFE_PATHS=data\n"+SecretEncryptionKeyName+"="+testKey+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	RelocateKeyToSecretFile(SecretEncryptionKeyName)
+
+	if got := ReadSecretEnvValue(SecretEncryptionKeyName); got != testKey {
+		t.Fatalf("new key = %q, want %q", got, testKey)
+	}
+	if got := ReadSecretEnvValue(LegacySecretEncryptionKeyName); got != testKey {
+		t.Fatalf("legacy alias = %q, want %q (rollback would regenerate the key)", got, testKey)
+	}
+	envData, _ := os.ReadFile(".env")
+	if strings.Contains(string(envData), "SECRET_ENCRYPTION_KEY=") {
+		t.Fatalf(".env still contains key material:\n%s", envData)
+	}
+}
+
+// SecretEncryptionKeyFromFile 只读文件：旧键名也能读到；文件不存在不算错误。
+func TestSecretEncryptionKeyFromFile(t *testing.T) {
+	inTempDir(t)
+	if got, err := SecretEncryptionKeyFromFile(); err != nil || got != "" {
+		t.Fatalf("missing file: got %q err=%v", got, err)
+	}
+	if err := os.WriteFile(SecretEnvFile, []byte(LegacySecretEncryptionKeyName+"="+testKey+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := SecretEncryptionKeyFromFile(); err != nil || got != testKey {
+		t.Fatalf("legacy-only file: got %q err=%v, want %q", got, err, testKey)
+	}
+}
+
 // TestRelocateKeyToSecretFile 锁定"老部署密钥搬家"的核心保证：
 // 迁移后 .env 不再含密钥、.env.secret 值与原值**完全一致**（否则历史密文全废）。
 func TestRelocateKeyToSecretFile(t *testing.T) {

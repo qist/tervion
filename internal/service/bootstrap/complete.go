@@ -85,8 +85,15 @@ func SaveEnv(dataDir string, d *Draft) error {
 		return nil
 	}
 	if err := seccrypto.SaveSecretEnvValue(seccrypto.SecretEncryptionKeyName, key); err != nil {
-		// 独立文件写失败时退回 .env，绝不让密钥只存在内存里（重启后密文全废）。
-		if werr := envcompat.SetValue(".env", seccrypto.SecretEncryptionKeyName, key); werr != nil {
+		// 密钥文件已存在却写失败：不能退回 .env 用一把"只在 .env 里"的新密钥，
+		// 否则下次启动 .env 优先，旧 .env.secret 里的密钥会被静默绕过，
+		// 历史密文再也解不开。初始化直接失败，保留现场。
+		if _, statErr := os.Stat(seccrypto.SecretEnvFile); statErr == nil {
+			return fmt.Errorf("write %s: %w (existing key file left untouched)", seccrypto.SecretEnvFile, err)
+		}
+		// 全新部署且无法创建 .env.secret：退回 .env，但仍同时写新旧键名，
+		// 保证回滚旧二进制时也能读到同一把密钥。
+		if werr := envcompat.SetPairValue(".env", seccrypto.SecretEncryptionKeyName, seccrypto.LegacySecretEncryptionKeyName, key); werr != nil {
 			return fmt.Errorf("write %s: %w", seccrypto.SecretEnvFile, werr)
 		}
 		return nil

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"crypto/rand"
 	"encoding/hex"
+	"fmt"
 	"log"
 	"os"
 	"path/filepath"
@@ -73,7 +74,15 @@ func ReadSecretEnvValue(key string) string {
 
 // SaveSecretEnvValue 写入/更新 SecretEnvFile 中的单个键
 // （0600，先写临时文件再 rename，避免半截文件）。
+//
+// 加密主密钥特殊处理：TERVION_SECRET_ENCRYPTION_KEY 与旧名
+// CF_SECRET_ENCRYPTION_KEY **始终同时写入同一个值**。这样面板回滚到旧二进制
+// （只认旧名）时仍能解开已有密文；写一次只出现一份，不会因为同名键缺失而
+// 触发旧进程重新生成随机密钥。
 func SaveSecretEnvValue(key, value string) error {
+	if isEncryptionKeyName(key) {
+		return saveEncryptionKeyPair(SecretEnvFile, value)
+	}
 	return SaveEnvFileValue(SecretEnvFile, key, value)
 }
 
@@ -82,6 +91,95 @@ func SaveSecretEnvValue(key, value string) error {
 // 旧键名若已存在会被同步更新，保证回滚到旧版二进制时配置仍然可用。
 func SaveEnvFileValue(path, key, value string) error {
 	return envcompat.SetValue(path, key, value)
+}
+
+// isEncryptionKeyName 判断键是否是加密主密钥（新旧任一拼写都算）。
+func isEncryptionKeyName(key string) bool {
+	if key == SecretEncryptionKeyName || key == LegacySecretEncryptionKeyName {
+		return true
+	}
+	if primary, ok := envcompat.PrimaryKey(key); ok {
+		return primary == SecretEncryptionKeyName
+	}
+	return false
+}
+
+// saveEncryptionKeyPair 把新旧两个主密钥键写成同一个值。
+//
+// 注意：这是**显式保存**路径（首次生成 / 向导自定义 / 主动轮换），因此会覆盖
+// 两个键的旧值。若发现两键原本不一致，先打 CRITICAL 日志说明可能有一段历史
+// 密文只认其中一个值；绝不静默处理。
+func saveEncryptionKeyPair(path, value string) error {
+	existingNew := ReadEnvFileValue(path, SecretEncryptionKeyName)
+	existingLegacy := ReadEnvFileValue(path, LegacySecretEncryptionKeyName)
+	if existingNew != "" && existingLegacy != "" && existingNew != existingLegacy {
+		log.Printf("[security] CRITICAL: %s has DIFFERENT %s and %s values; writing one consistent value. If old ciphertext becomes unreadable, restore the previous key from backup/manually.",
+			path, SecretEncryptionKeyName, LegacySecretEncryptionKeyName)
+	}
+	if err := envcompat.SetPairValue(path, SecretEncryptionKeyName, LegacySecretEncryptionKeyName, value); err != nil {
+		return err
+	}
+	// 读回校验：密钥文件写坏等于全部 enc: 数据报废，不能只信 Write 的返回值。
+	if got := ReadEnvFileValue(path, SecretEncryptionKeyName); got != value {
+		return fmt.Errorf("verify %s: %s not persisted (got %q)", path, SecretEncryptionKeyName, got)
+	}
+	if got := ReadEnvFileValue(path, LegacySecretEncryptionKeyName); got != value {
+		return fmt.Errorf("verify %s: %s not persisted (got %q)", path, LegacySecretEncryptionKeyName, got)
+	}
+	return nil
+}
+
+// ensureSecretKeyPairFromFile 只补齐缺失的另一个键名，不覆盖已有值。
+// 两边都有但值不同 → 打 CRITICAL 并保持原样，交人工确认，绝不猜测哪一个是真。
+func ensureSecretKeyPairFromFile(path string) {
+	newV := ReadEnvFileValue(path, SecretEncryptionKeyName)
+	legacyV := ReadEnvFileValue(path, LegacySecretEncryptionKeyName)
+	switch {
+	case newV == "" && legacyV == "":
+		return
+	case newV != "" && legacyV != "":
+		if newV != legacyV {
+			log.Printf("[security] CRITICAL: %s contains DIFFERENT %s and %s values. Refusing to overwrite either; encrypted data may need one of them. Reconcile manually before rotating.",
+				path, SecretEncryptionKeyName, LegacySecretEncryptionKeyName)
+		}
+		return
+	default:
+		value := newV
+		if value == "" {
+			value = legacyV
+		}
+		if err := envcompat.SetPairValue(path, SecretEncryptionKeyName, LegacySecretEncryptionKeyName, value); err != nil {
+			log.Printf("[security] warning: add missing key alias in %s failed: %v", path, err)
+		}
+	}
+}
+
+// SecretEncryptionKeyFromFile 只从 SecretEnvFile 读取主密钥，不读进程环境，
+// 也不修改文件。文件不存在返回 ("", nil)；存在但读不出来时返回错误，
+// 让调用方**拒绝生成新密钥**（否则旧密文会永久解不开）。
+//
+// 新旧键名都存在但值不同属于严重状态：以新键为准并打 CRITICAL 日志，
+// 不覆盖任何一个值；需要人工确认哪一个是历史数据真正使用的密钥。
+func SecretEncryptionKeyFromFile() (string, error) {
+	data, err := os.ReadFile(SecretEnvFile)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return "", nil
+		}
+		return "", err
+	}
+	values := ParseEnvContent(string(data))
+	newV := values[SecretEncryptionKeyName]
+	legacyV := values[LegacySecretEncryptionKeyName]
+	if newV != "" && legacyV != "" && newV != legacyV {
+		log.Printf("[security] CRITICAL: %s has DIFFERENT %s and %s values; using the new key. Existing ciphertext may require the legacy key; reconcile manually.",
+			SecretEnvFile, SecretEncryptionKeyName, LegacySecretEncryptionKeyName)
+		return newV, nil
+	}
+	if newV != "" {
+		return newV, nil
+	}
+	return legacyV, nil
 }
 
 // EnsureSecretKeyAt 确保 <dir>/.env.secret 里存在指定密钥并返回它。
@@ -104,8 +202,28 @@ func EnsureSecretKeyAt(dir, key string) (string, error) {
 	if _, err := envcompat.MigrateFile(path); err != nil {
 		log.Printf("[security] warning: migrate %s failed: %v", path, err)
 	}
+	encKey := isEncryptionKeyName(key)
 	if v := ReadEnvFileValue(path, key); v != "" {
+		_ = os.Chmod(path, 0o600)
+		if encKey {
+			ensureSecretKeyPairFromFile(path)
+		}
 		return v, nil
+	}
+	if encKey {
+		// 请求的是旧键名但文件里只有新键（或反之）：直接复用另一拼写的值，
+		// 绝不生成第二把密钥。
+		for _, alt := range []string{SecretEncryptionKeyName, LegacySecretEncryptionKeyName} {
+			if alt == key {
+				continue
+			}
+			if v := ReadEnvFileValue(path, alt); v != "" {
+				if err := saveEncryptionKeyPair(path, v); err != nil {
+					return "", err
+				}
+				return v, nil
+			}
+		}
 	}
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
@@ -115,7 +233,11 @@ func EnsureSecretKeyAt(dir, key string) (string, error) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return "", err
 	}
-	if err := SaveEnvFileValue(path, key, value); err != nil {
+	if encKey {
+		if err := saveEncryptionKeyPair(path, value); err != nil {
+			return "", err
+		}
+	} else if err := SaveEnvFileValue(path, key, value); err != nil {
 		return "", err
 	}
 	return value, nil
@@ -177,7 +299,8 @@ func RelocateKeyToSecretFile(key string) {
 	}
 	// 先把旧键值复制成新键（保留旧键），随后逐个搬进 .env.secret；
 	// 这样升级后面板与旧二进制都能读到同一个密钥。
-	if _, err := envcompat.MigrateFile(".env"); err != nil {
+	// 主密钥不能复制进 .env：只搬移，避免密钥出现在日常配置文件/备份里。
+	if _, err := envcompat.MigrateFileExcept(".env", SecretEncryptionKeyName); err != nil {
 		log.Printf("[startup] warning: migrate .env key names failed: %v", err)
 	}
 	keys := append([]string{key}, envcompat.LegacyKeys(key)...)
@@ -188,6 +311,12 @@ func RelocateKeyToSecretFile(key string) {
 		}
 		seen[k] = true
 		relocateOneKeyToSecretFile(k)
+	}
+	// 搬家后确保新旧两个键名同时存在且同值：旧二进制回滚只认旧名，
+	// 缺了它就会重新生成随机密钥，导致已有密文全部解不开。
+	if isEncryptionKeyName(key) {
+		ensureSecretKeyPairFromFile(SecretEnvFile)
+		_ = os.Chmod(SecretEnvFile, 0o600)
 	}
 }
 

@@ -129,7 +129,9 @@ func loadEnv() map[string]string {
 
 	// 在线升级迁移：旧 CoreFusion 的 CF_* 键旁边补一份 TERVION_* 键，旧键保留，
 	// 这样新进程读新键、回滚旧二进制读旧键，均无需停机手工改配置。
-	if n, err := envcompat.MigrateFile(".env"); err != nil {
+	// 主密钥跳过：它只属于 .env.secret，搬迁由 RelocateKeyToSecretFile 负责，
+	// 不能顺手复制进 .env（会被备份/截图/日志带出）。
+	if n, err := envcompat.MigrateFileExcept(".env", envcompat.SecretEncryptionKey); err != nil {
 		log.Printf("[startup] warning: migrate .env key names failed: %v", err)
 	} else if n > 0 {
 		log.Printf("[startup] migrated %d legacy environment key(s) in .env", n)
@@ -169,20 +171,42 @@ func loadEnv() map[string]string {
 	// 旧键名 → 新键名（内存视图），后续代码统一读 TERVION_*。
 	envcompat.NormalizeMap(env)
 
-	// 独立密钥文件：.env 里没有该键时再从 .env.secret 读（.env 优先，保证存量行为不变）。
-	if n, err := envcompat.MigrateFile(secretcrypto.SecretEnvFile); err != nil {
-		log.Printf("[startup] warning: migrate %s key names failed: %v", secretcrypto.SecretEnvFile, err)
-	} else if n > 0 {
-		log.Printf("[startup] migrated %d legacy environment key(s) in %s", n, secretcrypto.SecretEnvFile)
+	// 主密钥的历史优先级：`.env` 里以任一拼写写下的值优先于 `.env.secret`。
+	// 两边确实不一致时（老部署可能同时存在），必须继续用 `.env` 的值——
+	// 旧版 loadEnv 就是这么选的；若让 `.env.secret` 覆盖，会让升级后的进程
+	// 静默换钥，历史密文看起来像全部丢失。
+	authoritativeSecret := env[secretcrypto.SecretEncryptionKeyName]
+	if authoritativeSecret == "" {
+		authoritativeSecret = env[secretcrypto.LegacySecretEncryptionKeyName]
 	}
-	for key := range secretcrypto.SecretEnvKeys {
-		if env[key] != "" {
-			continue
+	if authoritativeSecret != "" {
+		env[secretcrypto.SecretEncryptionKeyName] = authoritativeSecret
+		env[secretcrypto.LegacySecretEncryptionKeyName] = authoritativeSecret
+		if os.Getenv(secretcrypto.SecretEncryptionKeyName) == "" {
+			os.Setenv(secretcrypto.SecretEncryptionKeyName, authoritativeSecret)
 		}
-		if v := secretcrypto.ReadSecretEnvValue(key); v != "" {
-			env[key] = v
-			if os.Getenv(key) == "" {
-				os.Setenv(key, v)
+		if os.Getenv(secretcrypto.LegacySecretEncryptionKeyName) == "" {
+			os.Setenv(secretcrypto.LegacySecretEncryptionKeyName, authoritativeSecret)
+		}
+	}
+
+	// 独立密钥文件：.env 里没有任何主密钥时才从 .env.secret 读。
+	// .env 有值时连读取都跳过，避免另一把不同值的密钥混入进程环境。
+	if authoritativeSecret == "" {
+		if n, err := envcompat.MigrateFile(secretcrypto.SecretEnvFile); err != nil {
+			log.Printf("[startup] warning: migrate %s key names failed: %v", secretcrypto.SecretEnvFile, err)
+		} else if n > 0 {
+			log.Printf("[startup] migrated %d legacy environment key(s) in %s", n, secretcrypto.SecretEnvFile)
+		}
+		for key := range secretcrypto.SecretEnvKeys {
+			if env[key] != "" {
+				continue
+			}
+			if v := secretcrypto.ReadSecretEnvValue(key); v != "" {
+				env[key] = v
+				if os.Getenv(key) == "" {
+					os.Setenv(key, v)
+				}
 			}
 		}
 	}
@@ -210,21 +234,41 @@ func loadEnv() map[string]string {
 // 派生，迁移会拿错误的主密钥去判断（并把值重写成同样解不开的形式）。
 func ensureEncryptionKey() {
 	if envcompat.Get(envcompat.SecretEncryptionKey) == "" {
-		b := make([]byte, 32)
-		if _, err := rand.Read(b); err != nil {
-			log.Fatalf("failed to generate secret encryption key: %v", err)
+		// 先看密钥文件本身，而不是只看进程环境：入口不同（init/migrate/admin）
+		// 可能没有走 loadEnv。文件存在却读不出来时**必须终止**，绝不能生成
+		// 新密钥继续跑 —— 新写入的密文会绑在一把丢失的密钥上，旧数据也会被
+		// 后续迁移重写，等于永久损坏。
+		fileKey, err := secretcrypto.SecretEncryptionKeyFromFile()
+		if err != nil {
+			log.Fatalf("[startup] refusing to generate a new encryption key: cannot read %s: %v. Fix its permissions or restore it from backup; generating a new key would make all existing enc: data unreadable.", secretcrypto.SecretEnvFile, err)
 		}
-		key := hex.EncodeToString(b)
-		if err := secretcrypto.SaveSecretEnvValue(secretcrypto.SecretEncryptionKeyName, key); err != nil {
-			// 写独立文件失败时退回 .env，绝不因为落盘失败而让密钥只存在内存里
-			// （重启后密钥丢失 = 库里所有密文报废）。
-			log.Printf("[startup] warning: write %s failed (%v), falling back to .env", secretcrypto.SecretEnvFile, err)
-			saveEnvValue(secretcrypto.SecretEncryptionKeyName, key)
-			log.Printf("[startup] generated random %s and saved to .env", secretcrypto.SecretEncryptionKeyName)
+		if fileKey != "" {
+			os.Setenv(secretcrypto.SecretEncryptionKeyName, fileKey)
+			os.Setenv(secretcrypto.LegacySecretEncryptionKeyName, fileKey)
 		} else {
-			log.Printf("[startup] generated random %s and saved to %s", secretcrypto.SecretEncryptionKeyName, secretcrypto.SecretEnvFile)
+			b := make([]byte, 32)
+			if _, err := rand.Read(b); err != nil {
+				log.Fatalf("failed to generate secret encryption key: %v", err)
+			}
+			key := hex.EncodeToString(b)
+			if err := secretcrypto.SaveSecretEnvValue(secretcrypto.SecretEncryptionKeyName, key); err != nil {
+				// 密钥文件已存在但写失败：继续用内存里的新密钥会把旧数据弄坏，
+				// 直接终止比"静默换钥"安全。
+				if _, statErr := os.Stat(secretcrypto.SecretEnvFile); statErr == nil {
+					log.Fatalf("[startup] refusing to continue with an unpersisted encryption key: %s exists but cannot be written: %v", secretcrypto.SecretEnvFile, err)
+				}
+				// 全新部署且无法创建 .env.secret：退回 .env（新旧键同值，回滚旧二进制也能读）。
+				log.Printf("[startup] warning: write %s failed (%v), falling back to .env", secretcrypto.SecretEnvFile, err)
+				if werr := envcompat.SetPairValue(".env", secretcrypto.SecretEncryptionKeyName, secretcrypto.LegacySecretEncryptionKeyName, key); werr != nil {
+					log.Fatalf("[startup] failed to persist encryption key to .env: %v", werr)
+				}
+				log.Printf("[startup] generated random %s and saved to .env", secretcrypto.SecretEncryptionKeyName)
+			} else {
+				log.Printf("[startup] generated random %s and saved to %s", secretcrypto.SecretEncryptionKeyName, secretcrypto.SecretEnvFile)
+			}
+			os.Setenv(secretcrypto.SecretEncryptionKeyName, key)
+			os.Setenv(secretcrypto.LegacySecretEncryptionKeyName, key)
 		}
-		os.Setenv(secretcrypto.SecretEncryptionKeyName, key)
 	}
 
 	// 密钥就绪后，把 env 文件里历史主机名密钥加密的值（典型：TERVION_DB_DSN）

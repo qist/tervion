@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"math/big"
 	"net"
 	"net/url"
@@ -350,18 +351,41 @@ type Draft struct {
 	TLSKeyPath  string `json:"tls_key_path"`
 }
 
+// existingEncryptionKey 返回本机 `.env.secret` 里已有的主密钥（新旧键名都认）。
+// 只接受合法的 64 位 hex；格式非法时返回空串，由调用方决定是否重新生成。
+//
+// reset-init 只删除 .env、保留数据目录，因此必须复用这里的密钥；否则重新
+// 初始化会生成新随机密钥并覆盖 .env.secret，库里所有 enc: 密文将永久解不开。
+func existingEncryptionKey() string {
+	for _, key := range []string{seccrypto.SecretEncryptionKeyName, seccrypto.LegacySecretEncryptionKeyName} {
+		v := strings.TrimSpace(seccrypto.ReadSecretEnvValue(key))
+		if v == "" {
+			continue
+		}
+		if b, err := hex.DecodeString(v); err == nil && len(b) == 32 {
+			return v
+		}
+		log.Printf("[bootstrap] warning: ignoring invalid %s in %s (must be 64 hex chars)", key, seccrypto.SecretEnvFile)
+	}
+	return ""
+}
+
 // NewDraft 返回带默认值的草稿。
 func NewDraft(dataDir string) *Draft {
 	dd := strings.TrimSpace(dataDir)
 	if dd == "" {
 		dd = "data"
 	}
+	secretKey := existingEncryptionKey()
+	if secretKey == "" {
+		secretKey = RandomHex(32)
+	}
 	d := &Draft{
 		DBType:               db.DBTypeSQLite,
 		DataDir:              dd,
 		AutoGenerateSecrets:  true,
 		JWTSecret:            RandomHex(32),
-		SecretEncryptionKey:  RandomHex(32),
+		SecretEncryptionKey:  secretKey,
 		ListenAddr:           LoopbackAddr,
 		ListenPort:           "8080",
 		SubscriptionPort:     "0",

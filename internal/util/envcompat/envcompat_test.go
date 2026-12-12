@@ -93,6 +93,51 @@ func TestMigrateFileNoopWhenAlreadyMigrated(t *testing.T) {
 	}
 }
 
+// 主密钥不允许被 MigrateFile 顺带复制进 .env（它只属于 .env.secret）。
+func TestMigrateFileExceptSkipsSecretKey(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".env")
+	content := "CF_DB_DSN=old-dsn\nCF_SECRET_ENCRYPTION_KEY=secret\n"
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := MigrateFileExcept(path, SecretEncryptionKey); err != nil {
+		t.Fatal(err)
+	}
+	values, err := Scan(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if values[DBDSN] != "old-dsn" {
+		t.Fatalf("%s = %q, want old-dsn", DBDSN, values[DBDSN])
+	}
+	if _, ok := values[SecretEncryptionKey]; ok {
+		t.Fatalf("%s must not be copied into .env: %#v", SecretEncryptionKey, values)
+	}
+	if values["CF_SECRET_ENCRYPTION_KEY"] != "secret" {
+		t.Fatalf("legacy secret key lost: %#v", values)
+	}
+}
+
+// SetPairValue 把新旧两个键写成同值；用于 .env.secret 的密钥对。
+func TestSetPairValue(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".env.secret")
+	if err := SetPairValue(path, SecretEncryptionKey, "CF_SECRET_ENCRYPTION_KEY", "abc"); err != nil {
+		t.Fatal(err)
+	}
+	values, err := Scan(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if values[SecretEncryptionKey] != "abc" || values["CF_SECRET_ENCRYPTION_KEY"] != "abc" {
+		t.Fatalf("pair mismatch: %#v", values)
+	}
+	if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0o600 {
+		t.Fatalf("mode = %v (err=%v), want 0600", info.Mode().Perm(), err)
+	}
+}
+
 func TestSetValueUpdatesLegacySpelling(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, ".env")

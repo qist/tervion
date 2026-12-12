@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
 	"github.com/qist/tervion/internal/util/envcompat"
 )
 
@@ -94,6 +95,46 @@ func TestLoadEnvMigratesLegacyKeysAndKeepsSystemPrecedence(t *testing.T) {
 		if !strings.Contains(text, want) {
 			t.Fatalf(".env missing %q:\n%s", want, text)
 		}
+	}
+}
+
+// `.env` 与 `.env.secret` 都有主密钥但值不同时，必须沿用旧版行为：
+// `.env` 优先。否则升级后进程会静默换钥，历史密文看起来像全部丢失。
+func TestLoadEnvPrefersDotEnvKeyOverSecretFile(t *testing.T) {
+	dir := t.TempDir()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chdir(wd)
+
+	const keyA = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	const keyB = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	t.Setenv(envcompat.SecretEncryptionKey, "")
+	t.Setenv("CF_SECRET_ENCRYPTION_KEY", "")
+	if err := os.WriteFile(".env", []byte("SAFE_PATHS=data\nCF_SECRET_ENCRYPTION_KEY="+keyA+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(".env.secret", []byte("CF_SECRET_ENCRYPTION_KEY="+keyB+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	env := loadEnv()
+	if got := env[envcompat.SecretEncryptionKey]; got != keyA {
+		t.Fatalf("%s = %q, want .env key %q", envcompat.SecretEncryptionKey, got, keyA)
+	}
+	if got := os.Getenv(envcompat.SecretEncryptionKey); got != keyA {
+		t.Fatalf("process env %s = %q, want %q", envcompat.SecretEncryptionKey, got, keyA)
+	}
+	// 冲突时不允许改写任何一边；旧键值原样保留供人工处理。
+	if got := seccrypto.ReadSecretEnvValue("CF_SECRET_ENCRYPTION_KEY"); got != keyB {
+		t.Fatalf(".env.secret key = %q, want untouched %q", got, keyB)
+	}
+	if got := seccrypto.ReadEnvFileValue(".env", "CF_SECRET_ENCRYPTION_KEY"); got != keyA {
+		t.Fatalf(".env key = %q, want untouched %q", got, keyA)
 	}
 }
 
