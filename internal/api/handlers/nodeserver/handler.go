@@ -892,7 +892,7 @@ func (h *Handler) UpdateAgent(c *gin.Context) {
 // UpdateAllAgents triggers Agent updates on all eligible remote servers.
 // body（可选）：{"version": "vX", "source": "github|panel", "download_url": ""}。
 // source=github 时按每个节点的 os/arch 从 GitHub Release 选产物；
-// 其余情况使用面板本地 data/binaries/active/corefusion-agent 下的二进制。
+// 其余情况使用面板本地 data/binaries/active/tervion-agent 下的二进制。
 func (h *Handler) UpdateAllAgents(c *gin.Context) {
 	var req struct {
 		Version     string `json:"version"`

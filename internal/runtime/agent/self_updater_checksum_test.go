@@ -31,7 +31,7 @@ func TestNormalizeChecksum(t *testing.T) {
 func TestParseChecksumFile(t *testing.T) {
 	const h = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 	cases := []struct{ name, in, want string }{
-		{"sha256sum 格式", h + "  corefusion-agent-linux-amd64\n", h},
+		{"sha256sum 格式", h + "  tervion-agent-linux-amd64\n", h},
 		{"只有 hash", h + "\n", h},
 		{"带 sha256: 前缀", "sha256:" + h + "\n", h},
 		{"空文件", "", ""},
@@ -78,7 +78,7 @@ func TestResolveChecksumAutoFetchAndFailClosed(t *testing.T) {
 	// ② 没带 → 自动取 `downloadURL + .sha256`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/agent.sha256" {
-			_, _ = w.Write([]byte(h + "  corefusion-agent-linux-amd64\n"))
+			_, _ = w.Write([]byte(h + "  tervion-agent-linux-amd64\n"))
 			return
 		}
 		http.NotFound(w, r)

@@ -187,8 +187,8 @@ func TestListReleasesParsesGitHubResponse(t *testing.T) {
 			"published_at": "2026-10-22T08:00:00Z",
 			"body":         "alpha",
 			"assets": []map[string]any{
-				{"name": "corefusion-linux-amd64", "size": 1234, "browser_download_url": "https://example.com/a", "digest": "sha256:" + strings.Repeat("b", 64)},
-				{"name": "corefusion-linux-amd64.sha256", "size": 100, "browser_download_url": "https://example.com/a.sha256"},
+				{"name": "tervion-linux-amd64", "size": 1234, "browser_download_url": "https://example.com/a", "digest": "sha256:" + strings.Repeat("b", 64)},
+				{"name": "tervion-linux-amd64.sha256", "size": 100, "browser_download_url": "https://example.com/a.sha256"},
 			},
 		},
 	})

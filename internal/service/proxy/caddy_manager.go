@@ -896,7 +896,7 @@ func (m *CaddyManager) portalAddr(ctx context.Context) string {
 }
 
 // independentForwardPort 返回真正独立的自定义端口：非空、非 "0"，且不同于面板主端口。
-// 与 cmd/corefusion 启动逻辑一致 —— 只有该条件成立才会另起独立服务，且该服务在**根路径**对外
+// 与 cmd/tervion 启动逻辑一致 —— 只有该条件成立才会另起独立服务，且该服务在**根路径**对外
 // （订阅 /:token、门户 /），故反代必须整域名直通、不能再带 /sub 或 /p 前缀（否则 404）。
 func (m *CaddyManager) independentForwardPort(ctx context.Context, key string) string {
 	if m.settingStore == nil {

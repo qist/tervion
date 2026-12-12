@@ -23,7 +23,7 @@ import (
 
 // AgentGitHubRepo 是面板/Agent 二进制的发布仓库。
 // 面板自更新与 Agent 推送共用同一份 Release（产物名见 .github/workflows/release.yml）。
-const AgentGitHubRepo = "qist/corefusion"
+const AgentGitHubRepo = "qist/tervion"
 
 // AgentUpdater manages automatic Agent binary updates across remote servers.
 //
@@ -34,8 +34,8 @@ const AgentGitHubRepo = "qist/corefusion"
 //  4. Agent 重连后上报新版本号，面板确认更新成功
 //
 // 多平台支持：
-//   - 面板 data/binaries/active/corefusion-agent/ 下可存放多个平台的二进制
-//   - 命名规则：corefusion-agent-{os}-{arch}（如 corefusion-agent-linux-amd64）
+//   - 面板 data/binaries/active/tervion-agent/ 下可存放多个平台的二进制
+//   - 命名规则：tervion-agent-{os}-{arch}（如 tervion-agent-linux-amd64）
 //   - 推送更新时根据目标节点上报的 os/arch 选择对应二进制
 //
 // 本地服务器不需要更新 Agent（它就是面板本身）。
@@ -58,7 +58,7 @@ type AgentUpdater struct {
 	manualChecksum    string
 
 	// useGitHub 为 true 时，按目标节点的 os/arch 从 GitHub Release 解析产物
-	// （corefusion-agent-{os}-{arch}）及其 sha256，无需面板本地存二进制。
+	// （tervion-agent-{os}-{arch}）及其 sha256，无需面板本地存二进制。
 	useGitHub bool
 
 	// settingRepo 用于读取 GitHub 加速域名/代理（与面板自更新同一套设置）。
@@ -175,7 +175,7 @@ func (u *AgentUpdater) WithVersion(version, downloadURL, checksum string) *Agent
 }
 
 // WithGitHubVersion 设定目标版本，推送时按每个节点的 os/arch 从 GitHub Release
-// 解析 corefusion-agent-{os}-{arch} 与其 sha256（面板无需本地存 Agent 二进制）。
+// 解析 tervion-agent-{os}-{arch} 与其 sha256（面板无需本地存 Agent 二进制）。
 func (u *AgentUpdater) WithGitHubVersion(version string) *AgentUpdater {
 	u.mu.Lock()
 	defer u.mu.Unlock()
@@ -186,7 +186,7 @@ func (u *AgentUpdater) WithGitHubVersion(version string) *AgentUpdater {
 	return u
 }
 
-// WithLocalBinary 使用面板 data/binaries/active/corefusion-agent 下的本地二进制
+// WithLocalBinary 使用面板 data/binaries/active/tervion-agent 下的本地二进制
 // （版本由该目录的 VERSION 文件决定）。
 func (u *AgentUpdater) WithLocalBinary() *AgentUpdater {
 	u.mu.Lock()
@@ -334,7 +334,7 @@ type agentGitHubRelease struct {
 // 校验和优先用 GitHub API 的 asset digest，其次取同名 .sha256 旁挂文件；
 // 两者都没有则拒绝推送（与 Agent 自更新“无校验不更新”的基线一致）。
 func (u *AgentUpdater) resolveGitHubAsset(ctx context.Context, version, osName, arch string) (downloadURL, checksum string, err error) {
-	assetName := fmt.Sprintf("corefusion-agent-%s-%s", osName, arch)
+	assetName := fmt.Sprintf("tervion-agent-%s-%s", osName, arch)
 	release, err := u.fetchAgentRelease(ctx, version)
 	if err != nil {
 		return "", "", err
@@ -959,7 +959,7 @@ func (u *AgentUpdater) CleanupCompleted(maxAge time.Duration) {
 // It also reads the VERSION file to set u.currentVersion.
 //
 // Supported binary naming:
-//   - corefusion-agent-{os}-{arch}  (e.g. corefusion-agent-linux-amd64, corefusion-agent-darwin-arm64)
+//   - tervion-agent-{os}-{arch}  (e.g. tervion-agent-linux-amd64, tervion-agent-darwin-arm64)
 //   - corefusion-agent              (generic/fallback, treated as linux-amd64)
 func (u *AgentUpdater) scanLocalAgentBinaries() error {
 	agentDir := filepath.Join(u.dataDir, "binaries", "active", "corefusion-agent")
@@ -1004,7 +1004,7 @@ func (u *AgentUpdater) scanLocalAgentBinaries() error {
 
 		// Parse os-arch from filename
 		var osName, arch, platformKey string
-		suffix := strings.TrimPrefix(name, "corefusion-agent-")
+		suffix := strings.TrimPrefix(name, "tervion-agent-")
 		if suffix != name {
 			// Has os-arch suffix: e.g. "linux-amd64"
 			parts := strings.SplitN(suffix, "-", 2)

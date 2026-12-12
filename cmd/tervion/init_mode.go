@@ -315,7 +315,7 @@ func runInit(args []string) {
 	if *adminPass == "" {
 		log.Printf("[startup] 管理员随机口令（仅显示这一次）：%s", draft.AdminPassword)
 	}
-	log.Printf("请运行 ./corefusion server 启动面板。")
+	log.Printf("请运行 ./tervion server 启动面板。")
 
 	// 顺带确保 CA / 本地节点记录存在（与正式启动一致），失败不阻塞。
 	if caRepo := repository.NewCARootRepository(db.DB); true {
@@ -369,7 +369,7 @@ func runResetInit(args []string) {
 	if err := os.Remove(".env"); err != nil && !os.IsNotExist(err) {
 		log.Printf("reset: remove .env: %v", err)
 	}
-	fmt.Println("重置完成，请重新运行 ./corefusion 进行初始化。")
+	fmt.Println("重置完成，请重新运行 ./tervion 进行初始化。")
 }
 
 func splitCSV(s string) []string {

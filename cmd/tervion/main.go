@@ -63,7 +63,7 @@ func main() {
 	case "admin":
 		runAdmin(os.Args[2:])
 	case "version", "--version", "-v", "-V":
-		fmt.Printf("corefusion %s\n", Version)
+		fmt.Printf("tervion %s\n", Version)
 	case "help", "--help", "-h":
 		printUsage()
 	default:
@@ -73,11 +73,11 @@ func main() {
 }
 
 func printUsage() {
-	fmt.Print(`CoreFusion - Multi-protocol proxy management panel
+	fmt.Print(`TERVION - Multi-protocol proxy management panel
 
 Usage:
-  corefusion                    Start the server management panel
-  corefusion <command> [options]
+  tervion                       Start the server management panel
+  tervion <command> [options]
 
 Commands:
   admin     Offline admin commands (reset-password / list) — use when you cannot sign in
@@ -256,7 +256,7 @@ func saveEnvValue(key, value string) {
 //   - 都没有 → 当前目录（首次部署，就在 cwd 生成）。
 //
 // 为什么必须锚定：.env / .env.secret 都是相对路径。手工在 /root 下跑
-// `corefusion migrate` 时，cwd 没有 .env，旧逻辑会**静默生成一个不同的**密钥文件
+// `tervion migrate` 时，cwd 没有 .env，旧逻辑会**静默生成一个不同的**密钥文件
 // （/root/.env.secret），之后库里已有的 enc: 密文就再也解不开了。
 func resolveConfigDir(cwd, exeDir string) string {
 	if cwd == "" {

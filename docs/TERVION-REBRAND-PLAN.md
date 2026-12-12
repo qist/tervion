@@ -121,14 +121,14 @@ git switch -c rebrand/tervion
 
 ### P2：二进制与命令目录
 
-- [ ] `git mv cmd/corefusion cmd/tervion`
-- [ ] `Makefile`：`BINARY=tervion`、`./cmd/tervion`、`dist/tervion-linux-*`
-- [ ] Agent 产物改为 `tervion-agent-*`，`AGENT_DIR` 改为 `data/binaries/active/tervion-agent`
-- [ ] 更新 `internal/api/handlers/agent` 里的产物名前缀、下载路径和测试
-- [ ] 更新 `.github/workflows/release.yml` 的构建路径与产物名
-- [ ] 更新所有引用 `cmd/corefusion` 的脚本/文档
+- [x] `git mv cmd/corefusion cmd/tervion`
+- [x] `Makefile`：`BINARY=tervion`、`./cmd/tervion`、`dist/tervion-linux-*`
+- [x] Agent 产物改为 `tervion-agent-*`，`AGENT_DIR` 改为 `data/binaries/active/tervion-agent`
+- [x] 更新 `internal/api/handlers/agent` 里的产物名前缀、下载路径和测试
+- [x] 更新 `.github/workflows/ci.yml`、`release.yml` 的构建路径与产物名
+- [x] 更新安装脚本、面板自更新、Agent 自更新与 `cmd/corefusion` 引用
 
-验收：`make panel` 生成 `tervion`；`make agent` 生成 `tervion-agent-*`；下载/自更新路径一致。
+验收：`make backend` 生成 `tervion`；`make agent` 生成 `tervion-agent-*`；`go test ./...`、`go vet ./...` 通过；下载/自更新路径一致。systemd 服务名与 `/opt/corefusion` 仍留到 P3。
 
 ### P3：运行身份
 

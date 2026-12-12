@@ -22,7 +22,7 @@ var defaultKey []byte
 // The key must be a 32-byte hex string (64 hex chars).
 //
 // 安全审计 M-4：环境变量未设置时**不再**静默使用"主机名派生"的弱默认密钥 ——
-// 面板启动流程（cmd/corefusion/main.go）会在首启生成随机密钥并写入 .env（0600）。
+// 面板启动流程（cmd/tervion/main.go）会在首启生成随机密钥并写入 .env（0600）。
 // 走到这里仍拿不到环境变量的场景（Agent / 测试 / 嵌入使用）回退主机名派生密钥
 // 以保持行为连续，并打印告警；解密侧另有"新密钥解不开 → 回退旧密钥"的历史数据兜底。
 func getKey() ([]byte, error) {

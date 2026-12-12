@@ -101,7 +101,7 @@ func (h *Handler) DownloadAgent(c *gin.Context) {
 		return
 	}
 
-	agentDir := filepath.Join(h.dataDir, "binaries", "active", "corefusion-agent")
+	agentDir := filepath.Join(h.dataDir, "binaries", "active", "tervion-agent")
 
 	// 版本匹配：安装脚本会带 ?version=面板版本。本地分发目录若还是旧版本，
 	// 绝不能返回给节点（新旧协议不兼容）—— 直接 404，让脚本回退 GitHub。
@@ -123,8 +123,8 @@ func (h *Handler) DownloadAgent(c *gin.Context) {
 	}
 
 	candidates := []string{
-		filepath.Join(agentDir, fmt.Sprintf("corefusion-agent-%s-%s", osName, arch)),
-		filepath.Join(agentDir, "corefusion-agent"),
+		filepath.Join(agentDir, fmt.Sprintf("tervion-agent-%s-%s", osName, arch)),
+		filepath.Join(agentDir, "tervion-agent"),
 	}
 
 	for _, p := range candidates {
@@ -338,7 +338,7 @@ func (h *Handler) GetInstallScript(c *gin.Context) {
 		WithUpdatePublicKey(h.updateSigner.PublicKeyPEM()).
 		WithServerID(serverID).
 		WithAgentVersion(agentVersion).
-		WithGitHubURL("https://github.com/qist/corefusion/releases")
+		WithGitHubURL("https://github.com/qist/tervion/releases")
 
 	content, err := script.Generate()
 	if err != nil {
@@ -581,7 +581,7 @@ func stripPort(hostPort string) string {
 // ============================================================
 
 // AgentGitHubRepo 是 Agent 与面板共用的发布仓库。
-// 产物命名见 .github/workflows/release.yml：corefusion-agent-{os}-{arch}（附同名 .sha256）。
+// 产物命名见 .github/workflows/release.yml：tervion-agent-{os}-{arch}（附同名 .sha256）。
 const AgentGitHubRepo = agent.AgentGitHubRepo
 
 // agentReleaseAsset 是版本列表中的单个 Agent 产物。
@@ -608,12 +608,12 @@ type agentRelease struct {
 // GetAgentVersion returns the panel's locally stored Agent binary version info.
 // GET /api/v1/agent/version
 func (h *Handler) GetAgentVersion(c *gin.Context) {
-	agentDir := filepath.Join(h.dataDir, "binaries", "active", "corefusion-agent")
+	agentDir := filepath.Join(h.dataDir, "binaries", "active", "tervion-agent")
 
 	// Try platform-specific binary first, then generic name
 	candidates := []string{
-		filepath.Join(agentDir, fmt.Sprintf("corefusion-agent-%s-%s", runtime.GOOS, runtime.GOARCH)),
-		filepath.Join(agentDir, "corefusion-agent"),
+		filepath.Join(agentDir, fmt.Sprintf("tervion-agent-%s-%s", runtime.GOOS, runtime.GOARCH)),
+		filepath.Join(agentDir, "tervion-agent"),
 	}
 
 	var agentPath string
@@ -730,7 +730,7 @@ func (h *Handler) GetAgentReleases(c *gin.Context) {
 			}
 		}
 		for _, a := range r.Assets {
-			if !strings.HasPrefix(a.Name, "corefusion-agent-") || strings.HasSuffix(a.Name, ".sha256") {
+			if !strings.HasPrefix(a.Name, "tervion-agent-") || strings.HasSuffix(a.Name, ".sha256") {
 				continue
 			}
 			osName, arch, ok := parseAgentAssetName(a.Name)
@@ -763,9 +763,9 @@ func (h *Handler) GetAgentReleases(c *gin.Context) {
 	})
 }
 
-// parseAgentAssetName 从 corefusion-agent-{os}-{arch} 解析出平台。
+// parseAgentAssetName 从 tervion-agent-{os}-{arch} 解析出平台。
 func parseAgentAssetName(name string) (osName, arch string, ok bool) {
-	rest, found := strings.CutPrefix(name, "corefusion-agent-")
+	rest, found := strings.CutPrefix(name, "tervion-agent-")
 	if !found {
 		return "", "", false
 	}

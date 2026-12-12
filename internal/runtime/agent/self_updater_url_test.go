@@ -10,7 +10,7 @@ func TestValidateUpdateURL(t *testing.T) {
 	allowed := []string{
 		"https://panel.example.com/api/v1/agent/download?os=linux&arch=amd64",
 		"http://203.0.113.10:8080/api/v1/agent/download?os=linux&arch=amd64",
-		"https://github.com/qist/corefusion/releases/download/v1/corefusion-agent-linux-amd64",
+		"https://github.com/qist/tervion/releases/download/v1/tervion-agent-linux-amd64",
 		"https://objects.githubusercontent.com/abc/def",
 		"http://127.0.0.1:12345/agent", // 本地测试
 	}
@@ -24,7 +24,7 @@ func TestValidateUpdateURL(t *testing.T) {
 		"https://evil.example.net/corefusion-agent",
 		"https://panel.example.com.evil.net/agent",
 		"ftp://panel.example.com/agent",
-		"http://github.com/qist/corefusion/releases/download/v1/x", // GitHub 必须 https
+		"http://github.com/qist/tervion/releases/download/v1/x", // GitHub 必须 https
 		"file:///etc/passwd",
 		"panel.example.com/agent", // 无 scheme
 		"",

@@ -124,31 +124,31 @@ jobs:
       - name: 编译面板
         run: |
           go build -trimpath \
-            -ldflags "-s -w -buildid= -X corefusion/internal/constants.Version=${{ steps.ver.outputs.version }}" \
-            -o dist/corefusion-linux-${{ matrix.goarch }} ./cmd/corefusion/
+            -ldflags "-s -w -buildid= -X github.com/qist/tervion/internal/constants.Version=${{ steps.ver.outputs.version }}" \
+            -o dist/tervion-linux-${{ matrix.goarch }} ./cmd/tervion/
 
       # -tags agent 排除 MySQL/PostgreSQL 驱动，Agent 只用 SQLite（体积约减半）
       - name: 编译 Agent
         run: |
           go build -tags agent -trimpath \
-            -ldflags "-s -w -buildid= -X corefusion/internal/constants.Version=${{ steps.ver.outputs.version }}" \
-            -o dist/corefusion-agent-linux-${{ matrix.goarch }} ./cmd/agent/
+            -ldflags "-s -w -buildid= -X github.com/qist/tervion/internal/constants.Version=${{ steps.ver.outputs.version }}" \
+            -o dist/tervion-agent-linux-${{ matrix.goarch }} ./cmd/agent/
 
       - name: 校验产物
         run: |
-          file dist/corefusion-linux-${{ matrix.goarch }}
-          file dist/corefusion-agent-linux-${{ matrix.goarch }}
+          file dist/tervion-linux-${{ matrix.goarch }}
+          file dist/tervion-agent-linux-${{ matrix.goarch }}
           # 版本号确实注入进二进制（面板支持 version 子命令）。
           # runner 是 x86_64，arm64 产物跑不起来（exec format error）→ 只在 amd64 上实跑。
           if [ "${{ matrix.goarch }}" = "amd64" ]; then
-            test "$(./dist/corefusion-linux-amd64 version)" = "corefusion ${{ steps.ver.outputs.version }}"
+            test "$(./dist/tervion-linux-amd64 version)" = "tervion ${{ steps.ver.outputs.version }}"
           fi
 
       - name: 生成 sha256
         working-directory: dist
         run: |
-          sha256sum corefusion-linux-${{ matrix.goarch }} > corefusion-linux-${{ matrix.goarch }}.sha256
-          sha256sum corefusion-agent-linux-${{ matrix.goarch }} > corefusion-agent-linux-${{ matrix.goarch }}.sha256
+          sha256sum tervion-linux-${{ matrix.goarch }} > tervion-linux-${{ matrix.goarch }}.sha256
+          sha256sum tervion-agent-linux-${{ matrix.goarch }} > tervion-agent-linux-${{ matrix.goarch }}.sha256
 
       - uses: actions/upload-artifact@v7
         with:

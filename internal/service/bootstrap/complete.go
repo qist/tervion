@@ -313,7 +313,7 @@ func firstNonEmpty(a, b string) string {
 }
 
 // independentPort 返回"真正独立"的端口：非空、非 0，且与面板监听端口不同。
-// 与 cmd/corefusion 启动逻辑一致（subPort/portalPort != "" && != "0" && != apiPort）——
+// 与 cmd/tervion 启动逻辑一致（subPort/portalPort != "" && != "0" && != apiPort）——
 // 只有此条件成立时才会另起独立 HTTP 服务，该服务在**根路径**对外（订阅 /:token、门户 /），
 // 所以反代必须整域名直通，不能再加 /sub、/p 前缀（否则 404）。
 func (d *Draft) independentPort(port string) string {

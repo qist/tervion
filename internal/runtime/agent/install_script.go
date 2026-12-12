@@ -64,7 +64,7 @@ func NewAgentInstallScript(panelHost string, panelPort int) *AgentInstallScript 
 		panelGRPCPort: constants.DefaultAgentGRPCPort,
 		panelTLS:      false,
 		agentVersion:  "latest",
-		githubURL:     "https://github.com/qist/corefusion/releases",
+		githubURL:     "https://github.com/qist/tervion/releases",
 	}
 }
 
@@ -215,7 +215,7 @@ func (s *AgentInstallScript) Generate() (string, error) {
 var installScriptTmpl = template.Must(template.New("install").Parse(`#!/bin/bash
 set -e
 
-# CoreFusion Agent Install Script
+# TERVION Agent Install Script
 # Generated for server_id={{.ServerID}}
 # Panel download: {{.PanelScheme}}://{{.PanelHost}}:{{.PanelPort}}
 # Agent bootstrap: {{.PanelScheme}}://{{.PanelHost}}:{{.PanelPort}}
@@ -251,7 +251,7 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m'
 
-echo -e "${GREEN}=== CoreFusion Agent Installer ===${NC}"
+echo -e "${GREEN}=== TERVION Agent Installer ===${NC}"
 echo "Panel download: $PANEL_SCHEME://$PANEL_URL_HOST:$PANEL_PORT"
 echo "Agent bootstrap: $PANEL_SCHEME://$PANEL_URL_HOST:$PANEL_PORT"
 if [ "$BOOTSTRAP_TLS" = "true" ] && { [ "$BOOTSTRAP_HOST" != "$PANEL_HOST" ] || [ "$BOOTSTRAP_PORT" != "$PANEL_PORT" ]; }; then
@@ -389,11 +389,11 @@ mkdir -p "$INSTALL_DIR/data/sqlite" \
 # 面板优先：本地分发目录有**同版本**二进制时走面板（内网快，且能分发未发版的修复）；
 # 面板没有该版本 / 端点异常时回退 GitHub。版本由文件 services/agent 的 VERSION 决定。
 PANEL_DOWNLOAD_URL="${PANEL_SCHEME}://${PANEL_HOST}:${PANEL_PORT}/api/v1/agent/download?os=${OS}&arch=${AGENT_ARCH}&version=${AGENT_VERSION:-latest}"
-GITHUB_LATEST_URL="${GITHUB_URL}/latest/download/corefusion-agent-${OS}-${AGENT_ARCH}"
+GITHUB_LATEST_URL="${GITHUB_URL}/latest/download/tervion-agent-${OS}-${AGENT_ARCH}"
 if [ "$AGENT_VERSION" = "latest" ] || [ -z "$AGENT_VERSION" ]; then
   GITHUB_DOWNLOAD_URL="$GITHUB_LATEST_URL"
 else
-  GITHUB_DOWNLOAD_URL="${GITHUB_URL}/download/${AGENT_VERSION}/corefusion-agent-${OS}-${AGENT_ARCH}"
+  GITHUB_DOWNLOAD_URL="${GITHUB_URL}/download/${AGENT_VERSION}/tervion-agent-${OS}-${AGENT_ARCH}"
 fi
 
 # 先下到临时文件再 mv 覆盖：重装/升级时目标二进制正在运行，直接 curl -o
@@ -482,7 +482,7 @@ chmod 600 "$CONFIG_FILE"
 echo -e "${YELLOW}Creating systemd service...${NC}"
 cat > "$SERVICE_FILE" << EOF
 [Unit]
-Description=CoreFusion Agent
+Description=TERVION Agent
 After=network-online.target
 Wants=network-online.target
 

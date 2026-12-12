@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# CoreFusion 面板多环境安装脚本
+# TERVION 面板多环境安装脚本
 #
 # 覆盖场景：
 #   - 发行版：Debian/Ubuntu、RHEL/CentOS/Rocky/Alma/Fedora、Alpine、Arch、openSUSE
@@ -10,10 +10,10 @@
 #   - 安装完成后自动启动，并打印初始化向导地址、初始化令牌与数据目录
 #
 # 用法：
-#   curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 #   sudo bash scripts/install.sh --version v0.17.1
 #   sudo bash scripts/install.sh --source --version v0.17.1
-#   sudo bash scripts/install.sh --arch arm64 --local ./dist/corefusion-linux-arm64
+#   sudo bash scripts/install.sh --arch arm64 --local ./dist/tervion-linux-arm64
 #   sudo bash scripts/install.sh --uninstall
 #
 # 常用参数见 --help。
@@ -22,7 +22,7 @@
 
 set -Eeuo pipefail
 
-REPO="qist/corefusion"
+REPO="qist/tervion"
 DEFAULT_DIR="/opt/corefusion"
 DEFAULT_NODE_MAJOR="22"
 
@@ -156,7 +156,7 @@ step_install_node=安装 Node.js %s.x（%s）
 err_node_download=下载 Node.js 失败：%s
 ok_node=Node %s 已就绪
 err_latest=无法获取最新版本号，请用 --version 指定（例如 --version v0.17.1）
-step_download=下载 CoreFusion %s（linux-%s）
+step_download=下载 TERVION %s（linux-%s）
 err_download=下载失败：%s
 err_sha=sha256 校验失败：%s
 ok_sha=sha256 校验通过
@@ -172,7 +172,7 @@ step_nohup=无 systemd，使用 nohup 启动
 warn_process_dead=进程未存活，最近日志：
 err_start=启动失败
 ok_started=已启动（PID %s）
-info_title=CoreFusion 安装完成
+info_title=TERVION 安装完成
 info_install_dir=安装目录 : %s
 info_data_dir=数据目录 : %s
 info_binary=二进制   : %s
@@ -189,9 +189,9 @@ info_init_url=面板已初始化，直接访问 : %s
 info_port_hint=（如修改过端口，请以 .env 配置为准）
 info_no_url=未在启动日志中捕获到初始化地址，请执行：
 info_reset_hint=若需重新进入初始化向导（会要求输入 RESET 确认）：
-info_reset_cmd= cd %s && ./corefusion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
 info_nohup_hint=提示：当前环境无 systemd，进程由 nohup 托管，重启服务器后需重新执行本脚本。
-step_uninstall=卸载 CoreFusion
+step_uninstall=卸载 TERVION
 err_refuse_delete=拒绝删除 %s
 warn_data_outside=数据目录不在安装目录下，已跳过删除：%s
 ok_purged=已删除程序与数据
@@ -207,7 +207,7 @@ step_build=编译面板（make panel）
 err_no_binary=未获得可安装的二进制
 step_skip_start=已按要求跳过启动
 manual_start_systemd=手动启动：systemctl start corefusion
-manual_start_nohup=手动启动：cd %s && ./corefusion
+manual_start_nohup=手动启动：cd %s && ./tervion
 init_url_in_log=首启初始化地址会在启动日志中打印。
 step_wait_ready=等待服务就绪
 err_service_failed=服务启动失败，请检查日志
@@ -280,7 +280,7 @@ step_install_node=Installing Node.js %s.x (%s)
 err_node_download=Failed to download Node.js: %s
 ok_node=Node %s ready
 err_latest=Cannot get the latest version; specify --version (e.g. --version v0.17.1)
-step_download=Downloading CoreFusion %s (linux-%s)
+step_download=Downloading TERVION %s (linux-%s)
 err_download=Download failed: %s
 err_sha=sha256 verification failed: %s
 ok_sha=sha256 verification passed
@@ -296,7 +296,7 @@ step_nohup=No systemd; starting with nohup
 warn_process_dead=Process is not running; recent log:
 err_start=Failed to start
 ok_started=Started (PID %s)
-info_title=CoreFusion installation complete
+info_title=TERVION installation complete
 info_install_dir=Install dir : %s
 info_data_dir=Data dir    : %s
 info_binary=Binary      : %s
@@ -313,9 +313,9 @@ info_init_url=Panel initialized; open: %s
 info_port_hint=(if the port was changed, use the .env configuration)
 info_no_url=Setup URL was not found in the startup log; run:
 info_reset_hint=To re-enter the setup wizard (requires typing RESET):
-info_reset_cmd= cd %s && ./corefusion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
 info_nohup_hint=Note: systemd is not available; the process is managed by nohup and must be restarted by running this script again after a reboot.
-step_uninstall=Uninstalling CoreFusion
+step_uninstall=Uninstalling TERVION
 err_refuse_delete=Refusing to delete %s
 warn_data_outside=Data directory is outside the install directory; skipping deletion: %s
 ok_purged=Program and data removed
@@ -331,7 +331,7 @@ step_build=Building panel (make panel)
 err_no_binary=No installable binary obtained
 step_skip_start=Skipping startup as requested
 manual_start_systemd=Start manually: systemctl start corefusion
-manual_start_nohup=Start manually: cd %s && ./corefusion
+manual_start_nohup=Start manually: cd %s && ./tervion
 init_url_in_log=The first-start setup URL will be printed in the startup log.
 step_wait_ready=Waiting for service readiness
 err_service_failed=Service failed to start; check the log
@@ -404,7 +404,7 @@ step_install_node=نصب Node.js %s.x (%s)
 err_node_download=دانلود Node.js ناموفق بود: %s
 ok_node=Node %s آماده است
 err_latest=آخرین نسخه دریافت نشد؛ با --version مشخص کنید (مثلاً --version v0.17.1)
-step_download=دانلود CoreFusion %s (linux-%s)
+step_download=دانلود TERVION %s (linux-%s)
 err_download=دانلود ناموفق بود: %s
 err_sha=بررسی sha256 ناموفق بود: %s
 ok_sha=بررسی sha256 موفق بود
@@ -420,7 +420,7 @@ step_nohup=systemd موجود نیست؛ اجرا با nohup
 warn_process_dead=فرایند زنده نیست؛ آخرین لاگ:
 err_start=راه‌اندازی ناموفق بود
 ok_started=راه‌اندازی شد (PID %s)
-info_title=نصب CoreFusion کامل شد
+info_title=نصب TERVION کامل شد
 info_install_dir=مسیر نصب   : %s
 info_data_dir=مسیر داده   : %s
 info_binary=باینری      : %s
@@ -437,9 +437,9 @@ info_init_url=پنل راه‌اندازی شده؛ باز کنید: %s
 info_port_hint=(اگر پورت تغییر کرده، تنظیمات .env را مبنا قرار دهید)
 info_no_url=آدرس راه‌اندازی در لاگ پیدا نشد؛ اجرا کنید:
 info_reset_hint=برای ورود دوباره به جادوگر راه‌اندازی (نیاز به تایپ RESET):
-info_reset_cmd= cd %s && ./corefusion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
 info_nohup_hint=نکته: systemd موجود نیست؛ فرایند با nohup مدیریت می‌شود و پس از راه‌اندازی مجدد سرور باید این اسکریپت را دوباره اجرا کنید.
-step_uninstall=حذف CoreFusion
+step_uninstall=حذف TERVION
 err_refuse_delete=از حذف %s خودداری شد
 warn_data_outside=مسیر داده خارج از مسیر نصب است؛ حذف رد شد: %s
 ok_purged=برنامه و داده‌ها حذف شدند
@@ -455,7 +455,7 @@ step_build=ساخت پنل (make panel)
 err_no_binary=باینری قابل نصب به دست نیامد
 step_skip_start=راه‌اندازی طبق درخواست رد شد
 manual_start_systemd=راه‌اندازی دستی: systemctl start corefusion
-manual_start_nohup=راه‌اندازی دستی: cd %s && ./corefusion
+manual_start_nohup=راه‌اندازی دستی: cd %s && ./tervion
 init_url_in_log=آدرس راه‌اندازی اولین اجرا در لاگ چاپ می‌شود.
 step_wait_ready=انتظار برای آماده شدن سرویس
 err_service_failed=سرویس راه‌اندازی نشد؛ لاگ را بررسی کنید
@@ -528,7 +528,7 @@ step_install_node=Установка Node.js %s.x (%s)
 err_node_download=Не удалось скачать Node.js: %s
 ok_node=Node %s готов
 err_latest=Не удалось получить последнюю версию; укажите --version (например, --version v0.17.1)
-step_download=Загрузка CoreFusion %s (linux-%s)
+step_download=Загрузка TERVION %s (linux-%s)
 err_download=Ошибка загрузки: %s
 err_sha=Ошибка проверки sha256: %s
 ok_sha=Проверка sha256 пройдена
@@ -544,7 +544,7 @@ step_nohup=systemd отсутствует; запуск через nohup
 warn_process_dead=Процесс не работает; последние строки журнала:
 err_start=Не удалось запустить
 ok_started=Запущено (PID %s)
-info_title=Установка CoreFusion завершена
+info_title=Установка TERVION завершена
 info_install_dir=Каталог установки  : %s
 info_data_dir=Каталог данных     : %s
 info_binary=Бинарник           : %s
@@ -561,9 +561,9 @@ info_init_url=Панель инициализирована; откройте: %
 info_port_hint=(если порт изменён, ориентируйтесь на конфигурацию .env)
 info_no_url=Адрес мастера не найден в журнале запуска; выполните:
 info_reset_hint=Чтобы снова войти в мастер инициализации (потребуется ввести RESET):
-info_reset_cmd= cd %s && ./corefusion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
 info_nohup_hint=Примечание: systemd отсутствует; процессом управляет nohup, после перезагрузки сервера запустите этот скрипт снова.
-step_uninstall=Удаление CoreFusion
+step_uninstall=Удаление TERVION
 err_refuse_delete=Отказано в удалении %s
 warn_data_outside=Каталог данных вне каталога установки; удаление пропущено: %s
 ok_purged=Программа и данные удалены
@@ -579,7 +579,7 @@ step_build=Сборка панели (make panel)
 err_no_binary=Не получен бинарник для установки
 step_skip_start=Запуск пропущен по запросу
 manual_start_systemd=Запуск вручную: systemctl start corefusion
-manual_start_nohup=Запуск вручную: cd %s && ./corefusion
+manual_start_nohup=Запуск вручную: cd %s && ./tervion
 init_url_in_log=Адрес мастера первого запуска будет выведен в журнале.
 step_wait_ready=Ожидание готовности службы
 err_service_failed=Служба не запустилась; проверьте журнал
@@ -600,7 +600,7 @@ usage_text() {
 	case "$LANG_CODE" in
 		en)
 			cat <<'EOF'
-CoreFusion Panel Multi-Environment Installer
+TERVION Panel Multi-Environment Installer
 
 Usage:
   install.sh [options]
@@ -613,7 +613,7 @@ Install options:
       --local <FILE>      Use a local binary (offline install)
       --arch <ARCH>       CPU architecture: amd64/arm64/armv7/armv6/386/ppc64le/s390x/riscv64/loong64
       --mirror <URL>      GitHub download accelerator prefix, e.g. https://ghproxy.net
-      --repo <URL>        Source repository (default: https://github.com/qist/corefusion.git)
+      --repo <URL>        Source repository (default: https://github.com/qist/tervion.git)
       --ref <REF>         Source branch/tag (default: --version, otherwise main)
       --no-deps           Skip system dependency installation (offline/preinstalled)
       --no-start          Install and write the service file, but do not start
@@ -626,11 +626,11 @@ Uninstall options:
       --purge             With --uninstall, also remove the data directory and .env
 
 Examples:
-  curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+  curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
   sudo bash scripts/install.sh --version v0.17.1
   sudo bash scripts/install.sh --source --version v0.17.1
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
-  sudo bash scripts/install.sh --local ./dist/corefusion-linux-arm64
+  sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
 
 Notes:
@@ -650,7 +650,7 @@ EOF
 			;;
 		fa)
 			cat <<'EOF'
-نصب‌کننده چندمحیطی پنل CoreFusion
+نصب‌کننده چندمحیطی پنل TERVION
 
 استفاده:
   install.sh [گزینه‌ها]
@@ -663,7 +663,7 @@ EOF
       --local <FILE>      استفاده از باینری محلی (نصب آفلاین)
       --arch <ARCH>       معماری CPU: amd64/arm64/armv7/armv6/386/ppc64le/s390x/riscv64/loong64
       --mirror <URL>      پیشوند شتاب‌دهنده دانلود GitHub، مثلاً https://ghproxy.net
-      --repo <URL>        مخزن سورس (پیش‌فرض: https://github.com/qist/corefusion.git)
+      --repo <URL>        مخزن سورس (پیش‌فرض: https://github.com/qist/tervion.git)
       --ref <REF>         شاخه/تگ سورس (پیش‌فرض: --version، در غیر این صورت main)
       --no-deps           نصب نکردن وابستگی‌های سیستم (آفلاین/از پیش نصب‌شده)
       --no-start          نصب و نوشتن فایل سرویس، بدون راه‌اندازی
@@ -676,11 +676,11 @@ EOF
       --purge             همراه با --uninstall، حذف پوشه داده و .env
 
 نمونه‌ها:
-  curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+  curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
   sudo bash scripts/install.sh --version v0.17.1
   sudo bash scripts/install.sh --source --version v0.17.1
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
-  sudo bash scripts/install.sh --local ./dist/corefusion-linux-arm64
+  sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
 
 توضیحات:
@@ -700,7 +700,7 @@ EOF
 			;;
 		ru)
 			cat <<'EOF'
-Многосредовый установщик панели CoreFusion
+Многосредовый установщик панели TERVION
 
 Использование:
   install.sh [параметры]
@@ -713,7 +713,7 @@ EOF
       --local <FILE>      Использовать локальный бинарник (офлайн-установка)
       --arch <ARCH>       Архитектура CPU: amd64/arm64/armv7/armv6/386/ppc64le/s390x/riscv64/loong64
       --mirror <URL>      Префикс ускорителя загрузки GitHub, например https://ghproxy.net
-      --repo <URL>        Репозиторий исходников (по умолчанию: https://github.com/qist/corefusion.git)
+      --repo <URL>        Репозиторий исходников (по умолчанию: https://github.com/qist/tervion.git)
       --ref <REF>         Ветка/тег исходников (по умолчанию: --version, иначе main)
       --no-deps           Не устанавливать системные зависимости (офлайн/уже установлены)
       --no-start          Установить и записать unit, но не запускать
@@ -726,11 +726,11 @@ EOF
       --purge             Вместе с --uninstall удалить каталог данных и .env
 
 Примеры:
-  curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+  curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
   sudo bash scripts/install.sh --version v0.17.1
   sudo bash scripts/install.sh --source --version v0.17.1
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
-  sudo bash scripts/install.sh --local ./dist/corefusion-linux-arm64
+  sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
 
 Примечания:
@@ -750,7 +750,7 @@ EOF
 			;;
 		*)
 			cat <<'EOF'
-CoreFusion 面板多环境安装脚本
+TERVION 面板多环境安装脚本
 
 用法：
   install.sh [选项]
@@ -763,7 +763,7 @@ CoreFusion 面板多环境安装脚本
       --local <FILE>      使用本地二进制文件（离线安装）
       --arch <ARCH>       指定 CPU 架构：amd64/arm64/armv7/armv6/386/ppc64le/s390x/riscv64/loong64
       --mirror <URL>      GitHub 下载加速前缀，例如 https://ghproxy.net
-      --repo <URL>        源码仓库地址（默认 https://github.com/qist/corefusion.git）
+      --repo <URL>        源码仓库地址（默认 https://github.com/qist/tervion.git）
       --ref <REF>         源码分支/标签（默认取 --version，否则 main）
       --no-deps           跳过系统依赖安装（离线/已预装环境）
       --no-start          只安装并写入服务文件，不启动服务
@@ -776,11 +776,11 @@ CoreFusion 面板多环境安装脚本
       --purge             与 --uninstall 连用，同时删除数据目录与 .env
 
 示例：
-  curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+  curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
   sudo bash scripts/install.sh --version v0.17.1
   sudo bash scripts/install.sh --source --version v0.17.1
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
-  sudo bash scripts/install.sh --local ./dist/corefusion-linux-arm64
+  sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
 
 说明：
@@ -846,7 +846,7 @@ else
 	C_RESET=""; C_RED=""; C_GREEN=""; C_YELLOW=""; C_BLUE=""; C_BOLD=""
 fi
 
-log()  { printf '%s[corefusion]%s %s\n' "$C_BLUE" "$C_RESET" "$*"; }
+log()  { printf '%s[tervion]%s %s\n' "$C_BLUE" "$C_RESET" "$*"; }
 ok()   { printf '%s[  ok  ]%s %s\n' "$C_GREEN" "$C_RESET" "$*"; }
 warn() { printf '%s[warn]%s %s\n' "$C_YELLOW" "$C_RESET" "$*" >&2; }
 die()  { printf '%s[error]%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; exit 1; }
@@ -1205,10 +1205,10 @@ print_firewall_hints() {
 	case "$FW_KIND" in
 	ufw)
 		echo " $(t fw_perm "$AGENT_GRPC_PORT")"
-		echo "   ufw allow $AGENT_GRPC_PORT/tcp comment 'corefusion-agent'"
+		echo "   ufw allow $AGENT_GRPC_PORT/tcp comment 'tervion-agent'"
 		if [ -n "$wizard_port" ]; then
 			echo " $(t fw_temp "$wizard_port")"
-			echo "   ufw allow $wizard_port/tcp comment 'corefusion-init'"
+			echo "   ufw allow $wizard_port/tcp comment 'tervion-init'"
 			echo " $(t fw_temp_remove)"
 			echo "   ufw delete allow $wizard_port/tcp"
 		fi
@@ -1410,7 +1410,7 @@ latest_version() {
 }
 
 download_release() {
-	local asset="corefusion-linux-${ARCH}" tmp base
+	local asset="tervion-linux-${ARCH}" tmp base
 	[ "$VERSION" = "latest" ] && VERSION="$(latest_version)"
 	base="https://github.com/${REPO}/releases/download/${VERSION}"
 	tmp="$(mktemp -d)"
@@ -1450,10 +1450,10 @@ install_files() {
 	step "$(t step_install_files "$INSTALL_DIR")"
 	mkdir -p "$INSTALL_DIR"
 	# 避免 --local 指向安装目录自身时 cp/install 自覆盖
-	if [ -x "$INSTALL_DIR/corefusion" ] && [ "$(readlink -f "$src")" != "$(readlink -f "$INSTALL_DIR/corefusion")" ]; then
-		cp -a "$INSTALL_DIR/corefusion" "$INSTALL_DIR/corefusion.bak"
+	if [ -x "$INSTALL_DIR/tervion" ] && [ "$(readlink -f "$src")" != "$(readlink -f "$INSTALL_DIR/tervion")" ]; then
+		cp -a "$INSTALL_DIR/tervion" "$INSTALL_DIR/tervion.bak"
 	fi
-	install -m 0755 "$src" "$INSTALL_DIR/corefusion"
+	install -m 0755 "$src" "$INSTALL_DIR/tervion"
 	mkdir -p "$DATA_DIR/sqlite" "$DATA_DIR/certs" "$DATA_DIR/logs" "$DATA_DIR/runtime"
 	chmod 0750 "$DATA_DIR" 2>/dev/null || true
 
@@ -1483,7 +1483,7 @@ Wants=network-online.target
 Type=simple
 # Keep this working directory: relative database DSNs depend on it.
 WorkingDirectory=${INSTALL_DIR}
-ExecStart=${INSTALL_DIR}/corefusion
+ExecStart=${INSTALL_DIR}/tervion
 Restart=on-failure
 RestartSec=3
 LimitNOFILE=1048576
@@ -1513,7 +1513,7 @@ start_nohup() {
 	step "$(t step_nohup)"
 	mkdir -p "$(dirname "$LOG_FILE")"
 	: > "$LOG_FILE"
-	( cd "$INSTALL_DIR" && exec nohup ./corefusion >>"$LOG_FILE" 2>&1 ) &
+	( cd "$INSTALL_DIR" && exec nohup ./tervion >>"$LOG_FILE" 2>&1 ) &
 	echo $! > "$PIDFILE"
 	sleep 1
 	if ! kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; then
@@ -1533,7 +1533,7 @@ service_log() {
 		# `journalctl -u` 只剩 systemd 自己的 Started 行，没有面板日志。检测不到关键行时
 		# 按进程名补查一次，否则首启向导地址永远解析不到、就绪检测一直超时。
 		if ! grep -Eq 'init wizard listening|starting on .*\((HTTP|HTTPS)\)|初始化令牌|Initialize token' <<<"$out"; then
-			extra="$(journalctl _COMM=corefusion -o cat --since "@${START_TS}" --no-pager 2>/dev/null || true)"
+			extra="$(journalctl _COMM=tervion -o cat --since "@${START_TS}" --no-pager 2>/dev/null || true)"
 			if [ -n "$extra" ]; then out="$out"$'\n'"$extra"; fi
 		fi
 		printf '%s\n' "$out"
@@ -1582,7 +1582,7 @@ print_init_info() {
 	echo "------------------------------------------------------------------"
 	echo " $(t info_install_dir "$INSTALL_DIR")"
 	echo " $(t info_data_dir "$DATA_DIR")"
-	echo " $(t info_binary "$INSTALL_DIR/corefusion")"
+	echo " $(t info_binary "$INSTALL_DIR/tervion")"
 	if [ "$START_MODE" = "systemd" ]; then
 		log_cmd="journalctl -u corefusion -f"
 	else
@@ -1638,7 +1638,7 @@ uninstall() {
 	stop_existing
 	rm -f /etc/systemd/system/corefusion.service
 	if [ "$HAS_SYSTEMD" = "1" ]; then systemctl daemon-reload; fi
-	rm -f "$INSTALL_DIR/corefusion" "$INSTALL_DIR/corefusion.bak" "$PIDFILE"
+	rm -f "$INSTALL_DIR/tervion" "$INSTALL_DIR/tervion.bak" "$PIDFILE"
 	rm -rf "$TC_DIR"
 	if [ "$PURGE" = "1" ]; then
 		[ "$INSTALL_DIR" != "/" ] && [ -n "$INSTALL_DIR" ] || die "$(t err_refuse_delete "$INSTALL_DIR")"
@@ -1724,9 +1724,9 @@ else
 		step "$(t step_build)"
 		make panel
 		mkdir -p "$TC_DIR"
-		install -m 0755 corefusion "$TC_DIR/corefusion-built"
+		install -m 0755 tervion "$TC_DIR/tervion-built"
 	)
-	DOWNLOADED_BINARY="$TC_DIR/corefusion-built"
+	DOWNLOADED_BINARY="$TC_DIR/tervion-built"
 fi
 
 [ -n "$DOWNLOADED_BINARY" ] && [ -f "$DOWNLOADED_BINARY" ] || die "$(t err_no_binary)"

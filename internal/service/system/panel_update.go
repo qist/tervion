@@ -25,7 +25,7 @@ import (
 )
 
 // PanelGitHubRepo 是面板（本仓库）的 GitHub 仓库，用于拉取版本列表与发布产物。
-const PanelGitHubRepo = "qist/corefusion"
+const PanelGitHubRepo = "qist/tervion"
 
 // 面板自更新任务的动作与状态。
 const (
@@ -605,7 +605,7 @@ func (s *PanelUpdateService) convertRelease(r githubRelease) *PanelRelease {
 
 // panelAssetName 返回当前架构对应的面板产物名（发布工作流产物命名）。
 func panelAssetName(goarch string) string {
-	return "corefusion-linux-" + goarch
+	return "tervion-linux-" + goarch
 }
 
 // --- 网络与校验 ---

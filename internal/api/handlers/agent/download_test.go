@@ -14,13 +14,13 @@ func newDownloadTestHandler(t *testing.T) (*Handler, string) {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	dir := t.TempDir()
-	agentDir := filepath.Join(dir, "binaries", "active", "corefusion-agent")
+	agentDir := filepath.Join(dir, "binaries", "active", "tervion-agent")
 	if err := os.MkdirAll(agentDir, 0o755); err != nil {
 		t.Fatalf("mkdir: %v", err)
 	}
 	bin := make([]byte, 2<<20)
 	copy(bin, []byte{0x7f, 'E', 'L', 'F'})
-	if err := os.WriteFile(filepath.Join(agentDir, "corefusion-agent-linux-amd64"), bin, 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(agentDir, "tervion-agent-linux-amd64"), bin, 0o755); err != nil {
 		t.Fatalf("write binary: %v", err)
 	}
 	if err := os.WriteFile(filepath.Join(agentDir, "VERSION"), []byte("v1.0.0\n"), 0o644); err != nil {
@@ -64,7 +64,7 @@ func TestDownloadAgentRejectsVersionMismatch(t *testing.T) {
 // 文件不是 ELF（例如被 CDN 拦成 HTML）→ 视为不存在，脚本会换 GitHub。
 func TestDownloadAgentRejectsNonELF(t *testing.T) {
 	h, agentDir := newDownloadTestHandler(t)
-	if err := os.WriteFile(filepath.Join(agentDir, "corefusion-agent-linux-amd64"), []byte("<html>blocked</html>"), 0o755); err != nil {
+	if err := os.WriteFile(filepath.Join(agentDir, "tervion-agent-linux-amd64"), []byte("<html>blocked</html>"), 0o755); err != nil {
 		t.Fatalf("overwrite: %v", err)
 	}
 	w := requestDownload(h, "?os=linux&arch=amd64")

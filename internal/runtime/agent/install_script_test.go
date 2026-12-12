@@ -55,7 +55,7 @@ func TestInstallScriptDownloadsFromPanelFirst(t *testing.T) {
 	if panelAt < 0 || githubAt < 0 || panelAt > githubAt {
 		t.Errorf("应先尝试面板再回退 GitHub：panel=%d github=%d", panelAt, githubAt)
 	}
-	if !strings.Contains(script, `GITHUB_DOWNLOAD_URL="${GITHUB_URL}/download/${AGENT_VERSION}/corefusion-agent-${OS}-${AGENT_ARCH}"`) {
+	if !strings.Contains(script, `GITHUB_DOWNLOAD_URL="${GITHUB_URL}/download/${AGENT_VERSION}/tervion-agent-${OS}-${AGENT_ARCH}"`) {
 		t.Error("指定版本时应拼 /releases/download/<tag>/<asset>")
 	}
 
@@ -66,7 +66,7 @@ func TestInstallScriptDownloadsFromPanelFirst(t *testing.T) {
 	if err != nil {
 		t.Fatalf("生成安装脚本失败：%v", err)
 	}
-	if !strings.Contains(latest, `GITHUB_LATEST_URL="${GITHUB_URL}/latest/download/corefusion-agent-${OS}-${AGENT_ARCH}"`) {
+	if !strings.Contains(latest, `GITHUB_LATEST_URL="${GITHUB_URL}/latest/download/tervion-agent-${OS}-${AGENT_ARCH}"`) {
 		t.Error("未指定版本时应走 /releases/latest/download/<asset>")
 	}
 	if !strings.Contains(latest, `GITHUB_DOWNLOAD_URL="$GITHUB_LATEST_URL"`) {

@@ -8,7 +8,7 @@
 //   - TOTP secret 用 AES-256-GCM 加密落库（crypto.EncryptSecret），绝不通过 API 输出；
 //   - 关闭 2FA / 重新生成恢复码必须再次验证动态码（防已登录会话被越权操作）。
 //
-// ⚠ 恢复路径（admin 2fa reset）在 cmd/corefusion/admin.go —— 与登录链路相互独立，
+// ⚠ 恢复路径（admin 2fa reset）在 cmd/tervion/admin.go —— 与登录链路相互独立，
 // 防止"唯一的超级管理员丢了认证器+恢复码就被永久锁在门外"。
 package twofa
 

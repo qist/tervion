@@ -35,38 +35,38 @@ const userStatusActive = 1
 const minAdminPasswordLen = 8
 
 func printAdminUsage() {
-	fmt.Print(`corefusion admin - 离线管理命令（面板无法登录时使用）
+	fmt.Print(`tervion admin - 离线管理命令（面板无法登录时使用）
 
 Usage:
-  corefusion admin reset-password [-u <用户名>] [-p <新口令>]
+  tervion admin reset-password [-u <用户名>] [-p <新口令>]
       重置指定账号的口令。省略 -p 时随机生成 24 位强口令并打印一次。
       执行后会立即吊销该账号的全部现有会话（token_version +1）。
 
-  corefusion admin list
+  tervion admin list
       列出账号（角色 / 状态 / 是否已设置口令 / 令牌版本），用于确认用户名。
 
-  corefusion admin passkey list [-u <用户名>]
+  tervion admin passkey list [-u <用户名>]
       列出指定账号已注册的 Passkey（通行密钥）凭证。
 
-  corefusion admin passkey revoke -u <用户名> [-id <凭证ID>|--all]
+  tervion admin passkey revoke -u <用户名> [-id <凭证ID>|--all]
       吊销指定账号的一把（-id）或全部（--all）Passkey —— 找回通道：
       怀疑设备丢失 / 凭证泄漏时，离线即可把该死设备踢出登录名单。
 
-  corefusion admin 2fa list [-u <用户名>]
+  tervion admin 2fa list [-u <用户名>]
       查看指定账号的 2FA 状态（是否启用 / 密钥 / 剩余恢复码）。
 
-  corefusion admin 2fa reset -u <用户名>
+  tervion admin 2fa reset -u <用户名>
       关闭指定账号的 2FA（清空密钥与恢复码）并吊销其全部会话 —— 找回通道：
       丢了认证器和恢复码时，离线即可解除锁定（之后重新绑定即可）。
 
 Examples:
-  corefusion admin reset-password
-  corefusion admin reset-password -u admin
-  corefusion admin reset-password -u ops -p 'my-strong-passphrase'
-  corefusion admin passkey list -u admin
-  corefusion admin passkey revoke -u admin --all
-  corefusion admin 2fa list -u admin
-  corefusion admin 2fa reset -u admin
+  tervion admin reset-password
+  tervion admin reset-password -u admin
+  tervion admin reset-password -u ops -p 'my-strong-passphrase'
+  tervion admin passkey list -u admin
+  tervion admin passkey revoke -u admin --all
+  tervion admin 2fa list -u admin
+  tervion admin 2fa reset -u admin
 
 说明：面板运行中也可以执行，改动立即生效（无需重启）。
 'passkey' / '2fa' 子命令需要面板至少成功启动过一次（自动迁移建表）。
@@ -103,7 +103,7 @@ func openAdminRepos() (*repository.UserRepository, *repository.WebAuthnCredentia
 	return repository.NewUserRepository(db.DB), repository.NewWebAuthnCredentialRepository(db.DB), func() { db.Close() }
 }
 
-// runAdmin 是 `corefusion admin <subcommand>` 的入口。
+// runAdmin 是 `tervion admin <subcommand>` 的入口。
 func runAdmin(args []string) {
 	enterConfigDir()
 	if len(args) == 0 {
@@ -226,7 +226,7 @@ func adminList(args []string) {
 	}
 }
 
-// adminPasskey 是 `corefusion admin passkey` 子命令（Passkey 离线管理 / 找回通道）。
+// adminPasskey 是 `tervion admin passkey` 子命令（Passkey 离线管理 / 找回通道）。
 //
 // 与 Passkey 功能配套：设备丢失或凭证泄漏时，管理员无需登录面板即可把该死凭证吊销。
 // 只读/写数据库，不启动 HTTP 服务（与 reset-password 相同的恢复通道约束）。
@@ -317,7 +317,7 @@ func adminPasskey(args []string) {
 	}
 }
 
-// admin2FA 是 `corefusion admin 2fa` 子命令（2FA 离线管理 / 找回通道）。
+// admin2FA 是 `tervion admin 2fa` 子命令（2FA 离线管理 / 找回通道）。
 //
 // 与 2FA 功能配套：唯一的超级管理员一旦丢了认证器且恢复码也不可用，会被**永久锁在门外**，
 // 这里提供与登录链路相互独立的恢复路径 —— 只读/写数据库，不启动 HTTP 服务。

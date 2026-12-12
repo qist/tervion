@@ -1,4 +1,4 @@
-# CoreFusion 构建与运行
+# TERVION 构建与运行
 #
 # 版本号来源：internal/constants/version（可用 make VERSION=xxx 覆盖注入值）
 # 前端产物先构建到 web/admin/dist，再复制到 internal/app/embed/dist 供 go:embed 打包。
@@ -7,7 +7,7 @@ SHELL := /bin/bash
 
 GO       ?= go
 NPM      ?= npm
-BINARY   ?= corefusion
+BINARY   ?= tervion
 VERSION  ?= $(shell cat internal/constants/version 2>/dev/null || echo dev)
 
 # 静态链接：项目使用纯 Go SQLite 驱动，无需 CGO
@@ -21,7 +21,7 @@ LDFLAGS      ?= -s -w -buildid= -X github.com/qist/tervion/internal/constants.Ve
 
 FRONTEND_DIR := web/admin
 EMBED_DIR    := internal/app/embed/dist
-AGENT_DIR    := data/binaries/active/corefusion-agent
+AGENT_DIR    := data/binaries/active/tervion-agent
 DIST_DIR     := dist
 
 SERVICE      ?= corefusion
@@ -37,10 +37,10 @@ UNIT_DST     := /etc/systemd/system/$(SERVICE).service
 .NOTPARALLEL:
 
 help:
-	@echo "CoreFusion 构建与运行（当前版本 $(VERSION)）"
+	@echo "TERVION 构建与运行（当前版本 $(VERSION)）"
 	@echo ""
 	@echo "  构建："
-	@echo "    make panel              前端 + 本机架构面板（./corefusion）"
+	@echo "    make panel              前端 + 本机架构面板（./tervion）"
 	@echo "    make panel-linux-amd64  交叉编译 linux-amd64 面板 → dist/"
 	@echo "    make panel-linux-arm64  交叉编译 linux-arm64 面板 → dist/"
 	@echo "    make panel-all          编译 amd64 + arm64 面板"
@@ -92,18 +92,18 @@ backend:
 		echo "embed 目录为空，先构建前端..."; \
 		$(MAKE) frontend; \
 	fi
-	$(GO) build $(GOBUILDFLAGS) -ldflags "$(LDFLAGS)" -o $(BINARY) ./cmd/corefusion/
+	$(GO) build $(GOBUILDFLAGS) -ldflags "$(LDFLAGS)" -o $(BINARY) ./cmd/tervion/
 
 # 交叉编译面板：前端同样通过 go:embed 打进二进制
 panel-linux-amd64: frontend
 	@mkdir -p $(DIST_DIR)
 	GOOS=linux GOARCH=amd64 $(GO) build $(GOBUILDFLAGS) -ldflags "$(LDFLAGS)" \
-		-o $(DIST_DIR)/corefusion-linux-amd64 ./cmd/corefusion/
+		-o $(DIST_DIR)/tervion-linux-amd64 ./cmd/tervion/
 
 panel-linux-arm64: frontend
 	@mkdir -p $(DIST_DIR)
 	GOOS=linux GOARCH=arm64 $(GO) build $(GOBUILDFLAGS) -ldflags "$(LDFLAGS)" \
-		-o $(DIST_DIR)/corefusion-linux-arm64 ./cmd/corefusion/
+		-o $(DIST_DIR)/tervion-linux-arm64 ./cmd/tervion/
 
 panel-all: panel-linux-amd64 panel-linux-arm64
 
@@ -112,12 +112,12 @@ agent: agent-linux-amd64
 agent-linux-amd64:
 	@mkdir -p $(AGENT_DIR)
 	GOOS=linux GOARCH=amd64 $(GO) build -tags agent $(GOBUILDFLAGS) -ldflags "$(LDFLAGS)" \
-		-o $(AGENT_DIR)/corefusion-agent-linux-amd64 ./cmd/agent/
+		-o $(AGENT_DIR)/tervion-agent-linux-amd64 ./cmd/agent/
 
 agent-linux-arm64:
 	@mkdir -p $(AGENT_DIR)
 	GOOS=linux GOARCH=arm64 $(GO) build -tags agent $(GOBUILDFLAGS) -ldflags "$(LDFLAGS)" \
-		-o $(AGENT_DIR)/corefusion-agent-linux-arm64 ./cmd/agent/
+		-o $(AGENT_DIR)/tervion-agent-linux-arm64 ./cmd/agent/
 
 test:
 	$(GO) test ./...
