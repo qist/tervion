@@ -1,6 +1,6 @@
 # TERVION 改名与迁移计划
 
-- 状态：P0–P5 已完成；v1.0.0 已发布并完成线上安装验证
+- 状态：P0–P5 已完成；v1.0.0 / v1.1.0 已发布，v1.1.0 完成在线自更新验证
 - 基线：CoreFusion `v0.17.1` / `657f4529b`
 - 新仓库：`qist/tervion`（本地 `/opt/tervion`，Public）
 - 旧仓库：`qist/corefusion`（冻结，不再改动）
@@ -174,7 +174,7 @@ git switch -c rebrand/tervion
 - [x] 版本号构建参数改为 `v1.0.0`
 - [x] `CHANGELOG/v1.0.md` 写 TERVION 首版说明
 - [x] GitHub Release、tag、校验和、许可证附件
-- [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v1.0.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。**需要用户再次明确授权。**
+- [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v1.1.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。**需要用户再次明确授权。**
 - [ ] 可选：Docker 镜像、包管理器、官网下载页
 
 验收（已完成）：Docker `ubuntu:22.04` 干净容器使用 `install.sh --version v1.0.0` 安装到 `/opt/tervion`，面板 `v1.0.0` 启动并进入首启向导；旧 `/opt/corefusion` 不受影响。
@@ -238,9 +238,9 @@ bash -n scripts/install.sh
 
 ## 10. 交接状态
 
-- 发布提交 `4658c34e`：`feat: rebrand as TERVION v1.0.0`。
+- 发布提交 `a5033adc`：`feat: add ML-DSA-65 mTLS and random panel path (v1.1.0)`。
 - `main` 与 `rebrand/tervion` 已同步；`origin` 为 `https://github.com/qist/tervion.git`。
-- 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.0.0` 与 Release 已发布。
-- 线上验证：CI/Release workflow、Release 资产匿名下载与校验和、Docker 干净安装、首启向导均通过。
+- 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.1.0` 与 Release 已发布。
+- 线上验证：v1.1.0 干净安装、v1.0.0 → v1.1.0 面板在线自更新、CA 自动迁移、Release 资产与 CI 均通过。
 - 详细状态、验证证据、发布步骤、主密钥操作规范见 `docs/TERVION-HANDOFF.md`。
 - 下一步：旧仓库桥接 Release（需再次授权）；Logo/wordmark/商标检索等品牌资产。

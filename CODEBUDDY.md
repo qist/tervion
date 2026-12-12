@@ -5,10 +5,10 @@ Go 后端 + Vue 3 管理端 + Go Agent；仓库 `https://github.com/qist/tervion
 
 ## 当前状态（2026-12-12）
 
-- 分支 `main`（`rebrand/tervion` 同步），发布提交 `4658c34e`。
-- 版本 `v1.0.0`；面板与 Agent 已构建并验证。
-- 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.0.0` 与 Release 已发布。
-- 线上验证：CI/Release workflow、Release 资产、Docker 干净安装与首启向导均通过。
+- 分支 `main`（`rebrand/tervion` 同步），发布提交 `a5033adc`。
+- 版本 `v1.1.0`；面板与 Agent 已构建并验证。
+- 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.1.0` 与 Release 已发布。
+- 线上验证：v1.1.0 干净安装、v1.0.0 → v1.1.0 面板在线自更新、CI/Release workflow 均通过。
 - **继续任何发布/升级/密钥相关工作前，先读 `docs/TERVION-HANDOFF.md`。**
 - 阶段计划与验收清单：`docs/TERVION-REBRAND-PLAN.md`。
 
@@ -39,7 +39,7 @@ make backend                 # 构建面板 ./tervion
 make agent                   # 构建 Agent 到 data/binaries/active/tervion-agent/
 make frontend                # 构建管理端
 make panel                   # frontend + backend
-./tervion --version          # tervion v1.0.0
+./tervion --version          # tervion v1.1.0
 
 go test ./...
 go vet ./...
@@ -69,10 +69,10 @@ go test -count=1 -skip 'TestPrepareHTTP01TempServerWhenPortFree' ./...
 - `deploy/tervion.service`：面板 systemd 单元。
 - `.github/workflows/`：CI 与 tag 发布。
 
-## 发布顺序（v1.0.0 已完成）
+## 发布顺序（v1.1.0 已完成）
 
 1. 已创建 `qist/tervion`（Public）并推送 `main`。
 2. 已写 `CHANGELOG/v1.0.md`。
-3. 已打 tag `v1.0.0` 并触发 release workflow（tag 必须等于 `internal/constants/version`）。
+3. 已打 tag `v1.1.0` 并触发 release workflow（tag 必须等于 `internal/constants/version`）。
 4. 已在 Docker 干净容器用 `scripts/install.sh` 完成安装与首启验证。
 5. 旧仓库桥接 Release 需再次获得用户授权，细节见 `docs/TERVION-HANDOFF.md` §5.5。
