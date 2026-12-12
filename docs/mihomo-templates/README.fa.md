@@ -102,15 +102,15 @@ mihomo -t -d <tmpdir> -f test.yaml
 
 ## ۷. پیوندهای بیرونی
 
-- [پوشه مخزن](https://github.com/qist/corefusion/tree/main/docs/mihomo-templates)
+- [پوشه مخزن](https://github.com/qist/tervion/tree/main/docs/mihomo-templates)
 - فایل‌های خام:
-  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-windows.yaml)
-  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-android.yaml)
-  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-openclash.yaml)
+  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-windows.yaml)
+  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-android.yaml)
+  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-openclash.yaml)
 - منابع عمومی قواعد:
   - Loyalsoldier/clash-rules: <https://github.com/Loyalsoldier/clash-rules>
   - ispip (IP چین): <https://ispip.clang.cn/>
   - MetaCubeX meta-rules-dat: <https://github.com/MetaCubeX/meta-rules-dat>
 
-- مخزن پروژه: <https://github.com/qist/corefusion>
+- مخزن پروژه: <https://github.com/qist/tervion>
 - مخزن قواعد (قواعد clash همراه این قالب‌ها): <https://github.com/qist/xray>

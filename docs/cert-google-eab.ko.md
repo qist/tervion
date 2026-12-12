@@ -64,7 +64,7 @@ Cloud Shell은 **gcloud가 사전 설치되어 있고 이미 로그인되어 있
 
 **② 서비스 계정 만들기**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ '**+ 서비스 계정 생성**' → 원하는 이름(예: `corefusion-eab`) → '만들고 계속하기' → 역할 단계를 **건너뛰**할 수 있음 → '완료'
+→ '**+ 서비스 계정 생성**' → 원하는 이름(예: `tervion-eab`) → '만들고 계속하기' → 역할 단계를 **건너뛰**할 수 있음 → '완료'
 대체: ☰ → **IAM 및 관리자 → 서비스 계정**
 
 ** ③ 최소한의 역할 부여 ** (동일 페이지에서 가장 쉬움)
@@ -109,7 +109,7 @@ gcloud auth print-access-token
 | 필드 | 가치 |
 |---|---|
 | GCP 프로젝트 ID | 섹션 3의 프로젝트 ID입니다. 예: `my-project-123456` |
-| 서비스 계정 JSON | `corefusion-eab.json`의 **전체 내용**을 붙여넣으세요. |
+| 서비스 계정 JSON | `tervion-eab.json`의 **전체 내용**을 붙여넣으세요. |
 | 임시 액세스 토큰 | 비워두세요 |
 | 이름 | `Google Public CA - <project-id>`로 자동 생성됩니다. 편집 가능 |
 
@@ -207,7 +207,7 @@ Every later renewal ── uses the account key only; **EAB is never needed agai
 
 - **첫 번째 발급은 자동으로 등록됩니다**; 수동 GCP 단계가 필요하지 않습니다.
 - 갱신 시에는 EAB를 사용하지 **않습니다**(계정 파일이 존재하고 데이터 디렉터리가 안정적으로 유지되는 한).
-- ⚠ 에이전트 측 ACME 데이터 디렉터리는 고정된 절대 경로(기본값 `/var/lib/corefusion-agent/acme`)입니다.
+- ⚠ 에이전트 측 ACME 데이터 디렉터리는 고정된 절대 경로(기본값 `/var/lib/tervion-agent/acme`)입니다.
  **함부로 변경하지 마세요** 그렇지 않으면 새 계정으로 처리됩니다 → 다른 EAB 키가 필요합니다.
 
 ## 6. 문제 해결

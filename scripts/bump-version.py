@@ -5,7 +5,7 @@
     python3 scripts/bump-version.py v0.14.7
     make bump-version VERSION=v0.14.7
 
-会同步以下位置的 CoreFusion 版本号：
+会同步以下位置的 TERVION 版本号：
   1. internal/constants/version          —— 编译进二进制的权威版本
   2. scripts/install-i18n/*.json         —— 安装脚本多语言文案的源文件
   3. scripts/install.sh                  —— 顶部注释示例 + 由 2 重新生成的 i18n 块
@@ -35,6 +35,7 @@ GUIDE_MARKERS = (
     "install.sh --source",
     "--version <TAG>",
     "CoreFusion v",
+    "TERVION v",
 )
 
 
@@ -62,7 +63,7 @@ def main() -> int:
     # 1) 权威版本文件
     rewrite(VERSION_FILE, new + "\n", old)
 
-    # 2) 安装脚本文案源文件：这些文件里出现的 CoreFusion 版本号就是要改的示例
+    # 2) 安装脚本文案源文件：这些文件里出现的 TERVION 版本号就是要改的示例
     for path in sorted(I18N_DIR.glob("*.json")):
         text = path.read_text(encoding="utf-8")
         rewrite(path, VER_RE.sub(new, text), old)

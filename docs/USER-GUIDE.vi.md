@@ -1,9 +1,9 @@
 <!-- source: USER-GUIDE.md | locale: vi | updated: 2026-11-27 -->
-# Hướng dẫn vận hành CoreFusion
+# Hướng dẫn vận hành TERVION
 
 > Ngôn ngữ: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · Tiếng Việt · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> Hướng dẫn này dành cho người dùng CoreFusion và bao gồm toàn bộ quy trình làm việc từ cài đặt đến vận hành hàng ngày.
+> Hướng dẫn này dành cho người dùng TERVION và bao gồm toàn bộ quy trình làm việc từ cài đặt đến vận hành hàng ngày.
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 1. Tổng quan về hệ thống
 
-CoreFusion là bảng quản lý proxy đa giao thức hỗ trợ VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, v.v., với quản lý nút, phân phối đăng ký, quản lý khách hàng, thanh toán, chứng chỉ và proxy chuỗi.
+TERVION là bảng quản lý proxy đa giao thức hỗ trợ VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC, v.v., với quản lý nút, phân phối đăng ký, quản lý khách hàng, thanh toán, chứng chỉ và proxy chuỗi.
 
 ### 1.1 Tính năng cốt lõi
 
@@ -82,7 +82,7 @@ CoreFusion là bảng quản lý proxy đa giao thức hỗ trợ VLESS, VMess, 
 | Cổng bảng điều khiển | được chọn trong trình hướng dẫn thiết lập (cổng trống ngẫu nhiên theo mặc định; `8080` và các cổng tương tự đều ổn) |
 | Đại lý gRPC | `18443` theo mặc định |
 
-Các lệnh bên ngoài trong thời gian chạy được trình cài đặt tự động cài đặt (`scripts/install.sh` và tập lệnh cài đặt Tác nhân do bảng điều khiển tạo ra; bỏ qua với `--no-deps` / `CF_SKIP_DEPS=1`):
+Các lệnh bên ngoài trong thời gian chạy được trình cài đặt tự động cài đặt (`scripts/install.sh` và tập lệnh cài đặt Tác nhân do bảng điều khiển tạo ra; bỏ qua với `--no-deps` / `TERVION_SKIP_DEPS=1`):
 
 | Mục đích | Gói |
 |---------|---------|
@@ -102,21 +102,21 @@ Các lệnh bên ngoài trong thời gian chạy được trình cài đặt t�
 ### 2.2 Cài đặt một dòng (khuyến nghị)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 Hoặc đặt trực tiếp (không tương tác, không có cờ bổ sung):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 Kịch bản sẽ:
 
 1. Phát hiện bản phân phối, kiến trúc CPU và libc, sau đó cài đặt các gói cơ sở và các phần phụ thuộc thời gian chạy;
-2. Tải xuống `corefusion-linux-<arch>` từ Bản phát hành GitHub và xác minh nó bằng `.sha256` phù hợp;
-3. Cài đặt vào `/opt/corefusion` và tạo `data/{sqlite,certs,logs,runtime}`;
+2. Tải xuống `tervion-linux-<arch>` từ Bản phát hành GitHub và xác minh nó bằng `.sha256` phù hợp;
+3. Cài đặt vào `/opt/tervion` và tạo `data/{sqlite,certs,logs,runtime}`;
 4. Chỉ viết trình giữ chỗ `.env` với `SAFE_PATHS=data` — không có cấu hình cơ sở dữ liệu — vì vậy lần khởi động đầu tiên sẽ đi vào trình hướng dẫn thiết lập (`.env` đầy đủ được trình hướng dẫn tạo ra);
 5. Cài đặt và khởi động dịch vụ systemd (hoặc chạy trong `nohup` khi systemd không khả dụng);
 6. Đợi cho đến khi sẵn sàng, sau đó in đường dẫn thiết lập URL, mã thông báo và thư mục.
@@ -125,12 +125,12 @@ Kịch bản sẽ:
 
 ```text
 ==================================================================
- CoreFusion installation complete
+ TERVION installation complete
 ------------------------------------------------------------------
- Install dir : /opt/corefusion
- Data dir    : /opt/corefusion/data
- Binary      : /opt/corefusion/corefusion
- Logs        : journalctl -u corefusion -f
+ Install dir : /opt/tervion
+ Data dir    : /opt/tervion/data
+ Binary      : /opt/tervion/tervion
+ Logs        : journalctl -u tervion -f
 ------------------------------------------------------------------
  Setup wizard : http://<server-ip>:<random-port>/init?init_token=<token>
  Setup token  : <token>
@@ -141,8 +141,8 @@ Kịch bản sẽ:
 
 Nếu bảng điều khiển chỉ nghe trên `127.0.0.1` (ví dụ: sau proxy ngược), tập lệnh sẽ in lệnh đường hầm SSH thay vì URL không thể truy cập được.
 
-> Mất mã thông báo? Đọc lại nhật ký khởi động: `journalctl -u corefusion -n 50 --no-pager`
-> (không có systemd: `tail -n 50 /opt/corefusion/data/logs/panel.log`).
+> Mất mã thông báo? Đọc lại nhật ký khởi động: `journalctl -u tervion -n 50 --no-pager`
+> (không có systemd: `tail -n 50 /opt/tervion/data/logs/panel.log`).
 
 ### 2.2.1 Đầu ra đa ngôn ngữ
 
@@ -153,10 +153,10 @@ Trình cài đặt bao gồm bốn ngôn ngữ giao diện người dùng: Tiế
 sudo bash install.sh --lang en
 
 # Persian via environment variable
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # Pass options through a pipe
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 Các giá trị được hỗ trợ: `zh` / `en` / `fa` / `ru`; `--lang=ru` cũng được chấp nhận. Giá trị rõ ràng không được hỗ trợ không thành công với danh sách các ngôn ngữ có sẵn.
@@ -165,16 +165,16 @@ Các giá trị được hỗ trợ: `zh` / `en` / `fa` / `ru`; `--lang=ru` cũn
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # Use a local binary (offline / intranet / pre-built)
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # Explicit target architecture
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > Nếu không có `--version`, tập lệnh sẽ sử dụng mục mới nhất trong danh sách Bản phát hành GitHub.
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 Xây dựng từ nguồn
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source` sao chép kho lưu trữ (hoặc sử dụng thanh toán hiện có khi tập lệnh nằm trong đó) và chạy `make panel`. Các phiên bản chuỗi công cụ được chọn cho mỗi môi trường:
@@ -201,17 +201,17 @@ Ghi đè:
 
 ```bash
 # Force Go / Node versions
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 Xây dựng thủ công (phát triển/gỡ lỗi):
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # Frontend + panel for the current architecture; the frontend is embedded via go:embed
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...` không tạo ra nhị phân. Xây dựng bảng điều khiển với
-> `go build -o corefusion ./cmd/corefusion/` hoặc `make panel`.
+> `go build -o tervion ./cmd/tervion/` hoặc `make panel`.
 
 ### 2.5 Cờ cài đặt
 
 | Cờ | Mô tả |
 |------|-------------|
-| `-d, --dir <PATH>` | Thư mục cài đặt, mặc định `/opt/corefusion` |
-| `-v, --version <TAG>` | Phiên bản bảng điều khiển, ví dụ: `v0.17.1`; mặc định `latest` |
+| `-d, --dir <PATH>` | Thư mục cài đặt, mặc định `/opt/tervion` |
+| `-v, --version <TAG>` | Phiên bản bảng điều khiển, ví dụ: `v0.18.0`; mặc định `latest` |
 | `--binary` | Sử dụng mã nhị phân phát hành GitHub (mặc định) |
 | `--source` | Xây dựng từ nguồn và chuẩn bị Go/Node phù hợp |
 | `--local <FILE>` | Sử dụng tệp nhị phân cục bộ (cài đặt ngoại tuyến) |
 | `--arch <ARCH>` | Kiến trúc mục tiêu: `amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | Tiền tố tải xuống GitHub, ví dụ: `https://ghproxy.net` |
-| `--repo <URL>` | Kho nguồn, mặc định `https://github.com/qist/corefusion.git` |
+| `--repo <URL>` | Kho nguồn, mặc định `https://github.com/qist/tervion.git` |
 | `--ref <REF>` | Nhánh/thẻ nguồn; mặc định là `--version`, nếu không thì `main` |
 | `--no-deps` | Bỏ qua cài đặt phụ thuộc hệ thống |
 | `--no-start` | Cài đặt và ghi tệp dịch vụ mà không cần khởi động |
@@ -251,18 +251,18 @@ Các biến môi trường liên quan:
 
 | Biến | Mục đích |
 |----------|---------|
-| `CF_GO_VERSION` | Ghi đè phiên bản Go cần thiết cho các bản dựng nguồn |
-| `CF_NODE_MAJOR` | Ghi đè phiên bản chính của Node (mặc định 22) |
-| `CF_GO_MIRROR` | Đi nhân bản tải xuống chuỗi công cụ |
-| `CF_SKIP_DEPS` | Đặt thành `1` trong tập lệnh cài đặt Tác nhân để bỏ qua cài đặt phụ thuộc |
-| `CF_LANG` | Ghi đè ngôn ngữ đầu ra của trình cài đặt (giống như `--lang`) |
+| `TERVION_GO_VERSION` | Ghi đè phiên bản Go cần thiết cho các bản dựng nguồn |
+| `TERVION_NODE_MAJOR` | Ghi đè phiên bản chính của Node (mặc định 22) |
+| `TERVION_GO_MIRROR` | Đi nhân bản tải xuống chuỗi công cụ |
+| `TERVION_SKIP_DEPS` | Đặt thành `1` trong tập lệnh cài đặt Tác nhân để bỏ qua cài đặt phụ thuộc |
+| `TERVION_LANG` | Ghi đè ngôn ngữ đầu ra của trình cài đặt (giống như `--lang`) |
 
 ### 2.6 Bố cục thư mục
 
 ```text
-/opt/corefusion/
-├── corefusion                 # panel binary
-├── corefusion.bak             # previous version (when upgrading)
+/opt/tervion/
+├── tervion                 # panel binary
+├── tervion.bak             # previous version (when upgrading)
 ├── .env                       # environment file (0600, generated by the setup wizard)
 ├── .env.secret                # encryption key file (0600, generated on first start)
 ├── .toolchain/                # Go / Node downloaded for source builds
@@ -283,18 +283,18 @@ Các biến môi trường liên quan:
 systemd (hầu hết các bản phân phối):
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # follow logs
-journalctl -u corefusion -n 100      # last 100 lines
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # follow logs
+journalctl -u tervion -n 100      # last 100 lines
 ```
 
 Không có systemd (thùng chứa, v.v.):
 
 ```bash
-cd /opt/corefusion && ./corefusion            # foreground (debugging)
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # foreground (debugging)
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ Nâng cấp (giữ dữ liệu và cấu hình):
 sudo bash install.sh --version <new-version>
 ```
 
-Tập lệnh dừng dịch vụ, sao lưu tệp nhị phân cũ dưới dạng `corefusion.bak`, thay thế nó và khởi động lại. `.env` và `data/` hiện tại vẫn được giữ nguyên.
+Tập lệnh dừng dịch vụ, sao lưu tệp nhị phân cũ dưới dạng `tervion.bak`, thay thế nó và khởi động lại. `.env` và `data/` hiện tại vẫn được giữ nguyên.
 
 Gỡ cài đặt:
 
@@ -332,19 +332,19 @@ Khi cài đặt mới, trình cài đặt chỉ ghi trình giữ chỗ này, do 
 SAFE_PATHS=data
 ```
 
-> Khi đã tồn tại một cấu hình hoàn chỉnh (`.env` với `CF_DB_DSN`), trình cài đặt sẽ không bao giờ ghi đè lên cấu hình đó và trình hướng dẫn sẽ không xuất hiện lại.
+> Khi đã tồn tại một cấu hình hoàn chỉnh (`.env` với `TERVION_DB_DSN`), trình cài đặt sẽ không bao giờ ghi đè lên cấu hình đó và trình hướng dẫn sẽ không xuất hiện lại.
 > Các chỉnh sửa thủ công sau này đối với `.env` sẽ có hiệu lực sau khi khởi động lại.
 
 #### Thư mục dữ liệu
 
 ```env
 SAFE_PATHS=data                       # relative to the install directory
-# SAFE_PATHS=/srv/corefusion-data     # or an absolute path
+# SAFE_PATHS=/srv/tervion-data     # or an absolute path
 ```
 
 #### Cơ sở dữ liệu
 
-`CF_DB_DSN` được phát hiện theo tiền tố:
+`TERVION_DB_DSN` được phát hiện theo tiền tố:
 
 | Tiền tố | Cơ sở dữ liệu |
 |--------|----------|
@@ -353,41 +353,41 @@ SAFE_PATHS=data                       # relative to the install directory
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE` là tính năng phát hiện tùy chọn và ghi đè (`sqlite` / `mysql` / `postgres`).
+`TERVION_DB_TYPE` là tính năng phát hiện tùy chọn và ghi đè (`sqlite` / `mysql` / `postgres`).
 
 > **Mật khẩu được mã hóa**: DSN MySQL/PostgreSQL được bảng điều khiển ghi (trình hướng dẫn thiết lập/chuyển đổi cơ sở dữ liệu)
-> được lưu trữ trong `.env` dưới dạng `enc:...` (AES-256-GCM, khóa `CF_SECRET_ENCRYPTION_KEY`).
+> được lưu trữ trong `.env` dưới dạng `enc:...` (AES-256-GCM, khóa `TERVION_SECRET_ENCRYPTION_KEY`).
 > Chúng được giải mã khi đọc; DSN văn bản gốc được viết bằng tay vẫn hoạt động.
 
 **SQLite (mặc định)**
 
 ```env
 # Bare path (detected as SQLite)
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # Or explicit sqlite:// prefix
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # Format: mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # Format: postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### Nhóm kết nối (tùy chọn, MySQL/PostgreSQL)
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### Các biến phổ biến khác
@@ -395,12 +395,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | Biến | Mô tả |
 |----------|-------------|
 | `JWT_SECRET` | Khóa ký cho mã thông báo đăng nhập; được tạo trong lần khởi động đầu tiên khi bị thiếu |
-| `CF_SECRET_ENCRYPTION_KEY` | Khóa mã hóa cài đặt nhạy cảm và thông tin xác thực đăng ký (AES-256-GCM); tự tạo nếu thiếu |
-| `CF_INITIAL_ADMIN_PASSWORD` | Mật khẩu quản trị viên ban đầu (tùy chọn; ngẫu nhiên và được in một lần theo mặc định) |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | Đặt thành `0` để tắt tính năng tính toán lưu lượng truy cập dựa trên iptables (được bật theo mặc định) |
-| `CF_NETWORK_TRAFFIC_TABLE` | bảng iptables được sử dụng để tính toán lưu lượng, `corefusion` mặc định |
+| `TERVION_SECRET_ENCRYPTION_KEY` | Khóa mã hóa cài đặt nhạy cảm và thông tin xác thực đăng ký (AES-256-GCM); tự tạo nếu thiếu |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | Mật khẩu quản trị viên ban đầu (tùy chọn; ngẫu nhiên và được in một lần theo mặc định) |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | Đặt thành `0` để tắt tính năng tính toán lưu lượng truy cập dựa trên iptables (được bật theo mặc định) |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | bảng iptables được sử dụng để tính toán lưu lượng, `tervion` mặc định |
 
-> **Khóa mã hóa tồn tại trong `.env.secret`**: khi khởi động lần đầu, `CF_SECRET_ENCRYPTION_KEY` được ghi vào `.env.secret` (0600, cùng thư mục với `.env`) thay vì `.env`; khóa kế thừa trong `.env` được di chuyển tự động. Sao lưu tệp này một cách riêng biệt — việc mất nó sẽ khiến mọi giá trị `enc:` không thể giải mã được.
+> **Khóa mã hóa tồn tại trong `.env.secret`**: khi khởi động lần đầu, `TERVION_SECRET_ENCRYPTION_KEY` được ghi vào `.env.secret` (0600, cùng thư mục với `.env`) thay vì `.env`; khóa kế thừa trong `.env` được di chuyển tự động. Sao lưu tệp này một cách riêng biệt — việc mất nó sẽ khiến mọi giá trị `enc:` không thể giải mã được.
 >
 > Từ v0.14.4, `subscriptions.token`, mã ngắn và lịch sử xoay, cùng `external_node_sources.source_url` cũng dùng khóa này: token/URL được hiển thị từ bản mã AES-256-GCM và tra cứu liên kết ngắn dùng dấu vân tay HMAC-SHA256. Nếu mất khóa, các thông tin xác thực này cũng không thể giải mã hoặc đối chiếu.
 
@@ -415,11 +415,11 @@ Kho lưu trữ **không** gửi Dockerfile. Nếu bạn chứa nó, hãy viết 
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -433,20 +433,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # Service state
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # Startup log (contains the setup URL and token)
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # Listening ports
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. Cấu hình ban đầu
 
-Trong lần khởi động đầu tiên, nếu `.env` không có `CF_DB_DSN` hợp lệ thì bảng điều khiển **chưa** phục vụ giao diện người dùng quản trị viên. Nó bắt đầu
+Trong lần khởi động đầu tiên, nếu `.env` không có `TERVION_DB_DSN` hợp lệ thì bảng điều khiển **chưa** phục vụ giao diện người dùng quản trị viên. Nó bắt đầu
 **trình hướng dẫn thiết lập** trên một cổng ngẫu nhiên trong khoảng thời gian 18000–18999 bằng mã thông báo một lần, sau đó khởi động lại như bảng thông thường sau khi được lưu.
 
 ### 3.1 Mở trình hướng dẫn thiết lập
@@ -455,11 +455,11 @@ Trong lần khởi động đầu tiên, nếu `.env` không có `CF_DB_DSN` h�
 2. Đọc nhật ký trên máy chủ:
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 'setup wizard'
+journalctl -u tervion -n 50 --no-pager | grep -A2 'setup wizard'
 ```
 
 ```text
-CoreFusion first start - setup wizard
+TERVION first start - setup wizard
   URL   : http://<ip>:<port>/init?init_token=<token>
   Token : <token>
   Valid : 2h0m0s
@@ -478,7 +478,7 @@ Trình hướng dẫn có 8 bước. Bạn có thể quay lại bất cứ lúc 
 |------|---------|
 | 1. Cơ sở dữ liệu | SQLite / MySQL / PostgreSQL |
 | 2. Thư mục dữ liệu | Được viết cho `SAFE_PATHS` trong `.env` |
-| 3. Khóa mã hóa | `JWT_SECRET` và `CF_SECRET_ENCRYPTION_KEY` |
+| 3. Khóa mã hóa | `JWT_SECRET` và `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. Lõi | Những lõi proxy nào cần cài đặt |
 | 5. Ủy nhiệm | Không có / Nginx / Caddy |
 | 6. Trang web và tên miền | Cổng, đường dẫn web, tài khoản quản trị viên, tiền tệ, múi giờ, tên miền |
@@ -501,8 +501,8 @@ sẽ không tìm thấy cơ sở dữ liệu và chứng chỉ hiện có.
 #### Bước 3: Khóa mã hóa
 
 - `JWT_SECRET`: ký mã thông báo đăng nhập.
-- `CF_SECRET_ENCRYPTION_KEY`: mã hóa cài đặt nhạy cảm (mật khẩu cơ sở dữ liệu, thông tin DNS của chứng chỉ, thẻ nạp tiền, v.v.) cùng token đăng ký / mã ngắn / lịch sử xoay / URL đăng ký thượng nguồn.
-- Cả hai đều được tạo ngẫu nhiên theo mặc định; sử dụng “Tái tạo” để nhận các giá trị mới. **Thay đổi `CF_SECRET_ENCRYPTION_KEY` khiến dữ liệu được mã hóa trước đó không thể đọc được** — hãy sao lưu dữ liệu đó.
+- `TERVION_SECRET_ENCRYPTION_KEY`: mã hóa cài đặt nhạy cảm (mật khẩu cơ sở dữ liệu, thông tin DNS của chứng chỉ, thẻ nạp tiền, v.v.) cùng token đăng ký / mã ngắn / lịch sử xoay / URL đăng ký thượng nguồn.
+- Cả hai đều được tạo ngẫu nhiên theo mặc định; sử dụng “Tái tạo” để nhận các giá trị mới. **Thay đổi `TERVION_SECRET_ENCRYPTION_KEY` khiến dữ liệu được mã hóa trước đó không thể đọc được** — hãy sao lưu dữ liệu đó.
 
 #### Bước 4: Lõi
 
@@ -568,17 +568,17 @@ Nhấp vào “Lưu và khởi động lại” để ghi cơ sở dữ liệu v
 
 - Dịch vụ khởi động lại và nhật ký khởi động in địa chỉ nghe cuối cùng;
 - Đăng nhập bằng tài khoản quản trị viên, truy cập URL và đường dẫn web từ bản tóm tắt;
-- Nếu mất mật khẩu, hãy đặt lại ngoại tuyến bằng `./corefusion admin reset-password`.
+- Nếu mất mật khẩu, hãy đặt lại ngoại tuyến bằng `./tervion admin reset-password`.
 
 ### 3.4 Thiết lập CLI không tương tác
 
 Đối với máy chủ tự động hóa hoặc không có đầu, hãy viết trực tiếp cấu hình và đánh dấu thiết lập hoàn tất:
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password 'change-me-strong-password' \
   --listen-port 8080 \
@@ -605,10 +605,10 @@ Cờ phổ biến:
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | Tiền tệ/múi giờ mặc định |
 
-Danh sách đầy đủ: `./corefusion init --help`. Sau đó bắt đầu dịch vụ:
+Danh sách đầy đủ: `./tervion init --help`. Sau đó bắt đầu dịch vụ:
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 Chạy lại trình hướng dẫn thiết lập
@@ -616,9 +616,9 @@ systemctl restart corefusion
 Để bắt đầu lại (xóa `.env` và các dấu thiết lập, **giữ lại dữ liệu**):
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # type RESET to confirm
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # type RESET to confirm
+systemctl restart tervion
 ```
 
 Sau đó sử dụng URL mới và mã thông báo từ nhật ký khởi động.
@@ -628,7 +628,7 @@ Sau đó sử dụng URL mới và mã thông báo từ nhật ký khởi độn
 > `reset-init` xóa toàn bộ `.env` (bao gồm `SAFE_PATHS`). **Nếu thư mục dữ liệu của bạn là đường dẫn tuyệt đối tùy chỉnh**, hãy khôi phục `SAFE_PATHS` trước khi khởi động lại, nếu không, bảng điều khiển sẽ trông như `./data`:
 >
 > ```bash
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ```
 
 ### 3.6 Bảo mật sau lần đăng nhập đầu tiên
@@ -662,8 +662,8 @@ Sau đó sử dụng URL mới và mã thông báo từ nhật ký khởi độn
 Nếu trình xác thực bị mất và mã khôi phục đã hết, hãy tắt 2FA ngoại tuyến trên máy chủ:
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
 ```
 
 > Quản trị viên cấp cao duy nhất không có trình xác thực cũng như mã khôi phục không thể khôi phục thông qua giao diện người dùng web và phải sử dụng lệnh trên.
@@ -701,7 +701,7 @@ Trang tổng quan hiển thị tổng quan về cụm nhiều nút và tình tr�
 
 ## 5. Quản lý nút
 
-Quản lý nút là cốt lõi của CoreFusion và hỗ trợ một số loại nút.
+Quản lý nút là cốt lõi của TERVION và hỗ trợ một số loại nút.
 
 ### 5.1 Các loại nút
 
@@ -771,11 +771,11 @@ Chi tiết nút → "Kiểm tra": thu thập chỉ đọc, nó không bao giờ 
   cổng 22 có bị giới hạn nguồn hay không), phát hiện tường lửa (firewalld / ufw / nftables / iptables),
   các tham số kernel (tồn đọng, bộ đệm, kiểm soát tắc nghẽn, conntrack, IPv6) và quyền ưu tiên giữa các tệp cấu hình.
 - **Mức độ nghiêm trọng**: cao / cảnh báo / thông tin / ok. Chỉ những mục không đạt mới đưa ra lời khuyên, tránh gây ồn ào.
-- **Các lệnh được đề xuất được ghi xuống đĩa**: tham số kernel chuyển đến `/etc/sysctl.d/99-corefusion.conf`
-  (khử trùng lặp trên mỗi khóa, sau đó là `sysctl --system`); SSH chuyển sang `/etc/ssh/sshd_config.d/00-corefusion-*.conf`;
+- **Các lệnh được đề xuất được ghi xuống đĩa**: tham số kernel chuyển đến `/etc/sysctl.d/99-tervion.conf`
+  (khử trùng lặp trên mỗi khóa, sau đó là `sysctl --system`); SSH chuyển sang `/etc/ssh/sshd_config.d/00-tervion-*.conf`;
   mô-đun BBR chuyển tới `/etc/modules-load.d/`. Tất cả vẫn có hiệu lực sau khi khởi động lại.
 - **Thứ tự ưu tiên cấu hình**: Danh sách `CFG-01`, trên mỗi khóa sysctl, tệp và dòng có hiệu lực cuối cùng —
-  `/etc/sysctl.conf` luôn được tải cuối cùng và ghi đè `99-corefusion.conf`; `CFG-02` liệt kê đầu tiên
+  `/etc/sysctl.conf` luôn được tải cuối cùng và ghi đè `99-tervion.conf`; `CFG-02` liệt kê đầu tiên
   chỉ thị sshd phù hợp - sshd sử dụng giá trị đầu tiên mà nó nhìn thấy, các phần bổ sung cần có tiền tố `00-` và
   `Include /etc/ssh/sshd_config.d/*.conf` phải xuất hiện trước các chỉ thị đó, nếu không các phần thả vào sẽ
   bị bỏ qua hoàn toàn (được báo cáo là cảnh báo).
@@ -1815,11 +1815,11 @@ Quản lý nhật ký hiển thị nhật ký hệ thống.
 
 - Kiểm tra xem cổng đã được sử dụng chưa
 - Kiểm tra xem `.env` có hợp lệ không
-- Kiểm tra nhật ký: `journalctl -u corefusion -f`; không có systemd, `tail -f <install-dir>/data/logs/panel.log`
+- Kiểm tra nhật ký: `journalctl -u tervion -f`; không có systemd, `tail -f <install-dir>/data/logs/panel.log`
 
 ### 26.2 Nút ngoại tuyến
 
-- Kiểm tra xem Agent có đang chạy không: `systemctl status corefusion-agent`
+- Kiểm tra xem Agent có đang chạy không: `systemctl status tervion-agent`
 - Kiểm tra kết nối mạng
 - Kiểm tra quy tắc tường lửa (cổng `18443`)
 
@@ -1881,27 +1881,27 @@ Quản lý nhật ký hiển thị nhật ký hệ thống.
 Bảng nhị phân hỗ trợ các lệnh con này (không có đối số nào khởi động máy chủ):
 
 ```bash
-# Start the panel (same as ./corefusion server)
-./corefusion
+# Start the panel (same as ./tervion server)
+./tervion
 
 # Run database migrations
-./corefusion migrate
+./tervion migrate
 
 # Non-interactive init / reset init state (see 3.4, 3.5)
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # Offline administration (when you cannot sign in)
-./corefusion admin reset-password -u admin -p 'new-password'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p 'new-password'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # Version / help
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> Với systemd, hãy sử dụng `systemctl restart corefusion` và `journalctl -u corefusion -f`; không có
+> Với systemd, hãy sử dụng `systemctl restart tervion` và `journalctl -u tervion -f`; không có
 > systemd (thùng chứa và tương tự), hãy dừng quy trình cũ và bắt đầu lại với `nohup`, nhật ký sẽ được lưu
 > trong `data/logs/panel.log`.
 
@@ -1932,4 +1932,4 @@ Bảng nhị phân hỗ trợ các lệnh con này (không có đối số nào 
 
 > **Phiên bản tài liệu**: v1.4
 > **Cập nhật lần cuối**: 2026-11-27
-> **Áp dụng cho**: CoreFusion v0.17.1
+> **Áp dụng cho**: TERVION v0.18.0

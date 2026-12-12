@@ -16,7 +16,7 @@ export function buildApiGroups(t) {
   "code": 0,
   "data": {
     "id": 1, "name": "Default", "is_active": true,
-    "site_name": "CoreFusion",
+    "site_name": "TERVION",
     "logo_url": "",
     "primary_color": "#409eff",
     "background_color": "#f5f7fa",
@@ -79,7 +79,7 @@ export function buildApiGroups(t) {
           requestBody: null,
           response: `{
   "code": 0,
-  "data": { "name": "Default", "site_name": "CoreFusion", "navigation": [ ... ], "modules": [ ... ] }
+  "data": { "name": "Default", "site_name": "TERVION", "navigation": [ ... ], "modules": [ ... ] }
 }`,
         },
         {
@@ -178,7 +178,7 @@ export function buildApiGroups(t) {
           response: `{
   "code": 0,
   "data": {
-    "site_name": "CoreFusion",
+    "site_name": "TERVION",
     "primary_color": "#667eea",
     "registration_enabled": true,
     "navigation": [ ... ],

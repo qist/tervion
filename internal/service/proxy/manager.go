@@ -813,7 +813,7 @@ func (m *Manager) GenerateConfig(ctx context.Context, serverID int64, isLocal bo
 			sb.WriteString(fmt.Sprintf("\t\treverse_proxy %s\n", m.panelAddr(ctx)))
 			sb.WriteString("\t}\n")
 		}
-		sb.WriteString("\trespond \"CoreFusion\" 200\n")
+		sb.WriteString("\trespond \"TERVION\" 200\n")
 		sb.WriteString("}\n")
 		return sb.String(), nil
 	}
@@ -925,8 +925,8 @@ func (m *Manager) GenerateConfig(ctx context.Context, serverID int64, isLocal bo
 }
 
 // stripDataDirPrefix removes the dataDir base name prefix from a path.
-// e.g., dataDir="/opt/corefusion/data", path="data/certs/x.pem" -> "certs/x.pem"
-// e.g., dataDir="/opt/corefusion/data", path="/opt/corefusion/data/certs/x.pem" -> "certs/x.pem"
+// e.g., dataDir="/opt/tervion/data", path="data/certs/x.pem" -> "certs/x.pem"
+// e.g., dataDir="/opt/tervion/data", path="/opt/tervion/data/certs/x.pem" -> "certs/x.pem"
 func stripDataDirPrefix(path, dataDir string) string {
 	if path == "" {
 		return path
@@ -2785,7 +2785,7 @@ func (m *Manager) ValidateConfig(proxyType ProxyType, config string) error {
 		return nil
 	}
 	// 与真实启动保持一致的工作目录：配置里的 logs/、runtime/、../ssl/ 等相对路径
-	// 都按 dataDir 解析（面板进程自身 cwd 是 /opt/corefusion，不是 data）。
+	// 都按 dataDir 解析（面板进程自身 cwd 是 /opt/tervion，不是 data）。
 	cmd.Dir = m.dataDir
 	out, err := cmd.CombinedOutput()
 	if err != nil {

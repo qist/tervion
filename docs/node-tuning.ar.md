@@ -10,7 +10,7 @@
 
 ## 1. معلمات النواة (دائمة)
 
-اكتب الكتلة كاملة في `/etc/sysctl.d/99-corefusion.conf`:
+اكتب الكتلة كاملة في `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ kernel.pid_max = 4194304
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_connt
 
 لذلك:
 
-- نفس المفتاح في `/etc/sysctl.conf` **يتجاوز دائمًا** `/etc/sysctl.d/99-corefusion.conf`؛
-- الملف `/etc/sysctl.d/99-sysctl.conf` (رابط شائع إلى `../sysctl.conf`) يأتي بعد `99-corefusion.conf` ويتجاوزه أيضًا؛
+- نفس المفتاح في `/etc/sysctl.conf` **يتجاوز دائمًا** `/etc/sysctl.d/99-tervion.conf`؛
+- الملف `/etc/sysctl.d/99-sysctl.conf` (رابط شائع إلى `../sysctl.conf`) يأتي بعد `99-tervion.conf` ويتجاوزه أيضًا؛
 - الملفات `10-*` و`50-*` والأسبق تتجاوزها إعداداتنا.
 
 افحص أولًا ثم قرّر أين تكتب؛ **مفتاح واحد في ملف واحد فقط**.
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 إذا كان المفتاح موجودًا في `/etc/sysctl.conf` فاختر أحد الأمرين:
 
-1. تعليق تلك الأسطر وإدارته من `/etc/sysctl.d/99-corefusion.conf`؛
+1. تعليق تلك الأسطر وإدارته من `/etc/sysctl.d/99-tervion.conf`؛
 2. أو تعديل `/etc/sysctl.conf` مباشرة وحذف التكرار هنا.
 
 **sshd: أول تطابق هو الغالب (عكس sysctl)**
 
 يأخذ `sshd` أول قيمة يقرأها. تُوسَّع ملفات drop-in عند سطر `Include` وبالترتيب الأبجدي. لذلك:
 
-- نستخدم البادئة `00-corefusion-*.conf` ليكون الأول بين drop-in؛
+- نستخدم البادئة `00-tervion-*.conf` ليكون الأول بين drop-in؛
 - يجب أن يكون `Include /etc/ssh/sshd_config.d/*.conf` قرب أعلى الملف الرئيسي (قبل `PasswordAuthentication` وما شابه)، وإلا يفوز الملف الرئيسي ويُهمل drop-in؛
 - إن وُجد ملف `00-`/`01-` يعرّف نفس التوجيه فهو الغالب.
 
@@ -167,7 +167,7 @@ sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permit
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ nft add rule inet filter input tcp dport 22 drop
 ## 4. التراجع
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

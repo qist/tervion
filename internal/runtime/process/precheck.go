@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // corePrecheckTimeout 是启动前自检的超时。核心 `check`/`-test` 正常几十毫秒，
@@ -33,7 +35,7 @@ func corePrecheckArgs(coreType, configPath string) []string {
 
 // corePrecheckDisabled 允许运维通过环境变量临时关闭启动前自检（应急开关）。
 func corePrecheckDisabled() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("CF_CORE_PRECHECK"))) {
+	switch strings.ToLower(strings.TrimSpace(envcompat.Get(envcompat.CorePrecheck))) {
 	case "off", "0", "false", "disabled":
 		return true
 	}

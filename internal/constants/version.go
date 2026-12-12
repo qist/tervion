@@ -1,4 +1,4 @@
-// Package constants provides shared build-time constants for CoreFusion binaries.
+// Package constants provides shared build-time constants for TERVION binaries.
 //
 // Version is the single source of truth for the program version, used by both
 // the Panel (cmd/tervion) and the Agent (cmd/agent).

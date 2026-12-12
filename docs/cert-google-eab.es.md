@@ -64,7 +64,7 @@ Alternativa: ☰ → **API y servicios → Biblioteca** → buscar `Public CA` �
 
 **② Crear una cuenta de servicio**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ “**+ Crear cuenta de servicio**” → cualquier nombre (por ejemplo, `corefusion-eab`) → “Crear y continuar” → puedes **omitir** el paso del rol → “Listo”
+→ “**+ Crear cuenta de servicio**” → cualquier nombre (por ejemplo, `tervion-eab`) → “Crear y continuar” → puedes **omitir** el paso del rol → “Listo”
 Alternativa: ☰ → **IAM y administrador → Cuentas de servicio**
 
 **③ Otorga el rol mínimo** (más fácil en la misma página)
@@ -109,7 +109,7 @@ Vaya a **Certificados → Configuración EAB → Agregar configuración EAB** y 
 | campo | Valor |
 |---|---|
 | ID del proyecto de GCP | El ID del proyecto de la sección 3, p. `my-project-123456` |
-| Cuenta de servicio JSON | Pegue el **contenido completo** de `corefusion-eab.json` |
+| Cuenta de servicio JSON | Pegue el **contenido completo** de `tervion-eab.json` |
 | Token de acceso temporal | dejar vacío |
 | Nombre | Generado automáticamente como `Google Public CA - <project-id>`; editable |
 
@@ -207,7 +207,7 @@ Por lo tanto:
 
 - **La primera emisión se registra automáticamente**; no se necesita ningún paso manual de GCP;
 - Las renovaciones **no** consumen EAB (siempre que el archivo de la cuenta exista y el directorio de datos se mantenga estable);
-- ⚠ El directorio de datos ACME del lado del agente es una ruta absoluta fija (predeterminado `/var/lib/corefusion-agent/acme`);
+- ⚠ El directorio de datos ACME del lado del agente es una ruta absoluta fija (predeterminado `/var/lib/tervion-agent/acme`);
  **no lo cambies casualmente**, o será tratada como una cuenta nueva → se requiere otra clave EAB.
 
 ## 6. Solución de problemas

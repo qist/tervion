@@ -51,7 +51,7 @@
 | 变量 | 说明 | 示例值 |
 |---|---|---|
 | `{node}` | 节点名称 | `node-01` |
-| `{backup_file}` | 备份文件名 | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | 备份文件名 | `tervion-20260101-0900.tar.gz` |
 | `{size}` | 文件大小 | `128MB` |
 | `{domain}` | 域名 | `example.com` |
 | `{expire_date}` | 到期日期 | `2026-10-12` |

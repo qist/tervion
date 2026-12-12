@@ -3,7 +3,7 @@
 
 > Языки: [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · Русский · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> Область: вход Google на портал CoreFusion (`internal/service/oauth`, области: `openid`, `email`, `profile`).
+> Область: вход Google на портал TERVION (`internal/service/oauth`, области: `openid`, `email`, `profile`).
 > Сравнение GitHub в конце (GitHub не имеет потока проверки).
 
 ## 1. Тестирование против производственного режима

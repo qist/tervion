@@ -10,7 +10,7 @@
 
 ## 1. พารามิเตอร์เคอร์เนล (ถาวร)
 
-เขียนบล็อกทั้งหมดลงใน `/etc/sysctl.d/99-corefusion.conf`:
+เขียนบล็อกทั้งหมดลงใน `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ kernel.pid_max = 4194304
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_connt
 
 ดังนั้น:
 
-- key เดียวกันใน `/etc/sysctl.conf` **จะทับ** `/etc/sysctl.d/99-corefusion.conf` เสมอ;
-- `/etc/sysctl.d/99-sysctl.conf` (symlink ที่พบบ่อยไปยัง `../sysctl.conf`) อยู่หลัง `99-corefusion.conf` จึงทับด้วย;
+- key เดียวกันใน `/etc/sysctl.conf` **จะทับ** `/etc/sysctl.d/99-tervion.conf` เสมอ;
+- `/etc/sysctl.d/99-sysctl.conf` (symlink ที่พบบ่อยไปยัง `../sysctl.conf`) อยู่หลัง `99-tervion.conf` จึงทับด้วย;
 - ไฟล์ `10-*`, `50-*` และที่มาก่อนจะถูกเราทับ
 
 ตรวจก่อนแล้วค่อยตัดสินใจว่าจะเขียนที่ไหน **หนึ่ง key ควรมีที่เดียว**
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 หาก `/etc/sysctl.conf` มี key นี้อยู่แล้ว เลือกอย่างใดอย่างหนึ่ง:
 
-1. คอมเมนต์บรรทัดเหล่านั้น แล้วจัดการผ่าน `/etc/sysctl.d/99-corefusion.conf`;
+1. คอมเมนต์บรรทัดเหล่านั้น แล้วจัดการผ่าน `/etc/sysctl.d/99-tervion.conf`;
 2. หรือแก้ `/etc/sysctl.conf` โดยตรง แล้วลบรายการซ้ำที่นี่
 
 **sshd: ค่าที่ตรงก่อนชนะ (ตรงข้ามกับ sysctl)**
 
 `sshd` ใช้ค่าที่อ่านเจอตัวแรก drop-in ถูกขยายตรงบรรทัด `Include` ตามลำดับชื่อไฟล์ ดังนั้น:
 
-- เอกสารนี้ใช้คำนำหน้า `00-corefusion-*.conf` เพื่อให้มาก่อนในกลุ่ม drop-in;
+- เอกสารนี้ใช้คำนำหน้า `00-tervion-*.conf` เพื่อให้มาก่อนในกลุ่ม drop-in;
 - `Include /etc/ssh/sshd_config.d/*.conf` ต้องอยู่ตอนต้นของไฟล์หลัก (ก่อน `PasswordAuthentication` ฯลฯ) มิฉะนั้นไฟล์หลักจะชนะและ drop-in ถูกเพิกเฉย;
 - ถ้ามีไฟล์ `00-`/`01-` ที่เขียนคำสั่งเดียวกันอยู่แล้ว ให้ใช้ไฟล์นั้น
 
@@ -167,7 +167,7 @@ sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permit
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ nft add rule inet filter input tcp dport 22 drop
 ## 4. ย้อนกลับ
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

@@ -62,7 +62,7 @@ geoip:cn
 
 ```bash
 curl -s "https://<panel>/sub/<token>?format=xray_json&config=<format>" -o xr.json
-XRAY_LOCATION_ASSET=/opt/corefusion/data/rules xray run -test -c xr.json
+XRAY_LOCATION_ASSET=/opt/tervion/data/rules xray run -test -c xr.json
 # Configuration OK.
 ```
 
@@ -73,13 +73,13 @@ WebSocket با `headers.Host` و Trojan بدون flow در Xray 26.x هشدار 
 
 ## ۷. پیوندهای بیرونی
 
-- [پوشه مخزن](https://github.com/qist/corefusion/tree/main/docs/xray-templates)
+- [پوشه مخزن](https://github.com/qist/tervion/tree/main/docs/xray-templates)
 - فایل‌های خام:
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/standalone.json)
 - مستندات:
   - Xray-core: <https://xtls.github.io/>
   - geosite / geoip: <https://github.com/v2fly/domain-list-community>
 
-- مخزن پروژه: <https://github.com/qist/corefusion>
+- مخزن پروژه: <https://github.com/qist/tervion>
 - مخزن قواعد (قواعد clash همراه این قالب‌ها): <https://github.com/qist/xray>

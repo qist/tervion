@@ -52,7 +52,7 @@ Quando você clica em “Enviar” para um teste de conectividade, os modelos de
 | Variável | Descrição | Exemplo |
 |---|---|---|
 | `{node}` | Nome do nó | `node-01` |
-| `{backup_file}` | Nome do arquivo de backup | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Nome do arquivo de backup | `tervion-20260101-0900.tar.gz` |
 | `{size}` | Tamanho do arquivo | `128MB` |
 | `{domain}` | Domínio | `example.com` |
 | `{expire_date}` | Data de validade | `2026-10-12` |

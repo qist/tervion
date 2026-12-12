@@ -79,7 +79,7 @@ geoip:cn
 curl -s "https://<面板>/sub/<token>?format=xray_json&config=<格式名>" -o xr.json
 
 # 2. 校验（需要 geodata）
-XRAY_LOCATION_ASSET=/opt/corefusion/data/rules xray run -test -c xr.json
+XRAY_LOCATION_ASSET=/opt/tervion/data/rules xray run -test -c xr.json
 # Configuration OK. = 通过
 ```
 
@@ -94,13 +94,13 @@ XRAY_LOCATION_ASSET=/opt/corefusion/data/rules xray run -test -c xr.json
 
 ## 外部链接
 
-- [仓库目录](https://github.com/qist/corefusion/tree/main/docs/xray-templates)
+- [仓库目录](https://github.com/qist/tervion/tree/main/docs/xray-templates)
 - 原始文件（可直接下载）：
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/standalone.json)
 - 上游文档：
   - Xray-core：<https://xtls.github.io/>
   - geosite / geoip 数据：<https://github.com/v2fly/domain-list-community>
 
-- 项目仓库：<https://github.com/qist/corefusion>
+- 项目仓库：<https://github.com/qist/tervion>
 - 规则仓库（本模板配套的 clash 规则库）：<https://github.com/qist/xray>

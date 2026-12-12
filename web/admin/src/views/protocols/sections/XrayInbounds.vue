@@ -3635,7 +3635,7 @@ const portHopUsageHint = computed(() => {
   if (portHopSuggest.value) parts.push(t('protoHint.inbounds.portHopFree', { list: portHopSuggest.value }))
   return parts
 })
-const dataDir = ref('/opt/corefusion/data') // default fallback
+const dataDir = ref('/opt/tervion/data') // default fallback
 async function loadInterfaces() {
   try {
     const data = await client.get(`${apiBase.value}/interfaces`)

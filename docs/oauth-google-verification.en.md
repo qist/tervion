@@ -3,7 +3,7 @@
 
 > Languages: [简体中文](oauth-google-verification.md) · English · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> Scope: Google sign-in for the CoreFusion portal (`internal/service/oauth`, scopes: `openid`, `email`, `profile`).
+> Scope: Google sign-in for the TERVION portal (`internal/service/oauth`, scopes: `openid`, `email`, `profile`).
 > GitHub comparison at the end (GitHub has no verification flow).
 
 ## 1. Testing vs production mode

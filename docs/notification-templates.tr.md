@@ -52,7 +52,7 @@ Bir bağlantı testi için "Gönder"i tıkladığınızda panel kullanıcı şab
 | Değişken | Açıklama | Örnek |
 |---|---|---|
 | `{node}` | Düğüm adı | `node-01` |
-| `{backup_file}` | Yedekleme dosyası adı | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Yedekleme dosyası adı | `tervion-20260101-0900.tar.gz` |
 | `{size}` | Dosya boyutu | `128MB` |
 | `{domain}` | Etki alanı | `example.com` |
 | `{expire_date}` | Son kullanma tarihi | `2026-10-12` |

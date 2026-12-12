@@ -2,13 +2,13 @@
 
 > 语言： 简体中文 · [English](LEGAL.en.md) · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> 本文档说明 CoreFusion 的许可证、商业使用政策、第三方组件义务以及使用者在各地区应自行关注的合规事项。
+> 本文档说明 TERVION 的许可证、商业使用政策、第三方组件义务以及使用者在各地区应自行关注的合规事项。
 >
 > **本文档不构成法律意见。** 具体业务是否合规取决于部署地区、服务对象和运营模式，请咨询当地执业律师。
 
 ## 1. 项目许可证
 
-CoreFusion 以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，全文见 [LICENSE](./LICENSE)。
+TERVION 以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，全文见 [LICENSE](./LICENSE)。
 
 ```
 Copyright (C) 2026 qist
@@ -21,7 +21,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. 商业使用与商业托管：明确允许
 
-**任何个人或组织都可以将 CoreFusion 用于商业目的，包括但不限于：**
+**任何个人或组织都可以将 TERVION 用于商业目的，包括但不限于：**
 
 - 自建自用、内部部署；
 - 对外提供收费的代理/节点运营服务；
@@ -53,7 +53,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 4. 地区合规与使用者责任
 
-CoreFusion 是**通用软件**：它不提供任何代理或网络服务，不内置节点、带宽或凭据，也不代收任何费用。实际运营由部署者负责。
+TERVION 是**通用软件**：它不提供任何代理或网络服务，不内置节点、带宽或凭据，也不代收任何费用。实际运营由部署者负责。
 
 部署者/运营者应自行确认其业务在所在司法辖区是否需要许可、备案或安全评估，包括但不限于：
 
@@ -86,5 +86,5 @@ CoreFusion 是**通用软件**：它不提供任何代理或网络服务，不�
 
 ## 7. 联系
 
-- 项目地址：<https://github.com/qist/corefusion>
+- 项目地址：<https://github.com/qist/tervion>
 - 商业授权 / 合规问题：请通过项目 Issue 或仓库主页公布的联系方式沟通。

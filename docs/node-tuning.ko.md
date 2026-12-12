@@ -10,7 +10,7 @@
 
 ## 1. 커널 파라미터(영구 적용)
 
-다음 블록 전체를 기록: `/etc/sysctl.d/99-corefusion.conf`:
+다음 블록 전체를 기록: `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ kernel.pid_max = 4194304
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_connt
 
 따라서:
 
-- `/etc/sysctl.conf`의 같은 key는 **항상** `/etc/sysctl.d/99-corefusion.conf`를 덮어씁니다;
-- `/etc/sysctl.d/99-sysctl.conf`(`../sysctl.conf`로 향하는 흔한 심볼릭 링크)는 `99-corefusion.conf`보다 뒤라 역시 덮어씁니다;
+- `/etc/sysctl.conf`의 같은 key는 **항상** `/etc/sysctl.d/99-tervion.conf`를 덮어씁니다;
+- `/etc/sysctl.d/99-sysctl.conf`(`../sysctl.conf`로 향하는 흔한 심볼릭 링크)는 `99-tervion.conf`보다 뒤라 역시 덮어씁니다;
 - `10-*`, `50-*` 등 더 앞선 파일은 우리가 덮어씁니다.
 
 먼저 확인하고 어디에 쓸지 결정하세요. **같은 key를 두 파일에 쓰지 마세요**.
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 `/etc/sysctl.conf`에 같은 key가 이미 있으면 둘 중 하나:
 
-1. 해당 줄을 주석 처리하고 `/etc/sysctl.d/99-corefusion.conf`로 일원화;
+1. 해당 줄을 주석 처리하고 `/etc/sysctl.d/99-tervion.conf`로 일원화;
 2. 또는 `/etc/sysctl.conf`를 직접 수정하고 여기서는 제거.
 
 **sshd: 첫 번째 일치가 우선(sysctl과 반대)**
 
 `sshd`는 처음 읽은 값으로 확정합니다. drop-in은 `Include` 위치에서 파일명 사전순으로 펼쳐집니다. 그래서:
 
-- `00-corefusion-*.conf` 접두사를 써서 drop-in 중 가장 먼저 오게 합니다;
+- `00-tervion-*.conf` 접두사를 써서 drop-in 중 가장 먼저 오게 합니다;
 - `Include /etc/ssh/sshd_config.d/*.conf`는 메인 설정 상단(`PasswordAuthentication` 등보다 앞)에 있어야 합니다. 뒤에 있으면 메인 설정이 먼저 일치해 drop-in이 무효가 됩니다;
 - 이미 `00-`/`01-` 파일이 같은 지시자를 쓰고 있으면 그쪽이 우선입니다.
 
@@ -167,7 +167,7 @@ sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permit
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ nft add rule inet filter input tcp dport 22 drop
 ## 4. 롤백
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

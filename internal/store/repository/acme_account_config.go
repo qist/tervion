@@ -17,7 +17,7 @@ import (
 // 实体上那句 `json:"-"` 只挡住了**前端** ✗，库内仍是明文 ✗ —— 这里补上 ✓。
 //
 // 规则与 `EABConfigRepository` 完全一致 ✓：
-//   - AES-256-GCM ✓，**同一把密钥** ✓（`internal/security/crypto` ✓，`CF_SECRET_ENCRYPTION_KEY` ✓）；
+//   - AES-256-GCM ✓，**同一把密钥** ✓（`internal/security/crypto` ✓，`TERVION_SECRET_ENCRYPTION_KEY` ✓）；
 //   - 加解密**只在这一层** ✓ → 上层（service / handler / router 下发）永远拿明文 ✓；
 //   - 空值保持空 ✓，已加密的不再包一层 ✓（`Update` 时"留空 = 保持原值"会读到明文再存回 ✓）；
 //   - 历史明文行原样可用 ✓（`DecryptSecret` 对无前缀输入原样返回 ✓），启动迁移会就地转密文 ✓。

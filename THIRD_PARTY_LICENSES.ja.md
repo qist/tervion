@@ -3,7 +3,7 @@
 
 > 言語： [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · [Русский](THIRD_PARTY_LICENSES.ru.md) · 日本語 · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · [العربية](THIRD_PARTY_LICENSES.ar.md) · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-CoreFusion は、次のオープンソース コンポーネントを使用します。このファイルには、主要なコンポーネントとライセンスがリストされています。 **完全なリストは、`go.mod` / `go.sum`、`web/admin/package.json` および各モジュール独自の LICENSE ファイルによって定義されます**。
+TERVION は、次のオープンソース コンポーネントを使用します。このファイルには、主要なコンポーネントとライセンスがリストされています。 **完全なリストは、`go.mod` / `go.sum`、`web/admin/package.json` および各モジュール独自の LICENSE ファイルによって定義されます**。
 
 このプロジェクトのバイナリを配布する場合は、このファイル、プロジェクト `LICENSE`、およびすべてのサードパーティ コンポーネントの著作権/ライセンス通知を保管してください。
 

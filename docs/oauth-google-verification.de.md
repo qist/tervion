@@ -3,7 +3,7 @@
 
 > Sprachen: [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · Deutsch · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> Geltungsbereich: Google-Anmeldung für das CoreFusion-Portal (`internal/service/oauth`, Geltungsbereiche: `openid`, `email`, `profile`).
+> Geltungsbereich: Google-Anmeldung für das TERVION-Portal (`internal/service/oauth`, Geltungsbereiche: `openid`, `email`, `profile`).
 > GitHub-Vergleich am Ende (GitHub hat keinen Überprüfungsablauf).
 
 ## 1. Test- vs. Produktionsmodus

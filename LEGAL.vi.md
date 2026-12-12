@@ -5,7 +5,7 @@
 
 > Ngôn ngữ: [简体中文](LEGAL.md) · [English](LEGAL.en.md) · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · Tiếng Việt · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> Tài liệu này giải thích giấy phép của CoreFusion, chính sách sử dụng thương mại, nghĩa vụ của bên thứ ba và các điểm tuân thủ mà người dùng nên xem trong khu vực pháp lý của riêng họ.
+> Tài liệu này giải thích giấy phép của TERVION, chính sách sử dụng thương mại, nghĩa vụ của bên thứ ba và các điểm tuân thủ mà người dùng nên xem trong khu vực pháp lý của riêng họ.
 >
 > **Tài liệu này không phải là tư vấn pháp lý.** Việc tuân thủ tùy thuộc vào khu vực triển khai, khách hàng và mô hình hoạt động của bạn; tham khảo ý kiến ​​​​của một luật sư địa phương có trình độ.
 >
@@ -13,7 +13,7 @@
 
 ## 1. Giấy phép dự án
 
-CoreFusion được phát hành theo **Giấy phép Công cộng GNU Affero v3.0 (AGPL-3.0)**; xem [LICENSE](./LICENSE) để biết toàn văn.
+TERVION được phát hành theo **Giấy phép Công cộng GNU Affero v3.0 (AGPL-3.0)**; xem [LICENSE](./LICENSE) để biết toàn văn.
 
 ```
 Copyright (C) 2026 qist
@@ -26,7 +26,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. Sử dụng thương mại và lưu trữ thương mại: được cho phép rõ ràng
 
-**Bất kỳ cá nhân hoặc tổ chức nào cũng có thể sử dụng CoreFusion cho mục đích thương mại, bao gồm nhưng không giới hạn:**
+**Bất kỳ cá nhân hoặc tổ chức nào cũng có thể sử dụng TERVION cho mục đích thương mại, bao gồm nhưng không giới hạn:**
 
 - Tự lưu trữ và triển khai nội bộ;
 - Chạy dịch vụ proxy/nút trả phí cho bên thứ ba;
@@ -58,7 +58,7 @@ Ghi chú đặc biệt:
 
 ## 4. Tuân thủ khu vực và trách nhiệm của người dùng
 
-CoreFusion là **phần mềm đa năng**: nó không cung cấp bất kỳ proxy hoặc dịch vụ mạng nào, không cung cấp nút, băng thông hoặc thông tin xác thực và không thu phí. Hoạt động là trách nhiệm của người triển khai.
+TERVION là **phần mềm đa năng**: nó không cung cấp bất kỳ proxy hoặc dịch vụ mạng nào, không cung cấp nút, băng thông hoặc thông tin xác thực và không thu phí. Hoạt động là trách nhiệm của người triển khai.
 
 Người triển khai/điều hành phải xác định xem hoạt động kinh doanh của họ có yêu cầu giấy phép, hồ sơ hoặc đánh giá bảo mật trong phạm vi quyền hạn của họ hay không, bao gồm nhưng không giới hạn ở:
 
@@ -91,5 +91,5 @@ Phần mềm này được cung cấp “nguyên trạng” theo AGPL-3.0 §§15
 
 ## 7. Liên hệ
 
-- Dự án: <https://github.com/qist/corefusion>
+- Dự án: <https://github.com/qist/tervion>
 - Các câu hỏi về tuân thủ/cấp phép thương mại: sử dụng Vấn đề của dự án hoặc chi tiết liên hệ được công bố trên trang kho lưu trữ.

@@ -3,7 +3,7 @@
 
 > Idiomas: [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · Português · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> Escopo: login Google para o portal CoreFusion (`internal/service/oauth`, escopos: `openid`, `email`, `profile`).
+> Escopo: login Google para o portal TERVION (`internal/service/oauth`, escopos: `openid`, `email`, `profile`).
 > Comparação GitHub no final (GitHub não possui fluxo de verificação).
 
 ## 1. Modo de teste versus modo de produção

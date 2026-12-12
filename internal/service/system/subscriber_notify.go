@@ -61,7 +61,7 @@ func (s *SettingService) SendSubscriberTemplate(ctx context.Context, tmpl *entit
 	}
 	subject := renderVars(tmpl.Subject, vars)
 	if subject == "" {
-		subject = "CoreFusion Notification"
+		subject = "TERVION Notification"
 	}
 	return defaultNotifier.SendEmail(ctx, clientEmail, subject, renderVars(tmpl.Content, vars))
 }

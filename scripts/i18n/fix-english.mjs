@@ -66,7 +66,7 @@ const KEEP_AS_IS = new Set([
   'sse', 'jwt', 'oauth', 'oauth2', 'totp', '2fa', 'mfa', 'cpu', 'ram', 'rom', 'ssd', 'hdd',
   'mb', 'gb', 'tb', 'kb', 'ms', 's', 'm', 'h', 'd', 'cny', 'usd', 'eur', 'btc', 'usdt',
   'ssh', 'vpn', 'vps', 'uuid', 'websocket', 'grpc', 'warp', 'masque', 'clash', 'mihomo',
-  'xray', 'sing-box', 'corefusion', 'wireguard', 'cloudflare', 'reality', 'hysteria2',
+  'xray', 'sing-box', 'tervion', 'wireguard', 'cloudflare', 'reality', 'hysteria2',
   'tuic', 'trojan', 'shadowsocks', 'vmess', 'vless', 'snell', 'shadowtls', 'xmux',
 ])
 
@@ -79,7 +79,7 @@ const PROTECT_RE = new RegExp([
   String.raw`https?:\/\/[^\s"'\\)]+`,
   String.raw`\b[\w-]+\.(?:com|org|net|io|cn|dev|app|xyz|me|co|top|info)\b[^\s"'\\)]*`,
   String.raw`\x60[^\x60]+\x60`,
-  String.raw`\b(?:CoreFusion|sing-?box|Xray|V2Ray|Mihomo|Clash|Cloudflare|WireGuard|WARP|MASQUE|Hysteria2?|TUIC|Trojan|Shadowsocks|VMess|VLESS|Reality|WebSocket|gRPC|HTTP\/[23]|HTTP|HTTPS|TLS|SSL|SNI|ALPN|UUID|DNS|DoH|DoT|IPv4|IPv6|TCP|UDP|QUIC|CDN|API|JSON|YAML|SSE|MTU|JWT|OAuth2?|TOTP|2FA|CPU|RAM|ROM|SSD|HDD)\b`,
+  String.raw`\b(?:TERVION|sing-?box|Xray|V2Ray|Mihomo|Clash|Cloudflare|WireGuard|WARP|MASQUE|Hysteria2?|TUIC|Trojan|Shadowsocks|VMess|VLESS|Reality|WebSocket|gRPC|HTTP\/[23]|HTTP|HTTPS|TLS|SSL|SNI|ALPN|UUID|DNS|DoH|DoT|IPv4|IPv6|TCP|UDP|QUIC|CDN|API|JSON|YAML|SSE|MTU|JWT|OAuth2?|TOTP|2FA|CPU|RAM|ROM|SSD|HDD)\b`,
 ].join('|'), 'g')
 
 const SENTINEL = '[[['

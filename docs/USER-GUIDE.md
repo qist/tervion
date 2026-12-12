@@ -1,8 +1,8 @@
-# CoreFusion 操作使用手册
+# TERVION 操作使用手册
 
 > 语言： 简体中文 · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> 本手册面向 CoreFusion 使用者，涵盖从安装部署到日常运维的完整操作流程。
+> 本手册面向 TERVION 使用者，涵盖从安装部署到日常运维的完整操作流程。
 
 ---
 
@@ -39,7 +39,7 @@
 
 ## 1. 系统概述
 
-CoreFusion 是一款多协议代理管理面板，支持 VLESS、VMess、Trojan、Shadowsocks、Hysteria2、TUIC 等多种协议，提供节点管理、订阅分发、客户管理、计费充值、证书管理、链式代理等完整功能。
+TERVION 是一款多协议代理管理面板，支持 VLESS、VMess、Trojan、Shadowsocks、Hysteria2、TUIC 等多种协议，提供节点管理、订阅分发、客户管理、计费充值、证书管理、链式代理等完整功能。
 
 ### 1.1 核心功能
 
@@ -81,7 +81,7 @@ CoreFusion 是一款多协议代理管理面板，支持 VLESS、VMess、Trojan�
 | Agent gRPC | 默认 `18443` |
 
 面板与 Agent 的**运行时外部命令**由安装脚本自动补齐（`scripts/install.sh` 与面板生成的
-Agent 安装脚本都会做，`--no-deps` / `CF_SKIP_DEPS=1` 可跳过）：
+Agent 安装脚本都会做，`--no-deps` / `TERVION_SKIP_DEPS=1` 可跳过）：
 
 | 用途 | 依赖 |
 |------|------|
@@ -101,21 +101,21 @@ Agent 安装脚本都会做，`--no-deps` / `CF_SKIP_DEPS=1` 可跳过）：
 ### 2.2 一键在线安装（推荐）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 也可以直接管道执行（无交互、无额外参数）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 脚本依次完成：
 
 1. 识别发行版、CPU 架构与 libc，安装基础包与运行时依赖；
-2. 从 GitHub Release 下载 `corefusion-linux-<arch>`，并用同名 `.sha256` 校验；
-3. 安装到 `/opt/corefusion`，创建 `data/{sqlite,certs,logs,runtime}`；
+2. 从 GitHub Release 下载 `tervion-linux-<arch>`，并用同名 `.sha256` 校验；
+3. 安装到 `/opt/tervion`，创建 `data/{sqlite,certs,logs,runtime}`；
 4. 不写数据库配置，只预置 `SAFE_PATHS=data` 的占位 `.env`，保证首次启动进入初始化向导（完整 `.env` 由向导生成）；
 5. 写入 systemd 服务并启动（无 systemd 时用 `nohup` 后台运行）；
 6. 等待就绪并打印初始化地址、令牌与各目录位置。
@@ -124,12 +124,12 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```text
 ==================================================================
- CoreFusion 安装完成
+ TERVION 安装完成
 ------------------------------------------------------------------
- 安装目录 : /opt/corefusion
- 数据目录 : /opt/corefusion/data
- 二进制   : /opt/corefusion/corefusion
- 日志     : journalctl -u corefusion -f
+ 安装目录 : /opt/tervion
+ 数据目录 : /opt/tervion/data
+ 二进制   : /opt/tervion/tervion
+ 日志     : journalctl -u tervion -f
 ------------------------------------------------------------------
  初始化向导 : http://<服务器IP>:<随机端口>/init?init_token=<令牌>
  初始化令牌 : <令牌>
@@ -140,8 +140,8 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 如果面板只监听 `127.0.0.1`（例如已配置反向代理），脚本会改为提示 SSH 隧道命令，而不是给一个访问不到的地址。
 
-> 令牌丢失可重新查看启动日志：`journalctl -u corefusion -n 50 --no-pager`
-> （无 systemd 时为 `tail -n 50 /opt/corefusion/data/logs/panel.log`）。
+> 令牌丢失可重新查看启动日志：`journalctl -u tervion -n 50 --no-pager`
+> （无 systemd 时为 `tail -n 50 /opt/tervion/data/logs/panel.log`）。
 
 ### 2.2.1 多语言输出
 
@@ -152,10 +152,10 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 sudo bash install.sh --lang en
 
 # 指定波斯语（环境变量方式）
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # 管道安装时传参
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 支持 `zh` / `en` / `fa` / `ru`，也接受 `--lang=ru`。显式传入不支持的语言会报错并列出可选值。
@@ -164,16 +164,16 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```bash
 # 指定版本
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub 下载加速（作为 URL 前缀）
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # 使用本地二进制（离线 / 内网 / 已交叉编译）
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # 明确指定目标架构
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > 不指定 `--version` 时取 GitHub Release 列表中最新的一条。本项目发布多为 pre-release，
@@ -184,7 +184,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 源码编译安装
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source` 会克隆源码（脚本位于源码目录内时直接使用现有源码）并执行 `make panel`。
@@ -201,17 +201,17 @@ sudo bash install.sh --source --version v0.17.1
 
 ```bash
 # 指定 Go / Node 版本
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go 工具链镜像（默认 https://go.dev/dl）
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 手动编译（开发 / 调试）：
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # 前端 + 本机架构面板；前端通过 go:embed 打进二进制
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...` 不会产出可执行文件。面板二进制必须用
-> `go build -o corefusion ./cmd/corefusion/` 或 `make panel`。
+> `go build -o tervion ./cmd/tervion/` 或 `make panel`。
 
 ### 2.5 安装参数速查
 
 | 参数 | 说明 |
 |------|------|
-| `-d, --dir <PATH>` | 安装目录，默认 `/opt/corefusion` |
-| `-v, --version <TAG>` | 面板版本，如 `v0.17.1`，默认 `latest` |
+| `-d, --dir <PATH>` | 安装目录，默认 `/opt/tervion` |
+| `-v, --version <TAG>` | 面板版本，如 `v0.18.0`，默认 `latest` |
 | `--binary` | 使用 GitHub Release 二进制（默认） |
 | `--source` | 源码编译安装，自动准备匹配的 Go / Node |
 | `--local <FILE>` | 使用本地二进制文件（离线安装） |
 | `--arch <ARCH>` | 指定 CPU 架构：`amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | GitHub 下载加速前缀，如 `https://ghproxy.net` |
-| `--repo <URL>` | 源码仓库地址，默认 `https://github.com/qist/corefusion.git` |
+| `--repo <URL>` | 源码仓库地址，默认 `https://github.com/qist/tervion.git` |
 | `--ref <REF>` | 源码分支 / 标签，默认取 `--version`，否则 `main` |
 | `--no-deps` | 跳过系统依赖安装（离线或已预装环境） |
 | `--no-start` | 只安装并写入服务文件，不启动 |
@@ -250,18 +250,18 @@ make panel-linux-arm64
 
 | 变量 | 作用 |
 |------|------|
-| `CF_GO_VERSION` | 覆盖源码模式要求的 Go 版本 |
-| `CF_NODE_MAJOR` | 覆盖源码模式的 Node 主版本（默认 22） |
-| `CF_GO_MIRROR` | Go 工具链下载镜像 |
-| `CF_SKIP_DEPS` | Agent 安装脚本中设为 `1` 可跳过依赖安装 |
-| `CF_LANG` | 覆盖安装脚本输出语言（等同 `--lang`） |
+| `TERVION_GO_VERSION` | 覆盖源码模式要求的 Go 版本 |
+| `TERVION_NODE_MAJOR` | 覆盖源码模式的 Node 主版本（默认 22） |
+| `TERVION_GO_MIRROR` | Go 工具链下载镜像 |
+| `TERVION_SKIP_DEPS` | Agent 安装脚本中设为 `1` 可跳过依赖安装 |
+| `TERVION_LANG` | 覆盖安装脚本输出语言（等同 `--lang`） |
 
 ### 2.6 安装目录结构
 
 ```text
-/opt/corefusion/
-├── corefusion                 # 面板二进制
-├── corefusion.bak             # 升级前的上一版（存在时）
+/opt/tervion/
+├── tervion                 # 面板二进制
+├── tervion.bak             # 升级前的上一版（存在时）
 ├── .env                       # 环境配置（0600，初始化向导生成）
 ├── .env.secret                # 加密密钥文件（0600，首次启动生成）
 ├── .toolchain/                # 源码模式下载的 Go / Node（仅源码安装）
@@ -283,18 +283,18 @@ make panel-linux-arm64
 systemd（大多数发行版）：
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # 实时日志
-journalctl -u corefusion -n 100      # 最近 100 行
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # 实时日志
+journalctl -u tervion -n 100      # 最近 100 行
 ```
 
 无 systemd（容器等）：
 
 ```bash
-cd /opt/corefusion && ./corefusion            # 前台运行（调试）
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # 前台运行（调试）
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ tail -f data/logs/panel.log
 sudo bash install.sh --version <新版本>
 ```
 
-脚本会停止旧服务、备份为 `corefusion.bak`、替换二进制并重启；已有 `.env` 与 `data/` 不会被动。
+脚本会停止旧服务、备份为 `tervion.bak`、替换二进制并重启；已有 `.env` 与 `data/` 不会被动。
 
 卸载：
 
@@ -353,19 +353,21 @@ sudo bash install.sh --uninstall --purge
 SAFE_PATHS=data
 ```
 
-> 已有完整配置（`.env` 中含 `CF_DB_DSN`）时，安装 / 升级脚本不会覆盖，也不会再进入初始化向导。
+> 已有完整配置（`.env` 中含 `TERVION_DB_DSN`）时，安装 / 升级脚本不会覆盖，也不会再进入初始化向导。
 > 之后手工编辑 `.env` 同样生效，改完重启面板即可。
+>
+> **从 CoreFusion 升级**：旧的 `CF_*` / `COREFUSION_*` 变量仍会被读取；首次启动会自动在 `.env` / `.env.secret` 中补写同值的 `TERVION_*` 键，旧键保留以便回滚，不需要停机手工迁移。
 
 #### 数据目录
 
 ```env
 SAFE_PATHS=data                       # 相对安装目录
-# SAFE_PATHS=/srv/corefusion-data     # 或绝对路径
+# SAFE_PATHS=/srv/tervion-data     # 或绝对路径
 ```
 
 #### 数据库配置
 
-`CF_DB_DSN` 根据前缀自动识别数据库类型：
+`TERVION_DB_DSN` 根据前缀自动识别数据库类型：
 
 | 前缀 | 数据库 |
 |------|--------|
@@ -374,41 +376,41 @@ SAFE_PATHS=data                       # 相对安装目录
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE` 可选，用于覆盖自动检测（`sqlite` / `mysql` / `postgres`）。
+`TERVION_DB_TYPE` 可选，用于覆盖自动检测（`sqlite` / `mysql` / `postgres`）。
 
 > **密码加密存储**：通过面板写入（初始化向导 / 数据库切换）的 MySQL/PostgreSQL
-> DSN 含数据库口令，会以 `enc:...` 形式（AES-256-GCM，密钥为 `CF_SECRET_ENCRYPTION_KEY`）
+> DSN 含数据库口令，会以 `enc:...` 形式（AES-256-GCM，密钥为 `TERVION_SECRET_ENCRYPTION_KEY`）
 > 加密存进 `.env`；读取时自动解密，手工写明文 DSN 同样兼容。
 
 **SQLite（默认）**
 
 ```env
 # 裸路径（自动识别为 SQLite）
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # 或显式 sqlite:// 前缀
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # 格式：mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # 格式：postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### 连接池（可选，MySQL/PostgreSQL）
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### 其他常用项
@@ -416,12 +418,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | 变量 | 说明 |
 |------|------|
 | `JWT_SECRET` | 登录令牌签名密钥；缺失时首次启动自动生成 |
-| `CF_SECRET_ENCRYPTION_KEY` | 敏感配置与订阅凭证加密密钥（AES-256-GCM）；缺失时自动生成 |
-| `CF_INITIAL_ADMIN_PASSWORD` | 首次初始化时的管理员口令（可不设，默认随机生成并只打印一次） |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | 设为 `0` 关闭基于 iptables 的流量统计（默认开启） |
-| `CF_NETWORK_TRAFFIC_TABLE` | 流量统计使用的 iptables 表名，默认 `corefusion` |
+| `TERVION_SECRET_ENCRYPTION_KEY` | 敏感配置与订阅凭证加密密钥（AES-256-GCM）；缺失时自动生成 |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | 首次初始化时的管理员口令（可不设，默认随机生成并只打印一次） |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | 设为 `0` 关闭基于 iptables 的流量统计（默认开启） |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | 流量统计使用的 iptables 表名，默认 `tervion` |
 
-> **加密密钥存放在 `.env.secret`**：首次启动会把 `CF_SECRET_ENCRYPTION_KEY` 写入与 `.env` 同目录的 `.env.secret`（0600），不再写进 `.env`；`.env` 里的旧密钥会自动迁移过去。备份/迁移部署时务必单独保存该文件，丢失后所有 `enc:` 密文都无法解密。
+> **加密密钥存放在 `.env.secret`**：首次启动会把 `TERVION_SECRET_ENCRYPTION_KEY` 写入与 `.env` 同目录的 `.env.secret`（0600），不再写进 `.env`；`.env` 里的旧密钥会自动迁移过去。备份/迁移部署时务必单独保存该文件，丢失后所有 `enc:` 密文都无法解密。
 >
 > v0.14.4 起，`subscriptions.token`、短链 code 与轮换历史、`external_node_sources.source_url` 也使用这把密钥：token/URL 用随机或确定性 AES-256-GCM 密文回显，短链查询走 HMAC-SHA256 指纹；密钥丢失后这些凭证同样无法解密或匹配。
 
@@ -436,11 +438,11 @@ CF_DB_MAX_IDLE_CONNS=10
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -454,20 +456,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # 服务状态
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # 启动日志（含初始化地址与令牌）
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # 监听端口
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. 初始配置
 
-首次启动时，若 `.env` 中没有有效的 `CF_DB_DSN`，面板**不会**直接提供管理界面，而是进入
+首次启动时，若 `.env` 中没有有效的 `TERVION_DB_DSN`，面板**不会**直接提供管理界面，而是进入
 **初始化向导**：只用 18000–18999 的随机端口和一次性令牌提供服务，配置保存后自动重启为正式面板。
 
 ### 3.1 打开初始化向导
@@ -476,11 +478,11 @@ ss -lntp | grep corefusion
 2. 或在服务器上查看日志：
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 '初始化向导'
+journalctl -u tervion -n 50 --no-pager | grep -A2 '初始化向导'
 ```
 
 ```text
-CoreFusion 首次启动 - 初始化向导
+TERVION 首次启动 - 初始化向导
   访问地址: http://<IP>:<端口>/init?init_token=<令牌>
   初始化令牌: <令牌>
   有效期: 2h0m0s
@@ -499,7 +501,7 @@ CoreFusion 首次启动 - 初始化向导
 |------|------|
 | 1. 数据库 | SQLite / MySQL / PostgreSQL |
 | 2. 数据目录 | 写入 `.env` 的 `SAFE_PATHS` |
-| 3. 加密密钥 | `JWT_SECRET` 与 `CF_SECRET_ENCRYPTION_KEY` |
+| 3. 加密密钥 | `JWT_SECRET` 与 `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. 核心安装 | 选择要安装的代理核心 |
 | 5. 代理 | 不使用 / Nginx / Caddy |
 | 6. 站点与域名 | 端口、访问路径、管理员账号、货币、时区、域名 |
@@ -521,8 +523,8 @@ CoreFusion 首次启动 - 初始化向导
 #### 步骤 3：加密密钥
 
 - `JWT_SECRET`：登录令牌签名密钥。
-- `CF_SECRET_ENCRYPTION_KEY`：敏感配置（数据库口令、证书 DNS 凭据、充值卡等）以及订阅 token / 短链 code / 轮换历史 / 上游订阅 URL 的加密密钥。
-- 两者默认随机生成，可用「随机生成」重新取值。**更换 `CF_SECRET_ENCRYPTION_KEY` 会导致已加密数据无法解密**，务必备份。
+- `TERVION_SECRET_ENCRYPTION_KEY`：敏感配置（数据库口令、证书 DNS 凭据、充值卡等）以及订阅 token / 短链 code / 轮换历史 / 上游订阅 URL 的加密密钥。
+- 两者默认随机生成，可用「随机生成」重新取值。**更换 `TERVION_SECRET_ENCRYPTION_KEY` 会导致已加密数据无法解密**，务必备份。
 
 #### 步骤 4：核心安装
 
@@ -588,17 +590,17 @@ ACME 选项：
 
 - 服务自动重启，启动日志会打印正式监听地址；
 - 用配置清单中的管理员账号 + 访问地址 + 访问路径登录；
-- 若口令丢失，可用 `./corefusion admin reset-password` 离线重置。
+- 若口令丢失，可用 `./tervion admin reset-password` 离线重置。
 
 ### 3.4 CLI 非交互初始化
 
 适合自动化部署 / 无浏览器环境，直接落库并标记完成：
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password '改成强口令' \
   --listen-port 8080 \
@@ -625,10 +627,10 @@ cd /opt/corefusion
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | 默认货币 / 时区 |
 
-完整参数：`./corefusion init --help`。初始化后启动：
+完整参数：`./tervion init --help`。初始化后启动：
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 重新初始化
@@ -636,9 +638,9 @@ systemctl restart corefusion
 需要重走向导时（会删除 `.env` 与初始化标记，**保留数据**）：
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # 需输入 RESET 确认
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # 需输入 RESET 确认
+systemctl restart tervion
 ```
 
 重启后按启动日志中的新地址与令牌重新进入向导。
@@ -649,7 +651,7 @@ systemctl restart corefusion
 > 重启前先补回 `SAFE_PATHS`，否则面板会按默认的 `./data` 找库：
 >
 > ```bash
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ```
 
 ### 3.6 首次登录后的安全设置
@@ -682,8 +684,8 @@ systemctl restart corefusion
 认证器丢失且恢复码用完时，在服务器上离线关闭：
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # 关闭 2FA、清空密钥与恢复码、吊销全部会话
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # 关闭 2FA、清空密钥与恢复码、吊销全部会话
 ```
 
 > 唯一的超级管理员如果既没有认证器也没有恢复码，网页端无法自助恢复，只能走上面的命令。
@@ -721,7 +723,7 @@ cd /opt/corefusion
 
 ## 5. 节点管理
 
-节点管理是 CoreFusion 的核心功能，支持多种节点类型。
+节点管理是 TERVION 的核心功能，支持多种节点类型。
 
 ### 5.1 节点类型
 
@@ -793,10 +795,10 @@ cd /opt/corefusion
   防火墙识别（firewalld / ufw / nftables / iptables）、内核参数（连接队列、缓冲区、拥塞控制、conntrack、IPv6）、
   以及配置文件之间的覆盖关系。
 - **结论分级**：high / warn / info / ok。只对未达标项给建议，避免刷屏。
-- **建议命令会落盘**：内核参数统一写 `/etc/sysctl.d/99-corefusion.conf`（先按 key 去重再追加，最后 `sysctl --system`）；
-  SSH 写 `/etc/ssh/sshd_config.d/00-corefusion-*.conf`；BBR 模块写 `/etc/modules-load.d/`。重启后仍然生效。
+- **建议命令会落盘**：内核参数统一写 `/etc/sysctl.d/99-tervion.conf`（先按 key 去重再追加，最后 `sysctl --system`）；
+  SSH 写 `/etc/ssh/sshd_config.d/00-tervion-*.conf`；BBR 模块写 `/etc/modules-load.d/`。重启后仍然生效。
 - **谁覆盖谁**：`CFG-01` 逐个 sysctl key 列出最后生效的文件与行号 —— `/etc/sysctl.conf` 永远最后加载，
-  会压过 `99-corefusion.conf`；`CFG-02` 列出 sshd 的首个命中位置 —— sshd 先匹配生效，drop-in 需要 `00-` 前缀，
+  会压过 `99-tervion.conf`；`CFG-02` 列出 sshd 的首个命中位置 —— sshd 先匹配生效，drop-in 需要 `00-` 前缀，
   且主配置的 `Include /etc/ssh/sshd_config.d/*.conf` 必须在相关指令之前，否则 drop-in 完全不生效（会直接 warn）。
 - **IPv6**：只有节点确实存在全局 IPv6 时才检查。`singbr0`、`wg0`、`tun0` 这类隧道地址单独标记为 `tun`，
   由代理自动分配，**不要手工修改**，也不计入节点公网 IPv6。
@@ -1881,11 +1883,11 @@ https://<面板域名>/<短码>              # 共用面板端口时（前缀按
 
 - 检查端口是否被占用
 - 检查 `.env` 配置是否正确
-- 查看日志：`journalctl -u corefusion -f`；无 systemd 时 `tail -f <安装目录>/data/logs/panel.log`
+- 查看日志：`journalctl -u tervion -f`；无 systemd 时 `tail -f <安装目录>/data/logs/panel.log`
 
 ### 26.2 节点离线
 
-- 检查 Agent 是否运行：`systemctl status corefusion-agent`
+- 检查 Agent 是否运行：`systemctl status tervion-agent`
 - 检查网络连接
 - 检查防火墙规则（18443 端口）
 
@@ -1947,31 +1949,31 @@ https://<面板域名>/<短码>              # 共用面板端口时（前缀按
 面板二进制实际支持以下子命令（无参数时默认启动 server）：
 
 ```bash
-# 启动面板（等价于 ./corefusion server）
-./corefusion
+# 启动面板（等价于 ./tervion server）
+./tervion
 
 # 运行数据库迁移
-./corefusion migrate
+./tervion migrate
 
 # 非交互初始化 / 重置初始化状态（见 3.4、3.5）
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # 离线管理命令（无法登录时使用）
-./corefusion admin reset-password -u admin -p '新口令'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p '新口令'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # 查看版本 / 帮助
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> 有 systemd 时用 `systemctl restart corefusion` 与 `journalctl -u corefusion -f` 管理；
+> 有 systemd 时用 `systemctl restart tervion` 与 `journalctl -u tervion -f` 管理；
 > 没有 systemd（容器等）时结束旧进程后重新 `nohup` 启动，日志见 `data/logs/panel.log`。
 
 ---
 
 > **文档版本**: v1.4
 > **最后更新**: 2026-11-27
-> **适用版本**: CoreFusion v0.17.1
+> **适用版本**: TERVION v0.18.0

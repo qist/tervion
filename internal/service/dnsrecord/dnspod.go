@@ -222,7 +222,7 @@ func (u *dnspodUpdater) postRaw(ctx context.Context, action string, form url.Val
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("User-Agent", "corefusion-dnsrecord/1.0")
+	req.Header.Set("User-Agent", "tervion-dnsrecord/1.0")
 	resp, err := u.httpc.Do(req)
 	if err != nil {
 		return nil, err

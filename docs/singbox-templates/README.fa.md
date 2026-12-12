@@ -92,13 +92,13 @@ sing-box check -c sb.json
 
 ## ۸. پیوندهای بیرونی
 
-- [پوشه مخزن](https://github.com/qist/corefusion/tree/main/docs/singbox-templates)
+- [پوشه مخزن](https://github.com/qist/tervion/tree/main/docs/singbox-templates)
 - فایل‌های خام:
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/standalone.json)
 - مستندات:
   - sing-box: <https://sing-box.sagernet.org/>
   - مجموعه قواعد: <https://github.com/MetaCubeX/meta-rules-dat>
 
-- مخزن پروژه: <https://github.com/qist/corefusion>
+- مخزن پروژه: <https://github.com/qist/tervion>
 - مخزن قواعد (قواعد clash همراه این قالب‌ها): <https://github.com/qist/xray>

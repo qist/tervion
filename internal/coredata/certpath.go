@@ -45,7 +45,7 @@ func RewriteCertPaths(configJSON []byte, dataDir string) []byte {
 
 // rewriteCertPathToLocal 把证书路径统一到 dataDir：
 //
-//	/opt/corefusion/data/certs/gg/cert.pem → 原样
+//	/opt/tervion/data/certs/gg/cert.pem → 原样
 //	../../../certs/gg/cert.pem             → <dataDir>/certs/gg/cert.pem
 //	certs/gg/cert.pem                      → <dataDir>/certs/gg/cert.pem
 func rewriteCertPathToLocal(path, dataDir string) string {

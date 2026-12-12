@@ -64,7 +64,7 @@ Fallback: ☰ → **APIs & Services → Library** → search `Public CA` → ope
 
 **② Create a service account**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ “**+ Create service account**” → any name (e.g. `corefusion-eab`) → “Create and continue” → you may **skip** the role step → “Done”
+→ “**+ Create service account**” → any name (e.g. `tervion-eab`) → “Create and continue” → you may **skip** the role step → “Done”
 Fallback: ☰ → **IAM & Admin → Service accounts**
 
 **③ Grant the minimal role** (easiest on the same page)
@@ -109,7 +109,7 @@ Go to **Certificates → EAB configuration → Add EAB configuration** and choos
 | Field | Value |
 |---|---|
 | GCP project ID | The project ID from section 3, e.g. `my-project-123456` |
-| Service account JSON | Paste the **entire content** of `corefusion-eab.json` |
+| Service account JSON | Paste the **entire content** of `tervion-eab.json` |
 | Temporary access token | Leave empty |
 | Name | Auto-generated as `Google Public CA - <project-id>`; editable |
 
@@ -207,7 +207,7 @@ Therefore:
 
 - **The first issuance registers automatically**; no manual GCP step is needed;
 - Renewals **do not** consume EAB (as long as the account file exists and the data directory stays stable);
-- ⚠ The Agent-side ACME data directory is a fixed absolute path (default `/var/lib/corefusion-agent/acme`);
+- ⚠ The Agent-side ACME data directory is a fixed absolute path (default `/var/lib/tervion-agent/acme`);
   **do not change it casually**, or it will be treated as a new account → another EAB key required.
 
 ## 6. Troubleshooting

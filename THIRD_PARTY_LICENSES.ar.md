@@ -3,7 +3,7 @@
 
 > اللغات: [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · [Русский](THIRD_PARTY_LICENSES.ru.md) · [日本語](THIRD_PARTY_LICENSES.ja.md) · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · العربية · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-يستخدم CoreFusion المكونات مفتوحة المصدر التالية. يسرد هذا الملف المكونات والتراخيص الرئيسية؛ **يتم تحديد القائمة الكاملة بواسطة `go.mod` / `go.sum` و`web/admin/package.json` وملف الترخيص الخاص بكل وحدة**.
+يستخدم TERVION المكونات مفتوحة المصدر التالية. يسرد هذا الملف المكونات والتراخيص الرئيسية؛ **يتم تحديد القائمة الكاملة بواسطة `go.mod` / `go.sum` و`web/admin/package.json` وملف الترخيص الخاص بكل وحدة**.
 
 عند توزيع الثنائيات لهذا المشروع، احتفظ بهذا الملف، والمشروع `LICENSE`، وإشعارات حقوق الطبع والنشر/الترخيص لجميع مكونات الطرف الثالث.
 

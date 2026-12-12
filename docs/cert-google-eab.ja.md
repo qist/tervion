@@ -64,7 +64,7 @@ Cloud Shell は、**gcloud がプリインストールされ、すでにサイ�
 
 **② サービスアカウントを作成します**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ 「**+ サービス アカウントの作成**」 → 任意の名前 (例: `corefusion-eab`) → 「作成して続行」 → ロールのステップを**スキップ**できます → 「完了」
+→ 「**+ サービス アカウントの作成**」 → 任意の名前 (例: `tervion-eab`) → 「作成して続行」 → ロールのステップを**スキップ**できます → 「完了」
 フォールバック: ☰ → **IAM と管理者 → サービス アカウント**
 
 **③ 最小限の役割を付与** (同じページで最も簡単)
@@ -109,7 +109,7 @@ gcloud auth print-access-token
 | フィールド | 値 |
 |---|---|
 | GCP プロジェクト ID | セクション 3 のプロジェクト ID (例: `my-project-123456` |
-| サービスアカウント JSON | `corefusion-eab.json` の **コンテンツ全体** を貼り付けます |
+| サービスアカウント JSON | `tervion-eab.json` の **コンテンツ全体** を貼り付けます |
 | 一時的なアクセストークン | 空のままにしておきます |
 | 名前 | `Google Public CA - <project-id>` として自動生成されます。編集可能 |
 
@@ -207,7 +207,7 @@ Every later renewal ── uses the account key only; **EAB is never needed agai
 
 - **最初の発行は自動的に登録されます**。手動の GCP ステップは必要ありません。
 - 更新では EAB は **消費されません** (アカウント ファイルが存在し、データ ディレクトリが安定している限り)。
-- ⚠ エージェント側の ACME データ ディレクトリは固定の絶対パス (デフォルトは `/var/lib/corefusion-agent/acme`) です。
+- ⚠ エージェント側の ACME データ ディレクトリは固定の絶対パス (デフォルトは `/var/lib/tervion-agent/acme`) です。
  **むやみに変更しないでください**。そうしないと、新しいアカウントとして扱われるため、別の EAB キーが必要になります。
 
 ## 6. トラブルシューティング

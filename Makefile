@@ -24,8 +24,8 @@ EMBED_DIR    := internal/app/embed/dist
 AGENT_DIR    := data/binaries/active/tervion-agent
 DIST_DIR     := dist
 
-SERVICE      ?= corefusion
-UNIT_SRC     := deploy/corefusion.service
+SERVICE      ?= tervion
+UNIT_SRC     := deploy/tervion.service
 UNIT_DST     := /etc/systemd/system/$(SERVICE).service
 
 .PHONY: help all build panel panel-all panel-linux-amd64 panel-linux-arm64 backend frontend deps \

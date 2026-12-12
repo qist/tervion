@@ -102,15 +102,15 @@ mihomo -t -d <tmpdir> -f test.yaml
 
 ## 7. Внешние ссылки
 
-- [Каталог в репозитории](https://github.com/qist/corefusion/tree/main/docs/mihomo-templates)
+- [Каталог в репозитории](https://github.com/qist/tervion/tree/main/docs/mihomo-templates)
 - Исходные файлы:
-  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-windows.yaml)
-  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-android.yaml)
-  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-openclash.yaml)
+  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-windows.yaml)
+  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-android.yaml)
+  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-openclash.yaml)
 - Публичные источники правил:
   - Loyalsoldier/clash-rules: <https://github.com/Loyalsoldier/clash-rules>
   - ispip (китайские IP): <https://ispip.clang.cn/>
   - MetaCubeX meta-rules-dat: <https://github.com/MetaCubeX/meta-rules-dat>
 
-- Репозиторий проекта: <https://github.com/qist/corefusion>
+- Репозиторий проекта: <https://github.com/qist/tervion>
 - Репозиторий правил (clash-правила для шаблонов): <https://github.com/qist/xray>

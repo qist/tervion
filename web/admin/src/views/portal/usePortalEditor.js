@@ -43,7 +43,7 @@ export function usePortalEditor() {
   // 内置语言包（后端 locales/*.json 经 go:embed 提供）——用于缺失 key 检测 / 补齐
   const builtinLang = ref({ default: 'zh-CN', locales: {} })
   const config = reactive({
-    site_name: 'CoreFusion', logo_url: '', primary_color: '#667eea', background_color: '#f0f2f5',
+    site_name: 'TERVION', logo_url: '', primary_color: '#667eea', background_color: '#f0f2f5',
     card_background_color: '#ffffff', text_color: '#303133', accent_color: '#67c23a',
     font_family: 'system-ui, -apple-system, sans-serif',
     // 合规文档链接 ✓（Google OAuth 验证要求登录页展示 ✓）
@@ -344,7 +344,7 @@ export function usePortalEditor() {
     portalPort.value = d.portal_port || ''
 
     // Theme fields (parsed server-side from the config JSON)
-    config.site_name = d.site_name || 'CoreFusion'
+    config.site_name = d.site_name || 'TERVION'
     config.logo_url = d.logo_url || ''
     config.primary_color = d.primary_color || '#667eea'
     config.background_color = d.background_color || '#f0f2f5'

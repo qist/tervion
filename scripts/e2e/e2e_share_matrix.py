@@ -32,7 +32,7 @@ import uuid
 from datetime import datetime
 
 # ─────────────────────────── 默认路径 / 常量 ───────────────────────────
-ROOT = os.environ.get("CF_ROOT", "/opt/corefusion")
+ROOT = os.environ.get("TERVION_ROOT", os.environ.get("CF_ROOT", "/opt/tervion"))
 XRAY_BIN = os.environ.get("E2E_XRAY", f"{ROOT}/data/binaries/active/xray/xray-linux-amd64")
 SBOX_BIN = os.environ.get("E2E_SINGBOX", f"{ROOT}/data/binaries/active/singbox/singbox-linux-amd64")
 MIHOMO_BIN = os.environ.get("E2E_MIHOMO", "/tmp/mihomo-bin")

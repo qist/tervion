@@ -62,7 +62,7 @@ geoip:cn
 
 ```bash
 curl -s "https://<panel>/sub/<token>?format=xray_json&config=<format>" -o xr.json
-XRAY_LOCATION_ASSET=/opt/corefusion/data/rules xray run -test -c xr.json
+XRAY_LOCATION_ASSET=/opt/tervion/data/rules xray run -test -c xr.json
 # Configuration OK.
 ```
 
@@ -73,13 +73,13 @@ WebSocket `headers.Host` и Trojan без flow вызывают предупре
 
 ## 7. Внешние ссылки
 
-- [Каталог в репозитории](https://github.com/qist/corefusion/tree/main/docs/xray-templates)
+- [Каталог в репозитории](https://github.com/qist/tervion/tree/main/docs/xray-templates)
 - Исходные файлы:
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/standalone.json)
 - Документация:
   - Xray-core: <https://xtls.github.io/>
   - geosite / geoip: <https://github.com/v2fly/domain-list-community>
 
-- Репозиторий проекта: <https://github.com/qist/corefusion>
+- Репозиторий проекта: <https://github.com/qist/tervion>
 - Репозиторий правил (clash-правила для шаблонов): <https://github.com/qist/xray>

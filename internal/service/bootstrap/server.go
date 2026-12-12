@@ -761,7 +761,7 @@ func (s *Server) handleSummary(c *gin.Context) {
 func (s *Server) handleEnvFile(c *gin.Context) {
 	d := s.snapshot()
 	content := EnvContent(s.dataDir, &d)
-	c.Header("Content-Disposition", "attachment; filename=corefusion.env")
+	c.Header("Content-Disposition", "attachment; filename=tervion.env")
 	c.Data(http.StatusOK, "text/plain; charset=utf-8", []byte(content))
 }
 
@@ -780,9 +780,9 @@ func (s *Server) handleEnvSecretFile(c *gin.Context) {
 		response.NotFound(c, "SECRET_KEY_MISSING", ".env.secret 尚未生成（完成初始化后才有）")
 		return
 	}
-	content := "# CoreFusion 加密主密钥（0600）。必须与 .env 一起备份；丢失后库内密文不可恢复。" + string(rune(10)) +
+	content := "# TERVION 加密主密钥（0600）。必须与 .env 一起备份；丢失后库内密文不可恢复。" + string(rune(10)) +
 		seccrypto.SecretEncryptionKeyName + "=" + key + string(rune(10))
-	c.Header("Content-Disposition", "attachment; filename=corefusion.env.secret")
+	c.Header("Content-Disposition", "attachment; filename=tervion.env.secret")
 	c.Data(http.StatusOK, "text/plain; charset=utf-8", []byte(content))
 }
 

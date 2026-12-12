@@ -64,7 +64,7 @@ Pengganti: ☰ → **API & Layanan → Perpustakaan** → cari `Public CA` → b
 
 **② Buat akun layanan**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ “**+ Buat akun layanan**” → nama apa pun (misalnya `corefusion-eab`) → “Buat dan lanjutkan” → Anda dapat **melewati** langkah peran → “Selesai”
+→ “**+ Buat akun layanan**” → nama apa pun (misalnya `tervion-eab`) → “Buat dan lanjutkan” → Anda dapat **melewati** langkah peran → “Selesai”
 Penggantian: ☰ → **IAM & Admin → Akun layanan**
 
 **③ Berikan peran minimal** (paling mudah di halaman yang sama)
@@ -109,7 +109,7 @@ Buka **Sertifikat → Konfigurasi EAB → Tambahkan konfigurasi EAB** dan pilih 
 | Bidang | Nilai |
 |---|---|
 | ID proyek GCP | ID proyek dari bagian 3, mis. `my-project-123456` |
-| Akun layanan JSON | Tempel **seluruh konten** `corefusion-eab.json` |
+| Akun layanan JSON | Tempel **seluruh konten** `tervion-eab.json` |
 | Token akses sementara | Biarkan kosong |
 | Nama | Dibuat secara otomatis sebagai `Google Public CA - <project-id>`; dapat diedit |
 
@@ -207,7 +207,7 @@ Oleh karena itu:
 
 - **Penerbitan pertama terdaftar secara otomatis**; tidak diperlukan langkah GCP manual;
 - Perpanjangan **tidak** menggunakan EAB (selama file akun ada dan direktori data tetap stabil);
-- ⚠ Direktori data ACME sisi Agen adalah jalur absolut tetap (`/var/lib/corefusion-agent/acme` default);
+- ⚠ Direktori data ACME sisi Agen adalah jalur absolut tetap (`/var/lib/tervion-agent/acme` default);
  **jangan mengubahnya begitu saja**, atau akan dianggap sebagai akun baru → diperlukan kunci EAB lainnya.
 
 ## 6. Pemecahan masalah

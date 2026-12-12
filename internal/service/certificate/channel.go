@@ -178,7 +178,7 @@ func (s *DNSChannelService) GetEnvVarsRaw(encoded string) (map[string]string, er
 //
 // 格式：`enc:<base64 nonce>:<base64 ciphertext>`（明文是 base64(JSON) ✓），
 // 由 `internal/security/crypto` 的 AES-256-GCM 提供 ✓ —— 与**充值卡**（charge 模块 ✓）、
-// CA 私钥共用同一把密钥 ✓（`CF_SECRET_ENCRYPTION_KEY`，未设置时按 hostname 派生 ✓）。
+// CA 私钥共用同一把密钥 ✓（`TERVION_SECRET_ENCRYPTION_KEY`，未设置时按 hostname 派生 ✓）。
 //
 // 为什么必须先 base64 再加密 ✗：JSON 里有换行/引号的字段（GCP 的 service account JSON ✓）
 // 直接进 `enc:` 串没问题 ✓，但 base64 让"旧格式"与"新格式"在**同一列**里同构 ✓，

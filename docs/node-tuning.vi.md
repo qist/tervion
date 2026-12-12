@@ -10,7 +10,7 @@ Tài liệu cung cấp các khối **sao chép nguyên văn**, không cần ch�
 
 ## 1. Tham số kernel (lưu bền)
 
-Ghi toàn bộ khối sau vào `/etc/sysctl.d/99-corefusion.conf`:
+Ghi toàn bộ khối sau vào `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ kernel.pid_max = 4194304
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ Thứ tự nạp
 
 Vì vậy:
 
-- cùng key trong `/etc/sysctl.conf` **luôn ghi đè** `/etc/sysctl.d/99-corefusion.conf`;
-- `/etc/sysctl.d/99-sysctl.conf` (symlink phổ biến trỏ tới `../sysctl.conf`) đứng sau `99-corefusion.conf` nên cũng ghi đè;
+- cùng key trong `/etc/sysctl.conf` **luôn ghi đè** `/etc/sysctl.d/99-tervion.conf`;
+- `/etc/sysctl.d/99-sysctl.conf` (symlink phổ biến trỏ tới `../sysctl.conf`) đứng sau `99-tervion.conf` nên cũng ghi đè;
 - các tệp `10-*`, `50-*` và sớm hơn sẽ bị chúng ta ghi đè.
 
 Kiểm tra trước rồi mới quyết định ghi ở đâu; **mỗi key chỉ ghi ở một tệp**.
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 Nếu `/etc/sysctl.conf` đã có key đó, chọn một trong hai:
 
-1. comment các dòng đó và quản lý tập trung bằng `/etc/sysctl.d/99-corefusion.conf`;
+1. comment các dòng đó và quản lý tập trung bằng `/etc/sysctl.d/99-tervion.conf`;
 2. hoặc sửa trực tiếp `/etc/sysctl.conf` và bỏ mục trùng ở đây.
 
 **sshd: khớp đầu tiên thắng (ngược với sysctl)**
 
 `sshd` lấy giá trị đầu tiên đọc được. Drop-in được mở tại dòng `Include`, theo thứ tự từ điển. Do đó:
 
-- tài liệu dùng tiền tố `00-corefusion-*.conf` để đứng đầu trong các drop-in;
+- tài liệu dùng tiền tố `00-tervion-*.conf` để đứng đầu trong các drop-in;
 - `Include /etc/ssh/sshd_config.d/*.conf` phải nằm gần đầu tệp chính (trước `PasswordAuthentication`...), nếu không tệp chính sẽ thắng và drop-in bị bỏ qua;
 - nếu đã có `00-`/`01-` đặt cùng chỉ thị thì tệp đó thắng.
 
@@ -167,7 +167,7 @@ Ghi chú:
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ Ghi chú:
 ## 4. Hoàn tác
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

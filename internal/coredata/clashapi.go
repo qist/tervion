@@ -5,9 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"time"
+
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // DefaultSingboxClashAPIAddr 是 sing-box clash_api 的默认监听地址。
@@ -46,7 +47,7 @@ type ClashConnectionsResponse struct {
 
 // ResolveClashAPIAddr 解析 clash_api 地址：环境变量 > 默认回环地址。
 func ResolveClashAPIAddr() string {
-	if v := strings.TrimSpace(os.Getenv("CF_SINGBOX_CLASH_API")); v != "" {
+	if v := strings.TrimSpace(envcompat.Get(envcompat.SingboxClashAPI)); v != "" {
 		return v
 	}
 	return DefaultSingboxClashAPIAddr

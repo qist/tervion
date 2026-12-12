@@ -22,7 +22,7 @@ type Facts struct {
 	// IPv6Addrs 是所有全局 IPv6 的明细（含接口与类型），用于展示与解释。
 	IPv6Addrs []IPv6Addr `json:"ipv6_addrs,omitempty"`
 	// SysctlFiles 是 sysctl 配置目录/文件里命中白名单 key 的行，
-	// 用来判断"我们的 99-corefusion.conf 会不会被别人覆盖"。
+	// 用来判断"我们的 99-tervion.conf 会不会被别人覆盖"。
 	SysctlFiles []ConfigHit       `json:"sysctl_files,omitempty"`
 	Sysctl      map[string]Sysctl `json:"sysctl,omitempty"`
 	Modules     map[string]bool   `json:"modules,omitempty"`

@@ -62,7 +62,7 @@ For custom data, put them in the directory pointed to by `XRAY_LOCATION_ASSET`.
 
 ```bash
 curl -s "https://<panel>/sub/<token>?format=xray_json&config=<format>" -o xr.json
-XRAY_LOCATION_ASSET=/opt/corefusion/data/rules xray run -test -c xr.json
+XRAY_LOCATION_ASSET=/opt/tervion/data/rules xray run -test -c xr.json
 # Configuration OK.
 ```
 
@@ -73,13 +73,13 @@ Xray 26.x. They come from the node protocol itself and do not block loading.
 
 ## 7. External links
 
-- [Repo directory](https://github.com/qist/corefusion/tree/main/docs/xray-templates)
+- [Repo directory](https://github.com/qist/tervion/tree/main/docs/xray-templates)
 - Raw files:
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/xray-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/xray-templates/standalone.json)
 - Upstream docs:
   - Xray-core: <https://xtls.github.io/>
   - geosite / geoip data: <https://github.com/v2fly/domain-list-community>
 
-- Project repo: <https://github.com/qist/corefusion>
+- Project repo: <https://github.com/qist/tervion>
 - Rules repo (clash rule sets used by these templates): <https://github.com/qist/xray>

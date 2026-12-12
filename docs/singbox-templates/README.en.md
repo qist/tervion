@@ -92,13 +92,13 @@ sing-box check -c sb.json
 
 ## 8. External links
 
-- [Repo directory](https://github.com/qist/corefusion/tree/main/docs/singbox-templates)
+- [Repo directory](https://github.com/qist/tervion/tree/main/docs/singbox-templates)
 - Raw files:
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/standalone.json)
 - Upstream docs:
   - sing-box: <https://sing-box.sagernet.org/>
   - rule sets: <https://github.com/MetaCubeX/meta-rules-dat>
 
-- Project repo: <https://github.com/qist/corefusion>
+- Project repo: <https://github.com/qist/tervion>
 - Rules repo (clash rule sets used by these templates): <https://github.com/qist/xray>

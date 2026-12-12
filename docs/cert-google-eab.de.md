@@ -64,7 +64,7 @@ Fallback: ☰ → **APIs & Services → Bibliothek** → Suche `Public CA` → �
 
 **② Erstellen Sie ein Dienstkonto**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ „**+ Dienstkonto erstellen**“ → beliebiger Name (z. B. `corefusion-eab`) → „Erstellen und fortfahren“ → Sie können den Rollenschritt **überspringen** → „Fertig“
+→ „**+ Dienstkonto erstellen**“ → beliebiger Name (z. B. `tervion-eab`) → „Erstellen und fortfahren“ → Sie können den Rollenschritt **überspringen** → „Fertig“
 Fallback: ☰ → **IAM & Admin → Dienstkonten**
 
 **③ Gewähren Sie die minimale Rolle** (am einfachsten auf derselben Seite)
@@ -109,7 +109,7 @@ Gehen Sie zu **Zertifikate → EAB-Konfiguration → EAB-Konfiguration hinzufüg
 | Feld | Wert |
 |---|---|
 | GCP-Projekt-ID | Die Projekt-ID aus Abschnitt 3, z.B. `my-project-123456` |
-| Dienstkonto JSON | Fügen Sie den **gesamten Inhalt** von `corefusion-eab.json` ein |
+| Dienstkonto JSON | Fügen Sie den **gesamten Inhalt** von `tervion-eab.json` ein |
 | Temporäres Zugriffstoken | Leer lassen |
 | Name | Automatisch generiert als `Google Public CA - <project-id>`; editierbar |
 
@@ -207,7 +207,7 @@ Deshalb:
 
 - **Die erste Ausstellung wird automatisch registriert**; es ist kein manueller GCP-Schritt erforderlich;
 - Verlängerungen verbrauchen EAB **nicht** (solange die Kontodatei vorhanden ist und das Datenverzeichnis stabil bleibt);
-- ⚠ Das agentenseitige Datenverzeichnis ACME ist ein fester absoluter Pfad (Standard `/var/lib/corefusion-agent/acme`);
+- ⚠ Das agentenseitige Datenverzeichnis ACME ist ein fester absoluter Pfad (Standard `/var/lib/tervion-agent/acme`);
  **Ändern Sie es nicht nachlässig**, sonst wird es als neues Konto behandelt → ein weiterer EAB-Schlüssel ist erforderlich.
 
 ## 6. Fehlerbehebung

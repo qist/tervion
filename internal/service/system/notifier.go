@@ -101,7 +101,7 @@ func (n *Notifier) SendTemplateNotification(ctx context.Context, tmpl *entity.No
 	}
 	if tmpl.Type == "email" {
 		if subject == "" {
-			subject = "CoreFusion Notification"
+			subject = "TERVION Notification"
 		}
 		// Get recipients from template
 		recipients := parseRecipients(tmpl.Recipients)

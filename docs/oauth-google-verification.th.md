@@ -3,7 +3,7 @@
 
 > ภาษา: [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · ไทย · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> ขอบเขต: การลงชื่อเข้าใช้ Google สำหรับพอร์ทัล CoreFusion (`internal/service/oauth` ขอบเขต: `openid`, `email`, `profile`)
+> ขอบเขต: การลงชื่อเข้าใช้ Google สำหรับพอร์ทัล TERVION (`internal/service/oauth` ขอบเขต: `openid`, `email`, `profile`)
 > การเปรียบเทียบ GitHub ในตอนท้าย (GitHub ไม่มีขั้นตอนการตรวจสอบ)
 
 ## 1. โหมดการทดสอบเทียบกับโหมดการใช้งานจริง

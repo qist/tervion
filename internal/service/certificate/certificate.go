@@ -57,7 +57,7 @@ func (s *Service) SetRenewedHook(hook func(ctx context.Context, certID int64, ce
 }
 
 // fireRenewedHook 读取重签后的证书/私钥文件并触发钩子；读不到文件只告警不阻断
-//（续期本身已成功，联动失败不应让续期报错）。
+// （续期本身已成功，联动失败不应让续期报错）。
 func (s *Service) fireRenewedHook(ctx context.Context, certID int64, certRecord *entity.Certificate) {
 	if s.renewedHook == nil {
 		return
@@ -76,7 +76,8 @@ func (s *Service) fireRenewedHook(ctx context.Context, certID int64, certRecord 
 		bgCtx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 		defer cancel()
 		n, err := s.renewedHook(bgCtx, certID, string(certPEM), string(keyPEM))
-		if err != nil {			log.Printf("[cert] renew %d: embedded-content sync failed: %v", certID, err)
+		if err != nil {
+			log.Printf("[cert] renew %d: embedded-content sync failed: %v", certID, err)
 			return
 		}
 		if n > 0 {
@@ -1311,7 +1312,7 @@ func (s *Service) RenewACME(ctx context.Context, id int64, in RenewACMEInput) (*
 	result, err := acme.Renew(ctx, cert.RenewOptions{
 		Domains: identifiers,
 		// ⚠ 库里存的是**相对路径** ✗ → 必须拼上 dataDir ✓ ——
-		// 否则能不能读到文件取决于进程 CWD ✓（面板恰好总在 /opt/corefusion 跑 ✓，属于侥幸 ✓）。
+		// 否则能不能读到文件取决于进程 CWD ✓（面板恰好总在 /opt/tervion 跑 ✓，属于侥幸 ✓）。
 		CertPath:      filepath.Join(s.dataDir, certRecord.CertPath),
 		KeyPath:       filepath.Join(s.dataDir, certRecord.KeyPath),
 		ChallengeType: cert.ChallengeType(challengeType),

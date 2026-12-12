@@ -503,7 +503,7 @@ func (m *CaddyManager) GenerateConfigForSites(ctx context.Context, serverID, sou
 	if len(httpSites) == 0 && !hasL4 {
 		sb.WriteString(":80 {\n")
 		m.writeACMEHandler(&sb, ctx, serverID, "\t")
-		sb.WriteString("\trespond \"CoreFusion Proxy - OK\" 200\n")
+		sb.WriteString("\trespond \"TERVION Proxy - OK\" 200\n")
 		sb.WriteString("}\n")
 		return sb.String(), nil
 	}
@@ -1514,6 +1514,7 @@ func (m *CaddyManager) writeACMEHandler(sb *strings.Builder, ctx context.Context
 		sb.WriteString(indent + "# ACME HTTP-01 challenge support (node-local, served from disk)\n")
 		sb.WriteString(indent + "@acme path /.well-known/acme-challenge/*\n")
 		sb.WriteString(indent + "handle @acme {\n")
+		// 固定历史路径：新 Agent 会创建指向新目录的兼容软链，旧 Agent 直接写这里。
 		sb.WriteString(indent + "\troot * /var/lib/corefusion-agent/acme-challenge\n")
 		sb.WriteString(indent + "\tfile_server\n")
 		sb.WriteString(indent + "}\n")

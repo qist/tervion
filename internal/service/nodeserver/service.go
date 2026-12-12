@@ -1211,7 +1211,7 @@ func (s *Service) SelectNodesForSubscription(ctx context.Context, userRegion str
 // UpdateAgent triggers an Agent update on a specific server.
 //   - downloadURL 非空：直接使用该地址（显式指定，version 必填）；
 //   - source == "github"：按 version 从 GitHub Release 解析该节点平台的产物与 sha256；
-//   - 其它：使用面板本地 data/binaries/active/corefusion-agent 下的二进制。
+//   - 其它：使用面板本地 data/binaries/active/tervion-agent 下的二进制。
 func (s *Service) UpdateAgent(ctx context.Context, serverID int64, version, downloadURL, checksum, source string) error {
 	if s.agentUpdater == nil {
 		return fmt.Errorf("agent updater not initialized")

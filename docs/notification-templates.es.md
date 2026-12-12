@@ -52,7 +52,7 @@ Cuando hace clic en "Enviar" para una prueba de conectividad, las plantillas de 
 | variable | Descripción | Ejemplo |
 |---|---|---|
 | `{node}` | Nombre de nodo | `node-01` |
-| `{backup_file}` | Nombre del archivo de copia de seguridad | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Nombre del archivo de copia de seguridad | `tervion-20260101-0900.tar.gz` |
 | `{size}` | Tamaño del archivo | `128MB` |
 | `{domain}` | Dominio | `example.com` |
 | `{expire_date}` | Fecha de caducidad | `2026-10-12` |

@@ -133,7 +133,7 @@ func renderPortalHTML(htmlContent, cssContent, jsContent, configStr string, cfg 
 
 	siteName := cfg.SiteName
 	if siteName == "" {
-		siteName = "CoreFusion"
+		siteName = "TERVION"
 	}
 
 	// Scalar placeholder substitution (used by the default template and by

@@ -1,9 +1,9 @@
 <!-- source: USER-GUIDE.md | locale: ko | updated: 2026-11-27 -->
-# CoreFusion 운영 가이드
+# TERVION 운영 가이드
 
 > 언어: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · 한국어 · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> 이 가이드는 CoreFusion 사용자를 위한 것이며 설치부터 일상 작업까지 전체 작업 흐름을 다루고 있습니다.
+> 이 가이드는 TERVION 사용자를 위한 것이며 설치부터 일상 작업까지 전체 작업 흐름을 다루고 있습니다.
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 1. 시스템 개요
 
-CoreFusion는 노드 관리, 구독 전달, 고객 관리, 청구, 인증서 및 체인 프록시를 통해 VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC 등을 지원하는 다중 프로토콜 프록시 관리 패널입니다.
+TERVION는 노드 관리, 구독 전달, 고객 관리, 청구, 인증서 및 체인 프록시를 통해 VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC 등을 지원하는 다중 프로토콜 프록시 관리 패널입니다.
 
 ### 1.1 핵심 기능
 
@@ -82,7 +82,7 @@ CoreFusion는 노드 관리, 구독 전달, 고객 관리, 청구, 인증서 및
 | 패널 포트 | 설정 마법사에서 선택됨(기본적으로 임의의 빈 포트, `8080` 및 이와 유사한 포트도 괜찮음) |
 | 에이전트 gRPC | 기본적으로 `18443` |
 
-런타임 외부 명령은 설치 프로그램에 의해 자동으로 설치됩니다(`scripts/install.sh` 및 패널에서 생성된 에이전트 설치 스크립트, `--no-deps` / `CF_SKIP_DEPS=1`로 건너뛰기).
+런타임 외부 명령은 설치 프로그램에 의해 자동으로 설치됩니다(`scripts/install.sh` 및 패널에서 생성된 에이전트 설치 스크립트, `--no-deps` / `TERVION_SKIP_DEPS=1`로 건너뛰기).
 
 | 목적 | 패키지 |
 |---------|---------|
@@ -102,21 +102,21 @@ CoreFusion는 노드 관리, 구독 전달, 고객 관리, 청구, 인증서 및
 ### 2.2 단선 설치(권장)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 또는 직접 파이프하십시오(상호작용 없음, 추가 플래그 없음).
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 스크립트는 다음을 수행합니다.
 
 1. 배포판, CPU 아키텍처 및 libc를 감지한 다음 기본 패키지와 런타임 종속성을 설치합니다.
-2. GitHub 릴리스에서 `corefusion-linux-<arch>`를 다운로드하고 일치하는 `.sha256`로 확인하세요.
-3. `/opt/corefusion`에 설치하고 `data/{sqlite,certs,logs,runtime}`를 생성합니다.
+2. GitHub 릴리스에서 `tervion-linux-<arch>`를 다운로드하고 일치하는 `.sha256`로 확인하세요.
+3. `/opt/tervion`에 설치하고 `data/{sqlite,certs,logs,runtime}`를 생성합니다.
 4. 데이터베이스 구성 없이 `SAFE_PATHS=data`가 포함된 자리 표시자 `.env`만 작성하므로 첫 번째 시작은 설정 마법사로 들어갑니다(전체 `.env`는 마법사에 의해 생성됩니다).
 5. systemd 서비스를 설치하고 시작합니다(또는 systemd를 사용할 수 없는 경우 `nohup`에서 실행).
 6. 준비될 때까지 기다린 다음 설정 URL, 토큰 및 디렉터리 경로를 인쇄합니다.
@@ -125,12 +125,12 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```text
 ==================================================================
- CoreFusion installation complete
+ TERVION installation complete
 ------------------------------------------------------------------
- Install dir : /opt/corefusion
- Data dir    : /opt/corefusion/data
- Binary      : /opt/corefusion/corefusion
- Logs        : journalctl -u corefusion -f
+ Install dir : /opt/tervion
+ Data dir    : /opt/tervion/data
+ Binary      : /opt/tervion/tervion
+ Logs        : journalctl -u tervion -f
 ------------------------------------------------------------------
  Setup wizard : http://<server-ip>:<random-port>/init?init_token=<token>
  Setup token  : <token>
@@ -141,8 +141,8 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 패널이 `127.0.0.1`(예: 역방향 프록시 뒤)에서만 수신 대기하는 경우 스크립트는 연결할 수 없는 URL 대신 SSH 터널 명령을 인쇄합니다.
 
-> 토큰을 분실하셨나요? 시작 로그를 다시 읽으십시오: `journalctl -u corefusion -n 50 --no-pager`
-> (systemd 제외: `tail -n 50 /opt/corefusion/data/logs/panel.log`).
+> 토큰을 분실하셨나요? 시작 로그를 다시 읽으십시오: `journalctl -u tervion -n 50 --no-pager`
+> (systemd 제외: `tail -n 50 /opt/tervion/data/logs/panel.log`).
 
 ### 2.2.1 다국어 출력
 
@@ -153,10 +153,10 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 sudo bash install.sh --lang en
 
 # Persian via environment variable
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # Pass options through a pipe
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 지원되는 값: `zh` / `en` / `fa` / `ru`; `--lang=ru`도 허용됩니다. 지원되지 않는 명시적 값은 사용 가능한 언어 목록에서 실패합니다.
@@ -165,16 +165,16 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # Use a local binary (offline / intranet / pre-built)
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # Explicit target architecture
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > `--version`가 없으면 스크립트는 GitHub 릴리스 목록의 최신 항목을 사용합니다.
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 소스에서 빌드하기
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source`는 저장소를 복제하고(또는 스크립트가 내부에 있을 때 기존 체크아웃을 사용) `make panel`를 실행합니다. 툴체인 버전은 환경에 따라 선택됩니다.
@@ -201,17 +201,17 @@ sudo bash install.sh --source --version v0.17.1
 
 ```bash
 # Force Go / Node versions
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 수동 빌드(개발/디버깅):
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # Frontend + panel for the current architecture; the frontend is embedded via go:embed
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...`는 바이너리를 생성하지 않습니다. 다음을 사용하여 패널을 구축하세요.
-> `go build -o corefusion ./cmd/corefusion/` 또는 `make panel`.
+> `go build -o tervion ./cmd/tervion/` 또는 `make panel`.
 
 ### 2.5 설치 프로그램 플래그
 
 | 깃발 | 설명 |
 |------|-------------|
-| `-d, --dir <PATH>` | 설치 디렉토리, 기본값 `/opt/corefusion` |
-| `-v, --version <TAG>` | 패널 버전(예: `v0.17.1`; 기본 `latest` |
+| `-d, --dir <PATH>` | 설치 디렉토리, 기본값 `/opt/tervion` |
+| `-v, --version <TAG>` | 패널 버전(예: `v0.18.0`; 기본 `latest` |
 | `--binary` | GitHub 릴리스 바이너리 사용(기본값) |
 | `--source` | 소스에서 빌드하고 일치하는 Go/Node 준비 |
 | `--local <FILE>` | 로컬 바이너리 사용(오프라인 설치) |
 | `--arch <ARCH>` | 대상 아키텍처: `amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | GitHub 다운로드 접두사, 예: `https://ghproxy.net` |
-| `--repo <URL>` | 소스 저장소, 기본값 `https://github.com/qist/corefusion.git` |
+| `--repo <URL>` | 소스 저장소, 기본값 `https://github.com/qist/tervion.git` |
 | `--ref <REF>` | 소스 브랜치/태그; 기본값은 `--version`이고, 그렇지 않으면 `main`입니다. |
 | `--no-deps` | 시스템 종속성 설치 건너뛰기 |
 | `--no-start` | 시작하지 않고 서비스 파일 설치 및 쓰기 |
@@ -251,18 +251,18 @@ make panel-linux-arm64
 
 | 변수 | 목적 |
 |----------|---------|
-| `CF_GO_VERSION` | 소스 빌드에 필요한 Go 버전 재정의 |
-| `CF_NODE_MAJOR` | Node 주 버전 재정의(기본값 22) |
-| `CF_GO_MIRROR` | 툴체인 다운로드 미러로 이동 |
-| `CF_SKIP_DEPS` | 종속성 설치를 건너뛰려면 에이전트 설치 스크립트에서 `1`로 설정하세요. |
-| `CF_LANG` | 설치 프로그램 출력 언어 재정의(`--lang`와 동일) |
+| `TERVION_GO_VERSION` | 소스 빌드에 필요한 Go 버전 재정의 |
+| `TERVION_NODE_MAJOR` | Node 주 버전 재정의(기본값 22) |
+| `TERVION_GO_MIRROR` | 툴체인 다운로드 미러로 이동 |
+| `TERVION_SKIP_DEPS` | 종속성 설치를 건너뛰려면 에이전트 설치 스크립트에서 `1`로 설정하세요. |
+| `TERVION_LANG` | 설치 프로그램 출력 언어 재정의(`--lang`와 동일) |
 
 ### 2.6 디렉토리 레이아웃
 
 ```text
-/opt/corefusion/
-├── corefusion                 # panel binary
-├── corefusion.bak             # previous version (when upgrading)
+/opt/tervion/
+├── tervion                 # panel binary
+├── tervion.bak             # previous version (when upgrading)
 ├── .env                       # environment file (0600, generated by the setup wizard)
 ├── .env.secret                # encryption key file (0600, generated on first start)
 ├── .toolchain/                # Go / Node downloaded for source builds
@@ -283,18 +283,18 @@ make panel-linux-arm64
 systemd(대부분의 배포판):
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # follow logs
-journalctl -u corefusion -n 100      # last 100 lines
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # follow logs
+journalctl -u tervion -n 100      # last 100 lines
 ```
 
 systemd 제외(컨테이너 등):
 
 ```bash
-cd /opt/corefusion && ./corefusion            # foreground (debugging)
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # foreground (debugging)
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ tail -f data/logs/panel.log
 sudo bash install.sh --version <new-version>
 ```
 
-스크립트는 서비스를 중지하고 이전 바이너리를 `corefusion.bak`로 백업한 후 교체하고 다시 시작합니다. 기존 `.env` 및 `data/`는 그대로 유지됩니다.
+스크립트는 서비스를 중지하고 이전 바이너리를 `tervion.bak`로 백업한 후 교체하고 다시 시작합니다. 기존 `.env` 및 `data/`는 그대로 유지됩니다.
 
 제거:
 
@@ -332,19 +332,19 @@ sudo bash install.sh --uninstall --purge
 SAFE_PATHS=data
 ```
 
-> 전체 구성(`.env` 및 `CF_DB_DSN`)이 이미 존재하는 경우 설치 프로그램은 이를 덮어쓰지 않으며 마법사가 다시 나타나지 않습니다.
+> 전체 구성(`.env` 및 `TERVION_DB_DSN`)이 이미 존재하는 경우 설치 프로그램은 이를 덮어쓰지 않으며 마법사가 다시 나타나지 않습니다.
 > 나중에 `.env`에 대한 수동 편집 내용은 다시 시작한 후에 적용됩니다.
 
 #### 데이터 디렉터리
 
 ```env
 SAFE_PATHS=data                       # relative to the install directory
-# SAFE_PATHS=/srv/corefusion-data     # or an absolute path
+# SAFE_PATHS=/srv/tervion-data     # or an absolute path
 ```
 
 #### 데이터베이스
 
-`CF_DB_DSN`는 접두사로 감지됩니다.
+`TERVION_DB_DSN`는 접두사로 감지됩니다.
 
 | 접두사 | 데이터베이스 |
 |--------|----------|
@@ -353,41 +353,41 @@ SAFE_PATHS=data                       # relative to the install directory
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE`는 선택 사항이며 감지(`sqlite` / `mysql` / `postgres`)를 재정의합니다.
+`TERVION_DB_TYPE`는 선택 사항이며 감지(`sqlite` / `mysql` / `postgres`)를 재정의합니다.
 
 > **암호화된 비밀번호**: MySQL/PostgreSQL 패널에서 작성된 DSN(설정 마법사/데이터베이스 스위치)
-> `.env`에 `enc:...`(AES-256-GCM, 키 `CF_SECRET_ENCRYPTION_KEY`)로 저장됩니다.
+> `.env`에 `enc:...`(AES-256-GCM, 키 `TERVION_SECRET_ENCRYPTION_KEY`)로 저장됩니다.
 > 읽기 시 해독됩니다. 직접 작성한 일반 텍스트 DSN은 여전히 ​​작동합니다.
 
 **SQLite(기본값)**
 
 ```env
 # Bare path (detected as SQLite)
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # Or explicit sqlite:// prefix
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # Format: mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # Format: postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### 연결 풀(선택 사항, MySQL/PostgreSQL)
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### 기타 공통 변수
@@ -395,12 +395,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | 변수 | 설명 |
 |----------|-------------|
 | `JWT_SECRET` | 로그인 토큰의 서명 키 누락된 경우 처음 시작 시 생성됨 |
-| `CF_SECRET_ENCRYPTION_KEY` | 민감한 설정 및 구독 자격 증명 암호화 키(AES-256-GCM). 없으면 자동 생성 |
-| `CF_INITIAL_ADMIN_PASSWORD` | 초기 관리자 비밀번호(선택 사항, 무작위이며 기본적으로 한 번 인쇄됨) |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | iptables 기반 트래픽 계정을 비활성화하려면 `0`로 설정합니다(기본적으로 활성화됨). |
-| `CF_NETWORK_TRAFFIC_TABLE` | 트래픽 계산에 사용되는 iptables 테이블, 기본값 `corefusion` |
+| `TERVION_SECRET_ENCRYPTION_KEY` | 민감한 설정 및 구독 자격 증명 암호화 키(AES-256-GCM). 없으면 자동 생성 |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | 초기 관리자 비밀번호(선택 사항, 무작위이며 기본적으로 한 번 인쇄됨) |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | iptables 기반 트래픽 계정을 비활성화하려면 `0`로 설정합니다(기본적으로 활성화됨). |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | 트래픽 계산에 사용되는 iptables 테이블, 기본값 `tervion` |
 
-> **암호화 키는 `.env.secret`에 있습니다**: 처음 시작 시 `CF_SECRET_ENCRYPTION_KEY`는 `.env` 대신 `.env.secret`(0600, `.env`와 동일한 디렉터리)에 기록됩니다. `.env`의 레거시 키는 자동으로 마이그레이션됩니다. 이 파일을 별도로 백업하십시오. 파일을 분실하면 모든 `enc:` 값을 해독할 수 없게 됩니다.
+> **암호화 키는 `.env.secret`에 있습니다**: 처음 시작 시 `TERVION_SECRET_ENCRYPTION_KEY`는 `.env` 대신 `.env.secret`(0600, `.env`와 동일한 디렉터리)에 기록됩니다. `.env`의 레거시 키는 자동으로 마이그레이션됩니다. 이 파일을 별도로 백업하십시오. 파일을 분실하면 모든 `enc:` 값을 해독할 수 없게 됩니다.
 >
 > v0.14.4부터 `subscriptions.token`, 단축 코드와 회전 기록, `external_node_sources.source_url`도 이 키를 사용합니다. token/URL은 AES-256-GCM 암호문에서 표시되고, 단축 링크 조회는 HMAC-SHA256 지문을 사용합니다. 키를 잃으면 이 자격 증명도 복호화/대조할 수 없습니다.
 
@@ -415,11 +415,11 @@ CF_DB_MAX_IDLE_CONNS=10
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -433,20 +433,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # Service state
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # Startup log (contains the setup URL and token)
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # Listening ports
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. 초기 구성
 
-처음 시작할 때 `.env`에 유효한 `CF_DB_DSN`가 없으면 패널은 아직 관리 UI를 제공하지 **않습니다**. 그것은 시작한다
+처음 시작할 때 `.env`에 유효한 `TERVION_DB_DSN`가 없으면 패널은 아직 관리 UI를 제공하지 **않습니다**. 그것은 시작한다
 일회성 토큰을 사용하여 18000~18999의 임의 포트에서 **설정 마법사**를 수행한 다음 저장된 후 일반 패널로 다시 시작합니다.
 
 ### 3.1 설정 마법사 열기
@@ -455,11 +455,11 @@ ss -lntp | grep corefusion
 2. 서버의 로그를 읽으십시오.
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 'setup wizard'
+journalctl -u tervion -n 50 --no-pager | grep -A2 'setup wizard'
 ```
 
 ```text
-CoreFusion first start - setup wizard
+TERVION first start - setup wizard
   URL   : http://<ip>:<port>/init?init_token=<token>
   Token : <token>
   Valid : 2h0m0s
@@ -478,7 +478,7 @@ CoreFusion first start - setup wizard
 |------|---------|
 | 1. 데이터베이스 | SQLite / MySQL / PostgreSQL |
 | 2. 데이터 디렉토리 | `.env`의 `SAFE_PATHS`에 작성됨 |
-| 3. 암호화 키 | `JWT_SECRET` 및 `CF_SECRET_ENCRYPTION_KEY` |
+| 3. 암호화 키 | `JWT_SECRET` 및 `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. 코어 | 설치할 프록시 코어 |
 | 5. 프록시 | 없음 / Nginx / Caddy |
 | 6. 사이트 및 도메인 | 포트, 웹 경로, 관리자 계정, 통화, 시간대, 도메인 |
@@ -501,8 +501,8 @@ CoreFusion first start - setup wizard
 #### 3단계: 암호화 키
 
 - `JWT_SECRET`: 로그인 토큰에 서명합니다.
-- `CF_SECRET_ENCRYPTION_KEY`: 민감한 설정(데이터베이스 비밀번호, 인증서 DNS 자격 증명, 충전 카드 등)과 구독 token / 단축 코드 / 회전 기록 / 업스트림 구독 URL의 암호화 키.
-- 둘 다 기본적으로 무작위로 생성됩니다. 새로운 값을 얻으려면 "재생성"을 사용하십시오. **`CF_SECRET_ENCRYPTION_KEY`를 변경하면 이전에 암호화된 데이터를 읽을 수 없게 됩니다** — 백업하세요.
+- `TERVION_SECRET_ENCRYPTION_KEY`: 민감한 설정(데이터베이스 비밀번호, 인증서 DNS 자격 증명, 충전 카드 등)과 구독 token / 단축 코드 / 회전 기록 / 업스트림 구독 URL의 암호화 키.
+- 둘 다 기본적으로 무작위로 생성됩니다. 새로운 값을 얻으려면 "재생성"을 사용하십시오. **`TERVION_SECRET_ENCRYPTION_KEY`를 변경하면 이전에 암호화된 데이터를 읽을 수 없게 됩니다** — 백업하세요.
 
 #### 4단계: 코어
 
@@ -568,17 +568,17 @@ ACME 옵션:
 
 - 서비스가 다시 시작되고 시작 로그에 최종 수신 주소가 인쇄됩니다.
 - 관리자 계정으로 로그인하고 요약에서 URL 및 웹 경로에 액세스하세요.
-- 비밀번호를 분실한 경우 `./corefusion admin reset-password`를 사용하여 오프라인으로 재설정하세요.
+- 비밀번호를 분실한 경우 `./tervion admin reset-password`를 사용하여 오프라인으로 재설정하세요.
 
 ### 3.4 비대화형 CLI 설정
 
 자동화 또는 헤드리스 서버의 경우 구성을 작성하고 설정 완료를 직접 표시합니다.
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password 'change-me-strong-password' \
   --listen-port 8080 \
@@ -605,10 +605,10 @@ cd /opt/corefusion
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | 기본 통화/시간대 |
 
-전체 목록: `./corefusion init --help`. 그런 다음 서비스를 시작합니다.
+전체 목록: `./tervion init --help`. 그런 다음 서비스를 시작합니다.
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 설정 마법사 다시 실행
@@ -616,9 +616,9 @@ systemctl restart corefusion
 다시 시작하려면(`.env` 및 설정 표시 제거, **데이터 유지**):
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # type RESET to confirm
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # type RESET to confirm
+systemctl restart tervion
 ```
 
 그런 다음 시작 로그의 새 URL 및 토큰을 사용하십시오.
@@ -628,7 +628,7 @@ systemctl restart corefusion
 > `reset-init`는 전체 `.env`(`SAFE_PATHS` 포함)를 삭제합니다. **데이터 디렉터리가 사용자 정의 절대 경로**인 경우 다시 시작하기 전에 `SAFE_PATHS`를 복원하십시오. 그렇지 않으면 패널이 `./data`로 표시됩니다.
 >
 > ```배쉬
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ```
 
 ### 3.6 처음 로그인 후 보안
@@ -662,8 +662,8 @@ systemctl restart corefusion
 인증자가 분실되고 복구 코드가 소진된 경우 서버에서 2FA 오프라인을 비활성화하세요.
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
 ```
 
 > 인증자와 복구 코드가 없는 단독 최고 관리자는 웹 UI를 통해 복구할 수 없으며 위 명령을 사용해야 합니다.
@@ -701,7 +701,7 @@ cd /opt/corefusion
 
 ## 5. 노드 관리
 
-노드 관리는 CoreFusion의 핵심이며 여러 노드 유형을 지원합니다.
+노드 관리는 TERVION의 핵심이며 여러 노드 유형을 지원합니다.
 
 ### 5.1 노드 유형
 
@@ -771,11 +771,11 @@ cd /opt/corefusion
   포트 22가 소스 제한인지 여부), 방화벽 감지(firewalld / ufw / nftables / iptables),
   커널 매개변수(백로그, 버퍼, 정체 제어, conntrack, IPv6) 및 구성 파일 간의 우선순위.
 - **심각도**: 높음/경고/정보/확인. 소음을 피하기 위해 충족되지 않은 항목만 조언을 생성합니다.
-- **권장 명령은 파일에 저장됩니다**: 커널 매개변수는 `/etc/sysctl.d/99-corefusion.conf`로 이동합니다.
-  (키별로 중복 제거한 다음 `sysctl --system`) SSH는 `/etc/ssh/sshd_config.d/00-corefusion-*.conf`로 이동합니다.
+- **권장 명령은 파일에 저장됩니다**: 커널 매개변수는 `/etc/sysctl.d/99-tervion.conf`로 이동합니다.
+  (키별로 중복 제거한 다음 `sysctl --system`) SSH는 `/etc/ssh/sshd_config.d/00-tervion-*.conf`로 이동합니다.
   BBR 모듈은 `/etc/modules-load.d/`로 이동합니다. 모두 재부팅 후에도 살아남습니다.
 - **설정 우선순위**: `CFG-01`는 sysctl 키별로 마지막으로 적용되는 파일과 줄을 나열합니다.
-  `/etc/sysctl.conf`는 항상 마지막에 로드되며 `99-corefusion.conf`를 재정의합니다. `CFG-02`는 첫 번째 목록을 나열합니다.
+  `/etc/sysctl.conf`는 항상 마지막에 로드되며 `99-tervion.conf`를 재정의합니다. `CFG-02`는 첫 번째 목록을 나열합니다.
   sshd 지시문과 일치 - sshd는 처음으로 확인된 값을 사용하고, 드롭인에는 `00-` 접두사가 필요하며,
   `Include /etc/ssh/sshd_config.d/*.conf`는 해당 지시문 앞에 나타나야 합니다. 그렇지 않으면 드롭인이
   완전히 무시됩니다(경고로 보고됨).
@@ -1802,11 +1802,11 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 - 해당 포트가 이미 사용 중인지 확인
 - `.env`가 유효한지 확인하세요.
-- 로그 확인: `journalctl -u corefusion -f`; systemd, `tail -f <install-dir>/data/logs/panel.log` 없이
+- 로그 확인: `journalctl -u tervion -f`; systemd, `tail -f <install-dir>/data/logs/panel.log` 없이
 
 ### 26.2 노드 오프라인
 
-- 에이전트가 실행 중인지 확인하세요: `systemctl status corefusion-agent`
+- 에이전트가 실행 중인지 확인하세요: `systemctl status tervion-agent`
 - 네트워크 연결 확인
 - 방화벽 규칙 확인(포트 `18443`)
 
@@ -1868,27 +1868,27 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 패널 바이너리는 다음 하위 명령을 지원합니다(인수 없이 서버를 시작함).
 
 ```bash
-# Start the panel (same as ./corefusion server)
-./corefusion
+# Start the panel (same as ./tervion server)
+./tervion
 
 # Run database migrations
-./corefusion migrate
+./tervion migrate
 
 # Non-interactive init / reset init state (see 3.4, 3.5)
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # Offline administration (when you cannot sign in)
-./corefusion admin reset-password -u admin -p 'new-password'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p 'new-password'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # Version / help
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> systemd의 경우 `systemctl restart corefusion` 및 `journalctl -u corefusion -f`를 사용하십시오. 없이
+> systemd의 경우 `systemctl restart tervion` 및 `journalctl -u tervion -f`를 사용하십시오. 없이
 > systemd(컨테이너 및 유사), 이전 프로세스를 중지하고 `nohup`로 다시 시작하면 로그는 다음과 같습니다.
 > `data/logs/panel.log`에서.
 
@@ -1918,4 +1918,4 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 > **문서 버전**: v1.4
 > **최종 업데이트**: 2026-11-27
-> **적용 대상**: CoreFusion v0.17.1
+> **적용 대상**: TERVION v0.18.0

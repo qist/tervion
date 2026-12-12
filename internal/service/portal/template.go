@@ -3306,7 +3306,7 @@ var showSubUrl = ref(false)
 var announcementPopupVisible = ref(false)
 var activeAnnouncement = ref(null)
     var logoUrl = ref((typeof PORTAL_CONFIG !== 'undefined' && PORTAL_CONFIG.logo_url) || '')
-    var siteName = ref((typeof PORTAL_CONFIG !== 'undefined' && PORTAL_CONFIG.site_name) || 'CoreFusion')
+    var siteName = ref((typeof PORTAL_CONFIG !== 'undefined' && PORTAL_CONFIG.site_name) || 'TERVION')
     // 合规文档链接 ✓（Google OAuth 验证要求登录页可见隐私政策/服务条款链接 ✓）
     var privacyUrl = ref((typeof PORTAL_CONFIG !== 'undefined' && PORTAL_CONFIG.privacy_policy_url) || '')
     var termsUrl = ref((typeof PORTAL_CONFIG !== 'undefined' && PORTAL_CONFIG.terms_of_service_url) || '')

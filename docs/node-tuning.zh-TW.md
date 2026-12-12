@@ -10,7 +10,7 @@
 
 ## 1. 核心參數（持久化）
 
-把下面整段寫入 `/etc/sysctl.d/99-corefusion.conf`:
+把下面整段寫入 `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ kernel.pid_max = 4194304
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_connt
 
 所以：
 
-- `/etc/sysctl.conf` 裡的同一個 key **一定覆蓋** `/etc/sysctl.d/99-corefusion.conf`；
-- `/etc/sysctl.d/99-sysctl.conf`（常見軟連結，指向 `../sysctl.conf`）字典序在 `99-corefusion.conf` 之後，也會覆蓋；
+- `/etc/sysctl.conf` 裡的同一個 key **一定覆蓋** `/etc/sysctl.d/99-tervion.conf`；
+- `/etc/sysctl.d/99-sysctl.conf`（常見軟連結，指向 `../sysctl.conf`）字典序在 `99-tervion.conf` 之後，也會覆蓋；
 - `10-*`、`50-*` 等更早的檔案會被我們覆蓋。
 
 做法：先查一遍再決定寫哪裡，**不要同一個 key 在兩個檔案各寫一份**。
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 如果 `/etc/sysctl.conf` 已有同一個 key，二選一：
 
-1. 把那些行註解掉，統一由 `/etc/sysctl.d/99-corefusion.conf` 管理；
+1. 把那些行註解掉，統一由 `/etc/sysctl.d/99-tervion.conf` 管理；
 2. 或直接改 `/etc/sysctl.conf`，不要再用本文件的同名項目。
 
 **SSH：先匹配的生效（和 sysctl 相反）**
 
 `sshd` 讀到第一條指令就定值，drop-in 在主設定 `Include` 的位置展開、依檔名字典序處理。所以：
 
-- 本文件用 `00-corefusion-*.conf` 前綴，保證在 drop-in 裡最優先；
+- 本文件用 `00-tervion-*.conf` 前綴，保證在 drop-in 裡最優先；
 - `Include /etc/ssh/sshd_config.d/*.conf` 必須在主設定靠前的位置（在 `PasswordAuthentication` 等指令之前），否則主設定裡的行會先命中，drop-in 直接失效；
 - 若已有 `00-`、`01-` 等更靠前的檔案寫了同一指令，以那個為準。
 
@@ -167,7 +167,7 @@ sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permit
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ nft add rule inet filter input tcp dport 22 drop
 ## 4. 回滾
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

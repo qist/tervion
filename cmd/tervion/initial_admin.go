@@ -9,6 +9,7 @@ import (
 
 	"github.com/qist/tervion/internal/auth/password"
 	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // weakDefaultAdminPassword 是历史上写死的初始口令（`admin/admin123`）。
@@ -16,7 +17,7 @@ import (
 const weakDefaultAdminPassword = "admin123"
 
 // initialAdminPasswordEnv 允许运维显式指定初始口令（对接密钥管理/自动化部署）。
-const initialAdminPasswordEnv = "CF_INITIAL_ADMIN_PASSWORD"
+const initialAdminPasswordEnv = envcompat.InitialAdminPassword
 
 // passwordAlphabet 去掉了容易看错的字符（0/O、1/l/I）。
 const passwordAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%^*-_=+"
@@ -30,6 +31,11 @@ func resolveInitialAdminPassword(getenv func(string) string) (string, bool) {
 	if getenv != nil {
 		if v := strings.TrimSpace(getenv(initialAdminPasswordEnv)); v != "" {
 			return v, false
+		}
+		for _, old := range envcompat.LegacyKeys(initialAdminPasswordEnv) {
+			if v := strings.TrimSpace(getenv(old)); v != "" {
+				return v, false
+			}
 		}
 	}
 	return generateAdminPassword(24), true

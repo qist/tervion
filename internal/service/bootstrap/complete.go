@@ -21,6 +21,7 @@ import (
 	wafsvc "github.com/qist/tervion/internal/service/waf"
 	"github.com/qist/tervion/internal/store/db"
 	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // PendingApply 描述"重启后要落地的安装任务"：代理类型、要安装的核心、
@@ -41,10 +42,10 @@ func EnvKV(dataDir string, d *Draft) [][2]string {
 	kv := [][2]string{
 		{"SAFE_PATHS", d.DataDir},
 		// mysql/postgres 的 DSN 含口令 → 落 .env 时加密（与其它敏感配置同一套 AES-256-GCM）。
-		{"CF_DB_DSN", db.EncodeDSNForEnv(d.DSN(dataDir))},
+		{envcompat.DBDSN, db.EncodeDSNForEnv(d.DSN(dataDir))},
 	}
 	if d.DBType == db.DBTypeMySQL || d.DBType == db.DBTypePostgres {
-		kv = append(kv, [2]string{"CF_DB_MAX_OPEN_CONNS", "100"}, [2]string{"CF_DB_MAX_IDLE_CONNS", "10"})
+		kv = append(kv, [2]string{envcompat.DBMaxOpenConns, "100"}, [2]string{envcompat.DBMaxIdleConns, "10"})
 	}
 	kv = append(kv,
 		[2]string{"JWT_SECRET", d.JWTSecret},
@@ -56,13 +57,13 @@ func EnvKV(dataDir string, d *Draft) [][2]string {
 func EnvContent(dataDir string, d *Draft) string {
 	var b strings.Builder
 	nl := string(rune(10))
-	b.WriteString("# CoreFusion 首次启动初始化生成（权限 0600）" + nl)
+	b.WriteString("# TERVION 首次启动初始化生成（权限 0600）" + nl)
 	b.WriteString("# 生成后仍可在「系统设置 → 环境配置」中修改" + nl + nl)
 	b.WriteString("# === 数据目录 ===" + nl)
 	for _, kv := range EnvKV(dataDir, d) {
 		b.WriteString(kv[0] + "=" + kv[1] + nl)
-		if kv[0] == "CF_DB_DSN" {
-			b.WriteString(nl + "# 加密主密钥（CF_SECRET_ENCRYPTION_KEY）单独保存在同目录的 .env.secret（0600）" + nl)
+		if kv[0] == envcompat.DBDSN {
+			b.WriteString(nl + "# 加密主密钥（TERVION_SECRET_ENCRYPTION_KEY）单独保存在同目录的 .env.secret（0600）" + nl)
 		}
 	}
 	return b.String()
@@ -72,15 +73,10 @@ func EnvContent(dataDir string, d *Draft) string {
 // 加密主密钥单独写进 .env.secret（0600），不落 .env ——
 // 否则下次启动会被当成"存量部署"搬家，并留下一个含密钥的 .env.bak。
 func SaveEnv(dataDir string, d *Draft) error {
-	content := ""
-	if b, err := os.ReadFile(".env"); err == nil {
-		content = string(b)
-	}
 	for _, kv := range EnvKV(dataDir, d) {
-		content = upsertEnvLine(content, kv[0], kv[1])
-	}
-	if err := os.WriteFile(".env", []byte(content), 0600); err != nil {
-		return fmt.Errorf("write .env: %w", err)
+		if err := envcompat.SetValue(".env", kv[0], kv[1]); err != nil {
+			return fmt.Errorf("write .env: %w", err)
+		}
 	}
 	_ = os.Chmod(".env", 0600)
 
@@ -90,43 +86,15 @@ func SaveEnv(dataDir string, d *Draft) error {
 	}
 	if err := seccrypto.SaveSecretEnvValue(seccrypto.SecretEncryptionKeyName, key); err != nil {
 		// 独立文件写失败时退回 .env，绝不让密钥只存在内存里（重启后密文全废）。
-		content = upsertEnvLine(content, seccrypto.SecretEncryptionKeyName, key)
-		if werr := os.WriteFile(".env", []byte(content), 0600); werr != nil {
+		if werr := envcompat.SetValue(".env", seccrypto.SecretEncryptionKeyName, key); werr != nil {
 			return fmt.Errorf("write %s: %w", seccrypto.SecretEnvFile, werr)
 		}
-		_ = os.Chmod(".env", 0600)
 		return nil
 	}
-	// 清掉老版本遗留在 .env 里的同键，保持"密钥只在 .env.secret"。
+	// 清掉老版本遗留在 .env 里的同键（新键与兼容键），保持"密钥只在 .env.secret"。
 	_ = seccrypto.RemoveEnvValue(".env", seccrypto.SecretEncryptionKeyName)
+	_ = seccrypto.RemoveEnvValue(".env", seccrypto.LegacySecretEncryptionKeyName)
 	return nil
-}
-
-// upsertEnvLine 在 .env 内容里新增/更新一个键（保持其它行原样）。
-func upsertEnvLine(content, key, value string) string {
-	nl := string(rune(10))
-	content = strings.ReplaceAll(content, string(rune(13))+nl, nl)
-	lines := []string{}
-	found := false
-	for _, line := range strings.Split(content, nl) {
-		trimmed := strings.TrimSpace(line)
-		if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
-			parts := strings.SplitN(trimmed, "=", 2)
-			if len(parts) == 2 && strings.TrimSpace(parts[0]) == key {
-				lines = append(lines, key+"="+value)
-				found = true
-				continue
-			}
-		}
-		if line == "" {
-			continue
-		}
-		lines = append(lines, line)
-	}
-	if !found {
-		lines = append(lines, key+"="+value)
-	}
-	return strings.TrimRight(strings.Join(lines, nl), nl) + nl
 }
 
 // Summary 返回配置清单（供向导"配置清单"步骤展示与下载）。
@@ -135,8 +103,8 @@ func Summary(dataDir string, d *Draft) map[string]any {
 	kv := EnvKV(dataDir, d)
 	env := make([][2]string, 0, len(kv))
 	for _, e := range kv {
-		// 敏感项脱敏：密钥、以及 CF_DB_DSN（.env 里存的是 enc: 密文）。
-		if e[0] == "JWT_SECRET" || e[0] == "CF_SECRET_ENCRYPTION_KEY" || e[0] == "CF_DB_DSN" {
+		// 敏感项脱敏：密钥、以及 TERVION_DB_DSN（.env 里存的是 enc: 密文）。
+		if e[0] == "JWT_SECRET" || e[0] == envcompat.SecretEncryptionKey || e[0] == envcompat.DBDSN {
 			env = append(env, [2]string{e[0], maskSecret(e[1])})
 			continue
 		}
@@ -403,7 +371,7 @@ func Complete(ctx context.Context, dataDir string, d *Draft) error {
 		return err
 	}
 
-	// 2. 写 .env（SAFE_PATHS / CF_DB_DSN / 密钥 / 连接池）。
+	// 2. 写 .env（SAFE_PATHS / TERVION_DB_DSN / 密钥 / 连接池）。
 	if err := SaveEnv(dataDir, d); err != nil {
 		return err
 	}

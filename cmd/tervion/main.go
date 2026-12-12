@@ -41,6 +41,7 @@ import (
 	usersync "github.com/qist/tervion/internal/service/usersync"
 	"github.com/qist/tervion/internal/store/db"
 	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/envcompat"
 	"github.com/qist/tervion/pkg/netutil"
 )
 
@@ -92,7 +93,7 @@ Commands:
 
 // loadEnv reads the .env file and returns a map of key-value pairs.
 // It also populates os.Environ so that code using os.Getenv (e.g.
-// CF_SECRET_ENCRYPTION_KEY, JWT_SECRET, CF_TRUSTED_PROXIES) can read values
+// TERVION_SECRET_ENCRYPTION_KEY, JWT_SECRET, CF_TRUSTED_PROXIES) can read values
 // from .env. Existing system environment variables are NOT overwritten.
 // hardenDotEnvPermissions 确保 `.env` 与 `.env.secret` 只有属主可读
 // （安全审计 v5 P-4：它们含 JWT_SECRET / 加密密钥）。
@@ -126,6 +127,17 @@ func loadEnv() map[string]string {
 	dotEnvHardened.Do(hardenDotEnvPermissions)
 	env := make(map[string]string)
 
+	// 在线升级迁移：旧 CoreFusion 的 CF_* 键旁边补一份 TERVION_* 键，旧键保留，
+	// 这样新进程读新键、回滚旧二进制读旧键，均无需停机手工改配置。
+	if n, err := envcompat.MigrateFile(".env"); err != nil {
+		log.Printf("[startup] warning: migrate .env key names failed: %v", err)
+	} else if n > 0 {
+		log.Printf("[startup] migrated %d legacy environment key(s) in .env", n)
+	}
+	// 把外部导出的旧键名（如 CF_DB_DSN）先映到新键，下面 .env 读取时
+	// 才能继续遵循“系统环境变量优先于 .env”的既有语义。
+	envcompat.MigrateProcess()
+
 	if f, err := os.Open(".env"); err == nil {
 		defer f.Close()
 		scanner := bufio.NewScanner(f)
@@ -140,7 +152,7 @@ func loadEnv() map[string]string {
 				val := strings.TrimSpace(parts[1])
 				// System environment variables take precedence over .env file
 				// values. If a key is already set in the system environment
-				// (e.g. via `export CF_DB_DSN=mysql://...`), use that value
+				// (e.g. via `export TERVION_DB_DSN=mysql://...`), use that value
 				// instead of the .env file value.
 				if sysVal := os.Getenv(key); sysVal != "" {
 					val = sysVal
@@ -154,7 +166,15 @@ func loadEnv() map[string]string {
 		}
 	}
 
+	// 旧键名 → 新键名（内存视图），后续代码统一读 TERVION_*。
+	envcompat.NormalizeMap(env)
+
 	// 独立密钥文件：.env 里没有该键时再从 .env.secret 读（.env 优先，保证存量行为不变）。
+	if n, err := envcompat.MigrateFile(secretcrypto.SecretEnvFile); err != nil {
+		log.Printf("[startup] warning: migrate %s key names failed: %v", secretcrypto.SecretEnvFile, err)
+	} else if n > 0 {
+		log.Printf("[startup] migrated %d legacy environment key(s) in %s", n, secretcrypto.SecretEnvFile)
+	}
 	for key := range secretcrypto.SecretEnvKeys {
 		if env[key] != "" {
 			continue
@@ -166,9 +186,17 @@ func loadEnv() map[string]string {
 			}
 		}
 	}
+	// 新键也补进进程环境，兼容仍直接读旧键的调用方。
+	if key := envcompat.SecretEncryptionKey; env[key] != "" && os.Getenv(key) == "" {
+		os.Setenv(key, env[key])
+	}
 
-	// 存量部署：把 .env 里的密钥搬到 .env.secret（同值，幂等）。
-	secretRelocated.Do(func() { secretcrypto.RelocateKeyToSecretFile("CF_SECRET_ENCRYPTION_KEY") })
+	// 存量部署：把 .env 里的密钥搬到 .env.secret（同值，幂等；旧键一并保留）。
+	secretRelocated.Do(func() { secretcrypto.RelocateKeyToSecretFile(secretcrypto.SecretEncryptionKeyName) })
+
+	// 旧键值同步到新键；只补缺失值，不覆盖显式设置的 TERVION_*。
+	envcompat.MigrateProcess()
+	envcompat.NormalizeMap(env)
 
 	return env
 }
@@ -181,25 +209,25 @@ func loadEnv() map[string]string {
 // 密钥加密的密文 → 用当前主密钥重写"。密钥没就绪时 getKey() 会退回 hostname
 // 派生，迁移会拿错误的主密钥去判断（并把值重写成同样解不开的形式）。
 func ensureEncryptionKey() {
-	if os.Getenv("CF_SECRET_ENCRYPTION_KEY") == "" {
+	if envcompat.Get(envcompat.SecretEncryptionKey) == "" {
 		b := make([]byte, 32)
 		if _, err := rand.Read(b); err != nil {
 			log.Fatalf("failed to generate secret encryption key: %v", err)
 		}
 		key := hex.EncodeToString(b)
-		if err := secretcrypto.SaveSecretEnvValue("CF_SECRET_ENCRYPTION_KEY", key); err != nil {
+		if err := secretcrypto.SaveSecretEnvValue(secretcrypto.SecretEncryptionKeyName, key); err != nil {
 			// 写独立文件失败时退回 .env，绝不因为落盘失败而让密钥只存在内存里
 			// （重启后密钥丢失 = 库里所有密文报废）。
 			log.Printf("[startup] warning: write %s failed (%v), falling back to .env", secretcrypto.SecretEnvFile, err)
-			saveEnvValue("CF_SECRET_ENCRYPTION_KEY", key)
-			log.Println("[startup] generated random CF_SECRET_ENCRYPTION_KEY and saved to .env")
+			saveEnvValue(secretcrypto.SecretEncryptionKeyName, key)
+			log.Printf("[startup] generated random %s and saved to .env", secretcrypto.SecretEncryptionKeyName)
 		} else {
-			log.Printf("[startup] generated random CF_SECRET_ENCRYPTION_KEY and saved to %s", secretcrypto.SecretEnvFile)
+			log.Printf("[startup] generated random %s and saved to %s", secretcrypto.SecretEncryptionKeyName, secretcrypto.SecretEnvFile)
 		}
-		os.Setenv("CF_SECRET_ENCRYPTION_KEY", key)
+		os.Setenv(secretcrypto.SecretEncryptionKeyName, key)
 	}
 
-	// 密钥就绪后，把 env 文件里历史主机名密钥加密的值（典型：CF_DB_DSN）
+	// 密钥就绪后，把 env 文件里历史主机名密钥加密的值（典型：TERVION_DB_DSN）
 	// 用当前主密钥重写。必须在 db.Init 之前做 —— DSN 要在打开连接前解开。
 	for _, path := range []string{".env", secretcrypto.SecretEnvFile} {
 		n, err := secretcrypto.ReencryptEnvFile(path)
@@ -214,39 +242,11 @@ func ensureEncryptionKey() {
 }
 
 // saveEnvValue updates or adds a key-value pair in the .env file.
+// Existing legacy key spellings are updated too; the atomically written file is
+// always 0600 because it may contain JWT_SECRET / encryption key material.
 func saveEnvValue(key, value string) {
-	lines := []string{}
-	found := false
-
-	if data, err := os.ReadFile(".env"); err == nil {
-		scanner := bufio.NewScanner(strings.NewReader(string(data)))
-		for scanner.Scan() {
-			line := scanner.Text()
-			trimmed := strings.TrimSpace(line)
-			if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
-				parts := strings.SplitN(trimmed, "=", 2)
-				if len(parts) == 2 && strings.TrimSpace(parts[0]) == key {
-					lines = append(lines, key+"="+value)
-					found = true
-					continue
-				}
-			}
-			lines = append(lines, line)
-		}
-	}
-
-	if !found {
-		lines = append(lines, key+"="+value)
-	}
-
-	// .env 里可能含 JWT_SECRET / CF_SECRET_ENCRYPTION_KEY 等密钥 → 权限收到 0600 ✓
-	// （安全审计 v5 P-4）。注意 WriteFile 对**已存在**的文件不会改权限 ✗ → 显式 Chmod 一次。
-	envPath := ".env"
-	if err := os.WriteFile(envPath, []byte(strings.Join(lines, "\n")+"\n"), 0600); err != nil {
-		log.Printf("[startup] warning: write %s failed: %v", envPath, err)
-	}
-	if err := os.Chmod(envPath, 0600); err != nil {
-		log.Printf("[startup] warning: chmod %s failed: %v", envPath, err)
+	if err := envcompat.SetValue(".env", key, value); err != nil {
+		log.Printf("[startup] warning: write .env failed: %v", err)
 	}
 }
 
@@ -323,7 +323,7 @@ func runServer(args []string) {
 		}
 	}
 
-	// 首次启动检测（设计 3.1）：未配置 SAFE_PATHS / CF_DB_DSN 且无既有部署 → 进入初始化向导，
+	// 首次启动检测（设计 3.1）：未配置 SAFE_PATHS / TERVION_DB_DSN 且无既有部署 → 进入初始化向导，
 	// 不启动正式面板。初始化完成后重跑本进程即走正常启动路径。
 	if bootstrap.IsFirstBoot(env, dataDir) {
 		log.Println("[startup] first boot detected; starting initialization wizard")
@@ -594,13 +594,13 @@ func runServer(args []string) {
 	jwtHandler := jwt.New(jwtSecret, 0, 0)
 	middleware.SetJWT(jwtHandler)
 
-	// CF_SECRET_ENCRYPTION_KEY 已在 db.Init 之前由 ensureEncryptionKey() 就绪
+	// TERVION_SECRET_ENCRYPTION_KEY 已在 db.Init 之前由 ensureEncryptionKey() 就绪
 	// （存量密文重加密迁移依赖它）。这里不再重复生成。
 
 	// Create initial admin
 	//
 	// 安全审计 v5 S4：这里原本写死 "admin"/"admin123" ✗ —— 新部署即存在可预测口令。
-	// 现在：① CF_INITIAL_ADMIN_PASSWORD 可显式指定；② 否则**随机生成并只打印一次**。
+	// 现在：① TERVION_INITIAL_ADMIN_PASSWORD 可显式指定；② 否则**随机生成并只打印一次**。
 	// ⚠ 已有用户时 CreateInitialAdmin 直接返回"已存在"，**不会**改动现有口令 ✓
 	//   （静默改口令会把现有部署挡在门外）；已有部署里若仍是弱默认口令，仅打印告警（见下）。
 	userRepo := repository.NewUserRepository(db.DB)
@@ -662,7 +662,7 @@ func runServer(args []string) {
 	tlsEnabled := settings["tls_enabled"] == "true"
 	// 证书/密钥路径可能以 data 目录为基准存的是相对路径（证书库 cert.CertPath、
 	// 初始化落库都是这种形态）；直接按进程 cwd 打开会找不到 ——
-	// 生产踩过：cwd=/opt/corefusion 却去开 certs/<ip>/cert.pem。
+	// 生产踩过：cwd=/opt/tervion 却去开 certs/<ip>/cert.pem。
 	tlsCertPath := resolveDataPath(dataDir, settings["tls_cert_path"])
 	tlsKeyPath := resolveDataPath(dataDir, settings["tls_key_path"])
 	mtlsEnabled := settings["mtls_enabled"] == "true"
@@ -813,12 +813,12 @@ func runServer(args []string) {
 	}
 	if tlsEnabled {
 		srv.TLSConfig = panelTLSSvc.Config()
-		log.Printf("CoreFusion %s starting on %s (HTTPS)", Version, listenAddr)
+		log.Printf("TERVION %s starting on %s (HTTPS)", Version, listenAddr)
 		if err := srv.ServeTLS(mainLn, "", ""); err != nil {
 			log.Fatalf("failed to start server: %v", err)
 		}
 	} else {
-		log.Printf("CoreFusion %s starting on %s (HTTP)", Version, listenAddr)
+		log.Printf("TERVION %s starting on %s (HTTP)", Version, listenAddr)
 		if err := srv.Serve(mainLn); err != nil {
 			log.Fatalf("failed to start server: %v", err)
 		}

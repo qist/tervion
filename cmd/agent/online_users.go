@@ -386,7 +386,7 @@ func (r *onlineUsersReporter) cleanupStale(seen map[string]struct{}) {
 }
 
 // stripShortTag removes the trailing "_shortTag" suffix appended by
-// CoreFusion's generateInboundEmail, returning the base email used as the
+// TERVION's generateInboundEmail, returning the base email used as the
 // mapping key. Example: "sub_123@example.com_abc123" -> "sub_123@example.com".
 func stripShortTag(email string) string {
 	if idx := strings.LastIndex(email, "_"); idx > 0 {

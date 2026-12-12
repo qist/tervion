@@ -3,7 +3,7 @@
 
 > Языки: [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · Русский · [日本語](THIRD_PARTY_LICENSES.ja.md) · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · [العربية](THIRD_PARTY_LICENSES.ar.md) · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-CoreFusion использует следующие компоненты с открытым исходным кодом. В этом файле перечислены основные компоненты и лицензии; **полный список определяется `go.mod` / `go.sum`, `web/admin/package.json` и собственным файлом ЛИЦЕНЗИИ каждого модуля**.
+TERVION использует следующие компоненты с открытым исходным кодом. В этом файле перечислены основные компоненты и лицензии; **полный список определяется `go.mod` / `go.sum`, `web/admin/package.json` и собственным файлом ЛИЦЕНЗИИ каждого модуля**.
 
 При распространении двоичных файлов этого проекта сохраняйте этот файл, проект `LICENSE`, а также уведомления об авторских правах/лицензиях всех сторонних компонентов.
 

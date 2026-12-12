@@ -1200,7 +1200,7 @@ func probeChainHTTP(ctx context.Context, dial dialFunc, probeURL string) (status
 	if rerr != nil {
 		return 0, 0, 0, 0, rerr
 	}
-	req.Header.Set("User-Agent", "CoreFusion-ChainProbe/1.0")
+	req.Header.Set("User-Agent", "TERVION-ChainProbe/1.0")
 	req.Header.Set("Cache-Control", "no-store")
 
 	client := &http.Client{Transport: transport, Timeout: chainProbeTimeout}

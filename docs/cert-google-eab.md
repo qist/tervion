@@ -63,7 +63,7 @@ Cloud Shell 是浏览器里的终端，**gcloud 已装好且已登录**，不用
 
 **② 创建服务账号**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=你的项目ID>
-→ 顶部「**+ 创建服务账号**」→ 名字随意（如 `corefusion-eab`）→ 「创建并继续」→ 角色那一步可**先跳过** → 「完成」
+→ 顶部「**+ 创建服务账号**」→ 名字随意（如 `tervion-eab`）→ 「创建并继续」→ 角色那一步可**先跳过** → 「完成」
 备用路径：☰ → **IAM 和管理 → 服务账号**
 
 **③ 授予最小角色**（就在同一个页面最方便）
@@ -108,7 +108,7 @@ gcloud auth print-access-token
 | 字段 | 填什么 |
 |---|---|
 | GCP 项目 ID | 第 3 步的项目 ID，如 `my-project-123456` |
-| 服务账号 JSON | 把 `corefusion-eab.json` **整个文件内容**粘进来 |
+| 服务账号 JSON | 把 `tervion-eab.json` **整个文件内容**粘进来 |
 | 临时 Access Token | 留空 |
 | 名称 | 自动形如 `Google Public CA - <项目ID>`，可改 |
 
@@ -208,7 +208,7 @@ curl -X POST "https://publicca.googleapis.com/v1/projects/<ID>/locations/global/
 
 - **首次签发即自动注册**，不需要人工先去 GCP 点一次；
 - 续期**不会**再消耗 EAB（前提：账号文件在、数据目录稳定）；
-- ⚠ 节点侧 ACME 数据目录已固定为绝对路径（默认 `/var/lib/corefusion-agent/acme`），
+- ⚠ 节点侧 ACME 数据目录已固定为绝对路径（默认 `/var/lib/tervion-agent/acme`），
   **不要随便改**，否则会被当成新账号 → 又要一把新 EAB。
 
 ## 6. 排错对照表

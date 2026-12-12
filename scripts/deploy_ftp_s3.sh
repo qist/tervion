@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-# deploy_ftp_s3.sh — 在 CoreFusion 测试节点上部署 FTP(vsftpd)与 S3 兼容存储(MinIO)
+# deploy_ftp_s3.sh — 在 TERVION 测试节点上部署 FTP(vsftpd)与 S3 兼容存储(MinIO)
 #
 # 部署说明见内部节点规划文档第 4 节
-#   - FTP 节点(N5): 部署 vsftpd,被动模式,供 CoreFusion UploadToFTP 使用
-#   - S3  节点(N6): 部署 MinIO single-drive,供 CoreFusion UploadToS3 使用
+#   - FTP 节点(N5): 部署 vsftpd,被动模式,供 TERVION UploadToFTP 使用
+#   - S3  节点(N6): 部署 MinIO single-drive,供 TERVION UploadToS3 使用
 #
 # 节点无外网时，通过 PANEL_PROXY 环境变量指定面板代理下载二进制。
 # 用法:
@@ -26,8 +26,8 @@ FTP_ROOT="${FTP_ROOT:-/srv/ftp}"
 S3_USER="${S3_USER:-cf_s3}"
 S3_PASS="${S3_PASS:?请通过环境变量 S3_PASS 设置密码}"
 S3_DIR="${S3_DIR:-/srv/minio}"
-S3_BUCKET="${S3_BUCKET:-corefusion-backup}"
-DATA_DIR="${DATA_DIR:-/opt/corefusion/data}"
+S3_BUCKET="${S3_BUCKET:-tervion-backup}"
+DATA_DIR="${DATA_DIR:-/opt/tervion/data}"
 
 log() { echo "[$(date '+%H:%M:%S')] $*"; }
 
@@ -60,7 +60,7 @@ local_root=$FTP_ROOT
 xferlog_enable=YES
 EOF
 
-  mkdir -p "$FTP_ROOT/corefusion"
+  mkdir -p "$FTP_ROOT/tervion"
   if ! id "$FTP_USER" &>/dev/null; then
     useradd -m "$FTP_USER"
   fi
@@ -96,7 +96,7 @@ deploy_s3() {
   if command -v systemctl >/dev/null 2>&1; then
     cat > /etc/systemd/system/minio.service <<EOF
 [Unit]
-Description=MinIO (CoreFusion S3 backup target)
+Description=MinIO (TERVION S3 backup target)
 After=network.target
 
 [Service]

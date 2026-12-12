@@ -242,7 +242,7 @@ func Models() []interface{} {
 func AutoMigrate(db *gorm.DB) error {
 	models := Models()
 
-	// PostgreSQL has no "longtext" type. CoreFusion entities use type:longtext
+	// PostgreSQL has no "longtext" type. TERVION entities use type:longtext
 	// for large-text columns (MySQL maps it to LONGTEXT, 4GB). To keep a single
 	// entity definition across databases, we register a PostgreSQL DOMAIN that
 	// aliases longtext -> text (which is unbounded in PG). This must run before
@@ -365,7 +365,7 @@ func RunDataMigrations(db *gorm.DB) error {
 	//
 	// 之前这些值只靠 DecryptSecret 的 legacy 回退才能读；一旦换机/换主机名/
 	// 回退逻辑调整就会永久解不开（充值卡、DNS 凭据、支付密钥、TOTP、CA 私钥全中）。
-	// 必须在 CF_SECRET_ENCRYPTION_KEY 就绪之后执行（main 已把密钥初始化提前到 db.Init 之前）。
+	// 必须在 TERVION_SECRET_ENCRYPTION_KEY 就绪之后执行（main 已把密钥初始化提前到 db.Init 之前）。
 	reencryptLegacySecrets(db)
 
 	return nil

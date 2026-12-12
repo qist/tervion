@@ -121,6 +121,7 @@ import (
 	wafSvc "github.com/qist/tervion/internal/service/waf"
 	warpSvc "github.com/qist/tervion/internal/service/warp"
 	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // --- Network-layer (nftables) traffic accounting ----------------------------------
@@ -134,11 +135,11 @@ var (
 // initNetworkTrafficAccounting returns the shared nftables tracker (nil if disabled)
 // and starts the accounting bridge exactly once.
 func initNetworkTrafficAccounting(db *gorm.DB, subRepo *repository.SubscriptionRepository, clientRepo *repository.ClientRepository, inboundRepo *repository.InboundConfigRepository) *trafficSvc.SubscriptionIPTracker {
-	if os.Getenv("CF_NETWORK_TRAFFIC_ACCOUNTING") == "0" {
+	if envcompat.Get(envcompat.NetworkTrafficAccounting) == "0" {
 		return nil
 	}
 	if networkTrafficTracker == nil {
-		table := os.Getenv("CF_NETWORK_TRAFFIC_TABLE")
+		table := envcompat.Get(envcompat.NetworkTrafficTable)
 		if table == "" {
 			table = "cf_traffic"
 		}
@@ -1271,13 +1272,13 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 
 	// Initialize handlers
 	// 2FA（TOTP）服务：登录两步验证 + 绑定/关闭/恢复码管理。
-	twoFASvc := twofaSvc.NewService(userRepo, repository.NewRecoveryCodeRepository(database), "CoreFusion Panel")
+	twoFASvc := twofaSvc.NewService(userRepo, repository.NewRecoveryCodeRepository(database), "TERVION Panel")
 	authH := authHandler.NewHandler(authSvc, twoFASvc)
 	twofaH := twofaHandler.NewHandler(twoFASvc, authSvc)
 	// Passkey（WebAuthn 通行密钥）：注册/登录/白名单管理。
 	// RP 显示名用面板品牌名，浏览器授权弹窗展示给用户。
 	passkeyH := passkeyHandler.NewHandler(
-		passkeySvc.NewService(userRepo, repository.NewWebAuthnCredentialRepository(database), systemSettingRepo, "CoreFusion Panel"),
+		passkeySvc.NewService(userRepo, repository.NewWebAuthnCredentialRepository(database), systemSettingRepo, "TERVION Panel"),
 		authSvc,
 	)
 	userH := usersHandler.NewHandler(userSvc)
@@ -1769,7 +1770,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 		// 嵌入前端静态文件：根部署按原路径服务；配了隐藏路径时只认
 		// "<webPath>/assets/..." 与 "<webPath>/<文件名>.<ext>"，根路径下的
 		// /assets/*、/favicon.ico 一律 404 —— 否则任何人拿根路径抓一份 JS 包/
-		// 图标就能确认这里跑的是 CoreFusion，隐藏入口等于白设。
+		// 图标就能确认这里跑的是 TERVION，隐藏入口等于白设。
 		if assetPath, ok := adminStaticAssetPath(path, webPath); ok {
 			filePath := "dist/" + assetPath
 			data, err := adminFSBytes.ReadFile(filePath)
@@ -4248,7 +4249,7 @@ func adminBaseRedirectTarget(path, webPath string) (string, bool) {
 //   - webPath != ""（隐藏入口）：只接受 "<webPath>/assets/..." 与
 //     "<webPath>/<单段文件名>.<ext>"。根路径下的 /assets/*、/favicon.ico 等
 //     一律不映射（调用方 404）——否则任何人都能靠抓一份 JS 包/图标确认这里
-//     跑的是 CoreFusion，隐藏入口形同虚设。
+//     跑的是 TERVION，隐藏入口形同虚设。
 //
 // 含 ".." 的路径直接拒绝（防穿越；embed.FS 本身也会拒绝）。
 func adminStaticAssetPath(path, webPath string) (string, bool) {
@@ -5573,10 +5574,10 @@ func singboxClashAPISecret(dataDir string) string {
 // 「实时连接」必须按这个开关决定是否去读：关闭时直接展示「已关闭」。
 // 以前地址解析为空会回退默认 127.0.0.1:9090 去连，用户关掉 clash_api 后
 // 页面永远显示 connection refused，看起来像功能坏了。
-// 环境变量 CF_SINGBOX_CLASH_API 显式指定地址时视为开启（面板可能读不到
+// 环境变量 TERVION_SINGBOX_CLASH_API 显式指定地址时视为开启（面板可能读不到
 // 节点运行盘上的配置）。
 func singboxClashAPIEnabled(dataDir string) bool {
-	if strings.TrimSpace(os.Getenv("CF_SINGBOX_CLASH_API")) != "" {
+	if strings.TrimSpace(envcompat.Get(envcompat.SingboxClashAPI)) != "" {
 		return true
 	}
 	return singboxClashAPIListen(dataDir) != ""

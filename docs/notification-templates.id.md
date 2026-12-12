@@ -52,7 +52,7 @@ Saat Anda mengeklik “Kirim” untuk pengujian konektivitas, templat pengguna p
 | Variabel | Deskripsi | Contoh |
 |---|---|---|
 | `{node}` | Nama simpul | `node-01` |
-| `{backup_file}` | Nama file cadangan | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Nama file cadangan | `tervion-20260101-0900.tar.gz` |
 | `{size}` | Ukuran berkas | `128MB` |
 | `{domain}` | Domain | `example.com` |
 | `{expire_date}` | Tanggal kadaluwarsa | `2026-10-12` |

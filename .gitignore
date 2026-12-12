@@ -2,6 +2,10 @@ data
 web/admin/dist
 web/admin/node_modules
 internal/app/embed/dist
+/tervion
+/tervion.bak
+/tervion.bak.json
+/tervion.bak-*
 /corefusion
 /corefusion.bak
 /corefusion.bak.json
@@ -12,8 +16,10 @@ geoip.metadb
 GeoLite2-ASN.mmdb
 country.mmdb
 geoip.dat
+/tervion-agent
 /corefusion-agent
 /agent
+tervion.log
 corefusion.log
 
 # 本地工具目录与内部资料，不入库

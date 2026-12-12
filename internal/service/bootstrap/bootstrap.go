@@ -18,11 +18,15 @@ import (
 
 	seccrypto "github.com/qist/tervion/internal/security/crypto"
 	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // 首次启动初始化。
 const (
-	SessionFileName       = ".corefusion_init"
+	SessionFileName = ".tervion_init"
+	// LegacySessionFileName 是 CoreFusion 时期的初始化会话文件；首次读取时
+	// 自动改名，正在初始化中的旧部署不会因为升级而丢掉会话。
+	LegacySessionFileName = ".corefusion_init"
 	BootstrapCompletedKey = "bootstrap.completed"
 	// PendingApplyKey 记录"重启后需要落地的安装任务"（核心/代理/站点），
 	// 由正式启动流程读取并异步执行，执行后清除。
@@ -58,7 +62,7 @@ var webPathPattern = regexp.MustCompile(`^/[A-Za-z0-9_-]*$`)
 // hostPattern 校验单个域名 / IP。
 var hostPattern = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$`)
 
-// Session 是初始化会话（内存 + data/.corefusion_init 临时文件，加密存储）。
+// Session 是初始化会话（内存 + data/.tervion_init 临时文件，加密存储）。
 type Session struct {
 	Port      int       `json:"port"`
 	Token     string    `json:"token"`
@@ -86,8 +90,21 @@ func NewSession() (*Session, error) {
 	return &Session{Port: port, Token: randomString(InitTokenLength), StartTime: time.Now()}, nil
 }
 
-// SessionPath 返回初始化会话文件路径。
-func SessionPath(dataDir string) string { return filepath.Join(dataDir, SessionFileName) }
+// SessionPath 返回初始化会话文件路径。旧版本的 .corefusion_init 会在第一次
+// 访问时原地改名，保证升级时正在进行的初始化流程可以继续。
+func SessionPath(dataDir string) string {
+	current := filepath.Join(dataDir, SessionFileName)
+	legacy := filepath.Join(dataDir, LegacySessionFileName)
+	if _, err := os.Stat(current); os.IsNotExist(err) {
+		if _, legacyErr := os.Stat(legacy); legacyErr == nil {
+			if renameErr := os.Rename(legacy, current); renameErr == nil {
+				return current
+			}
+			return legacy
+		}
+	}
+	return current
+}
 
 // Save 加密写入会话文件（0600）。
 func (s *Session) Save(dataDir string) error {
@@ -144,7 +161,7 @@ func IsFirstBoot(env map[string]string, dataDir string) bool {
 	if strings.TrimSpace(env["SAFE_PATHS"]) == "" {
 		return true
 	}
-	if strings.TrimSpace(env["CF_DB_DSN"]) == "" {
+	if strings.TrimSpace(envcompat.Lookup(env, envcompat.DBDSN)) == "" {
 		return true
 	}
 	return false
@@ -360,7 +377,7 @@ func NewDraft(dataDir string) *Draft {
 		ProxyAddSubscription: true,
 		ProxyAddPortal:       true,
 		DBSSLMode:            "disable",
-		DBName:               "corefusion",
+		DBName:               "tervion",
 	}
 	if ports, err := RandomFreePorts(3); err == nil && len(ports) == 3 {
 		d.ListenPort = strconv.Itoa(ports[0])
@@ -406,7 +423,7 @@ func (d *Draft) SQLitePath(dataDir string) string {
 	return filepath.Join(dd, "sqlite", "app.db")
 }
 
-// DSN 返回写入 .env 的 CF_DB_DSN。
+// DSN 返回写入 .env 的 TERVION_DB_DSN。
 func (d *Draft) DSN(dataDir string) string {
 	switch d.DBType {
 	case db.DBTypeMySQL:

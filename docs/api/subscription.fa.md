@@ -46,7 +46,7 @@
 |---|---|---|
 | `Subscription-Userinfo` | `upload=1024; download=2048; total=1073741824; expire=1760000000` | استفاده و انقضا (بایت / یونیکس ثانیه). **همچنین به شماره 403** ارسال شد، بنابراین مشتریان می توانند کمک هزینه باقیمانده را نشان دهند |
 | `Profile-Update-Interval` | `6` | فاصله پیشنهادی به‌روزرسانی (ساعت‌ها) |
-| `Profile-Title` | `CoreFusion` | نام نمایه (نشان داده شده توسط Clash Verge Rev / V2RayN و غیره) |
+| `Profile-Title` | `TERVION` | نام نمایه (نشان داده شده توسط Clash Verge Rev / V2RayN و غیره) |
 | `Profile-Web-Page-Url` | `https://portal.example.com` | پورتال URL («صفحه وب باز» در کلاینت‌ها؛ مسیر ریشه زمانی که پورتال پورت خود را دارد، در غیر این صورت /p) |
 | `Content-Type` | در قالب: `text/plain` / `text/yaml` / `application/json` |  |
 | `Content-Disposition` | `attachment; filename="subscription.txt"` |  |

@@ -3051,7 +3051,7 @@ func (s *CommerceService) requestChargeSitePayment(ctx context.Context, site *en
 	// amount = 分（权威字段 ✓）；amount_yuan 仅供收银台展示 ✓。
 	payload := map[string]interface{}{
 		"trade_no": order.TradeNo, "amount": order.Amount, "amount_yuan": float64(order.Amount) / 100.0, "currency": order.Currency,
-		"subject": "CoreFusion 充值", "notify_url": notifyURL,
+		"subject": "TERVION 充值", "notify_url": notifyURL,
 		"return_url": returnURL, "client_email": maskEmail(client.Email),
 		"timestamp": time.Now().Unix(),
 	}

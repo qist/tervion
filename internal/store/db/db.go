@@ -12,6 +12,7 @@ import (
 
 	"github.com/qist/tervion/internal/migration"
 	seccrypto "github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/util/envcompat"
 
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
@@ -49,13 +50,13 @@ func RegisterDialector(dbType string, factory dialectorFactory) {
 //
 // Configuration via DSN (recommended):
 //
-//	CF_DB_DSN=mysql://user:password@tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local
-//	CF_DB_DSN=postgres://user:password@127.0.0.1:5432/dbname?sslmode=disable
-//	CF_DB_DSN=sqlite:///path/to/app.db
-//	CF_DB_DSN=/path/to/app.db  (bare path defaults to SQLite)
+//	TERVION_DB_DSN=mysql://user:password@tcp(127.0.0.1:3306)/dbname?charset=utf8mb4&parseTime=True&loc=Local
+//	TERVION_DB_DSN=postgres://user:password@127.0.0.1:5432/dbname?sslmode=disable
+//	TERVION_DB_DSN=sqlite:///path/to/app.db
+//	TERVION_DB_DSN=/path/to/app.db  (bare path defaults to SQLite)
 //
-// When CF_DB_DSN has a scheme prefix (mysql://, postgres://, sqlite://),
-// Type is auto-detected. Otherwise, CF_DB_TYPE can be set explicitly.
+// When TERVION_DB_DSN has a scheme prefix (mysql://, postgres://, sqlite://),
+// Type is auto-detected. Otherwise, TERVION_DB_TYPE can be set explicitly.
 type Config struct {
 	Type     string // sqlite | mysql | postgres (default: auto-detect from DSN, fallback: sqlite)
 	LogLevel logger.LogLevel
@@ -82,7 +83,7 @@ func DefaultConfig() Config {
 	}
 }
 
-// ResolveDSN 把 .env 里存的 CF_DB_DSN 解析成"明文可用"的 DSN。
+// ResolveDSN 把 .env 里存的 TERVION_DB_DSN 解析成"明文可用"的 DSN。
 //
 // 存储约定（2026-10-12 起）：mysql/postgres 的 DSN 含数据库口令 → 一律以 `enc:` 密文
 // 存进 .env（与充值卡密钥/敏感配置同一套 AES-256-GCM）；sqlite 裸路径不含口令 →
@@ -94,13 +95,13 @@ func ResolveDSN(raw string) string {
 	}
 	plain, err := seccrypto.DecryptSecret(raw)
 	if err != nil {
-		log.Printf("[db] CRITICAL: CF_DB_DSN decrypt failed (wrong CF_SECRET_ENCRYPTION_KEY?): %v", err)
+		log.Printf("[db] CRITICAL: TERVION_DB_DSN decrypt failed (wrong TERVION_SECRET_ENCRYPTION_KEY?): %v", err)
 		return raw
 	}
 	return plain
 }
 
-// EncodeDSNForEnv 返回 CF_DB_DSN 在 .env 里的存储形态：mysql/postgres 加密，其余原样。
+// EncodeDSNForEnv 返回 TERVION_DB_DSN 在 .env 里的存储形态：mysql/postgres 加密，其余原样。
 func EncodeDSNForEnv(dsn string) string {
 	dsn = strings.TrimSpace(dsn)
 	if dsn == "" || seccrypto.IsEncrypted(dsn) {
@@ -109,7 +110,7 @@ func EncodeDSNForEnv(dsn string) string {
 	if strings.HasPrefix(dsn, "mysql://") || strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://") {
 		enc, err := seccrypto.EncryptSecret(dsn)
 		if err != nil {
-			log.Printf("[db] warning: encrypt CF_DB_DSN failed, storing plaintext: %v", err)
+			log.Printf("[db] warning: encrypt TERVION_DB_DSN failed, storing plaintext: %v", err)
 			return dsn
 		}
 		return enc
@@ -202,7 +203,7 @@ func sanitizeDBName(name string) string {
 
 // ConfigFromEnv builds a Config from environment variables or .env map.
 //
-// Reads CF_DB_DSN (primary) and CF_DB_TYPE (fallback for type hint).
+// Reads TERVION_DB_DSN (primary) and TERVION_DB_TYPE (fallback for type hint).
 // If neither is set, defaults to SQLite with the given defaultSQLitePath.
 //
 // DSN auto-detection rules:
@@ -214,8 +215,8 @@ func ConfigFromEnv(env map[string]string, defaultSQLitePath string) Config {
 	cfg := DefaultConfig()
 	cfg.DSN = defaultSQLitePath
 
-	dsn := ResolveDSN(env["CF_DB_DSN"])
-	dbType := env["CF_DB_TYPE"]
+	dsn := ResolveDSN(envcompat.Lookup(env, envcompat.DBDSN))
+	dbType := envcompat.Lookup(env, envcompat.DBType)
 
 	if dsn != "" {
 		cfg.DSN = dsn
@@ -236,7 +237,7 @@ func ConfigFromEnv(env map[string]string, defaultSQLitePath string) Config {
 		}
 	}
 
-	// CF_DB_TYPE overrides auto-detected type (if explicitly set)
+	// TERVION_DB_TYPE overrides auto-detected type (if explicitly set)
 	if dbType != "" {
 		cfg.Type = dbType
 	}
@@ -247,12 +248,12 @@ func ConfigFromEnv(env map[string]string, defaultSQLitePath string) Config {
 		cfg.MaxIdleConns = 10
 		cfg.ConnMaxLifetime = 1 * time.Hour
 
-		if v := env["CF_DB_MAX_OPEN_CONNS"]; v != "" {
+		if v := envcompat.Lookup(env, envcompat.DBMaxOpenConns); v != "" {
 			if n, err := strconv.Atoi(v); err == nil && n > 0 {
 				cfg.MaxOpenConns = n
 			}
 		}
-		if v := env["CF_DB_MAX_IDLE_CONNS"]; v != "" {
+		if v := envcompat.Lookup(env, envcompat.DBMaxIdleConns); v != "" {
 			if n, err := strconv.Atoi(v); err == nil && n > 0 {
 				cfg.MaxIdleConns = n
 			}

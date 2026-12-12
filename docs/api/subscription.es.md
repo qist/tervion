@@ -46,7 +46,7 @@ Los enlaces cortos (opcionales) los crea el administrador para cada suscripción
 |---|---|---|
 | `Subscription-Userinfo` | `upload=1024; download=2048; total=1073741824; expire=1760000000` | Uso y caducidad (bytes / segundos Unix). **También enviado al 403**, para que los clientes puedan mostrar la asignación restante |
 | `Profile-Update-Interval` | `6` | Intervalo de actualización sugerido (horas) |
-| `Profile-Title` | `CoreFusion` | Nombre del perfil (mostrado por Clash Verge Rev / V2RayN, etc.) |
+| `Profile-Title` | `TERVION` | Nombre del perfil (mostrado por Clash Verge Rev / V2RayN, etc.) |
 | `Profile-Web-Page-Url` | `https://portal.example.com` | Portal URL (“abrir página web” en clientes; ruta raíz cuando el portal tiene su propio puerto, en caso contrario /p) |
 | `Content-Type` | Por formato: `text/plain` / `text/yaml` / `application/json` |  |
 | `Content-Disposition` | `attachment; filename="subscription.txt"` |  |

@@ -446,7 +446,7 @@ func unknownItem(id, category, key string) nodecheckup.Item {
 
 // sysctlPersistFile 是所有内核参数建议的统一落盘位置。
 // 不按 key 拆文件：一个 key 一个文件会把 /etc/sysctl.d 塞满，排查也不方便。
-const sysctlPersistFile = "/etc/sysctl.d/99-corefusion.conf"
+const sysctlPersistFile = "/etc/sysctl.d/99-tervion.conf"
 
 // sysctlKeyPattern 把 sysctl key 转成 sed 正则（点号是正则元字符，必须转义）。
 func sysctlKeyPattern(key string) string {
@@ -508,7 +508,7 @@ func sysctlCommand(key, value, scope string) []nodecheckup.Command {
 // sshPersistScript 生成「写入 sshd drop-in 文件 + 校验 + reload」的脚本。
 //
 // sshd_config 是磁盘文件，改完 reload 后重启不会还原；这里统一写
-// /etc/ssh/sshd_config.d/99-corefusion-*.conf（不同检查项用不同文件名，
+// /etc/ssh/sshd_config.d/99-tervion-*.conf（不同检查项用不同文件名，
 // 避免互相覆盖），并在最后回读实际生效值。
 func sshPersistScript(suffix string, lines ...string) string {
 	// sshd 采用「先匹配生效」，drop-in 目录按文件名字典序处理，所以用 00- 前缀
@@ -532,7 +532,7 @@ func sshPersistScript(suffix string, lines ...string) string {
 func bbrModuleScript(scope string) []nodecheckup.Command {
 	script := "# Load BBR and persist the module across reboots\n" +
 		"modprobe tcp_bbr 2>/dev/null || { echo 'tcp_bbr module is not available on this kernel'; exit 1; }\n" +
-		"mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf\n" +
+		"mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf\n" +
 		sysctlPersistScript(
 			"net.core.default_qdisc=fq",
 			"net.ipv4.tcp_congestion_control=bbr",
@@ -1021,7 +1021,7 @@ func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, it
 		fwType = "nftables"
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# CoreFusion node tuning & hardening guide\n\n")
+	fmt.Fprintf(&b, "# TERVION node tuning & hardening guide\n\n")
 	fmt.Fprintf(&b, "- Host: %s (%s)\n", env.OS, env.Kind)
 	fmt.Fprintf(&b, "- Kernel: %s\n", env.Kernel)
 	fmt.Fprintf(&b, "- SSH port: %d\n", sshPort)
@@ -1035,7 +1035,7 @@ func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, it
 	}
 
 	b.WriteString("## 1. Kernel parameters (persistent)\n\n")
-	b.WriteString("Write the whole block to `/etc/sysctl.d/99-corefusion.conf`:\n\n```ini\n")
+	b.WriteString("Write the whole block to `/etc/sysctl.d/99-tervion.conf`:\n\n```ini\n")
 	group := ""
 	for _, r := range RecommendedSysctlFor(env.Kernel) {
 		if r.Group != group {
@@ -1057,7 +1057,7 @@ func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, it
 	if kernelAtLeast(env.Kernel, 4, 9) {
 		b.WriteString("# BBR ships as a module on most distros; load and persist it before applying\n")
 		b.WriteString("modprobe tcp_bbr 2>/dev/null || true\n")
-		b.WriteString("mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf\n")
+		b.WriteString("mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf\n")
 	}
 	b.WriteString("sysctl --system\nsysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max\n```\n\n")
 
@@ -1065,7 +1065,7 @@ func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, it
 	b.WriteString("`sshd` uses the **first** value it sees, and drop-ins are read where `Include` appears. Keep\n")
 	b.WriteString("`Include /etc/ssh/sshd_config.d/*.conf` near the top of `/etc/ssh/sshd_config` (before\n")
 	b.WriteString("`PasswordAuthentication` and friends), otherwise the main file wins and this drop-in is ignored.\n\n")
-	b.WriteString("```sh\nmkdir -p /etc/ssh/sshd_config.d\ncat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'\n")
+	b.WriteString("```sh\nmkdir -p /etc/ssh/sshd_config.d\ncat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'\n")
 	b.WriteString("PasswordAuthentication no\nKbdInteractiveAuthentication no\nMaxAuthTries 4\n")
 	b.WriteString("# PermitRootLogin: leave your current value (yes or prohibit-password).\n")
 	b.WriteString("# Root key login is fine; never enable password authentication for root.\n")
@@ -1095,7 +1095,7 @@ func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, it
 	}
 	b.WriteString("```\n\n")
 
-	b.WriteString("## 4. Rollback\n\n```sh\nrm -f /etc/sysctl.d/99-corefusion.conf\nsysctl --system\nrm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf\nsshd -t && systemctl reload sshd\n```\n\n")
+	b.WriteString("## 4. Rollback\n\n```sh\nrm -f /etc/sysctl.d/99-tervion.conf\nsysctl --system\nrm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf\nsshd -t && systemctl reload sshd\n```\n\n")
 	b.WriteString("Firewall rules must be removed with the matching `-D` / `--remove-rich-rule` / `ufw delete` command.\n")
 	return b.String()
 }
@@ -1136,14 +1136,21 @@ func kernelAtLeast(kernel string, maj, min int) bool {
 
 const (
 	// managedSysctlFile 是体检建议写入的统一文件（允许用户自己改，但默认在这里）。
-	managedSysctlFile = "/etc/sysctl.d/99-corefusion.conf"
+	managedSysctlFile = "/etc/sysctl.d/99-tervion.conf"
 	sysctlConfPath    = "/etc/sysctl.conf"
 	// sshManagedPrefix 是 SSH 建议的 drop-in 前缀。sshd 先匹配生效，
 	// 所以必须是 00- 才能优先于其它 50-/99- 文件。
-	sshManagedPrefix = "/etc/ssh/sshd_config.d/00-corefusion-"
+	sshManagedPrefix = "/etc/ssh/sshd_config.d/00-tervion-"
+	// legacySSHPrefix 是 CoreFusion 时期写下的同名 drop-in；仍然视为“我们管理的文件”。
+	legacySSHPrefix = "/etc/ssh/sshd_config.d/00-corefusion-"
 )
 
-// sysctlLoadsAfterManaged 判断某个定义位置是否会在 99-corefusion.conf 之后加载。
+// isManagedSSHConfig 同时识别 TERVION 新前缀与 CoreFusion 旧前缀。
+func isManagedSSHConfig(file string) bool {
+	return strings.HasPrefix(file, sshManagedPrefix) || strings.HasPrefix(file, legacySSHPrefix)
+}
+
+// sysctlLoadsAfterManaged 判断某个定义位置是否会在 99-tervion.conf 之后加载。
 // 顺序：/etc/sysctl.d（字典序）→ /run → /usr/local/lib → /usr/lib → /lib → /etc/sysctl.conf。
 func sysctlLoadsAfterManaged(file string) bool {
 	if file == managedSysctlFile {
@@ -1241,7 +1248,7 @@ func judgeConfigFiles(facts *nodecheckup.Facts, add func(nodecheckup.Item)) {
 		}
 		oursPresent := false
 		for _, h := range facts.SSHD.ConfigHits {
-			if strings.HasPrefix(h.File, sshManagedPrefix) {
+			if isManagedSSHConfig(h.File) {
 				oursPresent = true
 				break
 			}
@@ -1257,7 +1264,7 @@ func judgeConfigFiles(facts *nodecheckup.Facts, add func(nodecheckup.Item)) {
 				locs = append(locs, fmt.Sprintf("%s:%d=%s", h.File, h.Line, h.Value))
 			}
 			mark := ""
-			if !strings.HasPrefix(winner.File, sshManagedPrefix) {
+			if !isManagedSSHConfig(winner.File) {
 				mark = " -> takes precedence over " + sshManagedPrefix + "*"
 				if oursPresent {
 					foreignWin++
@@ -1309,9 +1316,9 @@ func writePrecedenceSection(b *strings.Builder, items []nodecheckup.Item) {
 	b.WriteString("- **sysctl**: files in `/etc/sysctl.d` are applied in lexical order, then `/run/sysctl.d`,\n")
 	b.WriteString("  `/usr/local/lib/sysctl.d`, `/usr/lib/sysctl.d`, `/lib/sysctl.d`, and `/etc/sysctl.conf` **last**.\n")
 	b.WriteString("  The last definition of a key wins, so `/etc/sysctl.conf` always overrides `/etc/sysctl.d`.\n")
-	b.WriteString("  This guide writes `/etc/sysctl.d/99-corefusion.conf`.\n")
+	b.WriteString("  This guide writes `/etc/sysctl.d/99-tervion.conf`.\n")
 	b.WriteString("- **sshd**: the **first** value seen wins. Drop-ins are processed at the `Include` line in\n")
-	b.WriteString("  `/etc/ssh/sshd_config`, in lexical order. This guide writes `00-corefusion-*.conf` so it comes first;\n")
+	b.WriteString("  `/etc/ssh/sshd_config`, in lexical order. This guide writes `00-tervion-*.conf` so it comes first;\n")
 	b.WriteString("  if the main file defines the same directive above `Include`, the main file wins.\n\n")
 
 	if len(sysctlDetails) > 0 {

@@ -13,6 +13,8 @@ import (
 	"log"
 	"os"
 	"strings"
+
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // defaultKey is loaded once from the environment variable or auto-generated.
@@ -29,15 +31,15 @@ func getKey() ([]byte, error) {
 	if defaultKey != nil {
 		return defaultKey, nil
 	}
-	raw := os.Getenv("CF_SECRET_ENCRYPTION_KEY")
+	raw := envcompat.Get(envcompat.SecretEncryptionKey)
 	if raw == "" {
 		defaultKey = legacyHostnameKey()
-		log.Printf("[security] warning: CF_SECRET_ENCRYPTION_KEY not set; falling back to legacy hostname-derived key (offline-guessable)")
+		log.Printf("[security] warning: %s not set; falling back to legacy hostname-derived key (offline-guessable)", envcompat.SecretEncryptionKey)
 		return defaultKey, nil
 	}
 	key, err := hex.DecodeString(raw)
 	if err != nil || len(key) != 32 {
-		return nil, fmt.Errorf("CF_SECRET_ENCRYPTION_KEY must be 64 hex chars (32 bytes), got %d bytes", len(key))
+		return nil, fmt.Errorf("%s must be 64 hex chars (32 bytes), got %d bytes", envcompat.SecretEncryptionKey, len(key))
 	}
 	defaultKey = key
 	return key, nil

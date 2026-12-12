@@ -20,6 +20,7 @@ import (
 	"github.com/qist/tervion/internal/security/crypto"
 	"github.com/qist/tervion/internal/store/db"
 	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // SettingService handles system settings business logic.
@@ -29,7 +30,7 @@ type SettingService struct {
 }
 
 // sensitiveSettingKeys 是需要 AES-256-GCM 加密落库的敏感配置键。
-// 与充值卡密钥 / TOTP secret 共用同一套 crypto（CF_SECRET_ENCRYPTION_KEY）。
+// 与充值卡密钥 / TOTP secret 共用同一套 crypto（TERVION_SECRET_ENCRYPTION_KEY）。
 // 命中这些键的值在写库前 EncryptSecret、读出后 DecryptSecret；
 // 其它键（域名、开关、端口等）保持明文。
 var sensitiveSettingKeys = map[string]bool{
@@ -636,14 +637,14 @@ func (s *SettingService) SaveMTLSCAFile(ctx context.Context, dataDir string, con
 func (s *SettingService) TestSMTP(ctx context.Context, config *NotificationConfig) error {
 	addr := config.SMTPHost + ":" + config.SMTPPort
 	auth := smtp.PlainAuth("", config.SMTPUser, config.SMTPPass, config.SMTPHost)
-	msg := []byte(fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: CoreFusion SMTP Test\r\n\r\nThis is a test email from CoreFusion.", config.SMTPFrom, config.SMTPFrom))
+	msg := []byte(fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: TERVION SMTP Test\r\n\r\nThis is a test email from TERVION.", config.SMTPFrom, config.SMTPFrom))
 	return smtp.SendMail(addr, auth, config.SMTPFrom, []string{config.SMTPFrom}, msg)
 }
 
 // TestTelegram tests Telegram bot by sending a test message.
 func (s *SettingService) TestTelegram(ctx context.Context, config *NotificationConfig) error {
 	url := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", config.TelegramBotToken)
-	payload := fmt.Sprintf(`{"chat_id":"%s","text":"CoreFusion Telegram Test"}`, config.TelegramChatID)
+	payload := fmt.Sprintf(`{"chat_id":"%s","text":"TERVION Telegram Test"}`, config.TelegramChatID)
 
 	client := &http.Client{}
 	req, err := http.NewRequestWithContext(ctx, "POST", url, strings.NewReader(payload))
@@ -734,10 +735,10 @@ var sampleTemplateVars = map[string]string{
 	"days":        "14",
 	"balance":     "5.00",
 	"user":        "user@example.com",
-	"backup_file": "corefusion-20260101-0900.tar.gz",
+	"backup_file": "tervion-20260101-0900.tar.gz",
 	"size":        "128MB",
 	"count":       "3",
-	"message":     "This is a test message from CoreFusion",
+	"message":     "This is a test message from TERVION",
 	"core":        "xray",
 	"restarts":    "1",
 	"max":         "5",
@@ -837,8 +838,8 @@ func (s *SettingService) GetDBConfig(ctx context.Context) (*DBConfig, error) {
 		MaxIdleConns: 10,
 	}
 
-	// Parse CF_DB_DSN（enc: 密文自动解密）
-	dsn := db.ResolveDSN(env["CF_DB_DSN"])
+	// Parse TERVION_DB_DSN（兼容旧 CF_DB_DSN；enc: 密文自动解密）
+	dsn := db.ResolveDSN(envcompat.Lookup(env, envcompat.DBDSN))
 	if dsn != "" {
 		switch {
 		case strings.HasPrefix(dsn, "mysql://"):
@@ -863,18 +864,18 @@ func (s *SettingService) GetDBConfig(ctx context.Context) (*DBConfig, error) {
 		config.DSN = filepath.Join(safePaths, "sqlite", "app.db")
 	}
 
-	// CF_DB_TYPE override
-	if dbType := env["CF_DB_TYPE"]; dbType != "" {
+	// TERVION_DB_TYPE override
+	if dbType := envcompat.Lookup(env, envcompat.DBType); dbType != "" {
 		config.Type = dbType
 	}
 
 	// Pool settings
-	if v := env["CF_DB_MAX_OPEN_CONNS"]; v != "" {
+	if v := envcompat.Lookup(env, envcompat.DBMaxOpenConns); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			config.MaxOpenConns = n
 		}
 	}
-	if v := env["CF_DB_MAX_IDLE_CONNS"]; v != "" {
+	if v := envcompat.Lookup(env, envcompat.DBMaxIdleConns); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			config.MaxIdleConns = n
 		}
@@ -889,7 +890,7 @@ func (s *SettingService) GetDBConfig(ctx context.Context) (*DBConfig, error) {
 	// Compare the raw .env DSN with the startup DSN.
 	// Since startDSN may have the scheme prefix stripped by ConfigFromEnv,
 	// we normalize both for comparison.
-	currentEnvDSN := db.ResolveDSN(env["CF_DB_DSN"])
+	currentEnvDSN := db.ResolveDSN(envcompat.Lookup(env, envcompat.DBDSN))
 	needsRestart := false
 	if currentEnvDSN != "" && startDSN != "" {
 		// 两边都要归一化：MySQL 的 StartDSN 已被 ConfigFromEnv 去掉 mysql://，
@@ -928,19 +929,19 @@ func (s *SettingService) UpdateDBConfig(ctx context.Context, config *DBConfig) e
 		return fmt.Errorf("database is not reachable, .env left unchanged: %w", err)
 	}
 
-	// Write CF_DB_DSN to .env（读回校验：写不进去就回滚旧内容 ✓）
-	if err := saveEnvFileVerified("CF_DB_DSN", dsnForEnv); err != nil {
+	// Write TERVION_DB_DSN to .env（读回校验：写不进去就回滚旧内容 ✓）
+	if err := saveEnvFileVerified(envcompat.DBDSN, dsnForEnv); err != nil {
 		return fmt.Errorf("save .env: %w", err)
 	}
 
 	// Write pool settings to .env（同样读回校验，不再忽略错误 ✗）
 	if config.MaxOpenConns > 0 {
-		if err := saveEnvFileVerified("CF_DB_MAX_OPEN_CONNS", strconv.Itoa(config.MaxOpenConns)); err != nil {
+		if err := saveEnvFileVerified(envcompat.DBMaxOpenConns, strconv.Itoa(config.MaxOpenConns)); err != nil {
 			return fmt.Errorf("save pool settings: %w", err)
 		}
 	}
 	if config.MaxIdleConns > 0 {
-		if err := saveEnvFileVerified("CF_DB_MAX_IDLE_CONNS", strconv.Itoa(config.MaxIdleConns)); err != nil {
+		if err := saveEnvFileVerified(envcompat.DBMaxIdleConns, strconv.Itoa(config.MaxIdleConns)); err != nil {
 			return fmt.Errorf("save pool settings: %w", err)
 		}
 	}
@@ -974,7 +975,7 @@ func upsertEnvContent(content, key, value string) string {
 //
 // 为什么不能只信 WriteFile 的返回值：写到一半、磁盘满、被截断、写入的是别的路径……
 // 都可能"返回成功但内容不对" ✗。而 .env 是**重启后生效的唯一依据** —— 一旦写坏：
-//   - 写丢了 CF_DB_DSN → 重启后回落到默认 SQLite（看起来"数据全没了"✗）；
+//   - 写丢了 TERVION_DB_DSN → 重启后回落到默认 SQLite（看起来"数据全没了"✗）；
 //   - 写丢了 JWT_SECRET → 所有人被登出 ✗。
 //
 // 所以：先备份旧内容 → 写 → 读回比对 → 不一致就回滚旧内容并报错 ✓。
@@ -1000,7 +1001,7 @@ func saveEnvFileVerified(key, value string) error {
 	return nil
 }
 
-// envDSNFor 返回要写进 `CF_DB_DSN` 的值（补齐类型前缀；掩码密码回退到已有值）。
+// envDSNFor 返回要写进 `TERVION_DB_DSN` 的值（补齐类型前缀；掩码密码回退到已有值）。
 func (s *SettingService) envDSNFor(config *DBConfig) string {
 	dsn := s.resolveDSN(config.DSN)
 	if config.Type == "mysql" && !strings.HasPrefix(dsn, "mysql://") {
@@ -1058,17 +1059,17 @@ func (s *SettingService) SwitchDatabase(ctx context.Context, config *DBConfig) (
 	}
 
 	// ③ 最后才写 .env（读回校验 + 回滚）
-	if err := saveEnvFileVerified("CF_DB_DSN", dsnForEnv); err != nil {
-		return tablesCopied, rowsCopied, fmt.Errorf("persist CF_DB_DSN: %w", err)
+	if err := saveEnvFileVerified(envcompat.DBDSN, dsnForEnv); err != nil {
+		return tablesCopied, rowsCopied, fmt.Errorf("persist %s: %w", envcompat.DBDSN, err)
 	}
 	if config.MaxOpenConns > 0 {
-		if err := saveEnvFileVerified("CF_DB_MAX_OPEN_CONNS", strconv.Itoa(config.MaxOpenConns)); err != nil {
-			return tablesCopied, rowsCopied, fmt.Errorf("persist CF_DB_MAX_OPEN_CONNS: %w", err)
+		if err := saveEnvFileVerified(envcompat.DBMaxOpenConns, strconv.Itoa(config.MaxOpenConns)); err != nil {
+			return tablesCopied, rowsCopied, fmt.Errorf("persist %s: %w", envcompat.DBMaxOpenConns, err)
 		}
 	}
 	if config.MaxIdleConns > 0 {
-		if err := saveEnvFileVerified("CF_DB_MAX_IDLE_CONNS", strconv.Itoa(config.MaxIdleConns)); err != nil {
-			return tablesCopied, rowsCopied, fmt.Errorf("persist CF_DB_MAX_IDLE_CONNS: %w", err)
+		if err := saveEnvFileVerified(envcompat.DBMaxIdleConns, strconv.Itoa(config.MaxIdleConns)); err != nil {
+			return tablesCopied, rowsCopied, fmt.Errorf("persist %s: %w", envcompat.DBMaxIdleConns, err)
 		}
 	}
 
@@ -1120,7 +1121,7 @@ func (s *SettingService) MigrateDBData(ctx context.Context, dstConfig *DBConfig)
 func (s *SettingService) resolveDSN(dsn string) string {
 	if strings.Contains(dsn, "********") {
 		env := loadEnvFile()
-		if envDSN := env["CF_DB_DSN"]; envDSN != "" {
+		if envDSN := envcompat.Lookup(env, envcompat.DBDSN); envDSN != "" {
 			return db.ResolveDSN(envDSN)
 		}
 	}
@@ -1128,7 +1129,7 @@ func (s *SettingService) resolveDSN(dsn string) string {
 	// Try reading from .env to get the full DSN with scheme
 	if !strings.HasPrefix(dsn, "mysql://") && !strings.HasPrefix(dsn, "postgres://") && strings.Contains(dsn, "@tcp(") {
 		env := loadEnvFile()
-		if envDSN := env["CF_DB_DSN"]; envDSN != "" {
+		if envDSN := envcompat.Lookup(env, envcompat.DBDSN); envDSN != "" {
 			return db.ResolveDSN(envDSN)
 		}
 	}
@@ -1223,41 +1224,18 @@ func loadEnvFile() map[string]string {
 			}
 		}
 	}
+	// 旧 CF_* 键 → 新 TERVION_* 键（只补缺失值，便于统一读取）。
+	envcompat.NormalizeMap(env)
 	return env
 }
 
 // saveEnvFile updates a key in the .env file.
+// If a legacy spelling of the same key exists, it is updated too so that a
+// binary rollback keeps reading the same value. The file is always 0600
+// because it may contain the database password and JWT secret.
 func saveEnvFile(key, value string) error {
-	lines := []string{}
-	found := false
-
-	if data, err := os.ReadFile(".env"); err == nil {
-		for _, line := range strings.Split(string(data), "\n") {
-			trimmed := strings.TrimSpace(line)
-			if trimmed != "" && !strings.HasPrefix(trimmed, "#") {
-				parts := strings.SplitN(trimmed, "=", 2)
-				if len(parts) == 2 && strings.TrimSpace(parts[0]) == key {
-					lines = append(lines, key+"="+value)
-					found = true
-					continue
-				}
-			}
-			lines = append(lines, line)
-		}
-	}
-
-	if !found {
-		lines = append(lines, key+"="+value)
-	}
-
-	// ⚠ .env 里可能有 **数据库密码**（CF_DB_DSN）/ JWT_SECRET 等 → 权限必须 0600 ✓
-	// （安全审计 v5 P-4）。WriteFile 对**已存在**的文件不改权限 ✗ → 显式 Chmod 一次。
-	envPath := ".env"
-	if err := os.WriteFile(envPath, []byte(strings.Join(lines, "\n")+"\n"), 0600); err != nil {
+	if err := envcompat.SetValue(".env", key, value); err != nil {
 		return err
-	}
-	if err := os.Chmod(envPath, 0600); err != nil {
-		log.Printf("[setting] warning: chmod .env failed: %v", err)
 	}
 	return nil
 }
@@ -1319,11 +1297,11 @@ func setIntIfExist(m map[string]string, key string, target *int) {
 
 // --- Encryption Key Config ---
 
-// IsEncryptionKeyConfigured checks if CF_SECRET_ENCRYPTION_KEY is set
+// IsEncryptionKeyConfigured checks if TERVION_SECRET_ENCRYPTION_KEY is set
 // (in .env for legacy deployments, or in the dedicated .env.secret file).
 func (s *SettingService) IsEncryptionKeyConfigured() bool {
 	env := loadEnvFile()
-	key := env["CF_SECRET_ENCRYPTION_KEY"]
+	key := envcompat.Lookup(env, envcompat.SecretEncryptionKey)
 	return key != "" && key != "0000000000000000000000000000000000000000000000000000000000000000"
 }
 
@@ -1342,9 +1320,9 @@ func (s *SettingService) GenerateAndSaveEncryptionKey() (string, error) {
 
 	// Save to the dedicated secret file; never lose the key just because the
 	// preferred location failed (restart with a new key would orphan all ciphertext).
-	if err := crypto.SaveSecretEnvValue("CF_SECRET_ENCRYPTION_KEY", key); err != nil {
+	if err := crypto.SaveSecretEnvValue(crypto.SecretEncryptionKeyName, key); err != nil {
 		log.Printf("[setting] warning: write %s failed (%v), falling back to .env", crypto.SecretEnvFile, err)
-		if err := saveEnvFile("CF_SECRET_ENCRYPTION_KEY", key); err != nil {
+		if err := saveEnvFile(crypto.SecretEncryptionKeyName, key); err != nil {
 			return "", err
 		}
 	}

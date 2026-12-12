@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "安全體檢",
-    "persistHint": "建議命令均已寫成「寫入設定檔 + 重載」：核心參數落到 /etc/sysctl.d/99-corefusion.conf，SSH 落到 /etc/ssh/sshd_config.d/，重開機後仍生效。只執行 sysctl -w 會在重開機後還原。",
+    "persistHint": "建議命令均已寫成「寫入設定檔 + 重載」：核心參數落到 /etc/sysctl.d/99-tervion.conf，SSH 落到 /etc/ssh/sshd_config.d/，重開機後仍生效。只執行 sysctl -w 會在重開機後還原。",
     "guide": "完整調優文件",
     "copyAll": "複製全部",
     "download": "下載 .md",
@@ -617,7 +617,7 @@ export default {
     "host": "主機",
     "saved": "已儲存",
     "deleteConfirm": "確定要刪除嗎？",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "全部",
     "confirm": "確認",
     "cancel": "取消",
@@ -675,7 +675,7 @@ export default {
     "tip": "提示"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - 雙步驗證恢復碼",
+    "recoveryFileTitle": "TERVION - 雙步驗證恢復碼",
     "recoveryFileAccount": "帳號",
     "recoveryFileGeneratedAt": "產生時間",
     "recoveryFileNote": "每個恢復碼只能使用一次，請妥善保存（建議離線保管）。",
@@ -684,7 +684,7 @@ export default {
     "logout": "登出",
     "username": "使用者名稱",
     "password": "密碼",
-    "loginTitle": "登入 CoreFusion",
+    "loginTitle": "登入 TERVION",
     "loginButton": "登入",
     "loginSuccess": "登入成功",
     "loginFailed": "登入失敗，請檢查使用者名稱與密碼/驗證碼",
@@ -2095,7 +2095,7 @@ export default {
       "config": "設定",
       "autoStart": "開機啟動",
       "autoRestart": "崩潰重啟",
-      "autoStartHint": "CoreFusion 啟動時自動啟動",
+      "autoStartHint": "TERVION 啟動時自動啟動",
       "autoRestartHint": "崩潰後自動重新啟動",
       "maxRestarts": "最大重新啟動次數",
       "binaryInstalled": "已安裝",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "監聽位址",
       "listenPort": "監聽連接埠",
       "dataDir": "資料目錄",
-      "dataDirHint": "預設為 data（面板目錄下），可填寫絕對路徑，例如 /opt/corefusion/data",
+      "dataDirHint": "預設為 data（面板目錄下），可填寫絕對路徑，例如 /opt/tervion/data",
       "migrate": "移轉資料",
       "migrateConfirm": "確定要將資料移轉到 {dir}？將複製所有檔案並重新啟動。",
       "migrateSuccess": "資料移轉完成，正在重新啟動...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "訂閱到期提醒（傳送給客戶）",
           "name": "訂閱到期提醒",
           "subject": "您的訂閱即將到期",
-          "content": "尊敬的用戶：\n\n您的訂閱將於 {'{'}expire_date{'}'} 到期（剩餘 {'{'}days{'}'} 天）。\n\n為避免服務中斷，請及時前往個人中心續訂。\n\n—— CoreFusion"
+          "content": "尊敬的用戶：\n\n您的訂閱將於 {'{'}expire_date{'}'} 到期（剩餘 {'{'}days{'}'} 天）。\n\n為避免服務中斷，請及時前往個人中心續訂。\n\n—— TERVION"
         },
         "balance_low_sub": {
           "label": "餘額不足提醒（發送給客戶）",
           "name": "餘額不足提醒",
           "subject": "帳戶餘額不足提醒",
-          "content": "尊敬的用戶：\n\n您的帳戶餘額為 {'{'}balance{'}'} 元，已低於提醒閾值。\n\n餘額不足可能影響服務使用，請及時儲值。\n\n—— CoreFusion"
+          "content": "尊敬的用戶：\n\n您的帳戶餘額為 {'{'}balance{'}'} 元，已低於提醒閾值。\n\n餘額不足可能影響服務使用，請及時儲值。\n\n—— TERVION"
         }
       },
       "recipients": "收件人",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "使用面板本機二進位檔",
     "updateAllFromGithub": "從 GitHub 選擇版本",
     "updateAllNoLocal": "面板本機未設定 Agent 二進位檔或版本，無法用本機二進位檔推送，請從 GitHub 選擇版本。",
-    "updateAllPanelHint": "使用 data/binaries/active/corefusion-agent 下的二進位檔，版本取自同目錄 VERSION 檔案。",
+    "updateAllPanelHint": "使用 data/binaries/active/tervion-agent 下的二進位檔，版本取自同目錄 VERSION 檔案。",
     "updateAllGithubHint": "依各節點的系統/架構自動選擇對應產物並校驗 sha256，節點之間版本可不同架構。",
     "selectAgentVersion": "選擇要推送的版本",
     "agentUpdate": "Agent 更新",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "站點公告",
           "dataTitle": "📢 公告",
-          "markdown": "歡迎使用 **CoreFusion** 訂閱管理平台！\n\n- 支援 VLESS / VMess / Trojan / TUIC 等多種協議\n- 一鍵複製訂閱連結\n- 流量使用即時查看"
+          "markdown": "歡迎使用 **TERVION** 訂閱管理平台！\n\n- 支援 VLESS / VMess / Trojan / TUIC 等多種協議\n- 一鍵複製訂閱連結\n- 流量使用即時查看"
         },
         "sub": {
           "title": "訂閱資訊",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "強",
     "strengthVeryStrong": "很強",
     "title": "首次啟動初始化精靈",
-    "subtitle": "完成以下設定後即可開始使用 CoreFusion；所有設定日後都可在面板中修改",
+    "subtitle": "完成以下設定後即可開始使用 TERVION；所有設定日後都可在面板中修改",
     "tokenMissing": "缺少初始化權杖，請透過主控台輸出中含 init_token 的網址存取此頁面。",
     "sessionExpired": "初始化工作階段已過期，請重新啟動面板後再重新初始化。",
     "stepDB": "資料庫",

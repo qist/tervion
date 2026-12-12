@@ -1,11 +1,11 @@
 # TERVION 改名与迁移计划
 
-- 状态：执行中
+- 状态：P0–P4 已完成，P5 待发布
 - 基线：CoreFusion `v0.17.1` / `657f4529b`
 - 新仓库：`qist/tervion`（本地 `/opt/tervion`）
 - 旧仓库：`qist/corefusion`（冻结，不再改动）
 - 当前分支：`rebrand/tervion`
-- 目标首版：`v0.18.0`（建议，可改为 `v0.1.0`）
+- 目标首版：`v0.18.0`（已确认）
 
 ## 1. 目标
 
@@ -16,7 +16,8 @@
 
 ## 2. 非目标
 
-- 不在第一版做 `corefusion` → `tervion` 的自动升级。
+- 不迁移旧数据目录/数据库：旧安装保留原目录、原 systemd 单元继续运行；新安装使用新路径。
+- 二进制在线更新原地替换当前可执行文件（无论文件名叫 corefusion 还是 tervion），不要求改启动路径。
 - 不复制旧仓库的 `data/`、`.env.secret`、证书、数据库、构建产物或 `node_modules`。
 - 不一次性全仓盲替换；先分类，再按阶段替换。
 - 不把 `tervion.com` / `tervion.net` 作为发布前提；当前只有 `tervion.io` 可用。
@@ -69,7 +70,7 @@ git switch -c rebrand/tervion
 | Agent 目录 | `/opt/corefusion-agent` | `/opt/tervion-agent` | P3 |
 | 数据库 | `corefusion.db` | `tervion.db` | P3 |
 | 初始化标记 | `.corefusion_init` | `.tervion_init` | P3 |
-| 环境变量前缀 | `COREFUSION_*` | `TERVION_*` | P3 |
+| 环境变量前缀 | `CF_*` / `COREFUSION_*` | `TERVION_*`（旧名自动兼容并写回 .env） | P3 |
 | 日志 | `/var/log/corefusion.log`、`/tmp/corefusion.log` | `/var/log/tervion.log`、`/tmp/tervion.log` | P3 |
 | 安装脚本 | `qist/corefusion`、`/opt/corefusion` | `qist/tervion`、`/opt/tervion` | P3/P5 |
 | 前端包名 | `corefusion-admin` | `tervion-admin` | P4 |
@@ -132,26 +133,32 @@ git switch -c rebrand/tervion
 
 ### P3：运行身份
 
-- [ ] `deploy/corefusion.service` → `deploy/tervion.service`，描述、`WorkingDirectory`、`ExecStart`、日志路径改为 TERVION
-- [ ] 安装目录 `/opt/corefusion` → `/opt/tervion`
-- [ ] Agent 目录 `/opt/corefusion-agent` → `/opt/tervion-agent`
-- [ ] 数据库默认名 `corefusion.db` → `tervion.db`
-- [ ] 初始化标记 `.corefusion_init` → `.tervion_init`
-- [ ] `COREFUSION_*` → `TERVION_*`，至少覆盖 ACME、Caddy、Nginx、测试开关
-- [ ] Agent 服务名、自更新路径、配置路径、日志路径
-- [ ] 安装脚本的 `REPO`、`DEFAULT_DIR`、服务名、卸载路径、raw URL、release asset 名
-- [ ] 所有硬编码 `/opt/corefusion*` 的测试和脚本改为临时目录或 `/opt/tervion*`
+- [x] `deploy/corefusion.service` → `deploy/tervion.service`，描述、`WorkingDirectory`、`ExecStart`、日志路径改为 TERVION
+- [x] 安装目录 `/opt/corefusion` → `/opt/tervion`
+- [x] Agent 目录 `/opt/corefusion-agent` → `/opt/tervion-agent`
+- [x] 数据库默认名 `corefusion.db` → `tervion.db`
+- [x] 初始化标记 `.corefusion_init` → `.tervion_init`
+- [x] `CF_*` / `COREFUSION_*` → `TERVION_*`，`.env` / `.env.secret` 启动时自动补齐新键并保留旧键，支持回滚，至少覆盖 ACME、Caddy、Nginx、测试开关
+- [x] Agent 服务名、自更新路径、配置路径、日志路径（旧单元/旧目录自动识别）
+- [x] 安装脚本的 `REPO`、`DEFAULT_DIR`、服务名、卸载路径、raw URL、release asset 名
+- [x] 所有硬编码 `/opt/corefusion*` 的测试和脚本改为临时目录或 `/opt/tervion*`
 
-验收：在临时目录跑安装脚本 dry-run；不触碰 `/opt/corefusion`；`systemd-analyze verify` 通过。
+验收：安装脚本可安装到 `/opt/tervion`；旧 `/opt/corefusion` 与 `corefusion.service` 不被改写；`systemd-analyze verify` 通过。
+
+补充（已实现）：
+
+- 面板/Agent 自更新使用 `os.Executable()` 原地替换，旧路径与旧单元名不影响更新。
+- 面板 unit 名从 `/proc/self/cgroup` 动态解析；Agent 同时识别 `tervion-agent.service` 与 `corefusion-agent.service`。
+- `.env` 自动补 `TERVION_*` 键并保留 `CF_*` 旧键，回滚旧二进制仍可读取同一份配置。
 
 ### P4：界面、文档与品牌资产
 
-- [ ] `web/admin/index.html` 标题、favicon、PWA 名称
-- [ ] `web/admin/package.json` name
-- [ ] 16 语言 locales 中的品牌名、数据目录提示、Agent 路径提示
-- [ ] `NodeServerDetail.vue` 里的 Agent 重启命令、配置路径、日志命令
-- [ ] 16 语言 README / USER-GUIDE / LEGAL / THIRD_PARTY_LICENSES
-- [ ] `docs/` 索引、截图、安装示例、版本号
+- [x] `web/admin/index.html` 标题、favicon、PWA 名称
+- [x] `web/admin/package.json` name
+- [x] 16 语言 locales 中的品牌名、数据目录提示、Agent 路径提示
+- [x] `NodeServerDetail.vue` 里的 Agent 重启命令、配置路径、日志命令（自动适配新旧目录）
+- [x] 16 语言 README / USER-GUIDE / LEGAL / THIRD_PARTY_LICENSES
+- [x] `docs/` 索引、截图、安装示例、版本号
 - [ ] Logo、wordmark、favicon、社交预览图
 - [ ] 保留历史 CHANGELOG，不改旧版本内容
 
@@ -162,18 +169,18 @@ git switch -c rebrand/tervion
 - [ ] `.github/workflows/ci.yml`、`release.yml` 的 artifact 名、路径、二进制名
 - [ ] Release 资产：`tervion-linux-amd64`、`tervion-linux-arm64`、`tervion-agent-linux-*`
 - [ ] 安装脚本 raw URL 改为 `qist/tervion`
-- [ ] 版本号 `internal/constants/version` 改为 `v0.18.0`
+- [x] 版本号 `internal/constants/version` 改为 `v0.18.0`
 - [ ] `CHANGELOG/v0.18.md` 写 TERVION 首版说明
 - [ ] GitHub Release、tag、校验和、许可证附件
 - [ ] 可选：Docker 镜像、包管理器、官网下载页
 
 验收：在测试机用安装脚本装到 `/opt/tervion`，Panel/Agent 能启动；旧 `/opt/corefusion` 不受影响。
 
-### P6：迁移与兼容（可选）
+### P6：迁移与兼容（不做自动数据迁移）
 
 - [ ] 写 `scripts/migrate-corefusion-to-tervion.sh`
-- [ ] 停旧服务、备份数据、复制到新目录、改库名/标记/环境变量、装新服务
-- [ ] Agent 重新 Bootstrap 或迁移证书
+- [x] 环境变量改名由程序启动时自动完成，不需要停机手动迁移
+- [x] Agent 在线更新原地替换二进制，继续使用原目录与原证书
 - [ ] 在文档中明确：不迁移也可以，旧 CoreFusion 继续可用
 
 验收：测试数据目录完成迁移，回滚脚本可用。
@@ -209,16 +216,17 @@ bash -n scripts/install.sh
 
 发布前额外检查：
 
-- [ ] `git grep -n 'corefusion'` 只剩历史 CHANGELOG/迁移说明/兼容代码
-- [ ] `git grep -n '/opt/corefusion'` 无生产路径残留
-- [ ] `git grep -n 'COREFUSION_'` 只剩兼容读取
-- [ ] Release 资产名与 Agent 自更新代码一致
-- [ ] 安装脚本在干净测试机通过
-- [ ] 旧仓库 `/opt/corefusion` 的 `git status` 仍为空
+- [x] `git grep -n 'corefusion'` 只剩历史 CHANGELOG/迁移说明/兼容代码
+- [x] `git grep -n '/opt/corefusion'` 无生产路径残留（仅兼容/测试/历史文档）
+- [x] `git grep -n 'COREFUSION_'` 只剩兼容读取
+- [x] Release 资产名与 Agent 自更新代码一致
+- [ ] 安装脚本在干净测试机通过（待发布前执行）
+- [x] 旧仓库 `/opt/corefusion` 的 `git status` 仍为空
 
-## 9. 待确认
+## 9. 已确认的决定
 
-1. 首版版本号用 `v0.18.0` 还是 `v0.1.0`？默认 `v0.18.0`。
-2. 是否需要在第一版保留 `COREFUSION_*` 环境变量兼容？默认保留一个版本。
-3. 是否需要 P6 迁移脚本？默认第一版不做，旧 CoreFusion 继续独立运行。
-4. 是否购买 `tervion.com` / `tervion.net`？默认不阻塞，先使用 `tervion.io`。
+1. 首版版本号：`v0.18.0`。
+2. 环境变量：`TERVION_*` 为主；`CF_*` / `COREFUSION_*` 自动兼容，启动时在 `.env` / `.env.secret` 中补齐新键并保留旧键，保留一个版本。
+3. 数据迁移：不写迁移脚本。旧目录、旧启动脚本、旧 systemd 单元保持原样；新安装使用新路径；在线更新原地替换二进制。
+4. 域名：暂不在代码/文档里写死 `tervion.io`，只保留 GitHub 链接。
+5. 旧仓库：`/opt/corefusion` 不改、不 rebase、不 push。

@@ -52,7 +52,7 @@
 | 変数 | 説明 | 例 |
 |---|---|---|
 | `{node}` | ノード名 | `node-01` |
-| `{backup_file}` | バックアップファイル名 | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | バックアップファイル名 | `tervion-20260101-0900.tar.gz` |
 | `{size}` | ファイルサイズ | `128MB` |
 | `{domain}` | ドメイン | `example.com` |
 | `{expire_date}` | 有効期限 | `2026-10-12` |

@@ -46,7 +46,7 @@ Tautan pendek (opsional) dibuat oleh admin untuk setiap langganan: kode acak 20 
 |---|---|---|
 | `Subscription-Userinfo` | `upload=1024; download=2048; total=1073741824; expire=1760000000` | Penggunaan dan kedaluwarsa (byte / Unix detik). **Dikirim juga pada 403**, sehingga klien dapat menunjukkan sisa uang saku |
 | `Profile-Update-Interval` | `6` | Interval penyegaran yang disarankan (jam) |
-| `Profile-Title` | `CoreFusion` | Nama profil (ditunjukkan oleh Clash Verge Rev / V2RayN, dll.) |
+| `Profile-Title` | `TERVION` | Nama profil (ditunjukkan oleh Clash Verge Rev / V2RayN, dll.) |
 | `Profile-Web-Page-Url` | `https://portal.example.com` | Portal URL (“halaman web terbuka” di klien; jalur root ketika portal memiliki portnya sendiri, jika tidak /p) |
 | `Content-Type` | Per format: `text/plain` / `text/yaml` / `application/json` |  |
 | `Content-Disposition` | `attachment; filename="subscription.txt"` |  |

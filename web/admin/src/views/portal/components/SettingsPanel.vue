@@ -12,7 +12,7 @@
       </el-tab-pane>
       <el-tab-pane :label="t('portal.appearanceTab')" name="appearance">
         <el-form :model="ed.config" label-width="140px" style="max-width: 700px; padding: 20px 0">
-          <el-form-item :label="t('portal.siteTitle')"><el-input v-model="ed.config.site_name" placeholder="CoreFusion" @input="ed.onCodeChange" /></el-form-item>
+          <el-form-item :label="t('portal.siteTitle')"><el-input v-model="ed.config.site_name" placeholder="TERVION" @input="ed.onCodeChange" /></el-form-item>
           <el-form-item :label="t('portal.logoUrl')"><el-input v-model="ed.config.logo_url" placeholder="https://..." @input="ed.onCodeChange" /></el-form-item>
           <el-form-item :label="t('portal.primaryColor')"><div class="color-row"><el-color-picker v-model="ed.config.primary_color" @change="ed.onCodeChange" /><el-input v-model="ed.config.primary_color" style="width: 120px" @input="ed.onCodeChange" /></div></el-form-item>
           <el-form-item :label="t('portal.backgroundColor')"><div class="color-row"><el-color-picker v-model="ed.config.background_color" @change="ed.onCodeChange" /><el-input v-model="ed.config.background_color" style="width: 120px" @input="ed.onCodeChange" /></div></el-form-item>
@@ -29,7 +29,7 @@
           </el-alert>
           <el-alert type="success" :closable="false" show-icon style="margin-bottom: 16px">
             <span style="font-size: 13px">{{ t('portal.apiFullRef') }}
-              <a href="https://github.com/qist/corefusion/blob/main/docs/api/portal-api.md" target="_blank" rel="noopener" style="color:#409eff">docs/api/portal-api.md</a>
+              <a href="https://github.com/qist/tervion/blob/main/docs/api/portal-api.md" target="_blank" rel="noopener" style="color:#409eff">docs/api/portal-api.md</a>
             </span>
           </el-alert>
           <el-collapse v-model="ed.activeApiNames" class="api-collapse">

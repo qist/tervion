@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "Contrôle",
-    "persistHint": "Les commandes proposées écrivent dans des fichiers de configuration puis rechargent : paramètres noyau dans /etc/sysctl.d/99-corefusion.conf, SSH dans /etc/ssh/sshd_config.d/ — ils survivent au redémarrage. Un simple `sysctl -w` est perdu au redémarrage.",
+    "persistHint": "Les commandes proposées écrivent dans des fichiers de configuration puis rechargent : paramètres noyau dans /etc/sysctl.d/99-tervion.conf, SSH dans /etc/ssh/sshd_config.d/ — ils survivent au redémarrage. Un simple `sysctl -w` est perdu au redémarrage.",
     "guide": "Guide de réglage complet",
     "copyAll": "Tout copier",
     "download": "Télécharger .md",
@@ -617,7 +617,7 @@ export default {
     "host": "Hôte",
     "saved": "Enregistré",
     "deleteConfirm": "Voulez-vous vraiment supprimer ?",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "Tout",
     "confirm": "Confirmer",
     "cancel": "Annuler",
@@ -675,7 +675,7 @@ export default {
     "tip": "Remarque"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - Codes de récupération de la vérification en deux étapes",
+    "recoveryFileTitle": "TERVION - Codes de récupération de la vérification en deux étapes",
     "recoveryFileAccount": "Compte",
     "recoveryFileGeneratedAt": "Généré le",
     "recoveryFileNote": "Chaque code de récupération ne peut être utilisé qu'une fois. Conservez-les en lieu sûr (hors ligne de préférence).",
@@ -684,7 +684,7 @@ export default {
     "logout": "Déconnexion",
     "username": "Nom d'utilisateur",
     "password": "Mot de passe",
-    "loginTitle": "Connexion à CoreFusion",
+    "loginTitle": "Connexion à TERVION",
     "loginButton": "Connexion",
     "loginSuccess": "Connexion réussie",
     "loginFailed": "Échec de la connexion. Vérifiez le nom d'utilisateur, le mot de passe ou le code de vérification.",
@@ -2095,7 +2095,7 @@ export default {
       "config": "Configuration",
       "autoStart": "Lancer au démarrage",
       "autoRestart": "Redémarrage après plantage",
-      "autoStartHint": "Lancer CoreFusion automatiquement au démarrage",
+      "autoStartHint": "Lancer TERVION automatiquement au démarrage",
       "autoRestartHint": "Redémarrer automatiquement après un plantage",
       "maxRestarts": "Nombre maximal de redémarrages",
       "binaryInstalled": "Installé",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "Adresse d'écoute",
       "listenPort": "Port d'écoute",
       "dataDir": "Répertoire de données",
-      "dataDirHint": "Par défaut : data (dans le répertoire du panneau). Un chemin absolu est accepté, par ex. /opt/corefusion/data.",
+      "dataDirHint": "Par défaut : data (dans le répertoire du panneau). Un chemin absolu est accepté, par ex. /opt/tervion/data.",
       "migrate": "Migrer les données",
       "migrateConfirm": "Voulez-vous vraiment migrer les données vers {dir} ? Tous les fichiers seront copiés et le service redémarré.",
       "migrateSuccess": "Migration des données terminée, redémarrage en cours...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "Rappel d'expiration de l'abonnement (envoyé au client)",
           "name": "Rappel d'expiration de l'abonnement",
           "subject": "Votre abonnement arrive bientôt à expiration",
-          "content": "Cher utilisateur :\n\nVotre abonnement expirera le {'{'}expire_date{'}'} (dans {'{'}days{'}'} jours).\n\nPour éviter toute interruption de service, veuillez renouveler votre abonnement sans délai depuis votre espace personnel.\n\n— CoreFusion"
+          "content": "Cher utilisateur :\n\nVotre abonnement expirera le {'{'}expire_date{'}'} (dans {'{'}days{'}'} jours).\n\nPour éviter toute interruption de service, veuillez renouveler votre abonnement sans délai depuis votre espace personnel.\n\n— TERVION"
         },
         "balance_low_sub": {
           "label": "Rappel de solde insuffisant (destiné au client)",
           "name": "Rappel de solde insuffisant",
           "subject": "Rappel : solde du compte insuffisant",
-          "content": "Cher utilisateur :\n\nLe solde de votre compte est de {'{'}balance{'}'} CNY, ce qui est inférieur au seuil d'alerte.\n\nUn solde insuffisant peut affecter l'utilisation du service. Veuillez recharger votre compte dès que possible.\n\n— CoreFusion"
+          "content": "Cher utilisateur :\n\nLe solde de votre compte est de {'{'}balance{'}'} CNY, ce qui est inférieur au seuil d'alerte.\n\nUn solde insuffisant peut affecter l'utilisation du service. Veuillez recharger votre compte dès que possible.\n\n— TERVION"
         }
       },
       "recipients": "Destinataire",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "Utiliser le binaire local du panneau",
     "updateAllFromGithub": "Choisir une version sur GitHub",
     "updateAllNoLocal": "Aucun binaire/version d'Agent configuré sur ce panneau. Choisissez plutôt une version sur GitHub.",
-    "updateAllPanelHint": "Utilise le binaire situé dans data/binaries/active/corefusion-agent ; la version provient du fichier VERSION adjacent.",
+    "updateAllPanelHint": "Utilise le binaire situé dans data/binaries/active/tervion-agent ; la version provient du fichier VERSION adjacent.",
     "updateAllGithubHint": "Le paquet est choisi selon l'OS/architecture du nœud et vérifié par sha256.",
     "selectAgentVersion": "Choisir la version à pousser",
     "agentUpdate": "Mise à jour de l'Agent",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "Annonces du site",
           "dataTitle": "📢 Annonce",
-          "markdown": "Bienvenue sur la plateforme de gestion d'abonnements **CoreFusion** !\n\n- Prise en charge de plusieurs protocoles : VLESS / VMess / Trojan / TUIC\n- Copie du lien d'abonnement en un clic\n- Suivi de l'utilisation des données en temps réel"
+          "markdown": "Bienvenue sur la plateforme de gestion d'abonnements **TERVION** !\n\n- Prise en charge de plusieurs protocoles : VLESS / VMess / Trojan / TUIC\n- Copie du lien d'abonnement en un clic\n- Suivi de l'utilisation des données en temps réel"
         },
         "sub": {
           "title": "Informations sur l'abonnement",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "Fort",
     "strengthVeryStrong": "Très fort",
     "title": "Assistant d'initialisation au premier démarrage",
-    "subtitle": "Une fois la configuration ci-dessous terminée, vous pourrez commencer à utiliser CoreFusion ; tous les paramètres pourront être modifiés ultérieurement dans le panneau.",
+    "subtitle": "Une fois la configuration ci-dessous terminée, vous pourrez commencer à utiliser TERVION ; tous les paramètres pourront être modifiés ultérieurement dans le panneau.",
     "tokenMissing": "Jeton d'initialisation manquant. Accédez à cette page via l'adresse contenant init_token affichée dans la console.",
     "sessionExpired": "La session d'initialisation a expiré. Redémarrez le panneau, puis relancez l'initialisation.",
     "stepDB": "Base de données",

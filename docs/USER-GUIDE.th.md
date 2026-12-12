@@ -1,9 +1,9 @@
 <!-- source: USER-GUIDE.md | locale: th | updated: 2026-11-27 -->
-# คู่มือการใช้งาน CoreFusion
+# คู่มือการใช้งาน TERVION
 
 > ภาษา: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · ไทย · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> คู่มือนี้จัดทำขึ้นสำหรับผู้ใช้ CoreFusion และครอบคลุมขั้นตอนการทำงานทั้งหมดตั้งแต่การติดตั้งไปจนถึงการดำเนินงานรายวัน
+> คู่มือนี้จัดทำขึ้นสำหรับผู้ใช้ TERVION และครอบคลุมขั้นตอนการทำงานทั้งหมดตั้งแต่การติดตั้งไปจนถึงการดำเนินงานรายวัน
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 1. ภาพรวมของระบบ
 
-CoreFusion เป็นแผงการจัดการพร็อกซีหลายโปรโตคอลที่รองรับ VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC และอื่นๆ อีกมากมาย พร้อมการจัดการโหนด การจัดส่งการสมัครสมาชิก การจัดการลูกค้า การเรียกเก็บเงิน ใบรับรอง และพร็อกซีแบบลูกโซ่
+TERVION เป็นแผงการจัดการพร็อกซีหลายโปรโตคอลที่รองรับ VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC และอื่นๆ อีกมากมาย พร้อมการจัดการโหนด การจัดส่งการสมัครสมาชิก การจัดการลูกค้า การเรียกเก็บเงิน ใบรับรอง และพร็อกซีแบบลูกโซ่
 
 ### 1.1 คุณสมบัติหลัก
 
@@ -82,7 +82,7 @@ CoreFusion เป็นแผงการจัดการพร็อกซี
 | พอร์ตแผง | เลือกในตัวช่วยสร้างการตั้งค่า (พอร์ตสุ่มฟรีตามค่าเริ่มต้น `8080` และที่คล้ายกันนั้นใช้ได้) |
 | ตัวแทน gRPC | `18443` โดยค่าเริ่มต้น |
 
-คำสั่งภายนอกรันไทม์ได้รับการติดตั้งโดยอัตโนมัติโดยตัวติดตั้ง (`scripts/install.sh` และสคริปต์การติดตั้ง Agent ที่สร้างโดยแผงควบคุม ข้ามด้วย `--no-deps` / `CF_SKIP_DEPS=1`):
+คำสั่งภายนอกรันไทม์ได้รับการติดตั้งโดยอัตโนมัติโดยตัวติดตั้ง (`scripts/install.sh` และสคริปต์การติดตั้ง Agent ที่สร้างโดยแผงควบคุม ข้ามด้วย `--no-deps` / `TERVION_SKIP_DEPS=1`):
 
 | วัตถุประสงค์ | แพ็คเกจ |
 |---------|---------|
@@ -102,21 +102,21 @@ CoreFusion เป็นแผงการจัดการพร็อกซี
 ### 2.2 การติดตั้งบรรทัดเดียว (แนะนำ)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 หรือไพพ์โดยตรง (ไม่มีการโต้ตอบ ไม่มีแฟล็กเพิ่มเติม):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 สคริปต์จะ:
 
 1. ตรวจจับการกระจาย สถาปัตยกรรม CPU และ libc จากนั้นติดตั้งแพ็คเกจพื้นฐานและการขึ้นต่อกันของรันไทม์
-2. ดาวน์โหลด `corefusion-linux-<arch>` จาก GitHub Release และตรวจสอบด้วย `.sha256` ที่ตรงกัน
-3. ติดตั้งไปที่ `/opt/corefusion` และสร้าง `data/{sqlite,certs,logs,runtime}`;
+2. ดาวน์โหลด `tervion-linux-<arch>` จาก GitHub Release และตรวจสอบด้วย `.sha256` ที่ตรงกัน
+3. ติดตั้งไปที่ `/opt/tervion` และสร้าง `data/{sqlite,certs,logs,runtime}`;
 4. เขียนเฉพาะตัวยึดตำแหน่ง `.env` ด้วย `SAFE_PATHS=data` — ไม่มีการกำหนดค่าฐานข้อมูล — ดังนั้นการเริ่มต้นครั้งแรกจะเข้าสู่วิซาร์ดการตั้งค่า (ตัวช่วยสร้าง `.env` แบบเต็มจะถูกสร้างขึ้นโดยวิซาร์ด)
 5. ติดตั้งและเริ่มบริการ systemd (หรือทำงานภายใต้ `nohup` เมื่อ systemd ไม่พร้อมใช้งาน)
 6. รอจนกว่าจะพร้อม จากนั้นพิมพ์การตั้งค่า URL โทเค็น และเส้นทางไดเรกทอรี
@@ -125,12 +125,12 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```text
 ==================================================================
- CoreFusion installation complete
+ TERVION installation complete
 ------------------------------------------------------------------
- Install dir : /opt/corefusion
- Data dir    : /opt/corefusion/data
- Binary      : /opt/corefusion/corefusion
- Logs        : journalctl -u corefusion -f
+ Install dir : /opt/tervion
+ Data dir    : /opt/tervion/data
+ Binary      : /opt/tervion/tervion
+ Logs        : journalctl -u tervion -f
 ------------------------------------------------------------------
  Setup wizard : http://<server-ip>:<random-port>/init?init_token=<token>
  Setup token  : <token>
@@ -141,8 +141,8 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 หากแผงควบคุมรับฟังเฉพาะ `127.0.0.1` (เช่น หลังพร็อกซีย้อนกลับ) สคริปต์จะพิมพ์คำสั่งช่องสัญญาณ SSH แทน URL ที่ไม่สามารถเข้าถึงได้
 
-> โทเค็นสูญหายใช่ไหม อ่านบันทึกการเริ่มต้นอีกครั้ง: `journalctl -u corefusion -n 50 --no-pager`
-> (ไม่มี systemd: `tail -n 50 /opt/corefusion/data/logs/panel.log`)
+> โทเค็นสูญหายใช่ไหม อ่านบันทึกการเริ่มต้นอีกครั้ง: `journalctl -u tervion -n 50 --no-pager`
+> (ไม่มี systemd: `tail -n 50 /opt/tervion/data/logs/panel.log`)
 
 ### 2.2.1 เอาต์พุตหลายภาษา
 
@@ -153,10 +153,10 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 sudo bash install.sh --lang en
 
 # Persian via environment variable
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # Pass options through a pipe
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 ค่าที่รองรับ: `zh` / `en` / `fa` / `ru`; `--lang=ru` ก็ได้รับการยอมรับเช่นกัน ค่าที่ชัดเจนที่ไม่รองรับจะล้มเหลวเมื่อมีรายการภาษาที่ใช้ได้
@@ -165,16 +165,16 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # Use a local binary (offline / intranet / pre-built)
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # Explicit target architecture
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > หากไม่มี `--version` สคริปต์จะใช้รายการใหม่ล่าสุดในรายการ GitHub Releases
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 การสร้างจากแหล่งที่มา
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source` โคลนที่เก็บ (หรือใช้การชำระเงินที่มีอยู่เมื่อมีสคริปต์อยู่ข้างใน) และรัน `make panel` เวอร์ชันของ Toolchain จะถูกเลือกตามสภาพแวดล้อม:
@@ -201,17 +201,17 @@ sudo bash install.sh --source --version v0.17.1
 
 ```bash
 # Force Go / Node versions
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 การสร้างด้วยตนเอง (การพัฒนา / การดีบัก):
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # Frontend + panel for the current architecture; the frontend is embedded via go:embed
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...` ไม่ได้สร้างไบนารี สร้างแผงด้วย
-> `go build -o corefusion ./cmd/corefusion/` หรือ `make panel`
+> `go build -o tervion ./cmd/tervion/` หรือ `make panel`
 
 ### 2.5 แฟล็กตัวติดตั้ง
 
 | ธง | คำอธิบาย |
 |------|-------------|
-| `-d, --dir <PATH>` | ติดตั้งไดเร็กทอรี ค่าเริ่มต้น `/opt/corefusion` |
-| `-v, --version <TAG>` | เวอร์ชันแผง เช่น `v0.17.1`; ค่าเริ่มต้น `latest` |
+| `-d, --dir <PATH>` | ติดตั้งไดเร็กทอรี ค่าเริ่มต้น `/opt/tervion` |
+| `-v, --version <TAG>` | เวอร์ชันแผง เช่น `v0.18.0`; ค่าเริ่มต้น `latest` |
 | `--binary` | ใช้ไบนารี่ Release GitHub (ค่าเริ่มต้น) |
 | `--source` | สร้างจากแหล่งที่มาและเตรียมการจับคู่ Go / Node |
 | `--local <FILE>` | ใช้ไบนารีท้องถิ่น (ติดตั้งออฟไลน์) |
 | `--arch <ARCH>` | สถาปัตยกรรมเป้าหมาย: `amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | คำนำหน้าการดาวน์โหลด GitHub เช่น `https://ghproxy.net` |
-| `--repo <URL>` | ที่เก็บซอร์ส ดีฟอลต์ `https://github.com/qist/corefusion.git` |
+| `--repo <URL>` | ที่เก็บซอร์ส ดีฟอลต์ `https://github.com/qist/tervion.git` |
 | `--ref <REF>` | สาขา / แท็กต้นทาง ค่าเริ่มต้นเป็น `--version` หรือมิฉะนั้น `main` |
 | `--no-deps` | ข้ามการติดตั้งการพึ่งพาระบบ |
 | `--no-start` | ติดตั้งและเขียนไฟล์บริการโดยไม่ต้องเริ่มต้น |
@@ -251,18 +251,18 @@ make panel-linux-arm64
 
 | ตัวแปร | วัตถุประสงค์ |
 |----------|---------|
-| `CF_GO_VERSION` | แทนที่เวอร์ชัน Go ที่จำเป็นสำหรับบิวด์ซอร์ส |
-| `CF_NODE_MAJOR` | แทนที่เวอร์ชันหลักของโหนด (ค่าเริ่มต้น 22) |
-| `CF_GO_MIRROR` | ไปที่มิเรอร์ดาวน์โหลด toolchain |
-| `CF_SKIP_DEPS` | ตั้งค่าเป็น `1` ในสคริปต์การติดตั้ง Agent เพื่อข้ามการติดตั้งการขึ้นต่อกัน |
-| `CF_LANG` | แทนที่ภาษาเอาต์พุตของตัวติดตั้ง (เหมือนกับ `--lang`) |
+| `TERVION_GO_VERSION` | แทนที่เวอร์ชัน Go ที่จำเป็นสำหรับบิวด์ซอร์ส |
+| `TERVION_NODE_MAJOR` | แทนที่เวอร์ชันหลักของโหนด (ค่าเริ่มต้น 22) |
+| `TERVION_GO_MIRROR` | ไปที่มิเรอร์ดาวน์โหลด toolchain |
+| `TERVION_SKIP_DEPS` | ตั้งค่าเป็น `1` ในสคริปต์การติดตั้ง Agent เพื่อข้ามการติดตั้งการขึ้นต่อกัน |
+| `TERVION_LANG` | แทนที่ภาษาเอาต์พุตของตัวติดตั้ง (เหมือนกับ `--lang`) |
 
 ### 2.6 เค้าโครงไดเร็กทอรี
 
 ```text
-/opt/corefusion/
-├── corefusion                 # panel binary
-├── corefusion.bak             # previous version (when upgrading)
+/opt/tervion/
+├── tervion                 # panel binary
+├── tervion.bak             # previous version (when upgrading)
 ├── .env                       # environment file (0600, generated by the setup wizard)
 ├── .env.secret                # encryption key file (0600, generated on first start)
 ├── .toolchain/                # Go / Node downloaded for source builds
@@ -283,18 +283,18 @@ make panel-linux-arm64
 systemd (การกระจายส่วนใหญ่):
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # follow logs
-journalctl -u corefusion -n 100      # last 100 lines
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # follow logs
+journalctl -u tervion -n 100      # last 100 lines
 ```
 
 ไม่มี systemd (คอนเทนเนอร์ ฯลฯ):
 
 ```bash
-cd /opt/corefusion && ./corefusion            # foreground (debugging)
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # foreground (debugging)
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ tail -f data/logs/panel.log
 sudo bash install.sh --version <new-version>
 ```
 
-สคริปต์หยุดบริการ สำรองข้อมูลไบนารีเก่าเป็น `corefusion.bak` แทนที่และรีสตาร์ท `.env` และ `data/` ที่มีอยู่นั้นยังคงไม่มีใครแตะต้อง
+สคริปต์หยุดบริการ สำรองข้อมูลไบนารีเก่าเป็น `tervion.bak` แทนที่และรีสตาร์ท `.env` และ `data/` ที่มีอยู่นั้นยังคงไม่มีใครแตะต้อง
 
 ถอนการติดตั้ง:
 
@@ -332,19 +332,19 @@ sudo bash install.sh --uninstall --purge
 SAFE_PATHS=data
 ```
 
-> เมื่อมีการกำหนดค่าที่สมบูรณ์ (`.env` กับ `CF_DB_DSN`) อยู่แล้ว โปรแกรมติดตั้งจะไม่เขียนทับการกำหนดค่านั้น และวิซาร์ดจะไม่ปรากฏขึ้นอีก
+> เมื่อมีการกำหนดค่าที่สมบูรณ์ (`.env` กับ `TERVION_DB_DSN`) อยู่แล้ว โปรแกรมติดตั้งจะไม่เขียนทับการกำหนดค่านั้น และวิซาร์ดจะไม่ปรากฏขึ้นอีก
 > การแก้ไข `.env` ด้วยตนเองในภายหลังจะมีผลหลังจากการรีสตาร์ท
 
 #### ไดเร็กทอรีข้อมูล
 
 ```env
 SAFE_PATHS=data                       # relative to the install directory
-# SAFE_PATHS=/srv/corefusion-data     # or an absolute path
+# SAFE_PATHS=/srv/tervion-data     # or an absolute path
 ```
 
 #### ฐานข้อมูล
 
-ตรวจพบ `CF_DB_DSN` โดยคำนำหน้า:
+ตรวจพบ `TERVION_DB_DSN` โดยคำนำหน้า:
 
 | คำนำหน้า | ฐานข้อมูล |
 |--------|----------|
@@ -353,41 +353,41 @@ SAFE_PATHS=data                       # relative to the install directory
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE` เป็นทางเลือกและแทนที่การตรวจจับ (`sqlite` / `mysql` / `postgres`)
+`TERVION_DB_TYPE` เป็นทางเลือกและแทนที่การตรวจจับ (`sqlite` / `mysql` / `postgres`)
 
 > **รหัสผ่านที่เข้ารหัส**: MySQL/PostgreSQL DSN ที่เขียนโดยแผงควบคุม (ตัวช่วยสร้างการตั้งค่า / สวิตช์ฐานข้อมูล)
-> จะถูกเก็บไว้ใน `.env` เป็น `enc:...` (AES-256-GCM, คีย์ `CF_SECRET_ENCRYPTION_KEY`)
+> จะถูกเก็บไว้ใน `.env` เป็น `enc:...` (AES-256-GCM, คีย์ `TERVION_SECRET_ENCRYPTION_KEY`)
 > พวกเขาจะถูกถอดรหัสเมื่ออ่าน DSN แบบข้อความธรรมดาที่เขียนด้วยมือยังคงใช้งานได้
 
 **SQLite (ค่าเริ่มต้น)**
 
 ```env
 # Bare path (detected as SQLite)
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # Or explicit sqlite:// prefix
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # Format: mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # Format: postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### พูลการเชื่อมต่อ (อุปกรณ์เสริม MySQL/PostgreSQL)
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### ตัวแปรทั่วไปอื่นๆ
@@ -395,12 +395,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | ตัวแปร | คำอธิบาย |
 |----------|-------------|
 | `JWT_SECRET` | คีย์การลงนามสำหรับโทเค็นการเข้าสู่ระบบ สร้างขึ้นเมื่อเริ่มต้นครั้งแรกเมื่อหายไป |
-| `CF_SECRET_ENCRYPTION_KEY` | คีย์เข้ารหัสการตั้งค่าที่ละเอียดอ่อนและข้อมูลรับรองการสมัครสมาชิก (AES-256-GCM); สร้างอัตโนมัติหากไม่มี |
-| `CF_INITIAL_ADMIN_PASSWORD` | รหัสผ่านผู้ดูแลระบบเริ่มต้น (ไม่จำเป็น; สุ่มและพิมพ์ครั้งเดียวตามค่าเริ่มต้น) |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | ตั้งค่าเป็น `0` เพื่อปิดใช้งานบัญชีการรับส่งข้อมูลตาม iptables (เปิดใช้งานตามค่าเริ่มต้น) |
-| `CF_NETWORK_TRAFFIC_TABLE` | ตาราง iptables ที่ใช้สำหรับการบัญชีปริมาณข้อมูล ค่าเริ่มต้น `corefusion` |
+| `TERVION_SECRET_ENCRYPTION_KEY` | คีย์เข้ารหัสการตั้งค่าที่ละเอียดอ่อนและข้อมูลรับรองการสมัครสมาชิก (AES-256-GCM); สร้างอัตโนมัติหากไม่มี |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | รหัสผ่านผู้ดูแลระบบเริ่มต้น (ไม่จำเป็น; สุ่มและพิมพ์ครั้งเดียวตามค่าเริ่มต้น) |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | ตั้งค่าเป็น `0` เพื่อปิดใช้งานบัญชีการรับส่งข้อมูลตาม iptables (เปิดใช้งานตามค่าเริ่มต้น) |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | ตาราง iptables ที่ใช้สำหรับการบัญชีปริมาณข้อมูล ค่าเริ่มต้น `tervion` |
 
-> **คีย์การเข้ารหัสอยู่ใน `.env.secret`**: เมื่อเริ่มครั้งแรก `CF_SECRET_ENCRYPTION_KEY` จะถูกเขียนไปยัง `.env.secret` (0600, ไดเร็กทอรีเดียวกันกับ `.env`) แทนที่จะเป็น `.env`; คีย์เดิมใน `.env` จะถูกย้ายโดยอัตโนมัติ สำรองไฟล์นี้แยกกัน การสูญเสียไฟล์จะทำให้ค่า `enc:` ทุกค่าไม่สามารถเข้ารหัสได้
+> **คีย์การเข้ารหัสอยู่ใน `.env.secret`**: เมื่อเริ่มครั้งแรก `TERVION_SECRET_ENCRYPTION_KEY` จะถูกเขียนไปยัง `.env.secret` (0600, ไดเร็กทอรีเดียวกันกับ `.env`) แทนที่จะเป็น `.env`; คีย์เดิมใน `.env` จะถูกย้ายโดยอัตโนมัติ สำรองไฟล์นี้แยกกัน การสูญเสียไฟล์จะทำให้ค่า `enc:` ทุกค่าไม่สามารถเข้ารหัสได้
 >
 > ตั้งแต่ v0.14.4 `subscriptions.token`, รหัสสั้นและประวัติการหมุน และ `external_node_sources.source_url` ใช้คีย์นี้ด้วย: token/URL จะแสดงจากข้อความเข้ารหัส AES-256-GCM และการค้นหาลิงก์สั้นใช้ลายนิ้วมือ HMAC-SHA256 หากคีย์หาย ข้อมูลรับรองเหล่านี้จะไม่สามารถถอดรหัสหรือจับคู่ได้
 
@@ -415,11 +415,11 @@ CF_DB_MAX_IDLE_CONNS=10
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -433,20 +433,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # Service state
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # Startup log (contains the setup URL and token)
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # Listening ports
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. การกำหนดค่าเริ่มต้น
 
-ในการเริ่มต้นครั้งแรก หาก `.env` ไม่มี `CF_DB_DSN` ที่ถูกต้อง แผงควบคุมจะ **ยังไม่** ให้บริการ UI ผู้ดูแลระบบ มันเริ่มต้น
+ในการเริ่มต้นครั้งแรก หาก `.env` ไม่มี `TERVION_DB_DSN` ที่ถูกต้อง แผงควบคุมจะ **ยังไม่** ให้บริการ UI ผู้ดูแลระบบ มันเริ่มต้น
 **วิซาร์ดการตั้งค่า** บนพอร์ตสุ่มใน 18000–18999 ด้วยโทเค็นแบบครั้งเดียว จากนั้นรีสตาร์ทเหมือนแผงปกติเมื่อบันทึกแล้ว
 
 ### 3.1 เปิดตัวช่วยการตั้งค่า
@@ -455,11 +455,11 @@ ss -lntp | grep corefusion
 2. อ่านบันทึกบนเซิร์ฟเวอร์:
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 'setup wizard'
+journalctl -u tervion -n 50 --no-pager | grep -A2 'setup wizard'
 ```
 
 ```text
-CoreFusion first start - setup wizard
+TERVION first start - setup wizard
   URL   : http://<ip>:<port>/init?init_token=<token>
   Token : <token>
   Valid : 2h0m0s
@@ -478,7 +478,7 @@ CoreFusion first start - setup wizard
 |------|---------|
 | 1. ฐานข้อมูล | SQLite / MySQL / PostgreSQL |
 | 2. ไดเร็กทอรีข้อมูล | เขียนถึง `SAFE_PATHS` ใน `.env` |
-| 3. คีย์การเข้ารหัส | `JWT_SECRET` และ `CF_SECRET_ENCRYPTION_KEY` |
+| 3. คีย์การเข้ารหัส | `JWT_SECRET` และ `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. แกน | พร็อกซีคอร์ใดที่จะติดตั้ง |
 | 5. หนังสือมอบฉันทะ | ไม่มี / Nginx / Caddy |
 | 6. ไซต์และโดเมน | พอร์ต เส้นทางเว็บ บัญชีผู้ดูแลระบบ สกุลเงิน เขตเวลา โดเมน |
@@ -501,8 +501,8 @@ CoreFusion first start - setup wizard
 #### ขั้นตอนที่ 3: คีย์การเข้ารหัส
 
 - `JWT_SECRET`: ลงนามโทเค็นการเข้าสู่ระบบ
-- `CF_SECRET_ENCRYPTION_KEY`: เข้ารหัสการตั้งค่าที่ละเอียดอ่อน (รหัสผ่านฐานข้อมูล, ข้อมูลรับรอง DNS ของใบรับรอง, บัตรเติมเงิน ฯลฯ) รวมถึง token การสมัครสมาชิก / รหัสสั้น / ประวัติการหมุน / URL การสมัครสมาชิกต้นทาง
-- ทั้งสองถูกสร้างขึ้นแบบสุ่มโดยค่าเริ่มต้น ใช้ "สร้างใหม่" เพื่อรับค่าใหม่ **การเปลี่ยน `CF_SECRET_ENCRYPTION_KEY` ทำให้ข้อมูลที่เข้ารหัสก่อนหน้านี้ไม่สามารถอ่านได้** — สำรองข้อมูล
+- `TERVION_SECRET_ENCRYPTION_KEY`: เข้ารหัสการตั้งค่าที่ละเอียดอ่อน (รหัสผ่านฐานข้อมูล, ข้อมูลรับรอง DNS ของใบรับรอง, บัตรเติมเงิน ฯลฯ) รวมถึง token การสมัครสมาชิก / รหัสสั้น / ประวัติการหมุน / URL การสมัครสมาชิกต้นทาง
+- ทั้งสองถูกสร้างขึ้นแบบสุ่มโดยค่าเริ่มต้น ใช้ "สร้างใหม่" เพื่อรับค่าใหม่ **การเปลี่ยน `TERVION_SECRET_ENCRYPTION_KEY` ทำให้ข้อมูลที่เข้ารหัสก่อนหน้านี้ไม่สามารถอ่านได้** — สำรองข้อมูล
 
 #### ขั้นตอนที่ 4: แกน
 
@@ -568,17 +568,17 @@ CoreFusion first start - setup wizard
 
 - บริการจะรีสตาร์ทและบันทึกการเริ่มต้นจะพิมพ์ที่อยู่การฟังสุดท้าย
 - ลงชื่อเข้าใช้ด้วยบัญชีผู้ดูแลระบบ เข้าถึง URL และเส้นทางเว็บจากสรุป
-- หากรหัสผ่านสูญหาย ให้รีเซ็ตออฟไลน์ด้วย `./corefusion admin reset-password`
+- หากรหัสผ่านสูญหาย ให้รีเซ็ตออฟไลน์ด้วย `./tervion admin reset-password`
 
 ### 3.4 การตั้งค่า CLI แบบไม่โต้ตอบ
 
 สำหรับเซิร์ฟเวอร์อัตโนมัติหรือเซิร์ฟเวอร์ headless ให้เขียนการกำหนดค่าและทำเครื่องหมายว่าการตั้งค่าเสร็จสมบูรณ์โดยตรง:
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password 'change-me-strong-password' \
   --listen-port 8080 \
@@ -605,10 +605,10 @@ cd /opt/corefusion
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | สกุลเงินเริ่มต้น / เขตเวลา |
 
-รายการทั้งหมด: `./corefusion init --help` จากนั้นเริ่มบริการ:
+รายการทั้งหมด: `./tervion init --help` จากนั้นเริ่มบริการ:
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 เรียกใช้ตัวช่วยสร้างการตั้งค่าอีกครั้ง
@@ -616,9 +616,9 @@ systemctl restart corefusion
 หากต้องการเริ่มต้นใหม่ (ลบ `.env` และเครื่องหมายการตั้งค่า **เก็บข้อมูล**):
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # type RESET to confirm
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # type RESET to confirm
+systemctl restart tervion
 ```
 
 จากนั้นใช้ URL และโทเค็นใหม่จากบันทึกการเริ่มต้นระบบ
@@ -628,7 +628,7 @@ systemctl restart corefusion
 > `reset-init` จะลบ `.env` ทั้งหมด (รวมถึง `SAFE_PATHS` ด้วย) **หากไดเร็กทอรีข้อมูลของคุณเป็นพาธสัมบูรณ์ที่กำหนดเอง** ให้กู้คืน `SAFE_PATHS` ก่อนที่จะรีสตาร์ท ไม่เช่นนั้นพาเนลจะดูใน `./data`:
 >
 > ```ทุบตี
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ```
 
 ### 3.6 การรักษาความปลอดภัยหลังจากการลงชื่อเข้าใช้ครั้งแรก
@@ -662,8 +662,8 @@ systemctl restart corefusion
 หากตัวตรวจสอบความถูกต้องสูญหายและรหัสกู้คืนหมด ให้ปิดการใช้งาน 2FA ออฟไลน์บนเซิร์ฟเวอร์:
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
 ```
 
 > ผู้ดูแลระบบขั้นสูงเพียงคนเดียวที่ไม่มีทั้งตัวตรวจสอบสิทธิ์หรือรหัสกู้คืนจะไม่สามารถกู้คืนผ่าน UI ของเว็บได้ และต้องใช้คำสั่งด้านบน
@@ -701,7 +701,7 @@ cd /opt/corefusion
 
 ## 5. การจัดการโหนด
 
-การจัดการโหนดเป็นแกนหลักของ CoreFusion และรองรับโหนดหลายประเภท
+การจัดการโหนดเป็นแกนหลักของ TERVION และรองรับโหนดหลายประเภท
 
 ### 5.1 ประเภทโหนด
 
@@ -771,11 +771,11 @@ cd /opt/corefusion
   ไม่ว่าพอร์ต 22 จะถูกจำกัดแหล่งที่มาหรือไม่) การตรวจจับไฟร์วอลล์ (firewalld / ufw / nftables / iptables)
   พารามิเตอร์เคอร์เนล (Backlogs, บัฟเฟอร์, การควบคุมความแออัด, Conntrack, IPv6) และลำดับความสำคัญระหว่างไฟล์ปรับแต่ง
 - **ระดับความรุนแรง**: สูง / เตือน / ข้อมูล / ตกลง เฉพาะรายการที่ไม่ตรงตามคำแนะนำเท่านั้นเพื่อหลีกเลี่ยงเสียงรบกวน
-- **คำสั่งที่แนะนำจะถูกเขียนลงดิสก์**: พารามิเตอร์เคอร์เนลไปที่ `/etc/sysctl.d/99-corefusion.conf`
-  (ยกเลิกการซ้ำซ้อนต่อคีย์ จากนั้น `sysctl --system`) SSH ไปที่ `/etc/ssh/sshd_config.d/00-corefusion-*.conf`;
+- **คำสั่งที่แนะนำจะถูกเขียนลงดิสก์**: พารามิเตอร์เคอร์เนลไปที่ `/etc/sysctl.d/99-tervion.conf`
+  (ยกเลิกการซ้ำซ้อนต่อคีย์ จากนั้น `sysctl --system`) SSH ไปที่ `/etc/ssh/sshd_config.d/00-tervion-*.conf`;
   โมดูล BBR ไปที่ `/etc/modules-load.d/` ทุกคนรอดจากการรีบูต
 - **ลำดับความสำคัญของการกำหนดค่า**: รายการ `CFG-01` ต่อคีย์ sysctl ไฟล์และบรรทัดที่มีผลล่าสุด —
-  `/etc/sysctl.conf` จะถูกโหลดครั้งสุดท้ายเสมอและแทนที่ `99-corefusion.conf`; `CFG-02` แสดงรายการแรก
+  `/etc/sysctl.conf` จะถูกโหลดครั้งสุดท้ายเสมอและแทนที่ `99-tervion.conf`; `CFG-02` แสดงรายการแรก
   คำสั่ง sshd ที่ตรงกัน — sshd ใช้ค่าแรกที่เห็น drop-ins ต้องมีคำนำหน้า `00-` และ
   `Include /etc/ssh/sshd_config.d/*.conf` ต้องปรากฏก่อนคำสั่งเหล่านั้น มิฉะนั้น drop-ins จะปรากฏ
   ละเว้นโดยสิ้นเชิง (รายงานว่าเป็นการเตือน)
@@ -1801,11 +1801,11 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 - ตรวจสอบว่าพอร์ตมีการใช้งานอยู่แล้วหรือไม่
 - ตรวจสอบว่า `.env` ถูกต้อง
-- ตรวจสอบบันทึก: `journalctl -u corefusion -f`; ไม่มี systemd, `tail -f <install-dir>/data/logs/panel.log`
+- ตรวจสอบบันทึก: `journalctl -u tervion -f`; ไม่มี systemd, `tail -f <install-dir>/data/logs/panel.log`
 
 ### 26.2 โหนดออฟไลน์
 
-- ตรวจสอบว่า Agent กำลังทำงานอยู่: `systemctl status corefusion-agent`
+- ตรวจสอบว่า Agent กำลังทำงานอยู่: `systemctl status tervion-agent`
 - ตรวจสอบการเชื่อมต่อเครือข่าย
 - ตรวจสอบกฎไฟร์วอลล์ (พอร์ต `18443`)
 
@@ -1867,27 +1867,27 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 ไบนารีพาเนลสนับสนุนคำสั่งย่อยเหล่านี้ (ไม่มีอาร์กิวเมนต์ที่สตาร์ทเซิร์ฟเวอร์):
 
 ```bash
-# Start the panel (same as ./corefusion server)
-./corefusion
+# Start the panel (same as ./tervion server)
+./tervion
 
 # Run database migrations
-./corefusion migrate
+./tervion migrate
 
 # Non-interactive init / reset init state (see 3.4, 3.5)
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # Offline administration (when you cannot sign in)
-./corefusion admin reset-password -u admin -p 'new-password'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p 'new-password'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # Version / help
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> ด้วย systemd ให้ใช้ `systemctl restart corefusion` และ `journalctl -u corefusion -f` โดยไม่ต้อง
+> ด้วย systemd ให้ใช้ `systemctl restart tervion` และ `journalctl -u tervion -f` โดยไม่ต้อง
 > systemd (คอนเทนเนอร์และสิ่งที่คล้ายกัน) หยุดกระบวนการเก่าและเริ่มต้นใหม่อีกครั้งด้วย `nohup` บันทึกคือ
 > ใน `data/logs/panel.log`
 
@@ -1917,4 +1917,4 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 > **เวอร์ชันเอกสาร**: v1.4
 > **อัปเดตล่าสุด**: 2026-11-27
-> **ใช้กับ**: CoreFusion v0.17.1
+> **ใช้กับ**: TERVION v0.18.0

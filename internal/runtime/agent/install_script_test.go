@@ -86,13 +86,13 @@ func TestInstallScriptDownloadsToTempThenRename(t *testing.T) {
 	if err != nil {
 		t.Fatalf("生成安装脚本失败：%v", err)
 	}
-	if strings.Contains(script, `-o "$INSTALL_DIR/corefusion-agent"`) {
+	if strings.Contains(script, `-o "$INSTALL_DIR/tervion-agent"`) {
 		t.Error("不能直接写正在运行的二进制路径（会 ETXTBSY），应写到临时文件")
 	}
-	if !strings.Contains(script, `AGENT_TMP="$INSTALL_DIR/corefusion-agent.new"`) {
+	if !strings.Contains(script, `AGENT_TMP="$INSTALL_DIR/tervion-agent.new"`) {
 		t.Error("缺少下载临时文件变量")
 	}
-	if !strings.Contains(script, `mv -f "$AGENT_TMP" "$INSTALL_DIR/corefusion-agent"`) {
+	if !strings.Contains(script, `mv -f "$AGENT_TMP" "$INSTALL_DIR/tervion-agent"`) {
 		t.Error("下载完成后必须用 mv 原子替换")
 	}
 }
@@ -115,7 +115,7 @@ func TestInstallScriptInstallsRuntimeDeps(t *testing.T) {
 		"procps",
 		"lsof",
 		"openssl",
-		"CF_SKIP_DEPS",
+		"TERVION_SKIP_DEPS",
 	} {
 		if !strings.Contains(script, want) {
 			t.Errorf("安装脚本缺少运行时依赖相关内容：%q", want)
@@ -123,7 +123,7 @@ func TestInstallScriptInstallsRuntimeDeps(t *testing.T) {
 	}
 	// 依赖安装必须在下载/启动之前，否则 Agent 起来后限速仍然不可用
 	depAt := strings.Index(script, "install_runtime_deps")
-	startAt := strings.Index(script, "systemctl restart corefusion-agent")
+	startAt := strings.Index(script, "systemctl restart tervion-agent")
 	if depAt < 0 || startAt < 0 || depAt > startAt {
 		t.Error("依赖安装应在启动服务之前")
 	}

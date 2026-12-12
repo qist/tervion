@@ -17,7 +17,7 @@ import (
 )
 
 // EnsureKillModeProcess 为 systemd 单元写入 `KillMode=process` drop-in。
-// unit 可传 "corefusion" 或 "corefusion.service"。
+// unit 可传 "tervion" 或 "tervion.service"（旧单元名同样可用）。
 func EnsureKillModeProcess(unit string) {
 	unit = strings.TrimSpace(unit)
 	if unit == "" {

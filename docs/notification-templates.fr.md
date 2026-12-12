@@ -52,7 +52,7 @@ Lorsque vous cliquez sur « Envoyer » pour un test de connectivité, les mod�
 | Variable | Descriptif | Exemple |
 |---|---|---|
 | `{node}` | Nom du nœud | `node-01` |
-| `{backup_file}` | Nom du fichier de sauvegarde | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Nom du fichier de sauvegarde | `tervion-20260101-0900.tar.gz` |
 | `{size}` | Taille du fichier | `128MB` |
 | `{domain}` | Domaine | `example.com` |
 | `{expire_date}` | Date d'expiration | `2026-10-12` |

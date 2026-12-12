@@ -12,15 +12,15 @@ import (
 	certsvc "github.com/qist/tervion/internal/service/certificate"
 )
 
-// certSubcommandUsage 是 `corefusion-agent cert` 的帮助文本。
-const certSubcommandUsage = `CoreFusion Agent — 证书签发（在**节点本机**执行 ACME）
+// certSubcommandUsage 是 `tervion-agent cert` 的帮助文本。
+const certSubcommandUsage = `TERVION Agent — 证书签发（在**节点本机**执行 ACME）
 
 为什么要在节点上签发：面板常位于 SNAT 后面（只有出站、没有入站），
 公信 CA 无法回连面板完成 HTTP-01 验证；而节点自己有公网/端口映射，能完成验证。
 
 用法：
-  corefusion-agent cert issue -san <IP或域名>[,<...>] -email <邮箱> [选项]
-  corefusion-agent cert info  -cert <证书路径>          # 只看已有证书的 SAN / 有效期 / 签发者
+  tervion-agent cert issue -san <IP或域名>[,<...>] -email <邮箱> [选项]
+  tervion-agent cert info  -cert <证书路径>          # 只看已有证书的 SAN / 有效期 / 签发者
 
 issue 选项：
   -san            必填；多个用逗号分隔。**IP 与域名都可**（IP 证书由 LE 2026-01-15 起 GA 支持，
@@ -42,15 +42,15 @@ issue 选项：
 
 示例：
   # 公网 IP 证书（先 staging 验证流程，再换 lets_encrypt 正式签）
-  corefusion-agent cert issue -san 1.2.3.4 -email admin@example.com -ca lets_encrypt_staging
+  tervion-agent cert issue -san 1.2.3.4 -email admin@example.com -ca lets_encrypt_staging
 
   # 域名 + DNS-01（无需入站）
-  corefusion-agent cert issue -san sub.example.com -email admin@example.com \
+  tervion-agent cert issue -san sub.example.com -email admin@example.com \
             -challenge dns-01 -dns-provider cloudflare -dns-env CF_Token=xxxx -dns-env CF_Account_ID=yyyy
                    （CF_Token / CF_DNS_API_TOKEN / CLOUDFLARE_API_KEY+CLOUDFLARE_EMAIL 都认 ✓）
 `
 
-// runCertSubcommand 处理 `corefusion-agent cert ...`（不需要面板配置 ✓）。
+// runCertSubcommand 处理 `tervion-agent cert ...`（不需要面板配置 ✓）。
 func runCertSubcommand(args []string) int {
 	if len(args) == 0 || args[0] == "-h" || args[0] == "--help" || args[0] == "help" {
 		fmt.Print(certSubcommandUsage)

@@ -64,7 +64,7 @@ Solution de secours : ☰ → **API et services → Bibliothèque** → recherc
 
 **② Créez un compte de service**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ «**+ Créer un compte de service**» → n'importe quel nom (par exemple `corefusion-eab`) → « Créer et continuer » → vous pouvez **ignorer** l'étape du rôle → « Terminé »
+→ «**+ Créer un compte de service**» → n'importe quel nom (par exemple `tervion-eab`) → « Créer et continuer » → vous pouvez **ignorer** l'étape du rôle → « Terminé »
 Solution de secours : ☰ → **IAM et administrateur → Comptes de service**
 
 **③ Accordez le rôle minimal** (le plus simple sur la même page)
@@ -109,7 +109,7 @@ Accédez à **Certificats → Configuration EAB → Ajouter une configuration EA
 | Champ | Valeur |
 |---|---|
 | ID du projet GCP | L'ID du projet de la section 3, par ex. `my-project-123456` |
-| Compte de service JSON | Collez le **tout le contenu** de `corefusion-eab.json` |
+| Compte de service JSON | Collez le **tout le contenu** de `tervion-eab.json` |
 | Jeton d'accès temporaire | Laisser vide |
 | Nom | Généré automatiquement sous le nom `Google Public CA - <project-id>` ; modifiable |
 
@@ -207,7 +207,7 @@ Par conséquent :
 
 - **La première émission s'enregistre automatiquement** ; aucune étape GCP manuelle n'est nécessaire ;
 - Les renouvellements **ne consomment pas** de EAB (tant que le fichier de compte existe et que le répertoire de données reste stable) ;
-- ⚠ Le répertoire de données ACME côté agent est un chemin absolu fixe (`/var/lib/corefusion-agent/acme` par défaut) ;
+- ⚠ Le répertoire de données ACME côté agent est un chemin absolu fixe (`/var/lib/tervion-agent/acme` par défaut) ;
  **ne le modifiez pas par hasard**, sinon il sera traité comme un nouveau compte → une autre clé EAB requise.
 
 ## 6. Dépannage

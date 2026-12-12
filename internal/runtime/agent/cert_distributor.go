@@ -76,7 +76,7 @@ func (d *CertDistributor) DistributeToServer(ctx context.Context, serverID int64
 
 	// Determine save path on Agent side — use the same relative path structure
 	// as the certificates table so xray config references resolve correctly.
-	// The Agent's dataDir is /opt/corefusion-agent/data, and xray configs use
+	// The Agent's dataDir is /opt/tervion-agent/data, and xray configs use
 	// relative paths like "../../../certs/gg/cert.pem" (relative to data/runtime/).
 	//
 	// ⚠ 必须写**全部路径别名** ✗：规范目录按域名（certs/<domain>）✓，

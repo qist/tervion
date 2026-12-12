@@ -3,7 +3,7 @@
 
 > زبان‌ها: [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · [Русский](THIRD_PARTY_LICENSES.ru.md) · [日本語](THIRD_PARTY_LICENSES.ja.md) · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · [العربية](THIRD_PARTY_LICENSES.ar.md) · فارسی
 
-CoreFusion از اجزای منبع باز زیر استفاده می کند. این فایل کامپوننت ها و لایسنس های اصلی را فهرست می کند. **لیست کامل توسط `go.mod` / `go.sum`، `web/admin/package.json` و فایل LICENSE خود هر ماژول تعریف شده است**.
+TERVION از اجزای منبع باز زیر استفاده می کند. این فایل کامپوننت ها و لایسنس های اصلی را فهرست می کند. **لیست کامل توسط `go.mod` / `go.sum`، `web/admin/package.json` و فایل LICENSE خود هر ماژول تعریف شده است**.
 
 هنگام توزیع فایل‌های باینری این پروژه، این فایل، پروژه `LICENSE` و اعلامیه‌های حق چاپ/مجوز همه اجزای شخص ثالث را نگه دارید.
 

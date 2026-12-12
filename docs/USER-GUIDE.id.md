@@ -1,9 +1,9 @@
 <!-- source: USER-GUIDE.md | locale: id | updated: 2026-11-27 -->
-# Panduan Pengoperasian CoreFusion
+# Panduan Pengoperasian TERVION
 
 > Bahasa: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · Bahasa Indonesia · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> Panduan ini ditujukan untuk pengguna CoreFusion dan mencakup alur kerja lengkap mulai dari instalasi hingga pengoperasian sehari-hari.
+> Panduan ini ditujukan untuk pengguna TERVION dan mencakup alur kerja lengkap mulai dari instalasi hingga pengoperasian sehari-hari.
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 1. Ikhtisar sistem
 
-CoreFusion adalah panel manajemen proxy multi-protokol yang mendukung VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC dan banyak lagi, dengan manajemen node, pengiriman langganan, manajemen pelanggan, penagihan, sertifikat, dan proxy berantai.
+TERVION adalah panel manajemen proxy multi-protokol yang mendukung VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC dan banyak lagi, dengan manajemen node, pengiriman langganan, manajemen pelanggan, penagihan, sertifikat, dan proxy berantai.
 
 ### 1.1 Fitur inti
 
@@ -82,7 +82,7 @@ CoreFusion adalah panel manajemen proxy multi-protokol yang mendukung VLESS, VMe
 | Pelabuhan panel | dipilih di wizard pengaturan (port bebas acak secara default; `8080` dan sejenisnya baik-baik saja) |
 | Agen gRPC | `18443` secara default |
 
-Perintah eksternal runtime diinstal secara otomatis oleh penginstal (`scripts/install.sh` dan skrip instalasi Agen yang dihasilkan oleh panel; lewati dengan `--no-deps` / `CF_SKIP_DEPS=1`):
+Perintah eksternal runtime diinstal secara otomatis oleh penginstal (`scripts/install.sh` dan skrip instalasi Agen yang dihasilkan oleh panel; lewati dengan `--no-deps` / `TERVION_SKIP_DEPS=1`):
 
 | Tujuan | Paket |
 |---------|---------|
@@ -102,21 +102,21 @@ Perintah eksternal runtime diinstal secara otomatis oleh penginstal (`scripts/in
 ### 2.2 Instalasi satu jalur (disarankan)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 Atau kirimkan secara langsung (tidak ada interaksi, tidak ada tanda tambahan):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 Skripnya akan:
 
 1. Deteksi distribusi, arsitektur CPU, dan libc, lalu instal paket dasar dan dependensi runtime;
-2. Unduh `corefusion-linux-<arch>` dari Rilis GitHub dan verifikasi dengan `.sha256` yang cocok;
-3. Instal ke `/opt/corefusion` dan buat `data/{sqlite,certs,logs,runtime}`;
+2. Unduh `tervion-linux-<arch>` dari Rilis GitHub dan verifikasi dengan `.sha256` yang cocok;
+3. Instal ke `/opt/tervion` dan buat `data/{sqlite,certs,logs,runtime}`;
 4. Tulis hanya placeholder `.env` dengan `SAFE_PATHS=data` — tanpa konfigurasi database — sehingga permulaan pertama memasuki wizard pengaturan (`.env` lengkap dihasilkan oleh wizard);
 5. Instal dan mulai layanan systemd (atau jalankan di bawah `nohup` ketika systemd tidak tersedia);
 6. Tunggu hingga siap, lalu print setup URL, token dan path direktori.
@@ -125,12 +125,12 @@ Contoh keluaran:
 
 ```text
 ==================================================================
- CoreFusion installation complete
+ TERVION installation complete
 ------------------------------------------------------------------
- Install dir : /opt/corefusion
- Data dir    : /opt/corefusion/data
- Binary      : /opt/corefusion/corefusion
- Logs        : journalctl -u corefusion -f
+ Install dir : /opt/tervion
+ Data dir    : /opt/tervion/data
+ Binary      : /opt/tervion/tervion
+ Logs        : journalctl -u tervion -f
 ------------------------------------------------------------------
  Setup wizard : http://<server-ip>:<random-port>/init?init_token=<token>
  Setup token  : <token>
@@ -141,8 +141,8 @@ Contoh keluaran:
 
 Jika panel hanya mendengarkan di `127.0.0.1` (misalnya di belakang proksi terbalik), skrip akan mencetak perintah terowongan SSH dan bukan URL yang tidak dapat dijangkau.
 
-> Kehilangan tokennya? Baca lagi log startup: `journalctl -u corefusion -n 50 --no-pager`
-> (tanpa systemd: `tail -n 50 /opt/corefusion/data/logs/panel.log`).
+> Kehilangan tokennya? Baca lagi log startup: `journalctl -u tervion -n 50 --no-pager`
+> (tanpa systemd: `tail -n 50 /opt/tervion/data/logs/panel.log`).
 
 ### 2.2.1 Keluaran multibahasa
 
@@ -153,10 +153,10 @@ Penginstal mencakup empat bahasa UI: Cina Sederhana, Inggris, Persia (فارسی
 sudo bash install.sh --lang en
 
 # Persian via environment variable
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # Pass options through a pipe
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 Nilai yang didukung: `zh` / `en` / `fa` / `ru`; `--lang=ru` juga diterima. Nilai eksplisit yang tidak didukung gagal dengan daftar bahasa yang tersedia.
@@ -165,16 +165,16 @@ Nilai yang didukung: `zh` / `en` / `fa` / `ru`; `--lang=ru` juga diterima. Nilai
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # Use a local binary (offline / intranet / pre-built)
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # Explicit target architecture
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > Tanpa `--version`, skrip menggunakan entri terbaru dalam daftar Rilis GitHub.
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 Membangun dari sumbernya
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source` mengkloning repositori (atau menggunakan checkout yang ada saat skrip ada di dalamnya) dan menjalankan `make panel`. Versi Toolchain dipilih per lingkungan:
@@ -201,17 +201,17 @@ Penggantian:
 
 ```bash
 # Force Go / Node versions
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 Pembuatan manual (pengembangan/debug):
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # Frontend + panel for the current architecture; the frontend is embedded via go:embed
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...` tidak menghasilkan biner. Bangun panel dengan
-> `go build -o corefusion ./cmd/corefusion/` atau `make panel`.
+> `go build -o tervion ./cmd/tervion/` atau `make panel`.
 
 ### 2.5 Bendera penginstal
 
 | Bendera | Deskripsi |
 |------|-------------|
-| `-d, --dir <PATH>` | Instal direktori, default `/opt/corefusion` |
-| `-v, --version <TAG>` | Versi panel, mis. `v0.17.1`; bawaan `latest` |
+| `-d, --dir <PATH>` | Instal direktori, default `/opt/tervion` |
+| `-v, --version <TAG>` | Versi panel, mis. `v0.18.0`; bawaan `latest` |
 | `--binary` | Gunakan biner Rilis GitHub (default) |
 | `--source` | Bangun dari sumber dan siapkan Go/Node.js yang cocok |
 | `--local <FILE>` | Gunakan biner lokal (instal offline) |
 | `--arch <ARCH>` | Arsitektur target: `amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | Awalan unduhan GitHub, mis. `https://ghproxy.net` |
-| `--repo <URL>` | Repositori sumber, `https://github.com/qist/corefusion.git` default |
+| `--repo <URL>` | Repositori sumber, `https://github.com/qist/tervion.git` default |
 | `--ref <REF>` | Cabang sumber/tag; defaultnya adalah `--version`, jika tidak `main` |
 | `--no-deps` | Lewati instalasi ketergantungan sistem |
 | `--no-start` | Instal dan tulis file layanan tanpa memulai |
@@ -251,18 +251,18 @@ Variabel lingkungan terkait:
 
 | Variabel | Tujuan |
 |----------|---------|
-| `CF_GO_VERSION` | Ganti versi Go yang diperlukan untuk build sumber |
-| `CF_NODE_MAJOR` | Ganti versi utama Node (default 22) |
-| `CF_GO_MIRROR` | Buka cermin unduhan toolchain |
-| `CF_SKIP_DEPS` | Atur ke `1` dalam skrip pemasangan Agen untuk melewati pemasangan ketergantungan |
-| `CF_LANG` | Ganti bahasa keluaran penginstal (sama seperti `--lang`) |
+| `TERVION_GO_VERSION` | Ganti versi Go yang diperlukan untuk build sumber |
+| `TERVION_NODE_MAJOR` | Ganti versi utama Node (default 22) |
+| `TERVION_GO_MIRROR` | Buka cermin unduhan toolchain |
+| `TERVION_SKIP_DEPS` | Atur ke `1` dalam skrip pemasangan Agen untuk melewati pemasangan ketergantungan |
+| `TERVION_LANG` | Ganti bahasa keluaran penginstal (sama seperti `--lang`) |
 
 ### 2.6 Tata letak direktori
 
 ```text
-/opt/corefusion/
-├── corefusion                 # panel binary
-├── corefusion.bak             # previous version (when upgrading)
+/opt/tervion/
+├── tervion                 # panel binary
+├── tervion.bak             # previous version (when upgrading)
 ├── .env                       # environment file (0600, generated by the setup wizard)
 ├── .env.secret                # encryption key file (0600, generated on first start)
 ├── .toolchain/                # Go / Node downloaded for source builds
@@ -283,18 +283,18 @@ Variabel lingkungan terkait:
 systemd (sebagian besar distribusi):
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # follow logs
-journalctl -u corefusion -n 100      # last 100 lines
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # follow logs
+journalctl -u tervion -n 100      # last 100 lines
 ```
 
 Tanpa systemd (wadah, dll.):
 
 ```bash
-cd /opt/corefusion && ./corefusion            # foreground (debugging)
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # foreground (debugging)
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ Tingkatkan (menyimpan data dan konfigurasi):
 sudo bash install.sh --version <new-version>
 ```
 
-Skrip menghentikan layanan, mencadangkan biner lama sebagai `corefusion.bak`, menggantinya, dan memulai ulang. `.env` dan `data/` yang ada tidak tersentuh.
+Skrip menghentikan layanan, mencadangkan biner lama sebagai `tervion.bak`, menggantinya, dan memulai ulang. `.env` dan `data/` yang ada tidak tersentuh.
 
 Copot pemasangan:
 
@@ -332,19 +332,19 @@ Pada instalasi baru, penginstal hanya menulis placeholder ini, sehingga panel ti
 SAFE_PATHS=data
 ```
 
-> Ketika konfigurasi lengkap (`.env` dengan `CF_DB_DSN`) sudah ada, penginstal tidak pernah menimpanya dan wizard tidak muncul lagi.
+> Ketika konfigurasi lengkap (`.env` dengan `TERVION_DB_DSN`) sudah ada, penginstal tidak pernah menimpanya dan wizard tidak muncul lagi.
 > Pengeditan manual selanjutnya pada `.env` akan berlaku setelah restart.
 
 #### Direktori data
 
 ```env
 SAFE_PATHS=data                       # relative to the install directory
-# SAFE_PATHS=/srv/corefusion-data     # or an absolute path
+# SAFE_PATHS=/srv/tervion-data     # or an absolute path
 ```
 
 #### Basis data
 
-`CF_DB_DSN` terdeteksi oleh awalan:
+`TERVION_DB_DSN` terdeteksi oleh awalan:
 
 | Awalan | Basis data |
 |--------|----------|
@@ -353,41 +353,41 @@ SAFE_PATHS=data                       # relative to the install directory
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE` bersifat opsional dan mengesampingkan deteksi (`sqlite` / `mysql` / `postgres`).
+`TERVION_DB_TYPE` bersifat opsional dan mengesampingkan deteksi (`sqlite` / `mysql` / `postgres`).
 
 > **Kata sandi terenkripsi**: DSN MySQL/PostgreSQL yang ditulis oleh panel (wizard pengaturan / switch database)
-> disimpan di `.env` sebagai `enc:...` (AES-256-GCM, kunci `CF_SECRET_ENCRYPTION_KEY`).
+> disimpan di `.env` sebagai `enc:...` (AES-256-GCM, kunci `TERVION_SECRET_ENCRYPTION_KEY`).
 > Mereka didekripsi saat dibaca; DSN teks biasa yang ditulis dengan tangan masih berfungsi.
 
 **SQLite (bawaan)**
 
 ```env
 # Bare path (detected as SQLite)
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # Or explicit sqlite:// prefix
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # Format: mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # Format: postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### Kumpulan koneksi (opsional, MySQL/PostgreSQL)
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### Variabel umum lainnya
@@ -395,12 +395,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | Variabel | Deskripsi |
 |----------|-------------|
 | `JWT_SECRET` | Menandatangani kunci untuk token login; dihasilkan pada permulaan pertama ketika hilang |
-| `CF_SECRET_ENCRYPTION_KEY` | Kunci enkripsi pengaturan sensitif dan kredensial langganan (AES-256-GCM); dibuat otomatis jika tidak ada |
-| `CF_INITIAL_ADMIN_PASSWORD` | Kata sandi admin awal (opsional; acak dan dicetak sekali secara default) |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | Atur ke `0` untuk menonaktifkan penghitungan lalu lintas berbasis iptables (diaktifkan secara default) |
-| `CF_NETWORK_TRAFFIC_TABLE` | tabel iptables digunakan untuk penghitungan lalu lintas, default `corefusion` |
+| `TERVION_SECRET_ENCRYPTION_KEY` | Kunci enkripsi pengaturan sensitif dan kredensial langganan (AES-256-GCM); dibuat otomatis jika tidak ada |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | Kata sandi admin awal (opsional; acak dan dicetak sekali secara default) |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | Atur ke `0` untuk menonaktifkan penghitungan lalu lintas berbasis iptables (diaktifkan secara default) |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | tabel iptables digunakan untuk penghitungan lalu lintas, default `tervion` |
 
-> **Kunci enkripsi berada di `.env.secret`**: pada permulaan pertama `CF_SECRET_ENCRYPTION_KEY` ditulis ke `.env.secret` (0600, direktori yang sama dengan `.env`) dan bukan `.env`; kunci lama di `.env` dimigrasikan secara otomatis. Cadangkan file ini secara terpisah — kehilangannya membuat setiap nilai `enc:` tidak dapat didekripsi.
+> **Kunci enkripsi berada di `.env.secret`**: pada permulaan pertama `TERVION_SECRET_ENCRYPTION_KEY` ditulis ke `.env.secret` (0600, direktori yang sama dengan `.env`) dan bukan `.env`; kunci lama di `.env` dimigrasikan secara otomatis. Cadangkan file ini secara terpisah — kehilangannya membuat setiap nilai `enc:` tidak dapat didekripsi.
 >
 > Sejak v0.14.4, `subscriptions.token`, kode pendek dan riwayat rotasi, serta `external_node_sources.source_url` juga memakai kunci ini: token/URL ditampilkan dari ciphertext AES-256-GCM dan pencarian tautan pendek memakai sidik jari HMAC-SHA256. Jika kunci hilang, kredensial ini juga tidak dapat didekripsi atau dicocokkan.
 
@@ -415,11 +415,11 @@ Repositori **tidak** mengirimkan Dockerfile. Jika Anda memasukkannya ke dalam co
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -433,20 +433,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # Service state
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # Startup log (contains the setup URL and token)
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # Listening ports
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. Konfigurasi awal
 
-Pada permulaan pertama, jika `.env` tidak memiliki `CF_DB_DSN` yang valid, panel **belum** melayani UI admin. Ini memulai
+Pada permulaan pertama, jika `.env` tidak memiliki `TERVION_DB_DSN` yang valid, panel **belum** melayani UI admin. Ini memulai
 **penyiapan wizard** pada port acak pada 18000–18999 dengan token satu kali, lalu dimulai ulang sebagai panel normal setelah disimpan.
 
 ### 3.1 Buka panduan pengaturan
@@ -455,11 +455,11 @@ Pada permulaan pertama, jika `.env` tidak memiliki `CF_DB_DSN` yang valid, panel
 2. Baca log di server:
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 'setup wizard'
+journalctl -u tervion -n 50 --no-pager | grep -A2 'setup wizard'
 ```
 
 ```text
-CoreFusion first start - setup wizard
+TERVION first start - setup wizard
   URL   : http://<ip>:<port>/init?init_token=<token>
   Token : <token>
   Valid : 2h0m0s
@@ -478,7 +478,7 @@ Wizard memiliki 8 langkah. Anda dapat kembali kapan saja; tidak ada yang dilakuk
 |------|---------|
 | 1. Basis Data | SQLite / MySQL / PostgreSQL |
 | 2. Direktori data | Ditulis ke `SAFE_PATHS` di `.env` |
-| 3. Kunci enkripsi | `JWT_SECRET` dan `CF_SECRET_ENCRYPTION_KEY` |
+| 3. Kunci enkripsi | `JWT_SECRET` dan `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. Inti | Inti proxy mana yang akan dipasang |
 | 5. Proksi | Tidak ada / Nginx / Caddy |
 | 6. Situs dan domain | Port, jalur web, akun admin, mata uang, zona waktu, domain |
@@ -501,8 +501,8 @@ tidak akan menemukan database dan sertifikat yang ada.
 #### Langkah 3: Kunci enkripsi
 
 - `JWT_SECRET`: menandatangani token login.
-- `CF_SECRET_ENCRYPTION_KEY`: mengenkripsi pengaturan sensitif (kata sandi database, kredensial DNS sertifikat, kartu isi ulang, dll.) serta token langganan / kode pendek / riwayat rotasi / URL langganan upstream.
-- Keduanya dihasilkan secara acak secara default; gunakan "Regenerasi" untuk mendapatkan nilai baru. **Mengubah `CF_SECRET_ENCRYPTION_KEY` membuat data yang dienkripsi sebelumnya tidak dapat dibaca** — buat cadangannya.
+- `TERVION_SECRET_ENCRYPTION_KEY`: mengenkripsi pengaturan sensitif (kata sandi database, kredensial DNS sertifikat, kartu isi ulang, dll.) serta token langganan / kode pendek / riwayat rotasi / URL langganan upstream.
+- Keduanya dihasilkan secara acak secara default; gunakan "Regenerasi" untuk mendapatkan nilai baru. **Mengubah `TERVION_SECRET_ENCRYPTION_KEY` membuat data yang dienkripsi sebelumnya tidak dapat dibaca** — buat cadangannya.
 
 #### Langkah 4: Inti
 
@@ -568,17 +568,17 @@ Klik “Simpan dan mulai ulang” untuk menulis database dan `.env`; panel memul
 
 - Layanan dimulai ulang dan log permulaan mencetak alamat pendengaran terakhir;
 - Masuk dengan akun admin, akses URL dan jalur web dari ringkasan;
-- Jika kata sandi hilang, setel ulang secara offline dengan `./corefusion admin reset-password`.
+- Jika kata sandi hilang, setel ulang secara offline dengan `./tervion admin reset-password`.
 
 ### 3.4 Pengaturan CLI non-interaktif
 
 Untuk server otomatisasi atau tanpa kepala, tulis konfigurasi dan tandai penyiapan selesai secara langsung:
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password 'change-me-strong-password' \
   --listen-port 8080 \
@@ -605,10 +605,10 @@ Bendera umum:
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | Mata uang/zona waktu default |
 
-Daftar lengkap: `./corefusion init --help`. Kemudian mulai layanan:
+Daftar lengkap: `./tervion init --help`. Kemudian mulai layanan:
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 Menjalankan kembali wizard pengaturan
@@ -616,9 +616,9 @@ systemctl restart corefusion
 Untuk memulai kembali (menghapus `.env` dan tanda pengaturan, **menyimpan data**):
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # type RESET to confirm
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # type RESET to confirm
+systemctl restart tervion
 ```
 
 Kemudian gunakan URL baru dan token dari log startup.
@@ -628,7 +628,7 @@ Kemudian gunakan URL baru dan token dari log startup.
 > `reset-init` menghapus seluruh `.env` (termasuk `SAFE_PATHS`). **Jika direktori data Anda adalah jalur absolut khusus**, pulihkan `SAFE_PATHS` sebelum memulai ulang, jika tidak, panel akan terlihat di `./data`:
 >
 > ``` pesta
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ```
 
 ### 3.6 Keamanan setelah masuk pertama kali
@@ -662,8 +662,8 @@ Masuk setelahnya:
 Jika autentikator hilang dan kode pemulihan habis, nonaktifkan 2FA offline di server:
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
 ```
 
 > Admin super tunggal yang tidak memiliki autentikator atau kode pemulihan tidak dapat memulihkan melalui UI web dan harus menggunakan perintah di atas.
@@ -701,7 +701,7 @@ Dasbor menampilkan gambaran klaster multi-node dan kesehatan node.
 
 ## 5. Manajemen simpul
 
-Manajemen node adalah inti dari CoreFusion dan mendukung beberapa jenis node.
+Manajemen node adalah inti dari TERVION dan mendukung beberapa jenis node.
 
 ### 5.1 Jenis simpul
 
@@ -771,11 +771,11 @@ Detail node → "Pemeriksaan": pengumpulan hanya-baca, tidak pernah mengubah kon
   apakah port 22 dibatasi sumbernya), deteksi firewall (firewalld / ufw / nftables / iptables),
   parameter kernel (backlog, buffer, kontrol kemacetan, conntrack, IPv6) dan prioritas antara file konfigurasi.
 - **Keparahan**: tinggi / peringatan / info / oke. Hanya item yang tidak terpenuhi yang menghasilkan saran, untuk menghindari kebisingan.
-- **Perintah yang disarankan ditulis ke disk**: parameter kernel beralih ke `/etc/sysctl.d/99-corefusion.conf`
-  (hapus duplikat per kunci, lalu `sysctl --system`); SSH menjadi `/etc/ssh/sshd_config.d/00-corefusion-*.conf`;
+- **Perintah yang disarankan ditulis ke disk**: parameter kernel beralih ke `/etc/sysctl.d/99-tervion.conf`
+  (hapus duplikat per kunci, lalu `sysctl --system`); SSH menjadi `/etc/ssh/sshd_config.d/00-tervion-*.conf`;
   modul BBR menuju ke `/etc/modules-load.d/`. Semua selamat dari reboot.
 - **Prioritas konfigurasi**: Daftar `CFG-01`, per kunci sysctl, file dan baris yang berlaku terakhir —
-  `/etc/sysctl.conf` selalu dimuat terakhir dan menggantikan `99-corefusion.conf`; `CFG-02` mencantumkan yang pertama
+  `/etc/sysctl.conf` selalu dimuat terakhir dan menggantikan `99-tervion.conf`; `CFG-02` mencantumkan yang pertama
   cocok dengan arahan sshd — sshd menggunakan nilai pertama yang dilihatnya, drop-in memerlukan awalan `00-`, dan
   `Include /etc/ssh/sshd_config.d/*.conf` harus muncul sebelum arahan tersebut, jika tidak, drop-in akan muncul
   diabaikan seluruhnya (dilaporkan sebagai peringatan).
@@ -1819,11 +1819,11 @@ Manajemen log menunjukkan log sistem.
 
 - Periksa apakah port sudah digunakan
 - Periksa apakah `.env` valid
-- Periksa log: `journalctl -u corefusion -f`; tanpa systemd, `tail -f <install-dir>/data/logs/panel.log`
+- Periksa log: `journalctl -u tervion -f`; tanpa systemd, `tail -f <install-dir>/data/logs/panel.log`
 
 ### 26.2 Simpul offline
 
-- Periksa apakah Agen sedang berjalan: `systemctl status corefusion-agent`
+- Periksa apakah Agen sedang berjalan: `systemctl status tervion-agent`
 - Periksa konektivitas jaringan
 - Periksa aturan firewall (port `18443`)
 
@@ -1885,27 +1885,27 @@ Manajemen log menunjukkan log sistem.
 Biner panel mendukung subperintah ini (tidak ada argumen yang memulai server):
 
 ```bash
-# Start the panel (same as ./corefusion server)
-./corefusion
+# Start the panel (same as ./tervion server)
+./tervion
 
 # Run database migrations
-./corefusion migrate
+./tervion migrate
 
 # Non-interactive init / reset init state (see 3.4, 3.5)
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # Offline administration (when you cannot sign in)
-./corefusion admin reset-password -u admin -p 'new-password'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p 'new-password'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # Version / help
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> Dengan systemd, gunakan `systemctl restart corefusion` dan `journalctl -u corefusion -f`; tanpa
+> Dengan systemd, gunakan `systemctl restart tervion` dan `journalctl -u tervion -f`; tanpa
 > systemd (kontainer dan sejenisnya), hentikan proses lama dan mulai lagi dengan `nohup`, lognya
 > di `data/logs/panel.log`.
 
@@ -1937,4 +1937,4 @@ Biner panel mendukung subperintah ini (tidak ada argumen yang memulai server):
 
 > **Versi dokumen**: v1.4
 > **Terakhir diperbarui**: 2026-11-27
-> **Berlaku untuk**: CoreFusion v0.17.1
+> **Berlaku untuk**: TERVION v0.18.0

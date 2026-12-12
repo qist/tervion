@@ -16,7 +16,7 @@ import (
 
 // acmeIssueParams 是"在节点本机签一张公网证书"的全部输入 ✓。
 //
-// CLI（corefusion-agent cert issue）与 Agent 的线上指令（面板下发 IssuePublicCert）共用同一套逻辑 ✓，
+// CLI（tervion-agent cert issue）与 Agent 的线上指令（面板下发 IssuePublicCert）共用同一套逻辑 ✓，
 // 避免两条路径的行为漂移 ✗。
 type acmeIssueParams struct {
 	Identifiers []string          // 域名或 **IP 字面量** ✓
@@ -47,7 +47,12 @@ type acmeIssueParams struct {
 // defaultAgentACMECertDir 是节点侧 ACME 数据目录的**固定绝对默认值** ✓。
 // 里面存的是 ACME **账号**（每 CA 一份 `<ca>.json` ✓）+ 产物 ✓ ——
 // 账号身份文件丢了就得重新注册 ✗（Google 要新 EAB ✗），所以路径必须稳定 ✓。
-const defaultAgentACMECertDir = "/var/lib/corefusion-agent/acme"
+// 老节点已有旧目录时继续使用，避免升级后重新注册 ACME 账号。
+func defaultAgentACMECertDir() string {
+	const current = "/var/lib/tervion-agent/acme"
+	const legacy = "/var/lib/corefusion-agent/acme"
+	return preferExistingDir(current, legacy)
+}
 
 // issuedCert 是一次成功签发的结果 ✓。
 type issuedCert struct {
@@ -117,7 +122,7 @@ func issueACMECert(p acmeIssueParams) (*issuedCert, error) {
 
 	dataDir := strings.TrimSpace(p.DataDir)
 	if dataDir == "" {
-		dataDir = defaultAgentACMECertDir
+		dataDir = defaultAgentACMECertDir()
 	}
 	// ⚠⚠ 必须**固定成绝对路径** ✗：相对路径（原来的 "./acme-certs" ✗）会随进程 CWD 漂移 ✗
 	// → ACME **账号文件找不到** ✗ → 每次都重新注册 ✗ → Google 那种"7 天一次性"的 EAB

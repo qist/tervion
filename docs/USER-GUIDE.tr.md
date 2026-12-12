@@ -1,9 +1,9 @@
 <!-- source: USER-GUIDE.md | locale: tr | updated: 2026-11-27 -->
-# CoreFusion Operasyon Kılavuzu
+# TERVION Operasyon Kılavuzu
 
 > Diller: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · Türkçe · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> Bu kılavuz CoreFusion kullanıcıları içindir ve kurulumdan günlük işlemlere kadar tüm iş akışını kapsar.
+> Bu kılavuz TERVION kullanıcıları içindir ve kurulumdan günlük işlemlere kadar tüm iş akışını kapsar.
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 1. Sisteme genel bakış
 
-CoreFusion, düğüm yönetimi, abonelik teslimi, müşteri yönetimi, faturalandırma, sertifikalar ve zincirleme proxy'ler ile VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC ve daha fazlasını destekleyen çok protokollü bir proxy yönetim panelidir.
+TERVION, düğüm yönetimi, abonelik teslimi, müşteri yönetimi, faturalandırma, sertifikalar ve zincirleme proxy'ler ile VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC ve daha fazlasını destekleyen çok protokollü bir proxy yönetim panelidir.
 
 ### 1.1 Temel özellikler
 
@@ -82,7 +82,7 @@ CoreFusion, düğüm yönetimi, abonelik teslimi, müşteri yönetimi, faturalan
 | Panel bağlantı noktası | kurulum sihirbazında seçilmiştir (varsayılan olarak rastgele boş bağlantı noktası; `8080` ve benzerleri uygundur) |
 | Aracı gRPC'si | Varsayılan olarak `18443` |
 
-Çalışma zamanı harici komutları yükleyici tarafından otomatik olarak yüklenir (`scripts/install.sh` ve panel tarafından oluşturulan Agent yükleme komut dosyası; `--no-deps` / `CF_SKIP_DEPS=1` ile atlayın):
+Çalışma zamanı harici komutları yükleyici tarafından otomatik olarak yüklenir (`scripts/install.sh` ve panel tarafından oluşturulan Agent yükleme komut dosyası; `--no-deps` / `TERVION_SKIP_DEPS=1` ile atlayın):
 
 | Amaç | Paket |
 |---------|---------|
@@ -102,21 +102,21 @@ CoreFusion, düğüm yönetimi, abonelik teslimi, müşteri yönetimi, faturalan
 ### 2.2 Tek hatlı kurulum (önerilir)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 Veya doğrudan aktarın (etkileşim yok, ekstra işaret yok):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 Senaryo şunları yapacaktır:
 
 1. Dağıtımı, CPU mimarisini ve libc'yi tespit edin, ardından temel paketleri ve çalışma zamanı bağımlılıklarını yükleyin;
-2. `corefusion-linux-<arch>`'yi GitHub Sürümlerinden indirin ve eşleşen `.sha256` ile doğrulayın;
-3. `/opt/corefusion`'ye yükleyin ve `data/{sqlite,certs,logs,runtime}`'yi oluşturun;
+2. `tervion-linux-<arch>`'yi GitHub Sürümlerinden indirin ve eşleşen `.sha256` ile doğrulayın;
+3. `/opt/tervion`'ye yükleyin ve `data/{sqlite,certs,logs,runtime}`'yi oluşturun;
 4. `SAFE_PATHS=data` ile yalnızca bir `.env` yer tutucusu yazın — veritabanı yapılandırması yok — böylece ilk başlangıç ​​kurulum sihirbazına girer (`.env`'nin tamamı sihirbaz tarafından oluşturulur);
 5. Bir systemd hizmetini yükleyin ve başlatın (veya systemd kullanılamadığında `nohup` altında çalıştırın);
 6. Hazır olana kadar bekleyin, ardından URL kurulumunu, belirteci ve dizin yollarını yazdırın.
@@ -125,12 +125,12 @@ Senaryo şunları yapacaktır:
 
 ```text
 ==================================================================
- CoreFusion installation complete
+ TERVION installation complete
 ------------------------------------------------------------------
- Install dir : /opt/corefusion
- Data dir    : /opt/corefusion/data
- Binary      : /opt/corefusion/corefusion
- Logs        : journalctl -u corefusion -f
+ Install dir : /opt/tervion
+ Data dir    : /opt/tervion/data
+ Binary      : /opt/tervion/tervion
+ Logs        : journalctl -u tervion -f
 ------------------------------------------------------------------
  Setup wizard : http://<server-ip>:<random-port>/init?init_token=<token>
  Setup token  : <token>
@@ -141,8 +141,8 @@ Senaryo şunları yapacaktır:
 
 Panel yalnızca `127.0.0.1`'yi dinliyorsa (örneğin ters proxy'nin arkasında), komut dosyası, ulaşılamayan URL yerine bir SSH tünel komutu yazdırır.
 
-> Jetonunu mu kaybettin? Başlangıç günlüğünü tekrar okuyun: `journalctl -u corefusion -n 50 --no-pager`
-> (systemd olmadan: `tail -n 50 /opt/corefusion/data/logs/panel.log`).
+> Jetonunu mu kaybettin? Başlangıç günlüğünü tekrar okuyun: `journalctl -u tervion -n 50 --no-pager`
+> (systemd olmadan: `tail -n 50 /opt/tervion/data/logs/panel.log`).
 
 ### 2.2.1 Çok dilli çıkış
 
@@ -153,10 +153,10 @@ Yükleyici dört kullanıcı arayüzü dili içerir: Basitleştirilmiş Çince, 
 sudo bash install.sh --lang en
 
 # Persian via environment variable
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # Pass options through a pipe
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 Desteklenen değerler: `zh` / `en` / `fa` / `ru`; `--lang=ru` de kabul edilir. Desteklenmeyen açık bir değer, kullanılabilir diller listesinde başarısız oluyor.
@@ -165,16 +165,16 @@ Desteklenen değerler: `zh` / `en` / `fa` / `ru`; `--lang=ru` de kabul edilir. D
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # Use a local binary (offline / intranet / pre-built)
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # Explicit target architecture
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > `--version` olmadan, komut dosyası GitHub Sürümleri listesindeki en yeni girişi kullanır.
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 Kaynaktan inşa etmek
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source`, depoyu klonlar (veya komut dosyası içindeyken mevcut ödemeyi kullanır) ve `make panel`'yi çalıştırır. Araç zinciri versiyonları ortama göre seçilir:
@@ -201,17 +201,17 @@ Geçersiz kılmalar:
 
 ```bash
 # Force Go / Node versions
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 Manuel oluşturma (geliştirme / hata ayıklama):
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # Frontend + panel for the current architecture; the frontend is embedded via go:embed
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...` bir ikili dosya üretmez. Paneli şununla oluşturun:
-> `go build -o corefusion ./cmd/corefusion/` veya `make panel`.
+> `go build -o tervion ./cmd/tervion/` veya `make panel`.
 
 ### 2.5 Kurulumcu bayrakları
 
 | Bayrak | Açıklama |
 |------|-------------|
-| `-d, --dir <PATH>` | Kurulum dizini, varsayılan `/opt/corefusion` |
-| `-v, --version <TAG>` | Panel versiyonu, ör. `v0.17.1`; varsayılan `latest` |
+| `-d, --dir <PATH>` | Kurulum dizini, varsayılan `/opt/tervion` |
+| `-v, --version <TAG>` | Panel versiyonu, ör. `v0.18.0`; varsayılan `latest` |
 | `--binary` | GitHub Sürüm ikili dosyasını kullanın (varsayılan) |
 | `--source` | Kaynaktan derleyin ve eşleşen Go/Node'u hazırlayın |
 | `--local <FILE>` | Yerel bir ikili dosya kullanın (çevrimdışı kurulum) |
 | `--arch <ARCH>` | Hedef mimari: `amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | GitHub indirme öneki, ör. `https://ghproxy.net` |
-| `--repo <URL>` | Kaynak deposu, varsayılan `https://github.com/qist/corefusion.git` |
+| `--repo <URL>` | Kaynak deposu, varsayılan `https://github.com/qist/tervion.git` |
 | `--ref <REF>` | Kaynak dalı/etiketi; varsayılan olarak `--version`'dir, aksi takdirde `main` |
 | `--no-deps` | Sistem bağımlılığı kurulumunu atla |
 | `--no-start` | Hizmet dosyasını başlatmadan yükleyin ve yazın |
@@ -251,18 +251,18 @@ make panel-linux-arm64
 
 | Değişken | Amaç |
 |----------|---------|
-| `CF_GO_VERSION` | Kaynak derlemeler için gereken Go sürümünü geçersiz kılın |
-| `CF_NODE_MAJOR` | Düğümün ana sürümünü geçersiz kıl (varsayılan 22) |
-| `CF_GO_MIRROR` | Araç zinciri indirme aynasına git |
-| `CF_SKIP_DEPS` | Bağımlılık kurulumunu atlamak için Agent yükleme komut dosyasında `1` olarak ayarlayın |
-| `CF_LANG` | Yükleyici çıkış dilini geçersiz kıl (`--lang` ile aynı) |
+| `TERVION_GO_VERSION` | Kaynak derlemeler için gereken Go sürümünü geçersiz kılın |
+| `TERVION_NODE_MAJOR` | Düğümün ana sürümünü geçersiz kıl (varsayılan 22) |
+| `TERVION_GO_MIRROR` | Araç zinciri indirme aynasına git |
+| `TERVION_SKIP_DEPS` | Bağımlılık kurulumunu atlamak için Agent yükleme komut dosyasında `1` olarak ayarlayın |
+| `TERVION_LANG` | Yükleyici çıkış dilini geçersiz kıl (`--lang` ile aynı) |
 
 ### 2.6 Dizin düzeni
 
 ```text
-/opt/corefusion/
-├── corefusion                 # panel binary
-├── corefusion.bak             # previous version (when upgrading)
+/opt/tervion/
+├── tervion                 # panel binary
+├── tervion.bak             # previous version (when upgrading)
 ├── .env                       # environment file (0600, generated by the setup wizard)
 ├── .env.secret                # encryption key file (0600, generated on first start)
 ├── .toolchain/                # Go / Node downloaded for source builds
@@ -283,18 +283,18 @@ make panel-linux-arm64
 systemd (çoğu dağıtım):
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # follow logs
-journalctl -u corefusion -n 100      # last 100 lines
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # follow logs
+journalctl -u tervion -n 100      # last 100 lines
 ```
 
 systemd olmadan (konteynerler vb.):
 
 ```bash
-cd /opt/corefusion && ./corefusion            # foreground (debugging)
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # foreground (debugging)
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ Yükseltme (verileri ve yapılandırmayı korur):
 sudo bash install.sh --version <new-version>
 ```
 
-Komut dosyası hizmeti durdurur, eski ikili dosyayı `corefusion.bak` olarak yedekler, değiştirir ve yeniden başlatır. Mevcut `.env` ve `data/`'ye dokunulmaz.
+Komut dosyası hizmeti durdurur, eski ikili dosyayı `tervion.bak` olarak yedekler, değiştirir ve yeniden başlatır. Mevcut `.env` ve `data/`'ye dokunulmaz.
 
 Kaldırma:
 
@@ -332,19 +332,19 @@ Yeni kurulumda yükleyici yalnızca bu yer tutucuyu yazar, böylece panel mevcut
 SAFE_PATHS=data
 ```
 
-> Tam bir yapılandırma (`CF_DB_DSN` ile `.env`) zaten mevcut olduğunda, yükleyici asla bunun üzerine yazmaz ve sihirbaz bir daha görünmez.
+> Tam bir yapılandırma (`TERVION_DB_DSN` ile `.env`) zaten mevcut olduğunda, yükleyici asla bunun üzerine yazmaz ve sihirbaz bir daha görünmez.
 > `.env`'de daha sonra manuel olarak yapılan düzenlemeler, yeniden başlatmanın ardından etkili olur.
 
 #### Veri dizini
 
 ```env
 SAFE_PATHS=data                       # relative to the install directory
-# SAFE_PATHS=/srv/corefusion-data     # or an absolute path
+# SAFE_PATHS=/srv/tervion-data     # or an absolute path
 ```
 
 #### Veritabanı
 
-`CF_DB_DSN` önekle algılanır:
+`TERVION_DB_DSN` önekle algılanır:
 
 | Önek | Veritabanı |
 |--------|----------|
@@ -353,41 +353,41 @@ SAFE_PATHS=data                       # relative to the install directory
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE` isteğe bağlıdır ve algılamayı geçersiz kılar (`sqlite` / `mysql` / `postgres`).
+`TERVION_DB_TYPE` isteğe bağlıdır ve algılamayı geçersiz kılar (`sqlite` / `mysql` / `postgres`).
 
 > **Şifrelenmiş şifreler**: Panel tarafından yazılan MySQL/PostgreSQL DSN'ler (kurulum sihirbazı / veritabanı anahtarı)
-> `.env`'de `enc:...` (AES-256-GCM, anahtar `CF_SECRET_ENCRYPTION_KEY`) olarak depolanır.
+> `.env`'de `enc:...` (AES-256-GCM, anahtar `TERVION_SECRET_ENCRYPTION_KEY`) olarak depolanır.
 > Okunduğunda şifreleri çözülür; Elle yazılan düz metin DSN'ler hâlâ çalışıyor.
 
 **SQLite (varsayılan)**
 
 ```env
 # Bare path (detected as SQLite)
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # Or explicit sqlite:// prefix
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # Format: mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # Format: postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### Bağlantı havuzu (isteğe bağlı, MySQL/PostgreSQL)
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### Diğer ortak değişkenler
@@ -395,12 +395,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | Değişken | Açıklama |
 |----------|-------------|
 | `JWT_SECRET` | Oturum açma belirteçleri için imzalama anahtarı; eksik olduğunda ilk çalıştırmada oluşturulur |
-| `CF_SECRET_ENCRYPTION_KEY` | Hassas ayarları ve abonelik kimlik bilgilerini şifreleme anahtarı (AES-256-GCM); yoksa otomatik oluşturulur |
-| `CF_INITIAL_ADMIN_PASSWORD` | İlk yönetici şifresi (isteğe bağlı; rastgele ve varsayılan olarak bir kez yazdırılır) |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | İptables tabanlı trafik hesaplamasını devre dışı bırakmak için `0` olarak ayarlayın (varsayılan olarak etkindir) |
-| `CF_NETWORK_TRAFFIC_TABLE` | Trafik muhasebesi için kullanılan iptables tablosu, varsayılan `corefusion` |
+| `TERVION_SECRET_ENCRYPTION_KEY` | Hassas ayarları ve abonelik kimlik bilgilerini şifreleme anahtarı (AES-256-GCM); yoksa otomatik oluşturulur |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | İlk yönetici şifresi (isteğe bağlı; rastgele ve varsayılan olarak bir kez yazdırılır) |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | İptables tabanlı trafik hesaplamasını devre dışı bırakmak için `0` olarak ayarlayın (varsayılan olarak etkindir) |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | Trafik muhasebesi için kullanılan iptables tablosu, varsayılan `tervion` |
 
-> **Şifreleme anahtarı `.env.secret`'de bulunur**: ilk başlangıçta `CF_SECRET_ENCRYPTION_KEY`, `.env` yerine `.env.secret`'ye (0600, `.env` ile aynı dizin) yazılır; `.env`'deki eski bir anahtar otomatik olarak taşınır. Bu dosyayı ayrı olarak yedekleyin; onu kaybederseniz, tüm `enc:` değerlerinin şifresi çözülemez hale gelir.
+> **Şifreleme anahtarı `.env.secret`'de bulunur**: ilk başlangıçta `TERVION_SECRET_ENCRYPTION_KEY`, `.env` yerine `.env.secret`'ye (0600, `.env` ile aynı dizin) yazılır; `.env`'deki eski bir anahtar otomatik olarak taşınır. Bu dosyayı ayrı olarak yedekleyin; onu kaybederseniz, tüm `enc:` değerlerinin şifresi çözülemez hale gelir.
 >
 > v0.14.4'ten itibaren `subscriptions.token`, kısa kodlar ve rotasyon geçmişi ile `external_node_sources.source_url` de bu anahtarı kullanır: token/URL'ler AES-256-GCM şifreli metninden gösterilir ve kısa bağlantı araması HMAC-SHA256 parmak iziyle yapılır. Anahtar kaybolursa bu kimlik bilgileri de çözülemez veya eşleştirilemez.
 
@@ -415,11 +415,11 @@ Depo bir Docker dosyası **göndermez**. Kapsayıcı hale getirirseniz kendi gö
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -433,20 +433,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # Service state
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # Startup log (contains the setup URL and token)
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # Listening ports
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. İlk konfigürasyon
 
-İlk başlangıçta, `.env`'nin geçerli bir `CF_DB_DSN`'si yoksa panel henüz yönetici kullanıcı arayüzüne **sunmaz**. Şunu başlatır:
+İlk başlangıçta, `.env`'nin geçerli bir `TERVION_DB_DSN`'si yoksa panel henüz yönetici kullanıcı arayüzüne **sunmaz**. Şunu başlatır:
 **kurulum sihirbazı** 18000-18999'da rastgele bir bağlantı noktasında tek seferlik bir jetonla çalışır ve kaydedildiğinde normal panel olarak yeniden başlar.
 
 ### 3.1 Kurulum sihirbazını açın
@@ -455,11 +455,11 @@ ss -lntp | grep corefusion
 2. Sunucudaki günlüğü okuyun:
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 'setup wizard'
+journalctl -u tervion -n 50 --no-pager | grep -A2 'setup wizard'
 ```
 
 ```text
-CoreFusion first start - setup wizard
+TERVION first start - setup wizard
   URL   : http://<ip>:<port>/init?init_token=<token>
   Token : <token>
   Valid : 2h0m0s
@@ -478,7 +478,7 @@ Sihirbazın 8 adımı vardır. İstediğiniz zaman geri dönebilirsiniz; son kay
 |------|---------|
 | 1. Veritabanı | SQLite / MySQL / PostgreSQL |
 | 2. Veri dizini | `.env`'de `SAFE_PATHS`'ye yazıldı |
-| 3. Şifreleme anahtarları | `JWT_SECRET` ve `CF_SECRET_ENCRYPTION_KEY` |
+| 3. Şifreleme anahtarları | `JWT_SECRET` ve `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. Çekirdekler | Hangi proxy çekirdeklerinin kurulacağı |
 | 5. Vekil | Yok / Nginx / Caddy |
 | 6. Siteler ve alanlar | Bağlantı noktaları, web yolu, yönetici hesabı, para birimi, saat dilimi, alanlar |
@@ -501,8 +501,8 @@ mevcut veritabanını ve sertifikaları bulamayacaktır.
 #### 3. Adım: Şifreleme anahtarları
 
 - `JWT_SECRET`: oturum açma belirteçlerini imzalar.
-- `CF_SECRET_ENCRYPTION_KEY`: hassas ayarları (veritabanı parolası, sertifika DNS kimlik bilgileri, kredi kartları vb.) ve abonelik token'larını / kısa kodları / rotasyon geçmişini / üst kaynak abonelik URL'lerini şifreler.
-- Her ikisi de varsayılan olarak rastgele oluşturulur; yeni değerler elde etmek için “Yeniden Oluştur”u kullanın. **`CF_SECRET_ENCRYPTION_KEY`'yi değiştirmek, önceden şifrelenmiş verileri okunamaz hale getirir** — yedekleyin.
+- `TERVION_SECRET_ENCRYPTION_KEY`: hassas ayarları (veritabanı parolası, sertifika DNS kimlik bilgileri, kredi kartları vb.) ve abonelik token'larını / kısa kodları / rotasyon geçmişini / üst kaynak abonelik URL'lerini şifreler.
+- Her ikisi de varsayılan olarak rastgele oluşturulur; yeni değerler elde etmek için “Yeniden Oluştur”u kullanın. **`TERVION_SECRET_ENCRYPTION_KEY`'yi değiştirmek, önceden şifrelenmiş verileri okunamaz hale getirir** — yedekleyin.
 
 #### Adım 4: Çekirdekler
 
@@ -568,17 +568,17 @@ Veritabanını ve `.env`'yi yazmak için “Kaydet ve yeniden başlat”a tıkla
 
 - Hizmet yeniden başlatılır ve başlangıç günlüğü son dinleme adresini yazdırır;
 - Yönetici hesabıyla oturum açın, özetten URL'ye ve web yoluna erişin;
-- Parola kaybolursa `./corefusion admin reset-password` ile çevrimdışı olarak sıfırlayın.
+- Parola kaybolursa `./tervion admin reset-password` ile çevrimdışı olarak sıfırlayın.
 
 ### 3.4 Etkileşimli olmayan CLI kurulumu
 
 Otomasyon veya başsız sunucular için yapılandırmayı yazın ve kurulumun tamamlandı olarak işaretlenmesini doğrudan yapın:
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password 'change-me-strong-password' \
   --listen-port 8080 \
@@ -605,10 +605,10 @@ Ortak bayraklar:
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | Varsayılan para birimi/saat dilimi |
 
-Tam liste: `./corefusion init --help`. Ardından hizmeti başlatın:
+Tam liste: `./tervion init --help`. Ardından hizmeti başlatın:
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 Kurulum sihirbazını yeniden çalıştırma
@@ -616,9 +616,9 @@ systemctl restart corefusion
 Baştan başlamak için (`.env`'yi ve kurulum işaretlerini kaldırır, **verileri tutar**):
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # type RESET to confirm
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # type RESET to confirm
+systemctl restart tervion
 ```
 
 Ardından yeni URL'yi ve başlangıç günlüğündeki belirteci kullanın.
@@ -628,7 +628,7 @@ Ardından yeni URL'yi ve başlangıç günlüğündeki belirteci kullanın.
 > `reset-init`, `.env`'nin tamamını (`SAFE_PATHS` dahil) siler. **Veri dizininiz özel bir mutlak yolsa**, yeniden başlatmadan önce `SAFE_PATHS`'yi geri yükleyin, aksi takdirde panel `./data`'de görünür:
 >
 > ``'bash
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ``'
 
 ### 3.6 İlk oturum açmanın ardından güvenlik
@@ -662,8 +662,8 @@ Daha sonra oturum açma:
 Kimlik doğrulayıcı kaybolursa ve kurtarma kodları tükenirse sunucuda çevrimdışı 2FA'yı devre dışı bırakın:
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
 ```
 
 > Kimlik doğrulayıcıya veya kurtarma kodlarına sahip olmayan tek bir süper yönetici, web kullanıcı arayüzü aracılığıyla kurtarma işlemi gerçekleştiremez ve yukarıdaki komutu kullanmalıdır.
@@ -701,7 +701,7 @@ Kontrol paneli, çok düğümlü kümeye genel bakışı ve düğüm durumunu g�
 
 ## 5. Düğüm yönetimi
 
-Düğüm yönetimi CoreFusion'nin temelidir ve çeşitli düğüm türlerini destekler.
+Düğüm yönetimi TERVION'nin temelidir ve çeşitli düğüm türlerini destekler.
 
 ### 5.1 Düğüm türleri
 
@@ -771,11 +771,11 @@ Düğüm ayrıntıları → "Kontrol": salt okunur toplama, hiçbir yapılandır
   port 22'nin kaynak kısıtlı olup olmadığı), güvenlik duvarı tespiti (firewalld / ufw / nftables / iptables),
   çekirdek parametreleri (biriktirme kayıtları, arabellekler, tıkanıklık kontrolü, bağlantı, IPv6) ve yapılandırma dosyaları arasındaki öncelik.
 - **Önem derecesi**: yüksek / uyarı / bilgi / tamam. Gürültüyü önlemek için yalnızca karşılanmayan maddeler tavsiye niteliğindedir.
-- **Önerilen komutlar diske yazılır**: çekirdek parametreleri `/etc/sysctl.d/99-corefusion.conf`'ye gider
-  (anahtar başına çoğaltılmamış, ardından `sysctl --system`); SSH, `/etc/ssh/sshd_config.d/00-corefusion-*.conf`'ye gider;
+- **Önerilen komutlar diske yazılır**: çekirdek parametreleri `/etc/sysctl.d/99-tervion.conf`'ye gider
+  (anahtar başına çoğaltılmamış, ardından `sysctl --system`); SSH, `/etc/ssh/sshd_config.d/00-tervion-*.conf`'ye gider;
   BBR modülü `/etc/modules-load.d/`'ye gider. Hepsi yeniden başlatmadan sağ kurtulur.
 - **Yapılandırma önceliği**: `CFG-01`, sysctl anahtarı başına en son etkili olan dosyayı ve satırı listeler —
-  `/etc/sysctl.conf` her zaman en son yüklenir ve `99-corefusion.conf`'yi geçersiz kılar; `CFG-02` ilkini listeliyor
+  `/etc/sysctl.conf` her zaman en son yüklenir ve `99-tervion.conf`'yi geçersiz kılar; `CFG-02` ilkini listeliyor
   eşleşen sshd direktifi — sshd gördüğü ilk değeri kullanır, açılanlar `00-` önekine ihtiyaç duyar ve
   `Include /etc/ssh/sshd_config.d/*.conf` bu yönergelerden önce görünmelidir, aksi takdirde drop-in'ler
   tamamen göz ardı edildi (uyarı olarak rapor edildi).
@@ -1820,11 +1820,11 @@ Günlük yönetimi sistem günlüklerini gösterir.
 
 - Bağlantı noktasının zaten kullanımda olup olmadığını kontrol edin
 - `.env`'nin geçerli olup olmadığını kontrol edin
-- Günlükleri kontrol edin: `journalctl -u corefusion -f`; systemd, `tail -f <install-dir>/data/logs/panel.log` olmadan
+- Günlükleri kontrol edin: `journalctl -u tervion -f`; systemd, `tail -f <install-dir>/data/logs/panel.log` olmadan
 
 ### 26.2 Düğüm çevrimdışı
 
-- Aracının çalışıp çalışmadığını kontrol edin: `systemctl status corefusion-agent`
+- Aracının çalışıp çalışmadığını kontrol edin: `systemctl status tervion-agent`
 - Ağ bağlantısını kontrol edin
 - Güvenlik duvarı kurallarını kontrol edin (`18443` bağlantı noktası)
 
@@ -1886,27 +1886,27 @@ Günlük yönetimi sistem günlüklerini gösterir.
 Panel ikili programı şu alt komutları destekler (sunucuyu hiçbir argüman başlatmaz):
 
 ```bash
-# Start the panel (same as ./corefusion server)
-./corefusion
+# Start the panel (same as ./tervion server)
+./tervion
 
 # Run database migrations
-./corefusion migrate
+./tervion migrate
 
 # Non-interactive init / reset init state (see 3.4, 3.5)
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # Offline administration (when you cannot sign in)
-./corefusion admin reset-password -u admin -p 'new-password'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p 'new-password'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # Version / help
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> systemd ile `systemctl restart corefusion` ve `journalctl -u corefusion -f`'yi kullanın; onsuz
+> systemd ile `systemctl restart tervion` ve `journalctl -u tervion -f`'yi kullanın; onsuz
 > systemd (konteynerler ve benzeri), eski işlemi durdurun ve `nohup` ile yeniden başlatın, günlükler
 > `data/logs/panel.log`'de.
 
@@ -1936,4 +1936,4 @@ Panel ikili programı şu alt komutları destekler (sunucuyu hiçbir argüman ba
 
 > **Belge sürümü**: v1.4
 > **Son güncelleme**: 2026-11-27
-> **Şunlar için geçerlidir**: CoreFusion v0.17.1
+> **Şunlar için geçerlidir**: TERVION v0.18.0

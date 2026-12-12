@@ -3,7 +3,7 @@
 
 > Languages: [简体中文](LEGAL.md) · English · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> This document explains CoreFusion's license, commercial-use policy, third-party obligations, and the compliance points users should watch in their own jurisdictions.
+> This document explains TERVION's license, commercial-use policy, third-party obligations, and the compliance points users should watch in their own jurisdictions.
 >
 > **This document is not legal advice.** Compliance depends on your deployment region, customers and operating model; consult a qualified local lawyer.
 >
@@ -11,7 +11,7 @@
 
 ## 1. Project license
 
-CoreFusion is released under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; see [LICENSE](./LICENSE) for the full text.
+TERVION is released under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; see [LICENSE](./LICENSE) for the full text.
 
 ```
 Copyright (C) 2026 qist
@@ -24,7 +24,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. Commercial use and commercial hosting: expressly allowed
 
-**Any individual or organization may use CoreFusion for commercial purposes, including but not limited to:**
+**Any individual or organization may use TERVION for commercial purposes, including but not limited to:**
 
 - Self-hosting and internal deployment;
 - Running a paid proxy/node service for third parties;
@@ -56,7 +56,7 @@ Special notes:
 
 ## 4. Regional compliance and user responsibility
 
-CoreFusion is **general-purpose software**: it does not provide any proxy or network service, ships no nodes, bandwidth or credentials, and collects no fees. Operations are the deployer's responsibility.
+TERVION is **general-purpose software**: it does not provide any proxy or network service, ships no nodes, bandwidth or credentials, and collects no fees. Operations are the deployer's responsibility.
 
 Deployers/operators must determine whether their business requires licenses, filings or security assessments in their jurisdiction, including but not limited to:
 
@@ -89,5 +89,5 @@ This software is provided “as is” under AGPL-3.0 §§15–17, without any ex
 
 ## 7. Contact
 
-- Project: <https://github.com/qist/corefusion>
+- Project: <https://github.com/qist/tervion>
 - Commercial licensing / compliance questions: use the project Issues or the contact details published on the repository page.

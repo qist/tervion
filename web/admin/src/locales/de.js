@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "Prüfung",
-    "persistHint": "Die vorgeschlagenen Befehle schreiben in Konfigurationsdateien und laden neu: Kernelparameter nach /etc/sysctl.d/99-corefusion.conf, SSH nach /etc/ssh/sshd_config.d/ — sie überleben einen Neustart. Ein reines `sysctl -w` wird beim Neustart zurückgesetzt.",
+    "persistHint": "Die vorgeschlagenen Befehle schreiben in Konfigurationsdateien und laden neu: Kernelparameter nach /etc/sysctl.d/99-tervion.conf, SSH nach /etc/ssh/sshd_config.d/ — sie überleben einen Neustart. Ein reines `sysctl -w` wird beim Neustart zurückgesetzt.",
     "guide": "Vollständiger Tuning-Leitfaden",
     "copyAll": "Alles kopieren",
     "download": ".md herunterladen",
@@ -617,7 +617,7 @@ export default {
     "host": "Gastgeber",
     "saved": "Gespeichert",
     "deleteConfirm": "Wirklich löschen?",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "Alle",
     "confirm": "Bestätigen",
     "cancel": "Abbrechen",
@@ -675,7 +675,7 @@ export default {
     "tip": "Hinweis"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - Wiederherstellungscodes für die Zwei-Schritt-Verifizierung",
+    "recoveryFileTitle": "TERVION - Wiederherstellungscodes für die Zwei-Schritt-Verifizierung",
     "recoveryFileAccount": "Konto",
     "recoveryFileGeneratedAt": "Erstellt am",
     "recoveryFileNote": "Jeder Wiederherstellungscode ist nur einmal gültig. Sicher aufbewahren (am besten offline).",
@@ -684,7 +684,7 @@ export default {
     "logout": "Abmelden",
     "username": "Benutzername",
     "password": "Passwort",
-    "loginTitle": "Bei CoreFusion anmelden",
+    "loginTitle": "Bei TERVION anmelden",
     "loginButton": "Anmelden",
     "loginSuccess": "Erfolgreich angemeldet",
     "loginFailed": "Anmeldung fehlgeschlagen. Bitte Benutzername und Passwort/Verifizierungscode prüfen.",
@@ -2095,7 +2095,7 @@ export default {
       "config": "Konfiguration",
       "autoStart": "Autostart",
       "autoRestart": "Neustart nach Absturz",
-      "autoStartHint": "CoreFusion beim Start automatisch starten",
+      "autoStartHint": "TERVION beim Start automatisch starten",
       "autoRestartHint": "Nach Absturz automatisch neu starten",
       "maxRestarts": "Max. Neustartversuche",
       "binaryInstalled": "Installiert",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "Listen-Adresse",
       "listenPort": "Listen-Port",
       "dataDir": "Datenverzeichnis",
-      "dataDirHint": "Standard: data (im Panel-Verzeichnis); absoluter Pfad wie /opt/corefusion/data möglich",
+      "dataDirHint": "Standard: data (im Panel-Verzeichnis); absoluter Pfad wie /opt/tervion/data möglich",
       "migrate": "Daten migrieren",
       "migrateConfirm": "Daten wirklich nach {dir} migrieren? Alle Dateien werden kopiert und das Panel wird neu gestartet.",
       "migrateSuccess": "Datenmigration abgeschlossen, Neustart läuft ...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "Abonnement-Ablaufwarnung (für Kunden)",
           "name": "Abonnement-Ablaufwarnung",
           "subject": "Ihr Abonnement läuft bald ab",
-          "content": "Sehr geehrter Nutzer,\n\nIhr Abonnement läuft am {'{'}expire_date{'}'} ab (noch {'{'}days{'}'} Tage).\n\nUm eine Dienstunterbrechung zu vermeiden, verlängern Sie Ihr Abonnement bitte rechtzeitig im Kundenbereich.\n\n— CoreFusion"
+          "content": "Sehr geehrter Nutzer,\n\nIhr Abonnement läuft am {'{'}expire_date{'}'} ab (noch {'{'}days{'}'} Tage).\n\nUm eine Dienstunterbrechung zu vermeiden, verlängern Sie Ihr Abonnement bitte rechtzeitig im Kundenbereich.\n\n— TERVION"
         },
         "balance_low_sub": {
           "label": "Guthabenwarnung (an Kunden)",
           "name": "Guthabenwarnung",
           "subject": "Kontoguthabenwarnung",
-          "content": "Sehr geehrter Nutzer,\n\nIhr Kontoguthaben beträgt {'{'}balance{'}'} Yuan und liegt unter dem Warnschwellenwert.\n\nEin zu geringes Guthaben kann die Nutzung des Dienstes beeinträchtigen. Bitte laden Sie rechtzeitig auf.\n\n— CoreFusion"
+          "content": "Sehr geehrter Nutzer,\n\nIhr Kontoguthaben beträgt {'{'}balance{'}'} Yuan und liegt unter dem Warnschwellenwert.\n\nEin zu geringes Guthaben kann die Nutzung des Dienstes beeinträchtigen. Bitte laden Sie rechtzeitig auf.\n\n— TERVION"
         }
       },
       "recipients": "Empfänger",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "Lokale Panel-Binärdatei verwenden",
     "updateAllFromGithub": "Version von GitHub auswählen",
     "updateAllNoLocal": "Auf diesem Panel ist keine Agent-Binärdatei/-version konfiguriert. Bitte stattdessen eine Version von GitHub wählen.",
-    "updateAllPanelHint": "Verwendet die Binärdatei unter data/binaries/active/corefusion-agent; die Version stammt aus der VERSION-Datei daneben.",
+    "updateAllPanelHint": "Verwendet die Binärdatei unter data/binaries/active/tervion-agent; die Version stammt aus der VERSION-Datei daneben.",
     "updateAllGithubHint": "Das Paket wird pro Knoten nach Betriebssystem/Architektur gewählt und per SHA-256 geprüft.",
     "selectAgentVersion": "Zu übertragende Version wählen",
     "agentUpdate": "Agent-Update",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "Website-Ankündigungen",
           "dataTitle": "📢 Ankündigung",
-          "markdown": "Willkommen bei **CoreFusion**, Ihrer Plattform zur Abonnementverwaltung!\n\n- Unterstützt VLESS / VMess / Trojan / TUIC und weitere Protokolle\n- Abonnementlink mit einem Klick kopieren\n- Datennutzung in Echtzeit einsehen"
+          "markdown": "Willkommen bei **TERVION**, Ihrer Plattform zur Abonnementverwaltung!\n\n- Unterstützt VLESS / VMess / Trojan / TUIC und weitere Protokolle\n- Abonnementlink mit einem Klick kopieren\n- Datennutzung in Echtzeit einsehen"
         },
         "sub": {
           "title": "Abonnementinformationen",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "Stark",
     "strengthVeryStrong": "Sehr stark",
     "title": "Einrichtungsassistent beim ersten Start",
-    "subtitle": "Nach Abschluss der folgenden Konfiguration können Sie CoreFusion verwenden; alle Einstellungen lassen sich später im Panel ändern.",
+    "subtitle": "Nach Abschluss der folgenden Konfiguration können Sie TERVION verwenden; alle Einstellungen lassen sich später im Panel ändern.",
     "tokenMissing": "Initialisierungstoken fehlt. Bitte rufen Sie diese Seite über die in der Konsole ausgegebene Adresse mit init_token auf.",
     "sessionExpired": "Die Initialisierungssitzung ist abgelaufen. Bitte starten Sie das Panel neu und initialisieren Sie es erneut.",
     "stepDB": "Datenbank",

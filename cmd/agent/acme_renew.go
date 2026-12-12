@@ -59,7 +59,7 @@ func (a *AgentApp) acmeDataDir() string {
 	if dir := strings.TrimSpace(a.cfg.Agent.DataDir); dir != "" {
 		return filepath.Join(strings.TrimSuffix(dir, "/"), "acme")
 	}
-	return defaultAgentACMECertDir
+	return defaultAgentACMECertDir()
 }
 
 // renewDueCertsOnce 扫一遍本机证书 ✓，把"快到期"的**就地续掉** ✓，返回要上报的结果 ✓。

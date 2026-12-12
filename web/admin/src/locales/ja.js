@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "診断",
-    "persistHint": "提案コマンドは設定ファイルへ書き込んで再読み込みします：カーネルパラメータは /etc/sysctl.d/99-corefusion.conf、SSH は /etc/ssh/sshd_config.d/ に保存されるため再起動後も維持されます。`sysctl -w` だけでは再起動時に元に戻ります。",
+    "persistHint": "提案コマンドは設定ファイルへ書き込んで再読み込みします：カーネルパラメータは /etc/sysctl.d/99-tervion.conf、SSH は /etc/ssh/sshd_config.d/ に保存されるため再起動後も維持されます。`sysctl -w` だけでは再起動時に元に戻ります。",
     "guide": "チューニング完全ガイド",
     "copyAll": "すべてコピー",
     "download": ".md をダウンロード",
@@ -617,7 +617,7 @@ export default {
     "host": "ホスト",
     "saved": "保存しました",
     "deleteConfirm": "削除しますか？",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "すべて",
     "confirm": "確認",
     "cancel": "キャンセル",
@@ -675,7 +675,7 @@ export default {
     "tip": "ヒント"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - 二段階認証リカバリーコード",
+    "recoveryFileTitle": "TERVION - 二段階認証リカバリーコード",
     "recoveryFileAccount": "アカウント",
     "recoveryFileGeneratedAt": "生成日時",
     "recoveryFileNote": "各リカバリーコードは 1 回だけ使用できます。安全な場所（できればオフライン）に保管してください。",
@@ -684,7 +684,7 @@ export default {
     "logout": "ログアウト",
     "username": "ユーザー名",
     "password": "パスワード",
-    "loginTitle": "CoreFusion にログイン",
+    "loginTitle": "TERVION にログイン",
     "loginButton": "ログイン",
     "loginSuccess": "ログインしました",
     "loginFailed": "ログインに失敗しました。ユーザー名とパスワード、または認証コードを確認してください",
@@ -2095,7 +2095,7 @@ export default {
       "config": "設定",
       "autoStart": "自動起動",
       "autoRestart": "クラッシュ時に再起動",
-      "autoStartHint": "CoreFusion 起動時に自動起動",
+      "autoStartHint": "TERVION 起動時に自動起動",
       "autoRestartHint": "クラッシュ後に自動再起動",
       "maxRestarts": "最大再起動回数",
       "binaryInstalled": "インストール済み",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "監視アドレス",
       "listenPort": "監視ポート",
       "dataDir": "データディレクトリ",
-      "dataDirHint": "デフォルトは data（パネルディレクトリ内）。/opt/corefusion/data のような絶対パスも指定可能",
+      "dataDirHint": "デフォルトは data（パネルディレクトリ内）。/opt/tervion/data のような絶対パスも指定可能",
       "migrate": "データを移行",
       "migrateConfirm": "データを {dir} に移行しますか？すべてのファイルをコピーして再起動します。",
       "migrateSuccess": "データの移行が完了しました。再起動しています...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "サブスクリプションの有効期限リマインダー（お客様向け）",
           "name": "サブスクリプションの有効期限リマインダー",
           "subject": "サブスクリプションの期限が近づいています",
-          "content": "お客様へ\n\nご利用中のサブスクリプションは {'{'}expire_date{'}'} に期限が切れます（残り {'{'}days{'}'} 日）。\n\nサービス停止を避けるため、マイページよりお早めに更新手続きを行ってください。\n\n—— CoreFusion"
+          "content": "お客様へ\n\nご利用中のサブスクリプションは {'{'}expire_date{'}'} に期限が切れます（残り {'{'}days{'}'} 日）。\n\nサービス停止を避けるため、マイページよりお早めに更新手続きを行ってください。\n\n—— TERVION"
         },
         "balance_low_sub": {
           "label": "残高不足のお知らせ（お客様向け）",
           "name": "残高不足のお知らせ",
           "subject": "アカウント残高不足のお知らせ",
-          "content": "お客様へ\n\nお客様のアカウント残高は {'{'}balance{'}'} 元となり、通知しきい値を下回りました。\n\n残高不足はサービスのご利用に影響する可能性があります。お早めにチャージしてください。\n\n—— CoreFusion"
+          "content": "お客様へ\n\nお客様のアカウント残高は {'{'}balance{'}'} 元となり、通知しきい値を下回りました。\n\n残高不足はサービスのご利用に影響する可能性があります。お早めにチャージしてください。\n\n—— TERVION"
         }
       },
       "recipients": "宛先",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "パネル内のローカルバイナリを使用",
     "updateAllFromGithub": "GitHub からバージョンを選択",
     "updateAllNoLocal": "このパネルには Agent のバイナリ／バージョンが設定されていません。GitHub からバージョンを選択してください。",
-    "updateAllPanelHint": "data/binaries/active/corefusion-agent のバイナリを使用し、バージョンは同じディレクトリの VERSION ファイルから取得します。",
+    "updateAllPanelHint": "data/binaries/active/tervion-agent のバイナリを使用し、バージョンは同じディレクトリの VERSION ファイルから取得します。",
     "updateAllGithubHint": "各ノードの OS／アーキテクチャに応じて成果物を選択し、sha256 を検証します。",
     "selectAgentVersion": "配信するバージョンを選択",
     "agentUpdate": "Agentの更新",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "サイトのお知らせ",
           "dataTitle": "📢 お知らせ",
-          "markdown": "ようこそ **CoreFusion** サブスクリプション管理プラットフォームへ！\n\n- VLESS / VMess / Trojan / TUIC など各種プロトコルに対応\n- サブスクリプションリンクをワンクリックでコピー\n- 通信量の使用状況をリアルタイムで確認"
+          "markdown": "ようこそ **TERVION** サブスクリプション管理プラットフォームへ！\n\n- VLESS / VMess / Trojan / TUIC など各種プロトコルに対応\n- サブスクリプションリンクをワンクリックでコピー\n- 通信量の使用状況をリアルタイムで確認"
         },
         "sub": {
           "title": "サブスクリプション情報",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "強い",
     "strengthVeryStrong": "非常に強い",
     "title": "初回起動セットアップウィザード",
-    "subtitle": "以下の設定を完了すると、CoreFusionを使い始められます。設定は後からパネルで変更できます。",
+    "subtitle": "以下の設定を完了すると、TERVIONを使い始められます。設定は後からパネルで変更できます。",
     "tokenMissing": "初期化トークンがありません。コンソールに出力されたinit_tokenを含むURLからこのページにアクセスしてください。",
     "sessionExpired": "初期化セッションの有効期限が切れました。パネルを再起動して再初期化してください。",
     "stepDB": "データベース",

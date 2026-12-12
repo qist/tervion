@@ -12,6 +12,7 @@ import (
 	"github.com/qist/tervion/internal/auth/password"
 	"github.com/qist/tervion/internal/store/db"
 	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // 离线管理命令（= 恢复路径）。
@@ -88,7 +89,7 @@ func openAdminRepos() (*repository.UserRepository, *repository.WebAuthnCredentia
 	dbCfg := db.ConfigFromEnv(env, filepath.Join(dataDir, "sqlite", "app.db"))
 	// 防呆：不在面板目录下执行时，SQLite 会**静默新建**一个空库 ✗，
 	// 随后报 "no such table: users" 让人摸不着头脑。宁可在这里直接说清楚。
-	if strings.TrimSpace(env["CF_DB_DSN"]) == "" {
+	if strings.TrimSpace(envcompat.Lookup(env, envcompat.DBDSN)) == "" {
 		sqlitePath := filepath.Join(dataDir, "sqlite", "app.db")
 		if _, err := os.Stat(sqlitePath); err != nil {
 			fmt.Fprintf(os.Stderr, "✗ 找不到数据库：%s\n", sqlitePath)

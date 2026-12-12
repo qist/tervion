@@ -70,7 +70,7 @@ func fetchEchoIP(ctx context.Context, client *http.Client, endpoint string) stri
 	if err != nil {
 		return ""
 	}
-	req.Header.Set("User-Agent", "corefusion")
+	req.Header.Set("User-Agent", "tervion")
 	resp, err := client.Do(req)
 	if err != nil {
 		return ""

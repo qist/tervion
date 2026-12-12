@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "Denetim",
-    "persistHint": "Önerilen komutlar yapılandırma dosyalarına yazıp yeniden yükler: çekirdek parametreleri /etc/sysctl.d/99-corefusion.conf, SSH /etc/ssh/sshd_config.d/ altına yazılır ve yeniden başlatmada korunur. Yalnızca `sysctl -w` çalıştırmak yeniden başlatmada geri alınır.",
+    "persistHint": "Önerilen komutlar yapılandırma dosyalarına yazıp yeniden yükler: çekirdek parametreleri /etc/sysctl.d/99-tervion.conf, SSH /etc/ssh/sshd_config.d/ altına yazılır ve yeniden başlatmada korunur. Yalnızca `sysctl -w` çalıştırmak yeniden başlatmada geri alınır.",
     "guide": "Tam ayar kılavuzu",
     "copyAll": "Tümünü kopyala",
     "download": ".md indir",
@@ -617,7 +617,7 @@ export default {
     "host": "Ana makine",
     "saved": "Kaydedildi",
     "deleteConfirm": "Silmek istediğinizden emin misiniz?",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "Tümü",
     "confirm": "Onayla",
     "cancel": "İptal",
@@ -675,7 +675,7 @@ export default {
     "tip": "Bilgi"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - İki Adımlı Doğrulama Kurtarma Kodları",
+    "recoveryFileTitle": "TERVION - İki Adımlı Doğrulama Kurtarma Kodları",
     "recoveryFileAccount": "Hesap",
     "recoveryFileGeneratedAt": "Oluşturulma",
     "recoveryFileNote": "Her kurtarma kodu yalnızca bir kez kullanılabilir. Güvenli bir yerde saklayın (tercihen çevrimdışı).",
@@ -684,7 +684,7 @@ export default {
     "logout": "Oturumu kapat",
     "username": "Kullanıcı adı",
     "password": "Şifre",
-    "loginTitle": "CoreFusion'a giriş yap",
+    "loginTitle": "TERVION'a giriş yap",
     "loginButton": "Giriş yap",
     "loginSuccess": "Giriş başarılı",
     "loginFailed": "Giriş başarısız, kullanıcı adı ve şifre/doğrulama kodunu kontrol edin.",
@@ -2095,7 +2095,7 @@ export default {
       "config": "Yapılandırma",
       "autoStart": "Açılışta başlat",
       "autoRestart": "Çökmede yeniden başlat",
-      "autoStartHint": "CoreFusion başladığında otomatik başlat",
+      "autoStartHint": "TERVION başladığında otomatik başlat",
       "autoRestartHint": "Çökme sonrası otomatik yeniden başlat",
       "maxRestarts": "Maksimum yeniden başlatma sayısı",
       "binaryInstalled": "Yüklü",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "Dinleme adresi",
       "listenPort": "Dinleme bağlantı noktası",
       "dataDir": "Veri dizini",
-      "dataDirHint": "Varsayılan: data (panel dizini altında). /opt/corefusion/data gibi mutlak bir yol da girilebilir.",
+      "dataDirHint": "Varsayılan: data (panel dizini altında). /opt/tervion/data gibi mutlak bir yol da girilebilir.",
       "migrate": "Verileri taşı",
       "migrateConfirm": "Verileri {dir} konumuna taşımak istediğinizden emin misiniz? Tüm dosyalar kopyalanacak ve sistem yeniden başlatılacak.",
       "migrateSuccess": "Veri taşıma tamamlandı, yeniden başlatılıyor...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "Abonelik sona erme hatırlatması (müşteriye gönderilir)",
           "name": "Abonelik sona erme hatırlatması",
           "subject": "Aboneliğiniz yakında sona eriyor",
-          "content": "Sayın Kullanıcı,\n\nAboneliğiniz {expire_date} tarihinde sona erecek ({days} gün kaldı).\n\nHizmet kesintisini önlemek için lütfen vakit geçirmeden aboneliğinizi hesabınızdan yenileyin.\n\n— CoreFusion"
+          "content": "Sayın Kullanıcı,\n\nAboneliğiniz {expire_date} tarihinde sona erecek ({days} gün kaldı).\n\nHizmet kesintisini önlemek için lütfen vakit geçirmeden aboneliğinizi hesabınızdan yenileyin.\n\n— TERVION"
         },
         "balance_low_sub": {
           "label": "Bakiye yetersizliği hatırlatması (müşteriye gönderilir)",
           "name": "Bakiye yetersizliği hatırlatması",
           "subject": "Hesap bakiyesi yetersizliği hatırlatması",
-          "content": "Sayın Kullanıcı,\n\nHesap bakiyeniz {balance} yuan olup hatırlatma eşiğinin altına düşmüştür.\n\nYetersiz bakiye hizmet kullanımını etkileyebilir; lütfen vakit geçirmeden bakiye yükleyin.\n\n— CoreFusion"
+          "content": "Sayın Kullanıcı,\n\nHesap bakiyeniz {balance} yuan olup hatırlatma eşiğinin altına düşmüştür.\n\nYetersiz bakiye hizmet kullanımını etkileyebilir; lütfen vakit geçirmeden bakiye yükleyin.\n\n— TERVION"
         }
       },
       "recipients": "Alıcılar",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "Panelin yerel ikili dosyasını kullan",
     "updateAllFromGithub": "GitHub'dan sürüm seç",
     "updateAllNoLocal": "Bu panelde Agent ikili dosyası/sürümü yapılandırılmamış. Bunun yerine GitHub'dan bir sürüm seçin.",
-    "updateAllPanelHint": "data/binaries/active/corefusion-agent altındaki ikili dosyayı kullanır; sürüm yanındaki VERSION dosyasından alınır.",
+    "updateAllPanelHint": "data/binaries/active/tervion-agent altındaki ikili dosyayı kullanır; sürüm yanındaki VERSION dosyasından alınır.",
     "updateAllGithubHint": "Paket her düğümün işletim sistemi/mimarisine göre seçilir ve sha256 ile doğrulanır.",
     "selectAgentVersion": "Gönderilecek sürümü seç",
     "agentUpdate": "Agent güncellemesi",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "Site Duyurusu",
           "dataTitle": "📢 Duyuru",
-          "markdown": "**CoreFusion** abonelik yönetim platformuna hoş geldiniz!\n\n- VLESS / VMess / Trojan / TUIC gibi birden çok protokol desteği\n- Abonelik bağlantısını tek tıkla kopyalayın\n- Trafik kullanımını gerçek zamanlı görüntüleyin"
+          "markdown": "**TERVION** abonelik yönetim platformuna hoş geldiniz!\n\n- VLESS / VMess / Trojan / TUIC gibi birden çok protokol desteği\n- Abonelik bağlantısını tek tıkla kopyalayın\n- Trafik kullanımını gerçek zamanlı görüntüleyin"
         },
         "sub": {
           "title": "Abonelik Bilgileri",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "Güçlü",
     "strengthVeryStrong": "Çok güçlü",
     "title": "İlk başlatma kurulum sihirbazı",
-    "subtitle": "Aşağıdaki yapılandırmayı tamamladıktan sonra CoreFusion'ı kullanmaya başlayabilirsiniz; tüm ayarları daha sonra panelden değiştirebilirsiniz.",
+    "subtitle": "Aşağıdaki yapılandırmayı tamamladıktan sonra TERVION'ı kullanmaya başlayabilirsiniz; tüm ayarları daha sonra panelden değiştirebilirsiniz.",
     "tokenMissing": "Başlatma belirteci eksik; bu sayfaya konsol çıktısındaki init_token içeren adresten erişin.",
     "sessionExpired": "Başlatma oturumu sona erdi. Paneli yeniden başlattıktan sonra başlatma işlemini yineleyin.",
     "stepDB": "Veritabanı",

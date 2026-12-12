@@ -63,6 +63,20 @@ type AgentConfig struct {
 // 挑战路径也由面板自己掌握 ✓（面板生成节点 web 配置时就带 `/.well-known/acme-challenge/` ✓）。
 // 让每个节点各填一份 yaml 属于重复配置 ✗，节点侧应当零配置 ✓。
 
+// defaultAgentDataDir 为没有显式 agent.data_dir 的旧配置保留原有数据目录。
+// 新安装脚本总会写入显式路径，这里主要防止手工配置的老节点升级后换目录。
+func defaultAgentDataDir() string {
+	const current = "/opt/tervion-agent/data"
+	const legacy = "/opt/corefusion-agent/data"
+	if _, err := os.Stat(current); err == nil {
+		return current
+	}
+	if _, err := os.Stat(legacy); err == nil {
+		return legacy
+	}
+	return current
+}
+
 func loadConfig(path string) (*AgentConfig, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -73,7 +87,7 @@ func loadConfig(path string) (*AgentConfig, error) {
 		return nil, fmt.Errorf("parse config: %w", err)
 	}
 	if cfg.Agent.DataDir == "" {
-		cfg.Agent.DataDir = "/opt/corefusion-agent/data"
+		cfg.Agent.DataDir = defaultAgentDataDir()
 	}
 	if cfg.Panel.GRPCPort == 0 {
 		cfg.Panel.GRPCPort = constants.DefaultAgentGRPCPort

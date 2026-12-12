@@ -325,7 +325,7 @@ func (h *Handler) GenerateVerifyFile(c *gin.Context) {
 		"verify_token":         site.VerifyToken,
 		"verify_content":       site.VerifyContent,
 		"verify_file_url":      fmt.Sprintf("%s/%s.txt", strings.TrimRight(site.SiteURL, "/"), site.VerifyToken),
-		"dns_txt_record_name":  "_corefusion_verify." + txtDomain,
+		"dns_txt_record_name":  verifyDNSRecordName + txtDomain,
 		"dns_txt_record_value": site.VerifyContent,
 		"instructions":         "请将验证文件放置在站点根目录（如 https://pay.example.com/" + site.VerifyToken + ".txt），或添加 DNS TXT 记录后点击验证",
 	})
@@ -402,6 +402,13 @@ func (h *Handler) VerifyDomainHTTP(c *gin.Context) {
 	response.OK(c, gin.H{"verified": true, "method": "http", "verified_at": now, "verify_expire_at": expire})
 }
 
+// 域名归属验证的 TXT 前缀。旧 CoreFusion 期间生成的记录仍可验证一次，
+// 避免升级时正在进行的验证直接失效。
+const (
+	verifyDNSRecordName       = "_tervion_verify."
+	legacyVerifyDNSRecordName = "_corefusion_verify."
+)
+
 // VerifyDomainDNS handles POST /api/v1/charge-sites/:id/verify-domain-dns.
 // Checks DNS TXT record for domain ownership verification.
 func (h *Handler) VerifyDomainDNS(c *gin.Context) {
@@ -422,26 +429,33 @@ func (h *Handler) VerifyDomainDNS(c *gin.Context) {
 
 	// Extract domain from site URL
 	domain := extractDomain(site.SiteURL)
-	dnsName := "_corefusion_verify." + domain
 
-	txts, err := net.LookupTXT(dnsName)
-	if err != nil {
-		response.BadRequest(c, "DNS_LOOKUP_FAILED", fmt.Sprintf("DNS TXT 查询失败: %v", err))
-		return
-	}
-	for _, txt := range txts {
-		if strings.TrimSpace(txt) == site.VerifyContent {
-			now := time.Now()
-			expire := now.AddDate(0, 6, 0) // 180 days
-			site.Verified = true
-			site.VerifiedMethod = "dns_txt"
-			site.VerifiedAt = &now
-			site.VerifyExpireAt = &expire
-			site.Domain = domain
-			h.chargeSiteRepo.Update(c.Request.Context(), site)
-			response.OK(c, gin.H{"verified": true, "method": "dns_txt", "verified_at": now, "verify_expire_at": expire})
-			return
+	var lastErr error
+	for _, prefix := range []string{verifyDNSRecordName, legacyVerifyDNSRecordName} {
+		txts, err := net.LookupTXT(prefix + domain)
+		if err != nil {
+			lastErr = err
+			continue
 		}
+		for _, txt := range txts {
+			if strings.TrimSpace(txt) == site.VerifyContent {
+				now := time.Now()
+				expire := now.AddDate(0, 6, 0) // 180 days
+				site.Verified = true
+				site.VerifiedMethod = "dns_txt"
+				site.VerifiedAt = &now
+				site.VerifyExpireAt = &expire
+				site.Domain = domain
+				h.chargeSiteRepo.Update(c.Request.Context(), site)
+				response.OK(c, gin.H{"verified": true, "method": "dns_txt", "verified_at": now, "verify_expire_at": expire})
+				return
+			}
+		}
+		// 新记录存在但内容不匹配时，继续检查旧记录（升级过渡期）。
+	}
+	if lastErr != nil {
+		response.BadRequest(c, "DNS_LOOKUP_FAILED", fmt.Sprintf("DNS TXT 查询失败: %v", lastErr))
+		return
 	}
 	response.BadRequest(c, "CONTENT_MISMATCH", "DNS TXT record content does not match")
 }
@@ -501,7 +515,7 @@ func (h *Handler) GetSiteIntegrationDoc(c *gin.Context) {
 		"signature_fields":    []string{"amount", "body_hash", "currency", "nonce", "site_trade_no", "timestamp", "trade_no", "version"},
 		"signature_version":   "v1",
 		"body_hash_algorithm": "SHA-256(raw_body) hex-encoded",
-		"body_hash_note":      "body_hash and version are auto-included by CoreFusion server; do not send them in the request body but include them in signature payload",
+		"body_hash_note":      "body_hash and version are auto-included by TERVION server; do not send them in the request body but include them in signature payload",
 		"timestamp_tolerance": 300,
 		"nonce_required":      true,
 		"amount_unit":         "cents (分)",

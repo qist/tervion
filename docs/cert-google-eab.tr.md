@@ -64,7 +64,7 @@ Geri dönüş: ☰ → **API'ler ve Hizmetler → Kitaplık** → `Public CA`'de
 
 **② Hizmet hesabı oluşturun**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ “**+ Hizmet hesabı oluştur**” → herhangi bir ad (örn. `corefusion-eab`) → “Oluştur ve devam et” → rol adımını **atlayabilirsiniz** → “Bitti”
+→ “**+ Hizmet hesabı oluştur**” → herhangi bir ad (örn. `tervion-eab`) → “Oluştur ve devam et” → rol adımını **atlayabilirsiniz** → “Bitti”
 Yedek: ☰ → **IAM ve Yönetici → Hizmet hesapları**
 
 **③ Minimum rolü verin** (aynı sayfada en kolayı)
@@ -109,7 +109,7 @@ gcloud auth print-access-token
 | Alan | Değer |
 |---|---|
 | GCP proje kimliği | Bölüm 3'teki proje kimliği, ör. `my-project-123456` |
-| Hizmet hesabı JSON | `corefusion-eab.json`'nin **tüm içeriğini** yapıştırın |
+| Hizmet hesabı JSON | `tervion-eab.json`'nin **tüm içeriğini** yapıştırın |
 | Geçici erişim belirteci | Boş bırakın |
 | İsim | `Google Public CA - <project-id>` olarak otomatik olarak oluşturulmuştur; düzenlenebilir |
 
@@ -207,7 +207,7 @@ Bu nedenle:
 
 - **İlk düzenleme otomatik olarak kaydedilir**; manuel GCP adımına gerek yoktur;
 - Yenilemeler **EAB'yi tüketmez** (hesap dosyası mevcut olduğu ve veri dizini sabit kaldığı sürece);
-- ⚠ Aracı tarafı ACME veri dizini sabit bir mutlak yoldur (varsayılan `/var/lib/corefusion-agent/acme`);
+- ⚠ Aracı tarafı ACME veri dizini sabit bir mutlak yoldur (varsayılan `/var/lib/tervion-agent/acme`);
  **rastgele değiştirmeyin**, aksi takdirde yeni bir hesap olarak değerlendirilecektir → başka bir EAB anahtarı gerekli olacaktır.
 
 ## 6. Sorun giderme

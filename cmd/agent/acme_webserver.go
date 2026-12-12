@@ -15,6 +15,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // ACME HTTP-01 的提供方式（**全自动，零人工配置** ✓）——这是产品的既定设计 ✓：
@@ -36,13 +38,41 @@ import (
 // 而 ACME 的 dataDir（账号/产物）经常正好设在 /tmp ✗ → 所以挑战目录**必须独立于 dataDir** ✓，
 // 固定放在 web 服务器可见的位置 ✓。
 //
-// 可用 `COREFUSION_ACME_CHALLENGE_DIR` 覆盖（测试/特殊部署用 ✓）。
+// 可用 `TERVION_ACME_CHALLENGE_DIR`（兼容旧 `COREFUSION_ACME_CHALLENGE_DIR`）覆盖。
 func acmeChallengeDir(dataDir string) string {
-	if d := strings.TrimSpace(os.Getenv("COREFUSION_ACME_CHALLENGE_DIR")); d != "" {
+	if d := strings.TrimSpace(envcompat.Get(envcompat.ACMEChallengeDir)); d != "" {
 		return d
 	}
-	// 默认放 /var/lib 下：web 服务器可读 ✓，且不受 PrivateTmp 影响 ✓
-	return "/var/lib/corefusion-agent/acme-challenge"
+	// 默认放 /var/lib 下：web 服务器可读 ✓，且不受 PrivateTmp 影响 ✓。
+	// 老节点已有旧目录时继续使用；全新节点使用新目录，并创建一个旧路径软链，
+	// 这样面板（新旧版本）按历史固定路径生成的 nginx/caddy alias 都能命中。
+	const current = "/var/lib/tervion-agent/acme-challenge"
+	const legacy = "/var/lib/corefusion-agent/acme-challenge"
+	if _, err := os.Stat(current); err == nil {
+		return current
+	}
+	if _, err := os.Stat(legacy); err == nil {
+		return legacy
+	}
+	if err := os.MkdirAll(current, 0755); err == nil {
+		if err := os.MkdirAll(filepath.Dir(legacy), 0755); err == nil {
+			if err := os.Symlink(current, legacy); err == nil {
+				return current
+			}
+		}
+	}
+	return legacy
+}
+
+// preferExistingDir 返回已存在的旧目录；两者都不存在时返回新默认值。
+func preferExistingDir(current, legacy string) string {
+	if _, err := os.Stat(current); err == nil {
+		return current
+	}
+	if _, err := os.Stat(legacy); err == nil {
+		return legacy
+	}
+	return current
 }
 
 // portIsFree 判断本机某端口是否空闲（能绑定就是空闲 ✓）。
@@ -136,10 +166,18 @@ func prepareHTTP01(identifiers []string, dataDir, overrideWebroot string) (root 
 
 // nginxSnippetPath 是临时片段路径（固定名 → 幂等 ✓，重复签发不会堆文件 ✓）。
 func nginxSnippetPath() string {
-	if p := os.Getenv("COREFUSION_NGINX_CONF_DIR"); strings.TrimSpace(p) != "" {
-		return filepath.Join(p, "zz-corefusion-acme.conf")
+	if p := strings.TrimSpace(envcompat.Get(envcompat.NginxConfDir)); p != "" {
+		return filepath.Join(p, "zz-tervion-acme.conf")
 	}
-	return "/etc/nginx/conf.d/zz-corefusion-acme.conf"
+	const current = "/etc/nginx/conf.d/zz-tervion-acme.conf"
+	const legacy = "/etc/nginx/conf.d/zz-corefusion-acme.conf"
+	// 升级恰好发生在签发过程中时，继续改旧片段，签发完成后会自动删除。
+	if _, err := os.Stat(current); err != nil {
+		if _, legacyErr := os.Stat(legacy); legacyErr == nil {
+			return legacy
+		}
+	}
+	return current
 }
 
 // nginxSnippet 生成"只服务 ACME 挑战"的 server 块 ✓。
@@ -149,7 +187,7 @@ func nginxSnippetPath() string {
 // 所以这个块能精确接管挑战请求 ✓，其它路径返回 404 且**只在这几秒内**存在 ✓。
 func nginxSnippet(challengeDir string, identifiers []string) string {
 	var sb strings.Builder
-	sb.WriteString("# CoreFusion ACME 挑战 —— 由 Agent 自动生成，签发结束后会自动删除 ✓\n")
+	sb.WriteString("# TERVION ACME 挑战 —— 由 Agent 自动生成，签发结束后会自动删除 ✓\n")
 	sb.WriteString("server {\n")
 	sb.WriteString("    listen 80;\n")
 	sb.WriteString(fmt.Sprintf("    server_name %s;\n", strings.Join(identifiers, " ")))
@@ -301,9 +339,10 @@ func readFileIfExists(path string) ([]byte, bool) {
 // （默认 localhost:2019 ✓）→ 往现有 server 的 routes 里**插一条只匹配挑战路径的路由** ✓
 // 既精确又不打扰既有站点 ✓；回滚就用"整份配置还原" ✓（最可靠 ✓）。
 
-// caddyAdminAddr 返回 admin API 地址（可用 COREFUSION_CADDY_ADMIN 覆盖 ✓）。
+// caddyAdminAddr 返回 admin API 地址（可用 TERVION_CADDY_ADMIN 覆盖，
+// 兼容旧 COREFUSION_CADDY_ADMIN）。
 func caddyAdminAddr() string {
-	if v := strings.TrimSpace(os.Getenv("COREFUSION_CADDY_ADMIN")); v != "" {
+	if v := strings.TrimSpace(envcompat.Get(envcompat.CaddyAdmin)); v != "" {
 		return strings.TrimSuffix(v, "/")
 	}
 	return "http://localhost:2019"

@@ -349,7 +349,7 @@
             <el-descriptions-item :label="t('charge.fileContent')">
               <span style="font-family:monospace">{{ verifyData.verify_content }}</span>
             </el-descriptions-item>
-            <el-descriptions-item :label="t('charge.dnsTxtName')">_corefusion-verify</el-descriptions-item>
+            <el-descriptions-item :label="t('charge.dnsTxtName')">_tervion_verify</el-descriptions-item>
             <el-descriptions-item :label="t('charge.dnsTxtValue')">
               <span style="font-family:monospace">{{ verifyData.verify_content }}</span>
             </el-descriptions-item>
@@ -362,7 +362,7 @@
 
           <div style="margin-top:12px;font-size:12px;color:#909399;text-align:center">
             {{ t('charge.verifyMethod1') }} <code>.well-known/</code> {{ t('charge.directory') }}<br>
-            {{ t('charge.verifyMethod2') }} <code>_corefusion-verify.{{ t('charge.yourDomain') }}</code>
+            {{ t('charge.verifyMethod2') }} <code>_tervion_verify.{{ t('charge.yourDomain') }}</code>
           </div>
         </div>
 

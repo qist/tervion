@@ -52,7 +52,7 @@ When you click “Send” for a connectivity test, panel-user templates fill pla
 | Variable | Description | Example |
 |---|---|---|
 | `{node}` | Node name | `node-01` |
-| `{backup_file}` | Backup file name | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Backup file name | `tervion-20260101-0900.tar.gz` |
 | `{size}` | File size | `128MB` |
 | `{domain}` | Domain | `example.com` |
 | `{expire_date}` | Expiry date | `2026-10-12` |

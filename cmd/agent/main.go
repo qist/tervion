@@ -1,4 +1,4 @@
-// CoreFusion Agent — 远程节点守护进程
+// TERVION Agent — 远程节点守护进程
 //
 // 设计原则（plan-design.md §19.4）：
 //
@@ -29,6 +29,7 @@ import (
 	agent "github.com/qist/tervion/internal/runtime/agent"
 	"github.com/qist/tervion/internal/runtime/process"
 	secretcrypto "github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // initAgentEncryptionKey 确保节点有**自己的随机加密密钥**（不是从 hostname 派生）。
@@ -43,16 +44,17 @@ import (
 // 反而把节点启动拦住。
 func initAgentEncryptionKey(dataDir string) {
 	installDir := filepath.Dir(filepath.Clean(dataDir))
-	if os.Getenv("CF_SECRET_ENCRYPTION_KEY") == "" {
-		key, err := secretcrypto.EnsureSecretKeyAt(installDir, "CF_SECRET_ENCRYPTION_KEY")
+	envcompat.MigrateProcess()
+	if envcompat.Get(envcompat.SecretEncryptionKey) == "" {
+		key, err := secretcrypto.EnsureSecretKeyAt(installDir, secretcrypto.SecretEncryptionKeyName)
 		if err != nil {
 			log.Printf("[Agent] warning: prepare encryption key failed (%v); falling back to legacy hostname-derived key", err)
 			return
 		}
-		os.Setenv("CF_SECRET_ENCRYPTION_KEY", key)
+		os.Setenv(secretcrypto.SecretEncryptionKeyName, key)
 		log.Printf("[Agent] encryption key ready: %s", filepath.Join(installDir, secretcrypto.SecretEnvFile))
 	} else {
-		log.Printf("[Agent] using CF_SECRET_ENCRYPTION_KEY from environment")
+		log.Printf("[Agent] using %s from environment", secretcrypto.SecretEncryptionKeyName)
 	}
 
 	// 无论密钥来自文件还是环境变量，都把历史 hostname 密钥加密的 meta 重写成
@@ -125,7 +127,7 @@ func main() {
 		// 不要退出 —— 核心/代理守护不依赖面板连接，继续跑；后台定期重试引导。
 		log.Printf("[Agent] WARNING: mTLS 不可用且引导失败：%v", err)
 		log.Printf("[Agent] 修复步骤：面板 → 该节点 → 重新生成 Bootstrap Token → " +
-			"更新 config.yaml 的 bootstrap.token → 重启 corefusion-agent")
+			"更新 config.yaml 的 bootstrap.token → 重启 Agent 服务")
 		go app.retryBootstrapLoop(ctx, 5*time.Minute)
 	}
 

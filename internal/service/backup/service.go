@@ -367,7 +367,7 @@ func (s *Service) restoreFromArchive(ctx context.Context, archivePath string) er
 	switch dbType {
 	case db.DBTypeMySQL, db.DBTypePostgres:
 		if dsn == "" {
-			return fmt.Errorf("数据库 DSN 未配置（环境变量 CF_DB_DSN），无法还原 %s 备份", dbTypeLabel(dbType))
+			return fmt.Errorf("数据库 DSN 未配置（环境变量 TERVION_DB_DSN），无法还原 %s 备份", dbTypeLabel(dbType))
 		}
 		// First try importing db_dump/*.sql (same-db-type backup)
 		importErr := s.importDumpsFromArchive(ctx, dbType, dsn)
@@ -947,7 +947,7 @@ func (s *Service) DeleteSchedule(ctx context.Context, id int64) error {
 
 // storageSecretFields 是存储 config JSON 中需要加密落库的密钥字段
 // （S3 secret_key / WebDAV、FTP password），与 system_settings 敏感键共用
-// 同一套 AES-256-GCM crypto（CF_SECRET_ENCRYPTION_KEY）。
+// 同一套 AES-256-GCM crypto（TERVION_SECRET_ENCRYPTION_KEY）。
 var storageSecretFields = []string{"secret_key", "password"}
 
 // maskStorageConfig 把 config JSON 中的密钥字段替换为 ********（返回前端展示用）。

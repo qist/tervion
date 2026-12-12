@@ -413,7 +413,7 @@ const form = reactive({
   db_port: '3306',
   db_user: '',
   db_password: '',
-  db_name: 'corefusion',
+  db_name: 'tervion',
   db_sslmode: 'disable',
   db_sqlite_path: '',
   data_dir: '',

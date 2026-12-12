@@ -5,7 +5,7 @@
 
 > Diller: [简体中文](LEGAL.md) · [English](LEGAL.en.md) · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · Türkçe · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> Bu belge CoreFusion'nin lisansını, ticari kullanım politikasını, üçüncü taraf yükümlülüklerini ve kullanıcıların kendi yetki alanlarında dikkat etmesi gereken uyumluluk noktalarını açıklamaktadır.
+> Bu belge TERVION'nin lisansını, ticari kullanım politikasını, üçüncü taraf yükümlülüklerini ve kullanıcıların kendi yetki alanlarında dikkat etmesi gereken uyumluluk noktalarını açıklamaktadır.
 >
 > **Bu belge yasal tavsiye niteliğinde değildir.** Uyumluluk dağıtım bölgenize, müşterilerinize ve işletim modelinize bağlıdır; Nitelikli bir yerel avukata danışın.
 >
@@ -13,7 +13,7 @@
 
 ## 1. Proje lisansı
 
-CoreFusion, **GNU Affero Genel Kamu Lisansı v3.0 (AGPL-3.0)** kapsamında yayımlanmıştır; tam metin için bkz. [LICENSE](./LICENSE).
+TERVION, **GNU Affero Genel Kamu Lisansı v3.0 (AGPL-3.0)** kapsamında yayımlanmıştır; tam metin için bkz. [LICENSE](./LICENSE).
 
 ```
 Copyright (C) 2026 qist
@@ -26,7 +26,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. Ticari kullanım ve ticari barındırma: açıkça izin verilir
 
-**Herhangi bir kişi veya kuruluş CoreFusion'yi aşağıdakiler dahil ancak bunlarla sınırlı olmamak üzere ticari amaçlarla kullanabilir:**
+**Herhangi bir kişi veya kuruluş TERVION'yi aşağıdakiler dahil ancak bunlarla sınırlı olmamak üzere ticari amaçlarla kullanabilir:**
 
 - Kendi kendine barındırma ve dahili dağıtım;
 - Üçüncü taraflar için ücretli bir proxy/düğüm hizmeti çalıştırmak;
@@ -58,7 +58,7 @@ Ana üçüncü taraf bileşenleri ve lisansları [THIRD_PARTY_LICENSES.md](THIRD
 
 ## 4. Bölgesel uyumluluk ve kullanıcı sorumluluğu
 
-CoreFusion **genel amaçlı bir yazılımdır**: Herhangi bir proxy veya ağ hizmeti sağlamaz, düğüm, bant genişliği veya kimlik bilgisi göndermez ve hiçbir ücret toplamaz. Operasyonlar konuşlandırıcının sorumluluğundadır.
+TERVION **genel amaçlı bir yazılımdır**: Herhangi bir proxy veya ağ hizmeti sağlamaz, düğüm, bant genişliği veya kimlik bilgisi göndermez ve hiçbir ücret toplamaz. Operasyonlar konuşlandırıcının sorumluluğundadır.
 
 Dağıtıcılar/operatörler, aşağıdakiler dahil ancak bunlarla sınırlı olmamak üzere, işletmelerinin kendi yetki alanlarında lisans, dosyalama veya güvenlik değerlendirmesi gerektirip gerektirmediğini belirlemelidir:
 
@@ -91,5 +91,5 @@ Bu yazılım, AGPL-3.0 §§15–17 kapsamında, ticarete elverişlilik, belirli 
 
 ## 7. İletişim
 
-- Proje: <https://github.com/qist/corefusion>
+- Proje: <https://github.com/qist/tervion>
 - Ticari lisanslama/uyumluluk soruları: Proje Sorunlarını veya veri havuzu sayfasında yayınlanan iletişim bilgilerini kullanın.

@@ -150,7 +150,7 @@ func isProcessManagedByUs(processName string) bool {
 			continue
 		}
 		// Check if it's managed by our panel (contains our data directory)
-		if strings.Contains(string(cmdline), "data/proxy") || strings.Contains(string(cmdline), "corefusion") {
+		if strings.Contains(string(cmdline), "data/proxy") || strings.Contains(string(cmdline), "tervion") || strings.Contains(string(cmdline), "corefusion") {
 			return true
 		}
 	}

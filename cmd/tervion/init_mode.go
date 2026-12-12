@@ -72,7 +72,7 @@ func runInitMode(env map[string]string, dataDir string) {
 		log.Fatalf("init mode: listen on %s failed: %v", addr, err)
 	}
 	printInitBanner(sess)
-	log.Printf("CoreFusion %s init wizard listening on %s (HTTP)", Version, addr)
+	log.Printf("TERVION %s init wizard listening on %s (HTTP)", Version, addr)
 	if err := http.Serve(ln, srv.Engine()); err != nil {
 		log.Fatalf("init server error: %v", err)
 	}
@@ -87,7 +87,7 @@ func printInitBanner(sess *bootstrap.Session) {
 	}
 	url := fmt.Sprintf("http://%s:%d%s?init_token=%s", host, sess.Port, bootstrap.BootWebPath, sess.Token)
 	log.Printf("==================================================================")
-	log.Printf("CoreFusion 首次启动 - 初始化向导")
+	log.Printf("TERVION 首次启动 - 初始化向导")
 	log.Printf("  访问地址: %s", url)
 	log.Printf("  初始化令牌: %s", sess.Token)
 	log.Printf("  有效期: %s", sess.Remaining().Round(time.Second))
@@ -167,7 +167,7 @@ func runInit(args []string) {
 	dbPort := fs.String("db-port", "", "database port (mysql/postgres)")
 	dbUser := fs.String("db-user", "", "database user (mysql/postgres)")
 	dbPass := fs.String("db-password", "", "database password (mysql/postgres)")
-	dbName := fs.String("db-name", "corefusion", "database name (mysql/postgres; created automatically if missing)")
+	dbName := fs.String("db-name", "tervion", "database name (mysql/postgres; created automatically if missing)")
 	dbSSLMode := fs.String("db-sslmode", "disable", "postgres sslmode")
 	proxyType := fs.String("proxy-type", "none", "proxy: none | nginx | caddy")
 	coresFlag := fs.String("cores", "", "cores to install (comma separated): xray,singbox (Hysteria2/TUIC are carried by sing-box)")

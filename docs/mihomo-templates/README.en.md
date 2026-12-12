@@ -102,15 +102,15 @@ mihomo -t -d <tmpdir> -f test.yaml
 
 ## 7. External links
 
-- [Repo directory](https://github.com/qist/corefusion/tree/main/docs/mihomo-templates)
+- [Repo directory](https://github.com/qist/tervion/tree/main/docs/mihomo-templates)
 - Raw files:
-  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-windows.yaml)
-  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-android.yaml)
-  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-openclash.yaml)
+  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-windows.yaml)
+  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-android.yaml)
+  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-openclash.yaml)
 - Public rule sources:
   - Loyalsoldier/clash-rules: <https://github.com/Loyalsoldier/clash-rules>
   - ispip (China IP): <https://ispip.clang.cn/>
   - MetaCubeX meta-rules-dat: <https://github.com/MetaCubeX/meta-rules-dat>
 
-- Project repo: <https://github.com/qist/corefusion>
+- Project repo: <https://github.com/qist/tervion>
 - Rules repo (clash rule sets used by these templates): <https://github.com/qist/xray>

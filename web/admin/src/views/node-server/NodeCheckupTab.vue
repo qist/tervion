@@ -192,7 +192,7 @@ async function load(refresh = false) {
 }
 
 // 仓库里的多语言运维文档（与 docs/node-tuning*.md 对应）。
-const DOC_BASE = 'https://github.com/qist/corefusion/blob/main/docs/'
+const DOC_BASE = 'https://github.com/qist/tervion/blob/main/docs/'
 const DOC_FILES = {
   'zh-CN': 'node-tuning.md',
   en: 'node-tuning.en.md',
@@ -232,7 +232,7 @@ function downloadGuide() {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `corefusion-node-${props.serverId}-tuning.md`
+  a.download = `tervion-node-${props.serverId}-tuning.md`
   a.click()
   URL.revokeObjectURL(url)
 }

@@ -92,13 +92,13 @@ sing-box check -c sb.json
 
 ## 8. Внешние ссылки
 
-- [Каталог в репозитории](https://github.com/qist/corefusion/tree/main/docs/singbox-templates)
+- [Каталог в репозитории](https://github.com/qist/tervion/tree/main/docs/singbox-templates)
 - Исходные файлы:
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/standalone.json)
 - Документация:
   - sing-box: <https://sing-box.sagernet.org/>
   - наборы правил: <https://github.com/MetaCubeX/meta-rules-dat>
 
-- Репозиторий проекта: <https://github.com/qist/corefusion>
+- Репозиторий проекта: <https://github.com/qist/tervion>
 - Репозиторий правил (clash-правила для шаблонов): <https://github.com/qist/xray>

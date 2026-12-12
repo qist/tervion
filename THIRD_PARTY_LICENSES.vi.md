@@ -3,7 +3,7 @@
 
 > Ngôn ngữ: [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · [Русский](THIRD_PARTY_LICENSES.ru.md) · [日本語](THIRD_PARTY_LICENSES.ja.md) · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · Tiếng Việt · [العربية](THIRD_PARTY_LICENSES.ar.md) · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-CoreFusion sử dụng các thành phần nguồn mở sau. Tệp này liệt kê các thành phần và giấy phép chính; **danh sách đầy đủ được xác định bởi `go.mod` / `go.sum`, `web/admin/package.json` và tệp LICENSE riêng của mỗi mô-đun**.
+TERVION sử dụng các thành phần nguồn mở sau. Tệp này liệt kê các thành phần và giấy phép chính; **danh sách đầy đủ được xác định bởi `go.mod` / `go.sum`, `web/admin/package.json` và tệp LICENSE riêng của mỗi mô-đun**.
 
 Khi phân phối các tệp nhị phân của dự án này, hãy giữ tệp này, dự án `LICENSE` và thông báo bản quyền/giấy phép của tất cả các thành phần bên thứ ba.
 

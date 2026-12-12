@@ -3,7 +3,7 @@
 
 > 언어: [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · [Русский](THIRD_PARTY_LICENSES.ru.md) · [日本語](THIRD_PARTY_LICENSES.ja.md) · 한국어 · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · [العربية](THIRD_PARTY_LICENSES.ar.md) · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-CoreFusion는 다음 오픈 소스 구성 요소를 사용합니다. 이 파일에는 주요 구성요소와 라이센스가 나열되어 있습니다. **전체 목록은 `go.mod` / `go.sum`, `web/admin/package.json` 및 각 모듈의 자체 라이센스 파일에 의해 정의됩니다**.
+TERVION는 다음 오픈 소스 구성 요소를 사용합니다. 이 파일에는 주요 구성요소와 라이센스가 나열되어 있습니다. **전체 목록은 `go.mod` / `go.sum`, `web/admin/package.json` 및 각 모듈의 자체 라이센스 파일에 의해 정의됩니다**.
 
 이 프로젝트의 바이너리를 배포할 때 이 파일, 프로젝트 `LICENSE` 및 모든 타사 구성 요소의 저작권/라이센스 고지를 보관하세요.
 

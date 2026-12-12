@@ -39,7 +39,7 @@ func TestCompleteKeepsDraftSecretKey(t *testing.T) {
 	if got != want {
 		t.Fatalf(".env.secret 密钥 = %q, 与向导展示的 %q 不一致（下载的备份将无法解密）", got, want)
 	}
-	if b, err := os.ReadFile(".env.secret"); err != nil || !strings.Contains(string(b), "CF_SECRET_ENCRYPTION_KEY="+want) {
+	if b, err := os.ReadFile(".env.secret"); err != nil || !strings.Contains(string(b), seccrypto.SecretEncryptionKeyName+"="+want) {
 		t.Fatalf(".env.secret 内容异常: %v %q", err, string(b))
 	}
 }

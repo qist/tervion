@@ -5,7 +5,7 @@
 
 > Bahasa: [简体中文](LEGAL.md) · [English](LEGAL.en.md) · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · Bahasa Indonesia · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> Dokumen ini menjelaskan lisensi CoreFusion, kebijakan penggunaan komersial, kewajiban pihak ketiga, dan poin kepatuhan yang harus diperhatikan pengguna di yurisdiksi mereka sendiri.
+> Dokumen ini menjelaskan lisensi TERVION, kebijakan penggunaan komersial, kewajiban pihak ketiga, dan poin kepatuhan yang harus diperhatikan pengguna di yurisdiksi mereka sendiri.
 >
 > **Dokumen ini bukan nasihat hukum.** Kepatuhan bergantung pada wilayah penerapan, pelanggan, dan model operasi Anda; berkonsultasilah dengan pengacara lokal yang berkualifikasi.
 >
@@ -13,7 +13,7 @@
 
 ## 1. Lisensi proyek
 
-CoreFusion dirilis di bawah **GNU Affero General Public License v3.0 (AGPL-3.0)**; lihat [LICENSE](./LICENSE) untuk teks selengkapnya.
+TERVION dirilis di bawah **GNU Affero General Public License v3.0 (AGPL-3.0)**; lihat [LICENSE](./LICENSE) untuk teks selengkapnya.
 
 ```
 Copyright (C) 2026 qist
@@ -26,7 +26,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. Penggunaan komersial dan hosting komersial: diperbolehkan secara tegas
 
-**Setiap individu atau organisasi dapat menggunakan CoreFusion untuk tujuan komersial, termasuk namun tidak terbatas pada:**
+**Setiap individu atau organisasi dapat menggunakan TERVION untuk tujuan komersial, termasuk namun tidak terbatas pada:**
 
 - Hosting mandiri dan penerapan internal;
 - Menjalankan layanan proxy/node berbayar untuk pihak ketiga;
@@ -58,7 +58,7 @@ Catatan khusus:
 
 ## 4. Kepatuhan regional dan tanggung jawab pengguna
 
-CoreFusion adalah **perangkat lunak tujuan umum**: tidak menyediakan proxy atau layanan jaringan apa pun, tidak mengirimkan node, bandwidth, atau kredensial, dan tidak memungut biaya. Operasi adalah tanggung jawab penyebar.
+TERVION adalah **perangkat lunak tujuan umum**: tidak menyediakan proxy atau layanan jaringan apa pun, tidak mengirimkan node, bandwidth, atau kredensial, dan tidak memungut biaya. Operasi adalah tanggung jawab penyebar.
 
 Penyebar/operator harus menentukan apakah bisnis mereka memerlukan izin, pengajuan, atau penilaian keamanan di yurisdiksi mereka, termasuk namun tidak terbatas pada:
 
@@ -91,5 +91,5 @@ Perangkat lunak ini disediakan “sebagaimana adanya” berdasarkan AGPL-3.0 §�
 
 ## 7. Kontak
 
-- Proyek: <https://github.com/qist/corefusion>
+- Proyek: <https://github.com/qist/tervion>
 - Pertanyaan perizinan komersial/kepatuhan: gunakan Masalah proyek atau rincian kontak yang dipublikasikan di halaman repositori.

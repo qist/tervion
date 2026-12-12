@@ -5,7 +5,7 @@
 
 > Langues : [简体中文](LEGAL.md) · [English](LEGAL.en.md) · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · Français · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> Ce document explique la licence de CoreFusion, la politique d'utilisation commerciale, les obligations des tiers et les points de conformité que les utilisateurs doivent surveiller dans leurs propres juridictions.
+> Ce document explique la licence de TERVION, la politique d'utilisation commerciale, les obligations des tiers et les points de conformité que les utilisateurs doivent surveiller dans leurs propres juridictions.
 >
 > **Ce document ne constitue pas un avis juridique.** La conformité dépend de votre région de déploiement, de vos clients et de votre modèle opérationnel ; consultez un avocat local qualifié.
 >
@@ -13,7 +13,7 @@
 
 ## 1. Licence de projet
 
-CoreFusion est publié sous la **Licence publique générale GNU Affero v3.0 (AGPL-3.0)** ; voir [LICENSE](./LICENSE) pour le texte intégral.
+TERVION est publié sous la **Licence publique générale GNU Affero v3.0 (AGPL-3.0)** ; voir [LICENSE](./LICENSE) pour le texte intégral.
 
 ```
 Copyright (C) 2026 qist
@@ -26,7 +26,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. Utilisation commerciale et hébergement commercial : expressément autorisés
 
-**Tout individu ou organisation peut utiliser CoreFusion à des fins commerciales, y compris, mais sans s'y limiter :**
+**Tout individu ou organisation peut utiliser TERVION à des fins commerciales, y compris, mais sans s'y limiter :**
 
 - Auto-hébergement et déploiement interne ;
 - Exécuter un service proxy/nœud payant pour des tiers ;
@@ -58,7 +58,7 @@ Remarques spéciales :
 
 ## 4. Conformité régionale et responsabilité des utilisateurs
 
-CoreFusion est un **logiciel à usage général** : il ne fournit aucun service proxy ou réseau, ne fournit aucun nœud, bande passante ou informations d'identification et ne perçoit aucun frais. Les opérations relèvent de la responsabilité du déployeur.
+TERVION est un **logiciel à usage général** : il ne fournit aucun service proxy ou réseau, ne fournit aucun nœud, bande passante ou informations d'identification et ne perçoit aucun frais. Les opérations relèvent de la responsabilité du déployeur.
 
 Les déployeurs/opérateurs doivent déterminer si leur entreprise nécessite des licences, des dépôts ou des évaluations de sécurité dans leur juridiction, y compris, mais sans s'y limiter :
 
@@ -91,5 +91,5 @@ Ce logiciel est fourni « tel quel » sous AGPL-3.0 §§15-17, sans aucune garan
 
 ## 7. Contacter
 
-- Projet : <https://github.com/qist/corefusion>
+- Projet : <https://github.com/qist/tervion>
 - Questions de licence commerciale/conformité : utilisez les problèmes du projet ou les coordonnées publiées sur la page du référentiel.

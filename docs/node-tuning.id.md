@@ -10,7 +10,7 @@ Dokumen ini menyediakan blok yang **bisa disalin utuh**, tanpa menjalankan baris
 
 ## 1. Parameter kernel (persisten)
 
-Tulis seluruh blok ke `/etc/sysctl.d/99-corefusion.conf`:
+Tulis seluruh blok ke `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ Terapkan dan verifikasi:
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ Urutan pemuatan
 
 Karena itu:
 
-- key yang sama di `/etc/sysctl.conf` **selalu menimpa** `/etc/sysctl.d/99-corefusion.conf`;
-- `/etc/sysctl.d/99-sysctl.conf` (symlink umum ke `../sysctl.conf`) dimuat setelah `99-corefusion.conf` dan juga menimpa;
+- key yang sama di `/etc/sysctl.conf` **selalu menimpa** `/etc/sysctl.d/99-tervion.conf`;
+- `/etc/sysctl.d/99-sysctl.conf` (symlink umum ke `../sysctl.conf`) dimuat setelah `99-tervion.conf` dan juga menimpa;
 - file `10-*`, `50-*` dan yang lebih awal ditimpa oleh kita.
 
 Periksa dulu, baru tentukan tempat menulis; **satu key hanya di satu file**.
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 Jika `/etc/sysctl.conf` sudah punya key tersebut, pilih salah satu:
 
-1. komentari baris itu dan kelola lewat `/etc/sysctl.d/99-corefusion.conf`;
+1. komentari baris itu dan kelola lewat `/etc/sysctl.d/99-tervion.conf`;
 2. atau ubah `/etc/sysctl.conf` dan hapus entri di sini.
 
 **sshd: kecocokan pertama menang (kebalikan sysctl)**
 
 `sshd` memakai nilai pertama yang dibaca. Drop-in diperluas di baris `Include` dengan urutan leksikografis. Jadi:
 
-- kami memakai awalan `00-corefusion-*.conf` agar paling awal di antara drop-in;
+- kami memakai awalan `00-tervion-*.conf` agar paling awal di antara drop-in;
 - `Include /etc/ssh/sshd_config.d/*.conf` harus di bagian atas konfigurasi utama (sebelum `PasswordAuthentication` dll), jika tidak konfigurasi utama menang dan drop-in diabaikan;
 - jika sudah ada `00-`/`01-` dengan direktif sama, itu yang menang.
 
@@ -167,7 +167,7 @@ Catatan:
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ Catatan:
 ## 4. Rollback
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

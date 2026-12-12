@@ -52,7 +52,7 @@ Wenn Sie für einen Konnektivitätstest auf „Senden“ klicken, füllen Panel-
 | Variabel | Beschreibung | Beispiel |
 |---|---|---|
 | `{node}` | Knotenname | `node-01` |
-| `{backup_file}` | Name der Sicherungsdatei | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Name der Sicherungsdatei | `tervion-20260101-0900.tar.gz` |
 | `{size}` | Dateigröße | `128MB` |
 | `{domain}` | Domäne | `example.com` |
 | `{expire_date}` | Ablaufdatum | `2026-10-12` |

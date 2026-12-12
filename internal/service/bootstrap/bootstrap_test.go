@@ -205,7 +205,7 @@ func TestComplete(t *testing.T) {
 		t.Fatalf("read .env: %v", err)
 	}
 	s := string(raw)
-	if !strings.Contains(s, "SAFE_PATHS="+dataDir) || !strings.Contains(s, "CF_DB_DSN=") ||
+	if !strings.Contains(s, "SAFE_PATHS="+dataDir) || !strings.Contains(s, "TERVION_DB_DSN=") ||
 		!strings.Contains(s, "JWT_SECRET=") {
 		t.Errorf(".env missing keys: %s", s)
 	}

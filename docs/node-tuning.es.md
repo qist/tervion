@@ -10,7 +10,7 @@ Este documento ofrece bloques **copiables completos**, sin ejecutar línea por l
 
 ## 1. Parámetros del kernel (persistentes)
 
-Escribe el bloque completo en `/etc/sysctl.d/99-corefusion.conf`:
+Escribe el bloque completo en `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ Aplicar y verificar:
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ Orden de carga
 
 Por tanto:
 
-- las mismas claves en `/etc/sysctl.conf` **siempre sobrescriben** `/etc/sysctl.d/99-corefusion.conf`;
-- `/etc/sysctl.d/99-sysctl.conf` (enlace típico a `../sysctl.conf`) va después de `99-corefusion.conf` y también lo sobrescribe;
+- las mismas claves en `/etc/sysctl.conf` **siempre sobrescriben** `/etc/sysctl.d/99-tervion.conf`;
+- `/etc/sysctl.d/99-sysctl.conf` (enlace típico a `../sysctl.conf`) va después de `99-tervion.conf` y también lo sobrescribe;
 - los archivos `10-*`, `50-*` y anteriores son sobrescritos por nosotros.
 
 Revisa primero y decide dónde escribir; **cada clave en un solo archivo**.
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 Si `/etc/sysctl.conf` ya define la clave, elige una opción:
 
-1. comentar esas líneas y gestionarlo desde `/etc/sysctl.d/99-corefusion.conf`;
+1. comentar esas líneas y gestionarlo desde `/etc/sysctl.d/99-tervion.conf`;
 2. o editar `/etc/sysctl.conf` y no repetir la clave aquí.
 
 **sshd: gana la primera coincidencia (al revés que sysctl)**
 
 `sshd` toma el primer valor que lee. Los drop-ins se expanden en la línea `Include` y en orden lexicográfico. Por eso:
 
-- usamos el prefijo `00-corefusion-*.conf` para ir primero entre los drop-ins;
+- usamos el prefijo `00-tervion-*.conf` para ir primero entre los drop-ins;
 - `Include /etc/ssh/sshd_config.d/*.conf` debe estar cerca del inicio del archivo principal (antes de `PasswordAuthentication`, etc.); si no, gana el principal y el drop-in no sirve;
 - si ya existe un `00-`/`01-` con la misma directiva, gana ese.
 
@@ -167,7 +167,7 @@ Notas:
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ Notas:
 ## 4. Revertir
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

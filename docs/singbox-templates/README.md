@@ -125,13 +125,13 @@ sing-box check -c sb.json
 
 ## 外部链接
 
-- [仓库目录](https://github.com/qist/corefusion/tree/main/docs/singbox-templates)
+- [仓库目录](https://github.com/qist/tervion/tree/main/docs/singbox-templates)
 - 原始文件（可直接下载）：
-  - [config.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/config.json)
-  - [standalone.json](https://raw.githubusercontent.com/qist/corefusion/main/docs/singbox-templates/standalone.json)
+  - [config.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/config.json)
+  - [standalone.json](https://raw.githubusercontent.com/qist/tervion/main/docs/singbox-templates/standalone.json)
 - 上游文档：
   - sing-box：<https://sing-box.sagernet.org/>
   - 规则集（srs）：<https://github.com/MetaCubeX/meta-rules-dat>
 
-- 项目仓库：<https://github.com/qist/corefusion>
+- 项目仓库：<https://github.com/qist/tervion>
 - 规则仓库（本模板配套的 clash 规则库）：<https://github.com/qist/xray>

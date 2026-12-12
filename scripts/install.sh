@@ -11,19 +11,19 @@
 #
 # 用法：
 #   curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
-#   sudo bash scripts/install.sh --version v0.17.1
-#   sudo bash scripts/install.sh --source --version v0.17.1
+#   sudo bash scripts/install.sh --version v0.18.0
+#   sudo bash scripts/install.sh --source --version v0.18.0
 #   sudo bash scripts/install.sh --arch arm64 --local ./dist/tervion-linux-arm64
 #   sudo bash scripts/install.sh --uninstall
 #
 # 常用参数见 --help。
-# 输出语言可通过 --lang 或 CF_LANG 覆盖：zh、en、fa、ru。
-# 依赖版本可通过环境变量覆盖：CF_GO_VERSION、CF_NODE_MAJOR。
+# 输出语言可通过 --lang 或 TERVION_LANG（兼容旧 CF_LANG）覆盖：zh、en、fa、ru。
+# 依赖版本可通过环境变量覆盖：TERVION_GO_VERSION、TERVION_NODE_MAJOR（兼容旧 CF_GO_VERSION、CF_NODE_MAJOR）。
 
 set -Eeuo pipefail
 
 REPO="qist/tervion"
-DEFAULT_DIR="/opt/corefusion"
+DEFAULT_DIR="/opt/tervion"
 DEFAULT_NODE_MAJOR="22"
 
 # ── 参数默认值 ────────────────────────────────────────────────
@@ -44,7 +44,7 @@ CPU_QUERY=0
 
 # ── 语言 ─────────────────────────────────────────────────────
 # 支持 zh / en / fa / ru；默认跟随 LC_ALL/LC_MESSAGES/LANG，
-# 也可用 --lang 或 CF_LANG 覆盖。翻译源文件见 scripts/install-i18n/*.json。
+# 也可用 --lang 或 TERVION_LANG（兼容旧 CF_LANG）覆盖。翻译源文件见 scripts/install-i18n/*.json。
 declare -A MSG=()
 LANG_CODE=""
 LANG_RAW=""
@@ -155,7 +155,7 @@ err_node_glibc=glibc %s 无法运行官方 Node %s，且无 glibc-217 构建；�
 step_install_node=安装 Node.js %s.x（%s）
 err_node_download=下载 Node.js 失败：%s
 ok_node=Node %s 已就绪
-err_latest=无法获取最新版本号，请用 --version 指定（例如 --version v0.17.1）
+err_latest=无法获取最新版本号，请用 --version 指定（例如 --version v0.18.0）
 step_download=下载 TERVION %s（linux-%s）
 err_download=下载失败：%s
 err_sha=sha256 校验失败：%s
@@ -167,7 +167,7 @@ ok_env_configured=检测到已有 .env，保留原配置（不会进入初始化
 ok_env_existing=检测到已有 .env，保留原配置
 step_systemd=写入 systemd 服务
 ok_systemd_installed=服务已安装：%s
-ok_systemd_started=已启动 corefusion.service
+ok_systemd_started=已启动 tervion.service
 step_nohup=无 systemd，使用 nohup 启动
 warn_process_dead=进程未存活，最近日志：
 err_start=启动失败
@@ -189,7 +189,7 @@ info_init_url=面板已初始化，直接访问 : %s
 info_port_hint=（如修改过端口，请以 .env 配置为准）
 info_no_url=未在启动日志中捕获到初始化地址，请执行：
 info_reset_hint=若需重新进入初始化向导（会要求输入 RESET 确认）：
-info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart tervion
 info_nohup_hint=提示：当前环境无 systemd，进程由 nohup 托管，重启服务器后需重新执行本脚本。
 step_uninstall=卸载 TERVION
 err_refuse_delete=拒绝删除 %s
@@ -206,12 +206,12 @@ err_clone=克隆源码失败：%s (%s)
 step_build=编译面板（make panel）
 err_no_binary=未获得可安装的二进制
 step_skip_start=已按要求跳过启动
-manual_start_systemd=手动启动：systemctl start corefusion
+manual_start_systemd=手动启动：systemctl start tervion
 manual_start_nohup=手动启动：cd %s && ./tervion
 init_url_in_log=首启初始化地址会在启动日志中打印。
 step_wait_ready=等待服务就绪
 err_service_failed=服务启动失败，请检查日志
-err_systemd_not_running=corefusion.service 未能保持运行，请检查上面的日志
+err_systemd_not_running=tervion.service 未能保持运行，请检查上面的日志
 warn_ready_timeout=40 秒内未捕获到就绪日志，仍继续输出已知信息
 step_firewall=检测到防火墙已启用（%s）
 ok_fw_disabled=未检测到已启用的防火墙，无需放行端口
@@ -279,7 +279,7 @@ err_node_glibc=glibc %s cannot run official Node %s, and no glibc-217 build is a
 step_install_node=Installing Node.js %s.x (%s)
 err_node_download=Failed to download Node.js: %s
 ok_node=Node %s ready
-err_latest=Cannot get the latest version; specify --version (e.g. --version v0.17.1)
+err_latest=Cannot get the latest version; specify --version (e.g. --version v0.18.0)
 step_download=Downloading TERVION %s (linux-%s)
 err_download=Download failed: %s
 err_sha=sha256 verification failed: %s
@@ -291,7 +291,7 @@ ok_env_configured=Existing .env detected; keeping it (setup wizard will be skipp
 ok_env_existing=Existing .env detected; keeping it
 step_systemd=Writing systemd service
 ok_systemd_installed=Service installed: %s
-ok_systemd_started=Started corefusion.service
+ok_systemd_started=Started tervion.service
 step_nohup=No systemd; starting with nohup
 warn_process_dead=Process is not running; recent log:
 err_start=Failed to start
@@ -313,7 +313,7 @@ info_init_url=Panel initialized; open: %s
 info_port_hint=(if the port was changed, use the .env configuration)
 info_no_url=Setup URL was not found in the startup log; run:
 info_reset_hint=To re-enter the setup wizard (requires typing RESET):
-info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart tervion
 info_nohup_hint=Note: systemd is not available; the process is managed by nohup and must be restarted by running this script again after a reboot.
 step_uninstall=Uninstalling TERVION
 err_refuse_delete=Refusing to delete %s
@@ -330,12 +330,12 @@ err_clone=Failed to clone source: %s (%s)
 step_build=Building panel (make panel)
 err_no_binary=No installable binary obtained
 step_skip_start=Skipping startup as requested
-manual_start_systemd=Start manually: systemctl start corefusion
+manual_start_systemd=Start manually: systemctl start tervion
 manual_start_nohup=Start manually: cd %s && ./tervion
 init_url_in_log=The first-start setup URL will be printed in the startup log.
 step_wait_ready=Waiting for service readiness
 err_service_failed=Service failed to start; check the log
-err_systemd_not_running=corefusion.service did not stay running; check the log above
+err_systemd_not_running=tervion.service did not stay running; check the log above
 warn_ready_timeout=No readiness log within 40 seconds; continuing with known information
 step_firewall=Firewall is enabled (%s)
 ok_fw_disabled=No active firewall detected; no port allowance needed
@@ -403,7 +403,7 @@ err_node_glibc=glibc %s نمی‌تواند Node رسمی %s را اجرا کن�
 step_install_node=نصب Node.js %s.x (%s)
 err_node_download=دانلود Node.js ناموفق بود: %s
 ok_node=Node %s آماده است
-err_latest=آخرین نسخه دریافت نشد؛ با --version مشخص کنید (مثلاً --version v0.17.1)
+err_latest=آخرین نسخه دریافت نشد؛ با --version مشخص کنید (مثلاً --version v0.18.0)
 step_download=دانلود TERVION %s (linux-%s)
 err_download=دانلود ناموفق بود: %s
 err_sha=بررسی sha256 ناموفق بود: %s
@@ -415,7 +415,7 @@ ok_env_configured=.env موجود است؛ حفظ می‌شود (جادوگر ر
 ok_env_existing=.env موجود است؛ حفظ می‌شود
 step_systemd=نوشتن سرویس systemd
 ok_systemd_installed=سرویس نصب شد: %s
-ok_systemd_started=corefusion.service راه‌اندازی شد
+ok_systemd_started=tervion.service راه‌اندازی شد
 step_nohup=systemd موجود نیست؛ اجرا با nohup
 warn_process_dead=فرایند زنده نیست؛ آخرین لاگ:
 err_start=راه‌اندازی ناموفق بود
@@ -437,7 +437,7 @@ info_init_url=پنل راه‌اندازی شده؛ باز کنید: %s
 info_port_hint=(اگر پورت تغییر کرده، تنظیمات .env را مبنا قرار دهید)
 info_no_url=آدرس راه‌اندازی در لاگ پیدا نشد؛ اجرا کنید:
 info_reset_hint=برای ورود دوباره به جادوگر راه‌اندازی (نیاز به تایپ RESET):
-info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart tervion
 info_nohup_hint=نکته: systemd موجود نیست؛ فرایند با nohup مدیریت می‌شود و پس از راه‌اندازی مجدد سرور باید این اسکریپت را دوباره اجرا کنید.
 step_uninstall=حذف TERVION
 err_refuse_delete=از حذف %s خودداری شد
@@ -454,12 +454,12 @@ err_clone=کلون سورس ناموفق بود: %s (%s)
 step_build=ساخت پنل (make panel)
 err_no_binary=باینری قابل نصب به دست نیامد
 step_skip_start=راه‌اندازی طبق درخواست رد شد
-manual_start_systemd=راه‌اندازی دستی: systemctl start corefusion
+manual_start_systemd=راه‌اندازی دستی: systemctl start tervion
 manual_start_nohup=راه‌اندازی دستی: cd %s && ./tervion
 init_url_in_log=آدرس راه‌اندازی اولین اجرا در لاگ چاپ می‌شود.
 step_wait_ready=انتظار برای آماده شدن سرویس
 err_service_failed=سرویس راه‌اندازی نشد؛ لاگ را بررسی کنید
-err_systemd_not_running=corefusion.service در حال اجرا نماند؛ لاگ بالا را بررسی کنید
+err_systemd_not_running=tervion.service در حال اجرا نماند؛ لاگ بالا را بررسی کنید
 warn_ready_timeout=در 40 ثانیه پیام آماده‌بودن پیدا نشد؛ با اطلاعات موجود ادامه می‌دهیم
 step_firewall=فایروال فعال است (%s)
 ok_fw_disabled=فایروال فعالی یافت نشد؛ نیازی به باز کردن پورت نیست
@@ -527,7 +527,7 @@ err_node_glibc=glibc %s не может запустить официальны�
 step_install_node=Установка Node.js %s.x (%s)
 err_node_download=Не удалось скачать Node.js: %s
 ok_node=Node %s готов
-err_latest=Не удалось получить последнюю версию; укажите --version (например, --version v0.17.1)
+err_latest=Не удалось получить последнюю версию; укажите --version (например, --version v0.18.0)
 step_download=Загрузка TERVION %s (linux-%s)
 err_download=Ошибка загрузки: %s
 err_sha=Ошибка проверки sha256: %s
@@ -539,7 +539,7 @@ ok_env_configured=Найден существующий .env; сохраняем
 ok_env_existing=Найден существующий .env; сохраняем его
 step_systemd=Запись службы systemd
 ok_systemd_installed=Служба установлена: %s
-ok_systemd_started=corefusion.service запущена
+ok_systemd_started=tervion.service запущена
 step_nohup=systemd отсутствует; запуск через nohup
 warn_process_dead=Процесс не работает; последние строки журнала:
 err_start=Не удалось запустить
@@ -561,7 +561,7 @@ info_init_url=Панель инициализирована; откройте: %
 info_port_hint=(если порт изменён, ориентируйтесь на конфигурацию .env)
 info_no_url=Адрес мастера не найден в журнале запуска; выполните:
 info_reset_hint=Чтобы снова войти в мастер инициализации (потребуется ввести RESET):
-info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart corefusion
+info_reset_cmd= cd %s && ./tervion reset-init && systemctl restart tervion
 info_nohup_hint=Примечание: systemd отсутствует; процессом управляет nohup, после перезагрузки сервера запустите этот скрипт снова.
 step_uninstall=Удаление TERVION
 err_refuse_delete=Отказано в удалении %s
@@ -578,12 +578,12 @@ err_clone=Не удалось клонировать исходники: %s (%s)
 step_build=Сборка панели (make panel)
 err_no_binary=Не получен бинарник для установки
 step_skip_start=Запуск пропущен по запросу
-manual_start_systemd=Запуск вручную: systemctl start corefusion
+manual_start_systemd=Запуск вручную: systemctl start tervion
 manual_start_nohup=Запуск вручную: cd %s && ./tervion
 init_url_in_log=Адрес мастера первого запуска будет выведен в журнале.
 step_wait_ready=Ожидание готовности службы
 err_service_failed=Служба не запустилась; проверьте журнал
-err_systemd_not_running=corefusion.service не остаётся запущенной; проверьте журнал выше
+err_systemd_not_running=tervion.service не остаётся запущенной; проверьте журнал выше
 warn_ready_timeout=За 40 секунд не найдено сообщение о готовности; продолжаем с известными данными
 step_firewall=Обнаружен активный фаервол (%s)
 ok_fw_disabled=Активный фаервол не обнаружен; открывать порты не нужно
@@ -606,8 +606,8 @@ Usage:
   install.sh [options]
 
 Install options:
-  -d, --dir <PATH>        Install directory (default: /opt/corefusion)
-  -v, --version <TAG>     Panel version, e.g. v0.17.1 (default: latest)
+  -d, --dir <PATH>        Install directory (default: /opt/tervion)
+  -v, --version <TAG>     Panel version, e.g. v0.18.0 (default: latest)
       --source            Build from source (installs matching Go/Node versions)
       --binary            Use GitHub Release binary (default)
       --local <FILE>      Use a local binary (offline install)
@@ -627,8 +627,8 @@ Uninstall options:
 
 Examples:
   curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
-  sudo bash scripts/install.sh --version v0.17.1
-  sudo bash scripts/install.sh --source --version v0.17.1
+  sudo bash scripts/install.sh --version v0.18.0
+  sudo bash scripts/install.sh --source --version v0.18.0
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
   sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
@@ -656,8 +656,8 @@ EOF
   install.sh [گزینه‌ها]
 
 گزینه‌های نصب:
-  -d, --dir <PATH>        مسیر نصب (پیش‌فرض: /opt/corefusion)
-  -v, --version <TAG>     نسخه پنل، مثلاً v0.17.1 (پیش‌فرض: latest)
+  -d, --dir <PATH>        مسیر نصب (پیش‌فرض: /opt/tervion)
+  -v, --version <TAG>     نسخه پنل، مثلاً v0.18.0 (پیش‌فرض: latest)
       --source            ساخت از سورس (نسخه‌های مناسب Go/Node نصب می‌شود)
       --binary            استفاده از باینری GitHub Release (پیش‌فرض)
       --local <FILE>      استفاده از باینری محلی (نصب آفلاین)
@@ -677,8 +677,8 @@ EOF
 
 نمونه‌ها:
   curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
-  sudo bash scripts/install.sh --version v0.17.1
-  sudo bash scripts/install.sh --source --version v0.17.1
+  sudo bash scripts/install.sh --version v0.18.0
+  sudo bash scripts/install.sh --source --version v0.18.0
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
   sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
@@ -706,8 +706,8 @@ EOF
   install.sh [параметры]
 
 Параметры установки:
-  -d, --dir <PATH>        Каталог установки (по умолчанию: /opt/corefusion)
-  -v, --version <TAG>     Версия панели, например v0.17.1 (по умолчанию: latest)
+  -d, --dir <PATH>        Каталог установки (по умолчанию: /opt/tervion)
+  -v, --version <TAG>     Версия панели, например v0.18.0 (по умолчанию: latest)
       --source            Сборка из исходников (подбирает нужные версии Go/Node)
       --binary            Использовать бинарник из GitHub Release (по умолчанию)
       --local <FILE>      Использовать локальный бинарник (офлайн-установка)
@@ -727,8 +727,8 @@ EOF
 
 Примеры:
   curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
-  sudo bash scripts/install.sh --version v0.17.1
-  sudo bash scripts/install.sh --source --version v0.17.1
+  sudo bash scripts/install.sh --version v0.18.0
+  sudo bash scripts/install.sh --source --version v0.18.0
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
   sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
@@ -756,8 +756,8 @@ TERVION 面板多环境安装脚本
   install.sh [选项]
 
 安装选项：
-  -d, --dir <PATH>        安装目录（默认 /opt/corefusion）
-  -v, --version <TAG>     面板版本，如 v0.17.1（默认 latest）
+  -d, --dir <PATH>        安装目录（默认 /opt/tervion）
+  -v, --version <TAG>     面板版本，如 v0.18.0（默认 latest）
       --source            源码编译安装（自动安装匹配的 Go/Node 版本）
       --binary            使用 GitHub Release 二进制（默认）
       --local <FILE>      使用本地二进制文件（离线安装）
@@ -777,8 +777,8 @@ TERVION 面板多环境安装脚本
 
 示例：
   curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
-  sudo bash scripts/install.sh --version v0.17.1
-  sudo bash scripts/install.sh --source --version v0.17.1
+  sudo bash scripts/install.sh --version v0.18.0
+  sudo bash scripts/install.sh --source --version v0.18.0
   sudo bash scripts/install.sh --mirror https://ghproxy.net --version latest
   sudo bash scripts/install.sh --local ./dist/tervion-linux-arm64
   sudo bash scripts/install.sh --uninstall
@@ -803,8 +803,8 @@ EOF
 # <<< INSTALL_I18N_END
 
 # 预扫描语言参数，保证 --help 和参数错误也使用目标语言
-if [ -n "${CF_LANG:-}" ]; then
-	LANG_RAW="$CF_LANG"
+if [ -n "${TERVION_LANG:-${CF_LANG:-}}" ]; then
+	LANG_RAW="${TERVION_LANG:-$CF_LANG}"
 	LANG_EXPLICIT=1
 fi
 for ((i = 1; i <= $#; i++)); do
@@ -1162,7 +1162,7 @@ install_deps() {
 # ── 防火墙端口提示（只检测，不自动修改） ─────────────────────
 # 自动改防火墙一旦写错就可能把主机/面板自己挡在门外，出问题也难以界定责任，
 # 所以这里只做**只读检测**，把需要放行的规则打印出来，由用户确认后手动执行。
-AGENT_GRPC_PORT="${CF_AGENT_GRPC_PORT:-18443}"
+AGENT_GRPC_PORT="${TERVION_AGENT_GRPC_PORT:-${CF_AGENT_GRPC_PORT:-18443}}"
 FW_KIND="none"
 FW_CHAIN=""
 
@@ -1272,10 +1272,10 @@ req_go_version() {
 		v="$(awk '/^go [0-9]/{print $2; exit}' go.mod)"
 		tc="$(awk '/^toolchain go/{sub(/^toolchain go/, ""); print; exit}' go.mod)"
 	fi
-	echo "${CF_GO_VERSION:-${tc:-${v:-1.27}}}"
+	echo "${TERVION_GO_VERSION:-${CF_GO_VERSION:-${tc:-${v:-1.27}}}}"
 }
 
-go_dl_base() { printf '%s' "${CF_GO_MIRROR:-https://go.dev/dl}" | sed 's#/*$##'; }
+go_dl_base() { printf '%s' "${TERVION_GO_MIRROR:-${CF_GO_MIRROR:-https://go.dev/dl}}" | sed 's#/*$##'; }
 
 system_go_ok() {
 	command -v go >/dev/null 2>&1 || return 1
@@ -1327,7 +1327,7 @@ node_glibc_ok() {
 }
 
 ensure_node() {
-	local major="${CF_NODE_MAJOR:-$DEFAULT_NODE_MAJOR}"
+	local major="${TERVION_NODE_MAJOR:-${CF_NODE_MAJOR:-$DEFAULT_NODE_MAJOR}}"
 	local cur=""
 
 	if [ "$FAMILY" = "alpine" ]; then
@@ -1430,8 +1430,8 @@ download_release() {
 
 # ── 安装 ─────────────────────────────────────────────────────
 stop_existing() {
-	if [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/corefusion.service ]; then
-		systemctl stop corefusion >/dev/null 2>&1 || true
+	if [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/tervion.service ]; then
+		systemctl stop tervion >/dev/null 2>&1 || true
 	fi
 	if [ -f "$PIDFILE" ]; then
 		local pid
@@ -1458,10 +1458,11 @@ install_files() {
 	chmod 0750 "$DATA_DIR" 2>/dev/null || true
 
 	if [ ! -f "$INSTALL_DIR/.env" ]; then
-		# 只写 SAFE_PATHS：CF_DB_DSN 留空 → bootstrap.IsFirstBoot 判定为首启，进入初始化向导
+		# 只写 SAFE_PATHS：TERVION_DB_DSN 留空 → bootstrap.IsFirstBoot 判定为首启，进入初始化向导
 		( umask 077; printf 'SAFE_PATHS=%s\n' "$SAFE_PATHS_VALUE" > "$INSTALL_DIR/.env" )
 		ok "$(t ok_env_created "$INSTALL_DIR")"
-	elif grep -q '^CF_DB_DSN=' "$INSTALL_DIR/.env" && [ -n "$(grep '^CF_DB_DSN=' "$INSTALL_DIR/.env" | cut -d= -f2- | tr -d '[:space:]')" ]; then
+	elif { grep -q '^TERVION_DB_DSN=' "$INSTALL_DIR/.env" && [ -n "$(grep '^TERVION_DB_DSN=' "$INSTALL_DIR/.env" | cut -d= -f2- | tr -d '[:space:]')" ]; } \
+		|| { grep -q '^CF_DB_DSN=' "$INSTALL_DIR/.env" && [ -n "$(grep '^CF_DB_DSN=' "$INSTALL_DIR/.env" | cut -d= -f2- | tr -d '[:space:]')" ]; }; then
 		ALREADY_CONFIGURED=1
 		ok "$(t ok_env_configured)"
 	else
@@ -1470,11 +1471,11 @@ install_files() {
 }
 
 install_systemd_unit() {
-	local unit="/etc/systemd/system/corefusion.service"
+	local unit="/etc/systemd/system/tervion.service"
 	step "$(t step_systemd)"
 	cat > "$unit" <<EOF
 [Unit]
-Description=CoreFusion Panel
+Description=TERVION Panel
 Documentation=https://github.com/${REPO}
 After=network-online.target
 Wants=network-online.target
@@ -1499,13 +1500,13 @@ WantedBy=multi-user.target
 EOF
 	chmod 0644 "$unit"
 	systemctl daemon-reload
-	systemctl enable corefusion >/dev/null 2>&1
+	systemctl enable tervion >/dev/null 2>&1
 	ok "$(t ok_systemd_installed "$unit")"
 }
 
 start_systemd() {
 	START_TS="$(date +%s)"
-	systemctl restart corefusion
+	systemctl restart tervion
 	ok "$(t ok_systemd_started)"
 }
 
@@ -1528,7 +1529,7 @@ start_nohup() {
 service_log() {
 	if [ "$HAS_SYSTEMD" = "1" ] && [ "$START_MODE" = "systemd" ]; then
 		local out extra
-		out="$(journalctl -u corefusion -o cat --since "@${START_TS}" --no-pager 2>/dev/null || true)"
+		out="$(journalctl -u tervion -o cat --since "@${START_TS}" --no-pager 2>/dev/null || true)"
 		# 容器/systemd-in-container 里 journald 常常拿不到 unit 归属（_SYSTEMD_UNIT 缺失）：
 		# `journalctl -u` 只剩 systemd 自己的 Started 行，没有面板日志。检测不到关键行时
 		# 按进程名补查一次，否则首启向导地址永远解析不到、就绪检测一直超时。
@@ -1584,7 +1585,7 @@ print_init_info() {
 	echo " $(t info_data_dir "$DATA_DIR")"
 	echo " $(t info_binary "$INSTALL_DIR/tervion")"
 	if [ "$START_MODE" = "systemd" ]; then
-		log_cmd="journalctl -u corefusion -f"
+		log_cmd="journalctl -u tervion -f"
 	else
 		log_cmd="$LOG_FILE"
 	fi
@@ -1612,7 +1613,7 @@ print_init_info() {
 			echo "------------------------------------------------------------------"
 			echo " $(t info_no_url)"
 			if [ "$START_MODE" = "systemd" ]; then
-				log_cmd="journalctl -u corefusion -n 50 --no-pager"
+				log_cmd="journalctl -u tervion -n 50 --no-pager"
 			else
 				log_cmd="tail -n 50 $LOG_FILE"
 			fi
@@ -1632,11 +1633,11 @@ print_init_info() {
 
 uninstall() {
 	step "$(t step_uninstall)"
-	if [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/corefusion.service ]; then
-		systemctl disable --now corefusion >/dev/null 2>&1 || true
+	if [ "$HAS_SYSTEMD" = "1" ] && [ -f /etc/systemd/system/tervion.service ]; then
+		systemctl disable --now tervion >/dev/null 2>&1 || true
 	fi
 	stop_existing
-	rm -f /etc/systemd/system/corefusion.service
+	rm -f /etc/systemd/system/tervion.service
 	if [ "$HAS_SYSTEMD" = "1" ]; then systemctl daemon-reload; fi
 	rm -f "$INSTALL_DIR/tervion" "$INSTALL_DIR/tervion.bak" "$PIDFILE"
 	rm -rf "$TC_DIR"
@@ -1662,7 +1663,7 @@ if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
 fi
 
 DATA_DIR="$INSTALL_DIR/data"
-PIDFILE="$INSTALL_DIR/data/corefusion.pid"
+PIDFILE="$INSTALL_DIR/data/tervion.pid"
 LOG_FILE="$INSTALL_DIR/data/logs/panel.log"
 TC_DIR="$INSTALL_DIR/.toolchain"
 SAFE_PATHS_VALUE="data"
@@ -1681,7 +1682,7 @@ if [ -f "$INSTALL_DIR/.env" ]; then
 		SAFE_PATHS_VALUE="$EXISTING_SAFE_PATHS"
 	fi
 fi
-PIDFILE="$DATA_DIR/corefusion.pid"
+PIDFILE="$DATA_DIR/tervion.pid"
 LOG_FILE="$DATA_DIR/logs/panel.log"
 
 if [ "$UNINSTALL" = "1" ]; then
@@ -1711,7 +1712,7 @@ else
 		step "$(t step_local_source "$SRC_DIR")"
 	else
 		[ -n "$GIT_REF" ] || GIT_REF="$([ "$VERSION" = "latest" ] && echo main || echo "$VERSION")"
-		SRC_DIR="$(mktemp -d)/corefusion"
+		SRC_DIR="$(mktemp -d)/tervion"
 		step "$(t step_clone "$GIT_REPO" "$GIT_REF")"
 		git clone --depth 1 --branch "$GIT_REF" "$GIT_REPO" "$SRC_DIR" \
 			|| die "$(t err_clone "$GIT_REPO" "$GIT_REF")"
@@ -1773,7 +1774,7 @@ for _ in $(seq 1 40); do
 	sleep 1
 done
 if [ "$READY" != "1" ]; then
-	if [ "$HAS_SYSTEMD" = "1" ] && ! systemctl is-active --quiet corefusion; then
+	if [ "$HAS_SYSTEMD" = "1" ] && ! systemctl is-active --quiet tervion; then
 		printf '%s\n' "$LOG_NOW" | tail -n 30 >&2
 		die "$(t err_systemd_not_running)"
 	fi

@@ -3,7 +3,7 @@
 
 > Ngôn ngữ: [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · Tiếng Việt · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> Phạm vi: Google đăng nhập vào cổng CoreFusion (`internal/service/oauth`, phạm vi: `openid`, `email`, `profile`).
+> Phạm vi: Google đăng nhập vào cổng TERVION (`internal/service/oauth`, phạm vi: `openid`, `email`, `profile`).
 > So sánh GitHub ở cuối (GitHub không có quy trình xác minh).
 
 ## 1. Chế độ thử nghiệm và sản xuất

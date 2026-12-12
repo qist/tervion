@@ -3,7 +3,7 @@
 
 > 語言： [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · 繁體中文 · [Русский](THIRD_PARTY_LICENSES.ru.md) · [日本語](THIRD_PARTY_LICENSES.ja.md) · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · [العربية](THIRD_PARTY_LICENSES.ar.md) · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-CoreFusion 使用下列開源元件。該文件列出了主要組件和許可證； **完整清單由 `go.mod` / `go.sum`、`web/admin/package.json` 和每個模組自己的許可證文件定義**。
+TERVION 使用下列開源元件。該文件列出了主要組件和許可證； **完整清單由 `go.mod` / `go.sum`、`web/admin/package.json` 和每個模組自己的許可證文件定義**。
 
 散佈此項目的二進位檔案時，請保留此檔案、專案 `LICENSE` 以及所有第三方元件的版權/授權聲明。
 

@@ -3,7 +3,7 @@
  *
  * 做三件事：
  *   1. zh-TW：用 OpenCC(s2tw) 从简体源重新生成，不再用错位的机器翻译结果
- *   2. appName：所有语言统一恢复为 CoreFusion（产品名不音译）
+ *   2. appName：所有语言统一恢复为 TERVION（产品名不音译）
  *   3. 审计日志等关键键：用人工译文覆盖（chore: 修 audit / auditLogs / auditTitle / nodeAuditTitle / cleanupCatAudit）
  *
  * 用法：node scripts/i18n/fix-generated.mjs [--dry-run]
@@ -121,8 +121,8 @@ async function main() {
       let js = await loadJs(jsPath)
       const fix = AUDIT_FIX[code] || {}
 
-      if (js.common && js.common.appName && js.common.appName !== 'CoreFusion') {
-        js.common.appName = 'CoreFusion'
+      if (js.common && js.common.appName && js.common.appName !== 'TERVION') {
+        js.common.appName = 'TERVION'
         nameFixed++
       }
 

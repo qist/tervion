@@ -1,5 +1,5 @@
 <!-- source: README.md | locale: vi | updated: 2026-10-23 -->
-# CoreFusion
+# TERVION
 
 > Ngôn ngữ: [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · Tiếng Việt · [العربية](README.ar.md) · [فارسی](README.fa.md)
 

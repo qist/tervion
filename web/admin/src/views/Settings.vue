@@ -383,7 +383,7 @@
               <thead><tr><th>{{ t('settings.templates.doc.colVar') }}</th><th>{{ t('settings.templates.doc.colDesc') }}</th><th>{{ t('settings.templates.doc.colExample') }}</th></tr></thead>
               <tbody>
                 <tr><td><code>{node}</code></td><td>{{ t('settings.templates.doc.opsNode') }}</td><td>node-01</td></tr>
-                <tr><td><code>{backup_file}</code></td><td>{{ t('settings.templates.doc.opsBackupFile') }}</td><td>corefusion-20260101-0900.tar.gz</td></tr>
+                <tr><td><code>{backup_file}</code></td><td>{{ t('settings.templates.doc.opsBackupFile') }}</td><td>tervion-20260101-0900.tar.gz</td></tr>
                 <tr><td><code>{size}</code></td><td>{{ t('settings.templates.doc.opsSize') }}</td><td>128MB</td></tr>
                 <tr><td><code>{domain}</code></td><td>{{ t('settings.templates.doc.opsDomain') }}</td><td>example.com</td></tr>
                 <tr><td><code>{expire_date}</code> / <code>{days}</code></td><td>{{ t('settings.templates.doc.opsExpire') }}</td><td>2026-10-12 / 14</td></tr>
@@ -1314,8 +1314,8 @@ const dbTesting = ref(false)
 const dbMigrating = ref(false)
 const dbDsnPlaceholder = computed(() => {
   switch (dbForm.value.type) {
-    case 'mysql': return 'mysql://user:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local'
-    case 'postgres': return 'postgres://user:password@127.0.0.1:5432/corefusion?sslmode=disable'
+    case 'mysql': return 'mysql://user:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local'
+    case 'postgres': return 'postgres://user:password@127.0.0.1:5432/tervion?sslmode=disable'
     default: return 'data/sqlite/app.db'
   }
 })
@@ -1342,7 +1342,7 @@ const oauthCallbackBase = computed(() => {
 })
 const githubCallbackURL = computed(() => oauthCallbackBase.value + '/api/v1/client-auth/oauth/github/callback')
 const googleCallbackURL = computed(() => oauthCallbackBase.value + '/api/v1/client-auth/oauth/google/callback')
-const googleVerifyDocURL = 'https://github.com/qist/corefusion/blob/main/docs/oauth-google-verification.md'
+const googleVerifyDocURL = 'https://github.com/qist/tervion/blob/main/docs/oauth-google-verification.md'
 
 const timezones = TIMEZONES
 

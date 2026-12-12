@@ -3,7 +3,7 @@
 
 > Bahasa: [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · Bahasa Indonesia · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> Cakupan: Google masuk untuk portal CoreFusion (`internal/service/oauth`, cakupan: `openid`, `email`, `profile`).
+> Cakupan: Google masuk untuk portal TERVION (`internal/service/oauth`, cakupan: `openid`, `email`, `profile`).
 > Perbandingan GitHub di akhir (GitHub tidak memiliki alur verifikasi).
 
 ## 1. Mode pengujian vs produksi

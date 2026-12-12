@@ -64,7 +64,7 @@ Dự phòng: ☰ → **API & Dịch vụ → Thư viện** → tìm kiếm `Publ
 
 **② Tạo tài khoản dịch vụ**
 <https://console.cloud.google.com/iam-admin/serviceaccounts?project=YOUR_PROJECT_ID>
-→ “**+ Tạo tài khoản dịch vụ**” → bất kỳ tên nào (ví dụ: `corefusion-eab`) → “Tạo và tiếp tục” → bạn có thể **bỏ qua** bước vai trò → “Xong”
+→ “**+ Tạo tài khoản dịch vụ**” → bất kỳ tên nào (ví dụ: `tervion-eab`) → “Tạo và tiếp tục” → bạn có thể **bỏ qua** bước vai trò → “Xong”
 Dự phòng: ☰ → **IAM & Quản trị viên → Tài khoản dịch vụ**
 
 **③ Cấp vai trò tối thiểu** (dễ nhất trên cùng một trang)
@@ -109,7 +109,7 @@ Dán đầu ra vào “Mã thông báo truy cập tạm thời” của bảng �
 | trường | Giá trị |
 |---|---|
 | Mã dự án GCP | ID dự án từ phần 3, ví dụ: `my-project-123456` |
-| Tài khoản dịch vụ JSON | Dán **toàn bộ nội dung** của `corefusion-eab.json` |
+| Tài khoản dịch vụ JSON | Dán **toàn bộ nội dung** của `tervion-eab.json` |
 | Mã thông báo truy cập tạm thời | Để trống |
 | Tên | Được tạo tự động dưới dạng `Google Public CA - <project-id>`; có thể chỉnh sửa được |
 
@@ -207,7 +207,7 @@ Vì vậy:
 
 - **Lần phát hành đầu tiên được đăng ký tự động**; không cần bước GCP thủ công;
 - Việc gia hạn **không** tiêu tốn EAB (miễn là tệp tài khoản tồn tại và thư mục dữ liệu ổn định);
-- ⚠ Thư mục dữ liệu ACME phía Tác nhân là đường dẫn tuyệt đối cố định (`/var/lib/corefusion-agent/acme` mặc định);
+- ⚠ Thư mục dữ liệu ACME phía Tác nhân là đường dẫn tuyệt đối cố định (`/var/lib/tervion-agent/acme` mặc định);
  **không tự ý thay đổi**, nếu không nó sẽ được coi là tài khoản mới → cần có khóa EAB khác.
 
 ## 6. Khắc phục sự cố

@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
 // 审计 v5 P-4：`.env` 里可能含 JWT_SECRET / CF_SECRET_ENCRYPTION_KEY，写它时权限必须是 0600；
@@ -55,6 +57,44 @@ func TestSaveEnvValueUses0600AndFixesExistingFile(t *testing.T) {
 		t.Errorf("同一 key 只应出现一次：%q", data)
 	}
 	_ = filepath.Join(dir, ".env")
+}
+
+// 启动时自动为 CoreFusion 旧键补一份 TERVION_* 键；系统环境变量仍然优先于
+// .env（与升级前行为一致），旧键保留以支持回滚。
+func TestLoadEnvMigratesLegacyKeysAndKeepsSystemPrecedence(t *testing.T) {
+	dir := t.TempDir()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(dir); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chdir(wd)
+
+	t.Setenv(envcompat.DBDSN, "from-system")
+	t.Setenv("CF_DB_DSN", "")
+	if err := os.WriteFile(".env", []byte("CF_DB_DSN=from-file\nCF_DB_MAX_OPEN_CONNS=12\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	env := loadEnv()
+	if got := env[envcompat.DBDSN]; got != "from-system" {
+		t.Fatalf("%s = %q, want from-system (process env wins)", envcompat.DBDSN, got)
+	}
+	if got := env[envcompat.DBMaxOpenConns]; got != "12" {
+		t.Fatalf("%s = %q, want 12 (migrated from CF_DB_MAX_OPEN_CONNS)", envcompat.DBMaxOpenConns, got)
+	}
+	data, err := os.ReadFile(".env")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(data)
+	for _, want := range []string{"CF_DB_DSN=from-file", "TERVION_DB_DSN=from-file", "TERVION_DB_MAX_OPEN_CONNS=12"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf(".env missing %q:\n%s", want, text)
+		}
+	}
 }
 
 // 启动时会自动把"已存在但权限过宽"的 .env 收紧到 0600（老部署升级路径）。

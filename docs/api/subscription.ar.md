@@ -46,7 +46,7 @@
 |---|---|---|
 | `Subscription-Userinfo` | `upload=1024; download=2048; total=1073741824; expire=1760000000` | الاستخدام وانتهاء الصلاحية (بايت / ثانية يونكس). **تم الإرسال أيضًا على الرقم 403** حتى يتمكن العملاء من إظهار الرصيد المتبقي |
 | `Profile-Update-Interval` | `6` | الفاصل الزمني للتحديث المقترح (ساعات) |
-| `Profile-Title` | `CoreFusion` | اسم الملف الشخصي (يتم عرضه بواسطة Clash Verge Rev / V2RayN، وما إلى ذلك) |
+| `Profile-Title` | `TERVION` | اسم الملف الشخصي (يتم عرضه بواسطة Clash Verge Rev / V2RayN، وما إلى ذلك) |
 | `Profile-Web-Page-Url` | `https://portal.example.com` | Portal URL ("صفحة الويب المفتوحة" في العملاء؛ المسار الجذر عندما يكون للبوابة منفذ خاص بها، وإلا /p) |
 | `Content-Type` | لكل تنسيق: `text/plain` / `text/yaml` / `application/json` |  |
 | `Content-Disposition` | `attachment; filename="subscription.txt"` |  |

@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "점검",
-    "persistHint": "제안 명령은 설정 파일에 기록한 뒤 다시 읽습니다: 커널 파라미터는 /etc/sysctl.d/99-corefusion.conf, SSH는 /etc/ssh/sshd_config.d/에 저장되어 재부팅 후에도 유지됩니다. `sysctl -w`만 실행하면 재시작 시 원래대로 돌아갑니다.",
+    "persistHint": "제안 명령은 설정 파일에 기록한 뒤 다시 읽습니다: 커널 파라미터는 /etc/sysctl.d/99-tervion.conf, SSH는 /etc/ssh/sshd_config.d/에 저장되어 재부팅 후에도 유지됩니다. `sysctl -w`만 실행하면 재시작 시 원래대로 돌아갑니다.",
     "guide": "전체 튜닝 가이드",
     "copyAll": "모두 복사",
     "download": ".md 다운로드",
@@ -617,7 +617,7 @@ export default {
     "host": "호스트",
     "saved": "저장됨",
     "deleteConfirm": "삭제하시겠습니까?",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "전체",
     "confirm": "확인",
     "cancel": "취소",
@@ -675,7 +675,7 @@ export default {
     "tip": "알림"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - 2단계 인증 복구 코드",
+    "recoveryFileTitle": "TERVION - 2단계 인증 복구 코드",
     "recoveryFileAccount": "계정",
     "recoveryFileGeneratedAt": "생성 시각",
     "recoveryFileNote": "각 복구 코드는 한 번만 사용할 수 있습니다. 안전한 곳(가능하면 오프라인)에 보관하세요.",
@@ -684,7 +684,7 @@ export default {
     "logout": "로그아웃",
     "username": "사용자 이름",
     "password": "비밀번호",
-    "loginTitle": "CoreFusion 로그인",
+    "loginTitle": "TERVION 로그인",
     "loginButton": "로그인",
     "loginSuccess": "로그인 성공",
     "loginFailed": "로그인 실패. 사용자 이름과 비밀번호/인증 코드를 확인하세요",
@@ -2095,7 +2095,7 @@ export default {
       "config": "설정",
       "autoStart": "부팅 시 시작",
       "autoRestart": "비정상 종료 시 재시작",
-      "autoStartHint": "CoreFusion 시작 시 자동 시작",
+      "autoStartHint": "TERVION 시작 시 자동 시작",
       "autoRestartHint": "비정상 종료 후 자동 재시작",
       "maxRestarts": "최대 재시작 횟수",
       "binaryInstalled": "설치됨",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "수신 주소",
       "listenPort": "수신 포트",
       "dataDir": "데이터 디렉터리",
-      "dataDirHint": "기본값 data(패널 디렉터리 내), /opt/corefusion/data 같은 절대 경로 입력 가능",
+      "dataDirHint": "기본값 data(패널 디렉터리 내), /opt/tervion/data 같은 절대 경로 입력 가능",
       "migrate": "데이터 마이그레이션",
       "migrateConfirm": "{dir}(으)로 데이터를 마이그레이션하시겠습니까? 모든 파일을 복사한 후 재시작합니다.",
       "migrateSuccess": "데이터 마이그레이션 완료, 재시작 중...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "구독 만료 알림(고객 발송용)",
           "name": "구독 만료 알림",
           "subject": "구독이 곧 만료됩니다",
-          "content": "고객님, 안녕하세요.\n\n구독이 {'{'}expire_date{'}'}에 만료됩니다(남은 기간 {'{'}days{'}'}일).\n\n서비스 중단을 방지하려면 마이페이지에서 기한 내에 갱신해 주세요.\n\n—— CoreFusion"
+          "content": "고객님, 안녕하세요.\n\n구독이 {'{'}expire_date{'}'}에 만료됩니다(남은 기간 {'{'}days{'}'}일).\n\n서비스 중단을 방지하려면 마이페이지에서 기한 내에 갱신해 주세요.\n\n—— TERVION"
         },
         "balance_low_sub": {
           "label": "잔액 부족 알림(고객 발송용)",
           "name": "잔액 부족 알림",
           "subject": "계정 잔액 부족 알림",
-          "content": "고객님, 안녕하세요.\n\n계정 잔액이 {'{'}balance{'}'}위안으로, 알림 기준값보다 낮아졌습니다.\n\n잔액이 부족하면 서비스 이용에 영향을 줄 수 있으니 충전해 주세요.\n\n—— CoreFusion"
+          "content": "고객님, 안녕하세요.\n\n계정 잔액이 {'{'}balance{'}'}위안으로, 알림 기준값보다 낮아졌습니다.\n\n잔액이 부족하면 서비스 이용에 영향을 줄 수 있으니 충전해 주세요.\n\n—— TERVION"
         }
       },
       "recipients": "받는 사람",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "패널 로컬 바이너리 사용",
     "updateAllFromGithub": "GitHub에서 버전 선택",
     "updateAllNoLocal": "이 패널에 Agent 바이너리/버전이 구성되어 있지 않습니다. GitHub에서 버전을 선택하세요.",
-    "updateAllPanelHint": "data/binaries/active/corefusion-agent 아래의 바이너리를 사용하며, 버전은 같은 디렉터리의 VERSION 파일에서 가져옵니다.",
+    "updateAllPanelHint": "data/binaries/active/tervion-agent 아래의 바이너리를 사용하며, 버전은 같은 디렉터리의 VERSION 파일에서 가져옵니다.",
     "updateAllGithubHint": "각 노드의 OS/아키텍처에 맞는 산출물을 선택하고 sha256으로 검증합니다.",
     "selectAgentVersion": "배포할 버전 선택",
     "agentUpdate": "Agent 업데이트",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "사이트 공지사항",
           "dataTitle": "📢 공지사항",
-          "markdown": "**CoreFusion** 구독 관리 플랫폼에 오신 것을 환영합니다!\n\n- VLESS / VMess / Trojan / TUIC 등 다양한 프로토콜 지원\n- 구독 링크 원클릭 복사\n- 트래픽 사용량 실시간 확인"
+          "markdown": "**TERVION** 구독 관리 플랫폼에 오신 것을 환영합니다!\n\n- VLESS / VMess / Trojan / TUIC 등 다양한 프로토콜 지원\n- 구독 링크 원클릭 복사\n- 트래픽 사용량 실시간 확인"
         },
         "sub": {
           "title": "구독 정보",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "강함",
     "strengthVeryStrong": "매우 강함",
     "title": "최초 실행 초기 설정 마법사",
-    "subtitle": "다음 구성을 완료하면 CoreFusion을 사용할 수 있으며, 모든 설정은 나중에 패널에서 변경할 수 있습니다.",
+    "subtitle": "다음 구성을 완료하면 TERVION을 사용할 수 있으며, 모든 설정은 나중에 패널에서 변경할 수 있습니다.",
     "tokenMissing": "초기화 토큰이 없습니다. 콘솔에 출력된 init_token이 포함된 주소로 이 페이지에 접속하세요.",
     "sessionExpired": "초기화 세션이 만료되었습니다. 패널을 다시 시작한 후 초기화하세요.",
     "stepDB": "데이터베이스",

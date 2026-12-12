@@ -515,7 +515,7 @@ func (h *PublicHandler) serveResolvedSubscription(c *gin.Context, sub *entity.Su
 	// Build Profile-Title and Profile-Web-Page-Url headers.
 	// These are supported by Clash Verge Rev, V2RayN, and other modern
 	// subscription tools to display a custom profile name and link.
-	profileTitle := "CoreFusion"
+	profileTitle := "TERVION"
 	scheme := "http"
 	if c.Request.TLS != nil || c.GetHeader("X-Forwarded-Proto") == "https" {
 		scheme = "https"
@@ -833,7 +833,7 @@ func (h *PublicHandler) serveResolvedSubscription(c *gin.Context, sub *entity.Su
 		// 限速 IP 关联（默认**不再**按订阅 HTTP IP 推送）：
 		// 订阅域名可能走代理/加速器，HTTP 层 IP ≠ 客户端连到节点的源 IP。
 		// 权威来源是核心观测 IP（xray GetUsersStats → 面板/Agent 关联），
-		// 旧行为只在 CF_RATELIMIT_IP_SOURCE=legacy 时保留，便于紧急回滚。
+		// 旧行为只在 TERVION_RATELIMIT_IP_SOURCE=legacy 时保留，便于紧急回滚。
 		if h.rateLimitPusher != nil && sub.ClientID > 0 && ratelimitsvc.LegacyIPSource() {
 			clientIP := netutil.GetRealIP(c.Request)
 			go h.pushRateLimitAssociation(clientIP, sub, tmpl)

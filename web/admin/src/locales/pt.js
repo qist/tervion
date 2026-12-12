@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "Verificação",
-    "persistHint": "Os comandos sugeridos gravam em arquivos de configuração e recarregam: parâmetros do kernel em /etc/sysctl.d/99-corefusion.conf e SSH em /etc/ssh/sshd_config.d/, sobrevivendo ao reboot. Um `sysctl -w` isolado é revertido ao reiniciar.",
+    "persistHint": "Os comandos sugeridos gravam em arquivos de configuração e recarregam: parâmetros do kernel em /etc/sysctl.d/99-tervion.conf e SSH em /etc/ssh/sshd_config.d/, sobrevivendo ao reboot. Um `sysctl -w` isolado é revertido ao reiniciar.",
     "guide": "Guia completo de ajuste",
     "copyAll": "Copiar tudo",
     "download": "Baixar .md",
@@ -617,7 +617,7 @@ export default {
     "host": "Hospedar",
     "saved": "Salvo",
     "deleteConfirm": "Tem certeza de que deseja excluir?",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "Todos",
     "confirm": "Confirmar",
     "cancel": "Cancelar",
@@ -675,7 +675,7 @@ export default {
     "tip": "Aviso"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - Códigos de recuperação da verificação em duas etapas",
+    "recoveryFileTitle": "TERVION - Códigos de recuperação da verificação em duas etapas",
     "recoveryFileAccount": "Conta",
     "recoveryFileGeneratedAt": "Gerado em",
     "recoveryFileNote": "Cada código de recuperação só pode ser usado uma vez. Guarde-os em local seguro (de preferência offline).",
@@ -684,7 +684,7 @@ export default {
     "logout": "Sair",
     "username": "Nome de usuário",
     "password": "Senha",
-    "loginTitle": "Entrar no CoreFusion",
+    "loginTitle": "Entrar no TERVION",
     "loginButton": "Entrar",
     "loginSuccess": "Login bem-sucedido",
     "loginFailed": "Falha no login. Verifique o nome de usuário e a senha/código de verificação",
@@ -2095,7 +2095,7 @@ export default {
       "config": "Configuração",
       "autoStart": "Iniciar com o sistema",
       "autoRestart": "Reiniciar após falha",
-      "autoStartHint": "Iniciar o CoreFusion automaticamente ao iniciar",
+      "autoStartHint": "Iniciar o TERVION automaticamente ao iniciar",
       "autoRestartHint": "Reiniciar automaticamente após falha",
       "maxRestarts": "Máximo de reinicializações",
       "binaryInstalled": "Instalado",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "Endereço de escuta",
       "listenPort": "Porta de escuta",
       "dataDir": "Diretório de dados",
-      "dataDirHint": "Predefinição: data (no diretório do painel); pode indicar um caminho absoluto, como /opt/corefusion/data",
+      "dataDirHint": "Predefinição: data (no diretório do painel); pode indicar um caminho absoluto, como /opt/tervion/data",
       "migrate": "Migrar dados",
       "migrateConfirm": "Migrar os dados para {dir}? Todos os ficheiros serão copiados e o painel será reiniciado.",
       "migrateSuccess": "Migração de dados concluída. A reiniciar...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "Lembrete de expiração da assinatura (para o cliente)",
           "name": "Lembrete de expiração da assinatura",
           "subject": "Sua assinatura expirará em breve",
-          "content": "Prezado usuário:\n\nSua assinatura expirará em {'{'}expire_date{'}'} (faltam {'{'}days{'}'} dias).\n\nPara evitar a interrupção do serviço, renove sua assinatura na Área do Usuário.\n\n— CoreFusion"
+          "content": "Prezado usuário:\n\nSua assinatura expirará em {'{'}expire_date{'}'} (faltam {'{'}days{'}'} dias).\n\nPara evitar a interrupção do serviço, renove sua assinatura na Área do Usuário.\n\n— TERVION"
         },
         "balance_low_sub": {
           "label": "Lembrete de saldo insuficiente (para o cliente)",
           "name": "Lembrete de saldo insuficiente",
           "subject": "Lembrete de saldo insuficiente na conta",
-          "content": "Prezado usuário:\n\nO saldo da sua conta é de {'{'}balance{'}'} yuans e está abaixo do limite de alerta.\n\nO saldo insuficiente pode afetar o uso do serviço. Recarregue o quanto antes.\n\n— CoreFusion"
+          "content": "Prezado usuário:\n\nO saldo da sua conta é de {'{'}balance{'}'} yuans e está abaixo do limite de alerta.\n\nO saldo insuficiente pode afetar o uso do serviço. Recarregue o quanto antes.\n\n— TERVION"
         }
       },
       "recipients": "Destinatários",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "Usar binário local do painel",
     "updateAllFromGithub": "Escolher uma versão do GitHub",
     "updateAllNoLocal": "Nenhum binário/versão do Agent configurado neste painel. Escolha uma versão do GitHub.",
-    "updateAllPanelHint": "Usa o binário em data/binaries/active/corefusion-agent; a versão vem do arquivo VERSION ao lado.",
+    "updateAllPanelHint": "Usa o binário em data/binaries/active/tervion-agent; a versão vem do arquivo VERSION ao lado.",
     "updateAllGithubHint": "O pacote é escolhido conforme o sistema/arquitetura de cada nó e verificado por sha256.",
     "selectAgentVersion": "Selecione a versão a enviar",
     "agentUpdate": "Atualização do Agent",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "Avisos do site",
           "dataTitle": "📢 Avisos",
-          "markdown": "Bem-vindo à plataforma de gerenciamento de assinaturas **CoreFusion**!\n\n- Suporte a vários protocolos, como VLESS / VMess / Trojan / TUIC\n- Copie o link da assinatura com um clique\n- Acompanhe o uso de tráfego em tempo real"
+          "markdown": "Bem-vindo à plataforma de gerenciamento de assinaturas **TERVION**!\n\n- Suporte a vários protocolos, como VLESS / VMess / Trojan / TUIC\n- Copie o link da assinatura com um clique\n- Acompanhe o uso de tráfego em tempo real"
         },
         "sub": {
           "title": "Informações da assinatura",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "Forte",
     "strengthVeryStrong": "Muito forte",
     "title": "Assistente de inicialização da primeira execução",
-    "subtitle": "Conclua a configuração abaixo para começar a usar o CoreFusion; todas as configurações podem ser alteradas posteriormente no painel.",
+    "subtitle": "Conclua a configuração abaixo para começar a usar o TERVION; todas as configurações podem ser alteradas posteriormente no painel.",
     "tokenMissing": "Token de inicialização ausente. Acesse esta página pelo endereço com init_token exibido no console.",
     "sessionExpired": "A sessão de inicialização expirou. Reinicie o painel e inicialize novamente.",
     "stepDB": "Banco de dados",

@@ -781,7 +781,7 @@ func (a *AgentApp) buildEmailToSubIDMapping(ctx context.Context) map[string]int6
 }
 
 // extractSubIDFromEmail tries to extract a subscription ID from an xray user email.
-// Email formats in CoreFusion: "sub_<subID>@<tag>" or "<subID>@<domain>".
+// Email formats in TERVION: "sub_<subID>@<tag>" or "<subID>@<domain>".
 //
 // 只接受「纯数字」的 ID 段：早期用 fmt.Sscanf("%d") 会把任意数字前缀当成 ID
 // （"4wei@163.com" → 4），导致直连账号被错误归户到别人的订阅，在线订阅人里

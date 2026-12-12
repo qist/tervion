@@ -46,7 +46,7 @@
 |---|---|---|
 | `Subscription-Userinfo` | `upload=1024; download=2048; total=1073741824; expire=1760000000` | 使用量と有効期限 (バイト/Unix 秒)。 **403 でも送信される**ため、クライアントは残りの手当を表示できます |
 | `Profile-Update-Interval` | `6` | 推奨される更新間隔 (時間) |
-| `Profile-Title` | `CoreFusion` | プロファイル名 (Clash Verge Rev / V2RayN などで表示) |
+| `Profile-Title` | `TERVION` | プロファイル名 (Clash Verge Rev / V2RayN などで表示) |
 | `Profile-Web-Page-Url` | `https://portal.example.com` | ポータル URL (クライアントの「Web ページを開く」。ポータルに独自のポートがある場合はルート パス、それ以外の場合は /p) |
 | `Content-Type` | フォーマットごと: `text/plain` / `text/yaml` / `application/json` |  |
 | `Content-Disposition` | `attachment; filename="subscription.txt"` |  |

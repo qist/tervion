@@ -157,7 +157,7 @@ func buildCertZip(items []certZipItem) ([]byte, error) {
 	zw := zip.NewWriter(&buf)
 
 	// 说明部分**每个目录都要有** ✓（只解压某个目录时也能看懂 ✓）
-	header := "证书下载包（CoreFusion）\n\n" +
+	header := "证书下载包（TERVION）\n\n" +
 		"文件说明：\n" +
 		"  fullchain.pem  叶证书 + 中间链，TLS 部署用这个\n" +
 		"  cert.pem       仅叶证书（很多面板/服务商只要叶证书）\n" +

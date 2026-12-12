@@ -46,7 +46,7 @@
 |---|---|---|
 | `Subscription-Userinfo` | `upload=1024; download=2048; total=1073741824; expire=1760000000` | 使用情況和過期時間（位元組/Unix 秒）。 **也透過403發送**，以便客戶可以顯示剩餘的津貼 |
 | `Profile-Update-Interval` | `6` | 建議的刷新間隔（小時） |
-| `Profile-Title` | `CoreFusion` | 設定檔名稱（由 Clash Verge Rev / V2RayN 等顯示） |
+| `Profile-Title` | `TERVION` | 設定檔名稱（由 Clash Verge Rev / V2RayN 等顯示） |
 | `Profile-Web-Page-Url` | `https://portal.example.com` | Portal URL（客戶端中的「開啟網頁」；當入口網站有自己的連接埠時的根路徑，否則為/p） |
 | `Content-Type` | 每種格式：`text/plain` / `text/yaml` / `application/json` |  |
 | `Content-Disposition` | `attachment; filename="subscription.txt"` |  |

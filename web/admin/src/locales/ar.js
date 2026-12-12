@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "فحص",
-    "persistHint": "الأوامر المقترحة تكتب في ملفات الإعداد ثم تعيد التحميل: معلمات النواة في /etc/sysctl.d/99-corefusion.conf وSSH في /etc/ssh/sshd_config.d/، لذا تبقى بعد إعادة التشغيل. تنفيذ `sysctl -w` وحده يُلغى عند إعادة التشغيل.",
+    "persistHint": "الأوامر المقترحة تكتب في ملفات الإعداد ثم تعيد التحميل: معلمات النواة في /etc/sysctl.d/99-tervion.conf وSSH في /etc/ssh/sshd_config.d/، لذا تبقى بعد إعادة التشغيل. تنفيذ `sysctl -w` وحده يُلغى عند إعادة التشغيل.",
     "guide": "دليل الضبط الكامل",
     "copyAll": "نسخ الكل",
     "download": "تنزيل .md",
@@ -617,7 +617,7 @@ export default {
     "host": "المضيف",
     "saved": "تم الحفظ",
     "deleteConfirm": "هل أنت متأكد من الحذف؟",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "الكل",
     "confirm": "تأكيد",
     "cancel": "إلغاء",
@@ -675,7 +675,7 @@ export default {
     "tip": "تنبيه"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - رموز استرداد التحقق بخطوتين",
+    "recoveryFileTitle": "TERVION - رموز استرداد التحقق بخطوتين",
     "recoveryFileAccount": "الحساب",
     "recoveryFileGeneratedAt": "أُنشئ في",
     "recoveryFileNote": "كل رمز استرداد يُستخدم مرة واحدة فقط. احفظها في مكان آمن (يُفضّل دون اتصال).",
@@ -684,7 +684,7 @@ export default {
     "logout": "تسجيل الخروج",
     "username": "اسم المستخدم",
     "password": "كلمة المرور",
-    "loginTitle": "تسجيل الدخول إلى CoreFusion",
+    "loginTitle": "تسجيل الدخول إلى TERVION",
     "loginButton": "تسجيل الدخول",
     "loginSuccess": "تم تسجيل الدخول بنجاح",
     "loginFailed": "فشل تسجيل الدخول، يرجى التحقق من اسم المستخدم وكلمة المرور/رمز التحقق",
@@ -2095,7 +2095,7 @@ export default {
       "config": "الإعدادات",
       "autoStart": "التشغيل عند بدء التشغيل",
       "autoRestart": "إعادة التشغيل عند التعطل",
-      "autoStartHint": "تشغيل CoreFusion تلقائيًا عند بدء التشغيل",
+      "autoStartHint": "تشغيل TERVION تلقائيًا عند بدء التشغيل",
       "autoRestartHint": "إعادة التشغيل تلقائيًا بعد التعطل",
       "maxRestarts": "الحد الأقصى لعدد مرات إعادة التشغيل",
       "binaryInstalled": "مثبّت",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "عنوان الاستماع",
       "listenPort": "منفذ الاستماع",
       "dataDir": "دليل البيانات",
-      "dataDirHint": "الافتراضي data (ضمن دليل اللوحة)، يمكن إدخال مسار مطلق مثل /opt/corefusion/data",
+      "dataDirHint": "الافتراضي data (ضمن دليل اللوحة)، يمكن إدخال مسار مطلق مثل /opt/tervion/data",
       "migrate": "ترحيل البيانات",
       "migrateConfirm": "هل تريد بالتأكيد ترحيل البيانات إلى {dir}؟ سيتم نسخ جميع الملفات وإعادة التشغيل.",
       "migrateSuccess": "اكتمل ترحيل البيانات، جارٍ إعادة التشغيل...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "تذكير بانتهاء صلاحية الاشتراك (يُرسل إلى العميل)",
           "name": "تذكير بانتهاء صلاحية الاشتراك",
           "subject": "اشتراكك على وشك الانتهاء",
-          "content": "عزيزي المستخدم:\n\nسينتهي اشتراكك في {'{'}expire_date{'}'} (المتبقي {'{'}days{'}'} يومًا).\n\nلتجنب انقطاع الخدمة، يُرجى التجديد في الوقت المناسب من مركز الحساب.\n\n— CoreFusion"
+          "content": "عزيزي المستخدم:\n\nسينتهي اشتراكك في {'{'}expire_date{'}'} (المتبقي {'{'}days{'}'} يومًا).\n\nلتجنب انقطاع الخدمة، يُرجى التجديد في الوقت المناسب من مركز الحساب.\n\n— TERVION"
         },
         "balance_low_sub": {
           "label": "تنبيه نقص الرصيد (لإرساله إلى العميل)",
           "name": "تنبيه نقص الرصيد",
           "subject": "تنبيه نقص رصيد الحساب",
-          "content": "عزيزي المستخدم:\n\nرصيد حسابك {'{'}balance{'}'} يوان، وهو أقل من حد التنبيه.\n\nقد يؤثر نقص الرصيد على استخدام الخدمة، لذا يُرجى إعادة الشحن في الوقت المناسب.\n\n— CoreFusion"
+          "content": "عزيزي المستخدم:\n\nرصيد حسابك {'{'}balance{'}'} يوان، وهو أقل من حد التنبيه.\n\nقد يؤثر نقص الرصيد على استخدام الخدمة، لذا يُرجى إعادة الشحن في الوقت المناسب.\n\n— TERVION"
         }
       },
       "recipients": "المستلمون",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "استخدام الملف التنفيذي المحلي للوحة",
     "updateAllFromGithub": "اختيار إصدار من GitHub",
     "updateAllNoLocal": "لا يوجد ملف تنفيذي/إصدار للوكيل مُهيأ على هذه اللوحة. اختر إصدارًا من GitHub.",
-    "updateAllPanelHint": "يستخدم الملف التنفيذي في data/binaries/active/corefusion-agent؛ ويُقرأ الإصدار من ملف VERSION المجاور.",
+    "updateAllPanelHint": "يستخدم الملف التنفيذي في data/binaries/active/tervion-agent؛ ويُقرأ الإصدار من ملف VERSION المجاور.",
     "updateAllGithubHint": "تُختار الحزمة حسب نظام/معمارية كل عقدة ويُتحقق منها عبر sha256.",
     "selectAgentVersion": "اختر الإصدار المراد دفعه",
     "agentUpdate": "تحديث الوكيل",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "إعلانات الموقع",
           "dataTitle": "📢 إعلان",
-          "markdown": "مرحبًا بك في منصة إدارة الاشتراكات **CoreFusion**!\n\n- تدعم بروتوكولات متعددة مثل VLESS / VMess / Trojan / TUIC\n- نسخ رابط الاشتراك بنقرة واحدة\n- عرض استخدام البيانات في الوقت الفعلي"
+          "markdown": "مرحبًا بك في منصة إدارة الاشتراكات **TERVION**!\n\n- تدعم بروتوكولات متعددة مثل VLESS / VMess / Trojan / TUIC\n- نسخ رابط الاشتراك بنقرة واحدة\n- عرض استخدام البيانات في الوقت الفعلي"
         },
         "sub": {
           "title": "معلومات الاشتراك",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "قوي",
     "strengthVeryStrong": "قوي جدًا",
     "title": "معالج التهيئة عند التشغيل الأول",
-    "subtitle": "أكمل الإعدادات التالية لبدء استخدام CoreFusion؛ يمكن تعديل جميع الإعدادات لاحقًا من لوحة التحكم",
+    "subtitle": "أكمل الإعدادات التالية لبدء استخدام TERVION؛ يمكن تعديل جميع الإعدادات لاحقًا من لوحة التحكم",
     "tokenMissing": "رمز التهيئة مفقود، يرجى فتح هذه الصفحة عبر العنوان الذي يتضمن init_token في مخرجات الطرفية.",
     "sessionExpired": "انتهت صلاحية جلسة التهيئة، يرجى إعادة تشغيل لوحة التحكم ثم إعادة التهيئة.",
     "stepDB": "قاعدة البيانات",

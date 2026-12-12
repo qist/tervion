@@ -300,15 +300,15 @@ mihomo -t -d <临时目录> -f mihomo-windows.yaml
 
 ## 外部链接
 
-- [仓库目录](https://github.com/qist/corefusion/tree/main/docs/mihomo-templates)
+- [仓库目录](https://github.com/qist/tervion/tree/main/docs/mihomo-templates)
 - 原始文件（可直接下载）：
-  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-windows.yaml)
-  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-android.yaml)
-  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/corefusion/main/docs/mihomo-templates/mihomo-openclash.yaml)
+  - [mihomo-windows.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-windows.yaml)
+  - [mihomo-android.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-android.yaml)
+  - [mihomo-openclash.yaml](https://raw.githubusercontent.com/qist/tervion/main/docs/mihomo-templates/mihomo-openclash.yaml)
 - 规则库 / geodata 的公共替代源：
   - Loyalsoldier/clash-rules：<https://github.com/Loyalsoldier/clash-rules>
   - ispip（国内 IP）：<https://ispip.clang.cn/>
   - MetaCubeX meta-rules-dat：<https://github.com/MetaCubeX/meta-rules-dat>
 
-- 项目仓库：<https://github.com/qist/corefusion>
+- 项目仓库：<https://github.com/qist/tervion>
 - 规则仓库（本模板配套的 clash 规则库）：<https://github.com/qist/xray>

@@ -91,7 +91,7 @@ func (a *LocalAgent) proxyProxyman(ctx context.Context, conn *grpc.ClientConn, r
 			return &agentpb.XrayAPIResponse{Success: false, Error: fmt.Sprintf("parse payload: %v", err)}, nil
 		}
 		// Rewrite certificate paths: the panel sends absolute paths like
-		// /opt/corefusion/data/certs/gg/cert.pem which don't exist on the
+		// /opt/tervion/data/certs/gg/cert.pem which don't exist on the
 		// Agent's filesystem. We rewrite them to the Agent's local dataDir.
 		rewrittenConfig := rewriteCertPaths(payload.Config, a.dataDir)
 		inboundConf := new(conf.InboundDetourConfig)
@@ -987,7 +987,7 @@ func removeIptablesRule(portRange string, targetPort int, iface string) error {
 }
 
 // rewriteCertPaths rewrites certificate/key file paths in an inbound config JSON.
-// The panel sends absolute paths like /opt/corefusion/data/certs/gg/cert.pem,
+// The panel sends absolute paths like /opt/tervion/data/certs/gg/cert.pem,
 // which don't exist on the Agent's filesystem. This function rewrites them
 // to use the Agent's local dataDir.
 //
@@ -1049,9 +1049,9 @@ func rewriteCertPaths(configJSON json.RawMessage, dataDir string) json.RawMessag
 //
 // Examples:
 //
-//	/opt/corefusion/data/certs/gg/cert.pem → /opt/corefusion-agent/data/certs/gg/cert.pem
-//	../../../certs/gg/cert.pem             → /opt/corefusion-agent/data/certs/gg/cert.pem
-//	certs/gg/cert.pem                      → /opt/corefusion-agent/data/certs/gg/cert.pem
+//	/opt/tervion/data/certs/gg/cert.pem → /opt/tervion-agent/data/certs/gg/cert.pem
+//	../../../certs/gg/cert.pem             → /opt/tervion-agent/data/certs/gg/cert.pem
+//	certs/gg/cert.pem                      → /opt/tervion-agent/data/certs/gg/cert.pem
 func rewritePathToLocal(path, dataDir string) string {
 	path = strings.TrimSpace(path)
 	if path == "" {

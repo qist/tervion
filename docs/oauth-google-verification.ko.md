@@ -3,7 +3,7 @@
 
 > 언어: [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · 한국어 · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> 범위: CoreFusion 포털에 대한 Google 로그인(`internal/service/oauth`, 범위: `openid`, `email`, `profile`).
+> 범위: TERVION 포털에 대한 Google 로그인(`internal/service/oauth`, 범위: `openid`, `email`, `profile`).
 > 마지막에 GitHub 비교(GitHub에는 확인 흐름이 없습니다).
 
 ## 1. 테스트 모드와 프로덕션 모드

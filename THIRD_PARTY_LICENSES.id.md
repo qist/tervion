@@ -3,7 +3,7 @@
 
 > Bahasa: [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · [Русский](THIRD_PARTY_LICENSES.ru.md) · [日本語](THIRD_PARTY_LICENSES.ja.md) · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · [Français](THIRD_PARTY_LICENSES.fr.md) · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · Bahasa Indonesia · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · [العربية](THIRD_PARTY_LICENSES.ar.md) · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-CoreFusion menggunakan komponen sumber terbuka berikut. File ini mencantumkan komponen utama dan lisensi; **daftar lengkap ditentukan oleh `go.mod` / `go.sum`, `web/admin/package.json` dan file LISENSI masing-masing modul**.
+TERVION menggunakan komponen sumber terbuka berikut. File ini mencantumkan komponen utama dan lisensi; **daftar lengkap ditentukan oleh `go.mod` / `go.sum`, `web/admin/package.json` dan file LISENSI masing-masing modul**.
 
 Saat mendistribusikan biner proyek ini, simpan file ini, proyek `LICENSE`, dan pemberitahuan hak cipta/lisensi dari semua komponen pihak ketiga.
 

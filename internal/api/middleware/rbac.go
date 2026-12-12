@@ -10,7 +10,7 @@ import (
 // roleRank maps a role to its privilege level. A higher rank implies all the
 // capabilities of the lower ranks.
 //
-// Ranks are intentionally coarse-grained: CoreFusion's admin surface is small
+// Ranks are intentionally coarse-grained: TERVION's admin surface is small
 // enough that a full permission matrix (casbin et al.) would add more moving
 // parts than it removes. If per-resource grants are ever needed, replace this
 // map with a policy table rather than growing more special cases here.

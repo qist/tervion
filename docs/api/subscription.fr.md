@@ -46,7 +46,7 @@ Les liens courts (facultatifs) sont créés par l'administrateur pour chaque abo
 |---|---|---|
 | `Subscription-Userinfo` | `upload=1024; download=2048; total=1073741824; expire=1760000000` | Utilisation et expiration (octets / secondes Unix). **Également envoyé sur 403**, afin que les clients puissent montrer l'allocation restante |
 | `Profile-Update-Interval` | `6` | Intervalle d'actualisation suggéré (heures) |
-| `Profile-Title` | `CoreFusion` | Nom du profil (affiché par Clash Verge Rev / V2RayN, etc.) |
+| `Profile-Title` | `TERVION` | Nom du profil (affiché par Clash Verge Rev / V2RayN, etc.) |
 | `Profile-Web-Page-Url` | `https://portal.example.com` | Portail URL (« page web ouverte » dans les clients ; chemin racine lorsque le portail possède son propre port, sinon /p) |
 | `Content-Type` | Par format : `text/plain` / `text/yaml` / `application/json` |  |
 | `Content-Disposition` | `attachment; filename="subscription.txt"` |  |

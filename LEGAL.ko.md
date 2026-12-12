@@ -5,7 +5,7 @@
 
 > 언어: [简体中文](LEGAL.md) · [English](LEGAL.en.md) · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · 한국어 · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> 이 문서에서는 CoreFusion의 라이센스, 상업적 사용 정책, 제3자 의무 및 사용자가 자신의 관할권에서 준수해야 하는 준수 사항에 대해 설명합니다.
+> 이 문서에서는 TERVION의 라이센스, 상업적 사용 정책, 제3자 의무 및 사용자가 자신의 관할권에서 준수해야 하는 준수 사항에 대해 설명합니다.
 >
 > **이 문서는 법적 조언이 아닙니다.** 규정 준수는 배포 지역, 고객 및 운영 모델에 따라 다릅니다. 자격을 갖춘 현지 변호사와 상담하십시오.
 >
@@ -13,7 +13,7 @@
 
 ## 1. 프로젝트 라이선스
 
-CoreFusion는 **GNU Affero General Public License v3.0(AGPL-3.0)**에 따라 출시됩니다. 전체 텍스트는 [LICENSE](./LICENSE)를 참조하세요.
+TERVION는 **GNU Affero General Public License v3.0(AGPL-3.0)**에 따라 출시됩니다. 전체 텍스트는 [LICENSE](./LICENSE)를 참조하세요.
 
 ```
 Copyright (C) 2026 qist
@@ -26,7 +26,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. 상업적 사용 및 상업적 호스팅: 명시적으로 허용됨
 
-**모든 개인 또는 조직은 다음을 포함하되 이에 국한되지 않는 상업적 목적으로 CoreFusion를 사용할 수 있습니다.**
+**모든 개인 또는 조직은 다음을 포함하되 이에 국한되지 않는 상업적 목적으로 TERVION를 사용할 수 있습니다.**
 
 - 자체 호스팅 및 내부 배포
 - 제3자를 위한 유료 프록시/노드 서비스 실행
@@ -58,7 +58,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 4. 지역 규정 준수 및 사용자 책임
 
-CoreFusion는 **범용 소프트웨어**입니다. 프록시나 네트워크 서비스를 제공하지 않고, 노드, 대역폭 또는 자격 증명을 제공하지 않으며, 수수료도 받지 않습니다. 운영은 배포자의 책임입니다.
+TERVION는 **범용 소프트웨어**입니다. 프록시나 네트워크 서비스를 제공하지 않고, 노드, 대역폭 또는 자격 증명을 제공하지 않으며, 수수료도 받지 않습니다. 운영은 배포자의 책임입니다.
 
 배포자/운영자는 자신의 사업에 다음을 포함하되 이에 국한되지 않는 관할 구역에서 라이센스, 서류 제출 또는 보안 평가가 필요한지 여부를 결정해야 합니다.
 
@@ -91,5 +91,5 @@ CoreFusion는 **범용 소프트웨어**입니다. 프록시나 네트워크 서
 
 ## 7. 연락처
 
-- 프로젝트: <https://github.com/qist/corefusion>
+- 프로젝트: <https://github.com/qist/tervion>
 - 상업용 라이선스/규정 준수 관련 질문: 프로젝트 문제 또는 저장소 페이지에 게시된 연락처 정보를 사용하세요.

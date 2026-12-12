@@ -853,7 +853,7 @@ func defaultStoredConfigJSON() string {
 // DefaultRenderConfig returns default render configuration.
 func DefaultRenderConfig() RenderConfig {
 	return RenderConfig{
-		SiteName:              "CoreFusion",
+		SiteName:              "TERVION",
 		PrimaryColor:          "#667eea",
 		BackgroundColor:       "#f0f2f5",
 		CardBackgroundColor:   "#ffffff",

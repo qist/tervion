@@ -32,6 +32,8 @@ func newPanelUpdateSvcForTest(t *testing.T) (*PanelUpdateService, *gorm.DB, stri
 	if err := g.AutoMigrate(&entity.PanelUpdateJob{}); err != nil {
 		t.Fatalf("migrate: %v", err)
 	}
+	// 故意用旧文件名：在线升级必须替换当前可执行文件，
+	// 不能假设它已经叫 tervion。
 	exe := filepath.Join(dir, "corefusion")
 	writeFakeELF(t, exe, "current")
 	svc := NewPanelUpdateService(g, nil, dir, "v0.12.298")

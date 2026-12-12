@@ -3,7 +3,7 @@
 
 > 語言： [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · 繁體中文 · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · [Français](oauth-google-verification.fr.md) · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> 適用範圍：CoreFusion 門戶的 Google 第三方登入（`internal/service/oauth`，scopes：`openid`、`email`、`profile`）。
+> 適用範圍：TERVION 門戶的 Google 第三方登入（`internal/service/oauth`，scopes：`openid`、`email`、`profile`）。
 > GitHub 對照說明見文末（GitHub 無需驗證流程）。
 
 ## 1. 測試模式 vs 正式（釋出）模式

@@ -1,9 +1,9 @@
 <!-- source: USER-GUIDE.md | locale: zh-TW | updated: 2026-11-27 -->
-# CoreFusion操作指南
+# TERVION操作指南
 
 > 語言： [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · 繁體中文 · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> 本指南適用於 CoreFusion 用戶，涵蓋從安裝到日常操作的完整工作流程。
+> 本指南適用於 TERVION 用戶，涵蓋從安裝到日常操作的完整工作流程。
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 1. 系統概述
 
-CoreFusion是一個多協定代理管理面板，支援VLESS、VMess、Trojan、Shadowsocks、Hysteria2、TUIC等，具備節點管理、訂閱、Hysteria2、TUIC等，具有節點管理、訂閱、客戶管理、憑證、憑證交付。
+TERVION是一個多協定代理管理面板，支援VLESS、VMess、Trojan、Shadowsocks、Hysteria2、TUIC等，具備節點管理、訂閱、Hysteria2、TUIC等，具有節點管理、訂閱、客戶管理、憑證、憑證交付。
 
 ### 1.1 核心特點
 
@@ -82,7 +82,7 @@ CoreFusion是一個多協定代理管理面板，支援VLESS、VMess、Trojan、
 | 面板連接埠 | 在設定精靈中選擇（預設隨機空閒連接埠；`8080` 和類似的都可以） |
 | 代理 gRPC | 預設為`18443` |
 
-執行時間外部命令由安裝程式自動安裝（`scripts/install.sh` 和麵板產生的代理安裝腳本；使用 `--no-deps` / `CF_SKIP_DEPS=1` 跳過）：
+執行時間外部命令由安裝程式自動安裝（`scripts/install.sh` 和麵板產生的代理安裝腳本；使用 `--no-deps` / `TERVION_SKIP_DEPS=1` 跳過）：
 
 | 目的 | 套餐 |
 |---------|---------|
@@ -102,21 +102,21 @@ CoreFusion是一個多協定代理管理面板，支援VLESS、VMess、Trojan、
 ### 2.2 一線式安裝（建議）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 或直接透過管道傳輸（沒有交互，沒有額外的標誌）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 該腳本將：
 
 1. 偵測發行版、CPU架構和libc，然後安裝基礎套件和執行時間相依性；
-2. 從 GitHub Releases 下載 `corefusion-linux-<arch>` 並與匹配的 `.sha256` 進行驗證；
-3. 安裝到`/opt/corefusion`並建立`data/{sqlite,certs,logs,runtime}`；
+2. 從 GitHub Releases 下載 `tervion-linux-<arch>` 並與匹配的 `.sha256` 進行驗證；
+3. 安裝到`/opt/tervion`並建立`data/{sqlite,certs,logs,runtime}`；
 4. 只寫一個佔位符`.env`和`SAFE_PATHS=data`－沒有資料庫設定－這樣第一次啟動就進入設定精靈（完整的`.env`是由精靈產生的）；
 5. 安裝並啟動systemd服務（或當systemd不可用時在`nohup`下運行）；
 6. 等待準備就緒，然後列印設定 URL、令牌和目錄路徑。
@@ -125,12 +125,12 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```text
 ==================================================================
- CoreFusion installation complete
+ TERVION installation complete
 ------------------------------------------------------------------
- Install dir : /opt/corefusion
- Data dir    : /opt/corefusion/data
- Binary      : /opt/corefusion/corefusion
- Logs        : journalctl -u corefusion -f
+ Install dir : /opt/tervion
+ Data dir    : /opt/tervion/data
+ Binary      : /opt/tervion/tervion
+ Logs        : journalctl -u tervion -f
 ------------------------------------------------------------------
  Setup wizard : http://<server-ip>:<random-port>/init?init_token=<token>
  Setup token  : <token>
@@ -141,8 +141,8 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 如果主機僅偵聽 `127.0.0.1`（例如在反向代理後面），則腳本將列印 SSH 隧道命令，而不是無法存取的 URL。
 
-> 丟失了令牌？再次讀取啟動日誌：`journalctl -u corefusion -n 50 --no-pager`
-> （不含 systemd：`tail -n 50 /opt/corefusion/data/logs/panel.log`）。
+> 丟失了令牌？再次讀取啟動日誌：`journalctl -u tervion -n 50 --no-pager`
+> （不含 systemd：`tail -n 50 /opt/tervion/data/logs/panel.log`）。
 
 ### 2.2.1 多語言輸出
 
@@ -153,10 +153,10 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 sudo bash install.sh --lang en
 
 # Persian via environment variable
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # Pass options through a pipe
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 支援值：`zh` / `en` / `fa` / `ru`；`--lang=ru` 也被接受。不支援的顯式值會因可用語言清單而失敗。
@@ -165,16 +165,16 @@ curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/instal
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # Use a local binary (offline / intranet / pre-built)
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # Explicit target architecture
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > 如果沒有 `--version`，腳本將使用 GitHub 版本清單中的最新條目。
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 從原始碼構建
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source` 複製儲存庫（或當腳本位於其中時使用現有的簽出）並執行 `make panel`。根據環境選擇工具鏈版本：
@@ -201,17 +201,17 @@ sudo bash install.sh --source --version v0.17.1
 
 ```bash
 # Force Go / Node versions
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 手動建置（開發/調試）：
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # Frontend + panel for the current architecture; the frontend is embedded via go:embed
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...` 不產生二進位。建構面板
-> `go build -o corefusion ./cmd/corefusion/` 或 `make panel`。
+> `go build -o tervion ./cmd/tervion/` 或 `make panel`。
 
 ### 2.5 安裝程式標誌
 
 | 旗幟 | 描述 |
 |------|-------------|
-| `-d, --dir <PATH>` | 安裝目錄，預設`/opt/corefusion` |
-| `-v, --version <TAG>` | 面板版本，例如`v0.17.1`；預設`latest` |
+| `-d, --dir <PATH>` | 安裝目錄，預設`/opt/tervion` |
+| `-v, --version <TAG>` | 面板版本，例如`v0.18.0`；預設`latest` |
 | `--binary` | 使用 GitHub 發布二進位（預設） |
 | `--source` | 從原始碼建置並準備匹配的 Go / Node |
 | `--local <FILE>` | 使用本地二進位（離線安裝） |
 | `--arch <ARCH>` | 目標架構：`amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | GitHub 下載前綴，例如`https://ghproxy.net` |
-| `--repo <URL>` | 源碼倉庫，預設`https://github.com/qist/corefusion.git` |
+| `--repo <URL>` | 源碼倉庫，預設`https://github.com/qist/tervion.git` |
 | `--ref <REF>` | 來源分支/標籤；預設為`--version`，否則為`main` |
 | `--no-deps` | 跳過系統依賴安裝 |
 | `--no-start` | 不啟動安裝並寫入服務文件 |
@@ -251,18 +251,18 @@ make panel-linux-arm64
 
 | 變數 | 目的 |
 |----------|---------|
-| `CF_GO_VERSION` | 覆蓋來源建置所需的 Go 版本 |
-| `CF_NODE_MAJOR` | 覆蓋 Node 主要版本（預設 22） |
-| `CF_GO_MIRROR` | Go工具鏈下載鏡像 |
-| `CF_SKIP_DEPS` | 在代理安裝腳本中設定為 `1` 以跳過相依性安裝 |
-| `CF_LANG` | 覆蓋安裝程式輸出語言（與 `--lang` 相同） |
+| `TERVION_GO_VERSION` | 覆蓋來源建置所需的 Go 版本 |
+| `TERVION_NODE_MAJOR` | 覆蓋 Node 主要版本（預設 22） |
+| `TERVION_GO_MIRROR` | Go工具鏈下載鏡像 |
+| `TERVION_SKIP_DEPS` | 在代理安裝腳本中設定為 `1` 以跳過相依性安裝 |
+| `TERVION_LANG` | 覆蓋安裝程式輸出語言（與 `--lang` 相同） |
 
 ### 2.6 目錄佈局
 
 ```text
-/opt/corefusion/
-├── corefusion                 # panel binary
-├── corefusion.bak             # previous version (when upgrading)
+/opt/tervion/
+├── tervion                 # panel binary
+├── tervion.bak             # previous version (when upgrading)
 ├── .env                       # environment file (0600, generated by the setup wizard)
 ├── .env.secret                # encryption key file (0600, generated on first start)
 ├── .toolchain/                # Go / Node downloaded for source builds
@@ -283,18 +283,18 @@ make panel-linux-arm64
 systemd（多數發行版）：
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # follow logs
-journalctl -u corefusion -n 100      # last 100 lines
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # follow logs
+journalctl -u tervion -n 100      # last 100 lines
 ```
 
 不含systemd（貨櫃等）：
 
 ```bash
-cd /opt/corefusion && ./corefusion            # foreground (debugging)
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # foreground (debugging)
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ tail -f data/logs/panel.log
 sudo bash install.sh --version <new-version>
 ```
 
-腳本停止服務，將舊二進位檔案備份為 `corefusion.bak`，取代它並重新啟動。現有的 `.env` 和 `data/` 保持不變。
+腳本停止服務，將舊二進位檔案備份為 `tervion.bak`，取代它並重新啟動。現有的 `.env` 和 `data/` 保持不變。
 
 卸載：
 
@@ -352,19 +352,19 @@ sudo bash install.sh --uninstall --purge
 SAFE_PATHS=data
 ```
 
-> 當完整配置（`.env` 和 `CF_DB_DSN`）已存在時，安裝程式絕不會覆寫它，且精靈也不會再次出現。
+> 當完整配置（`.env` 和 `TERVION_DB_DSN`）已存在時，安裝程式絕不會覆寫它，且精靈也不會再次出現。
 > 稍後 `.env` 的手動編輯將在重新啟動後生效。
 
 #### 數據目錄
 
 ```env
 SAFE_PATHS=data                       # relative to the install directory
-# SAFE_PATHS=/srv/corefusion-data     # or an absolute path
+# SAFE_PATHS=/srv/tervion-data     # or an absolute path
 ```
 
 #### 資料庫
 
-`CF_DB_DSN`透過前綴檢測：
+`TERVION_DB_DSN`透過前綴檢測：
 
 | 前綴 | 資料庫 |
 |--------|----------|
@@ -373,41 +373,41 @@ SAFE_PATHS=data                       # relative to the install directory
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE` 是可選的，並覆蓋檢測 (`sqlite` / `mysql` / `postgres`)。
+`TERVION_DB_TYPE` 是可選的，並覆蓋檢測 (`sqlite` / `mysql` / `postgres`)。
 
 > **加密密碼**：面板寫入的MySQL/PostgreSQL DSN（設定精靈/資料庫開關）
-> 儲存在 `.env` 中為 `enc:...`（AES-256-GCM，金鑰 `CF_SECRET_ENCRYPTION_KEY`）。
+> 儲存在 `.env` 中為 `enc:...`（AES-256-GCM，金鑰 `TERVION_SECRET_ENCRYPTION_KEY`）。
 > 它們在讀取時被解密；手寫的純文字 DSN 仍然有效。
 
 **SQLite（預設）**
 
 ```env
 # Bare path (detected as SQLite)
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # Or explicit sqlite:// prefix
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # Format: mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # Format: postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### 連接池（可選，MySQL/PostgreSQL）
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### 其他常見變數
@@ -415,12 +415,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | 變數 | 描述 |
 |----------|-------------|
 | `JWT_SECRET` | 登入令牌的簽名金鑰；遺失時首次啟動時生成 |
-| `CF_SECRET_ENCRYPTION_KEY` | 敏感設定與訂閱憑證加密金鑰（AES-256-GCM）；缺少時自動產生 |
-| `CF_INITIAL_ADMIN_PASSWORD` | 初始管理員密碼（可選；隨機且預設列印一次） |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | 設定為 `0` 以停用基於 iptables 的流量計費（預設為啟用） |
-| `CF_NETWORK_TRAFFIC_TABLE` | 用於流量統計的iptables表，預設`corefusion` |
+| `TERVION_SECRET_ENCRYPTION_KEY` | 敏感設定與訂閱憑證加密金鑰（AES-256-GCM）；缺少時自動產生 |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | 初始管理員密碼（可選；隨機且預設列印一次） |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | 設定為 `0` 以停用基於 iptables 的流量計費（預設為啟用） |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | 用於流量統計的iptables表，預設`tervion` |
 
-> **加密金鑰位於 `.env.secret`**：首次啟動時，`CF_SECRET_ENCRYPTION_KEY` 被寫入 `.env.secret`（0600，與 `.env` 相同的目錄）而不是 `.env`；`.env` 中的舊金鑰會自動遷移。單獨備份此檔案 - 遺失它會使每個 `enc:` 值無法解密。
+> **加密金鑰位於 `.env.secret`**：首次啟動時，`TERVION_SECRET_ENCRYPTION_KEY` 被寫入 `.env.secret`（0600，與 `.env` 相同的目錄）而不是 `.env`；`.env` 中的舊金鑰會自動遷移。單獨備份此檔案 - 遺失它會使每個 `enc:` 值無法解密。
 >
 > 自 v0.14.4 起，`subscriptions.token`、短鏈 code 與輪換歷史、`external_node_sources.source_url` 也使用這把金鑰：token/URL 以 AES-256-GCM 密文回顯，短鏈查詢走 HMAC-SHA256 指紋；金鑰遺失後這些憑證同樣無法解密或比對。
 
@@ -435,11 +435,11 @@ CF_DB_MAX_IDLE_CONNS=10
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -453,20 +453,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # Service state
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # Startup log (contains the setup URL and token)
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # Listening ports
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. 初始配置
 
-首次啟動時，如果 `.env` 沒有有效的 `CF_DB_DSN`，則面板**不**為管理 UI 提供服務。它開始
+首次啟動時，如果 `.env` 沒有有效的 `TERVION_DB_DSN`，則面板**不**為管理 UI 提供服務。它開始
 **設定精靈**在 18000–18999 的隨機連接埠上使用一次性令牌，然後在儲存後作為正常面板重新啟動。
 
 ### 3.1 開啟設定嚮導
@@ -475,11 +475,11 @@ ss -lntp | grep corefusion
 2. 讀取伺服器上的日誌：
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 'setup wizard'
+journalctl -u tervion -n 50 --no-pager | grep -A2 'setup wizard'
 ```
 
 ```text
-CoreFusion first start - setup wizard
+TERVION first start - setup wizard
   URL   : http://<ip>:<port>/init?init_token=<token>
   Token : <token>
   Valid : 2h0m0s
@@ -498,7 +498,7 @@ CoreFusion first start - setup wizard
 |------|---------|
 | 1. 資料庫 | SQLite / MySQL / PostgreSQL |
 | 2. 數據目錄 | 寫入`.env`中的`SAFE_PATHS` |
-| 3. 加密金鑰 | `JWT_SECRET` 和 `CF_SECRET_ENCRYPTION_KEY` |
+| 3. 加密金鑰 | `JWT_SECRET` 和 `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. 核心 | 要安裝哪些代理核心 |
 | 5. 代理 | 無 / Nginx / Caddy |
 | 6. 站點和網域 | 連接埠、Web 路徑、管理員帳戶、貨幣、時區、網域 |
@@ -521,8 +521,8 @@ CoreFusion first start - setup wizard
 #### 第 3 步：加密金鑰
 
 - `JWT_SECRET`：簽署登入令牌。
-- `CF_SECRET_ENCRYPTION_KEY`：敏感設定（資料庫密碼、憑證 DNS 憑據、儲值卡等）以及訂閱 token / 短鏈 code / 輪換歷史 / 上游訂閱 URL 的加密金鑰。
-- 兩者預設都是隨機產生的；使用“重新生成”來獲取新值。 **更改 `CF_SECRET_ENCRYPTION_KEY` 會使先前加密的資料無法讀取** - 備份它。
+- `TERVION_SECRET_ENCRYPTION_KEY`：敏感設定（資料庫密碼、憑證 DNS 憑據、儲值卡等）以及訂閱 token / 短鏈 code / 輪換歷史 / 上游訂閱 URL 的加密金鑰。
+- 兩者預設都是隨機產生的；使用“重新生成”來獲取新值。 **更改 `TERVION_SECRET_ENCRYPTION_KEY` 會使先前加密的資料無法讀取** - 備份它。
 
 #### 第 4 步：核心
 
@@ -588,17 +588,17 @@ ACME選項：
 
 - 服務重啟，啟動日誌列印最終監聽位址；
 - 使用管理員帳號登入，從摘要中存取URL和網路路徑；
-- 若密碼遺失，可使用`./corefusion admin reset-password`離線重設。
+- 若密碼遺失，可使用`./tervion admin reset-password`離線重設。
 
 ### 3.4 非互動式 CLI 設定
 
 對於自動化或無頭伺服器，直接編寫配置並標記設定完成：
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password 'change-me-strong-password' \
   --listen-port 8080 \
@@ -625,10 +625,10 @@ cd /opt/corefusion
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | 預設貨幣/時區 |
 
-完整列表：`./corefusion init --help`。然後啟動服務：
+完整列表：`./tervion init --help`。然後啟動服務：
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 重新運行設定嚮導
@@ -636,9 +636,9 @@ systemctl restart corefusion
 重新開始（刪除 `.env` 和設定標記，**保留資料**）：
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # type RESET to confirm
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # type RESET to confirm
+systemctl restart tervion
 ```
 
 然後使用啟動日誌中的新 URL 和令牌。
@@ -648,7 +648,7 @@ systemctl restart corefusion
 > `reset-init`删除整个`.env`（包括`SAFE_PATHS`）。 **如果您的資料目錄是自訂絕對路徑**，請在重新啟動之前恢復 `SAFE_PATHS`，否則面板將在 `./data` 中找到：
 >
 > ```bash
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ```
 
 ### 3.6 首次登入後的安全性
@@ -682,8 +682,8 @@ systemctl restart corefusion
 如果驗證器遺失且恢復碼已用盡，請在伺服器上離線停用 2FA：
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
 ```
 
 > 既沒有身份驗證器也沒有恢復程式碼的唯一超級管理員無法透過 Web UI 進行恢復，必須使用上面的命令。
@@ -721,7 +721,7 @@ cd /opt/corefusion
 
 ## 5. 節點管理
 
-節點管理是CoreFusion的核心，支援多種節點類型。
+節點管理是TERVION的核心，支援多種節點類型。
 
 ### 5.1 節點類型
 
@@ -797,11 +797,11 @@ cd /opt/corefusion
   連接埠 22 是否受來源限制）、防火牆偵測（firewalld / ufw / nftables / iptables）、
   核心參數（積壓、緩衝區、擁塞控制、conntrack、IPv6）以及設定檔之間的優先權。
 - **嚴重性**：高/警告/訊息/正常。只有不滿足的項目才會產生建議，以避免噪音。
-- **建議命令會寫入檔案**：核心參數轉到 `/etc/sysctl.d/99-corefusion.conf`
-  （對每個按鍵進行重複資料刪除，然後是 `sysctl --system`）；SSH 轉到 `/etc/ssh/sshd_config.d/00-corefusion-*.conf`；
+- **建議命令會寫入檔案**：核心參數轉到 `/etc/sysctl.d/99-tervion.conf`
+  （對每個按鍵進行重複資料刪除，然後是 `sysctl --system`）；SSH 轉到 `/etc/ssh/sshd_config.d/00-tervion-*.conf`；
   BBR 模組轉到 `/etc/modules-load.d/`。一切都在重新啟動後倖存下來。
 - **覆蓋優先順序**：`CFG-01` 列出了每個 sysctl 鍵最後生效的檔案和行 —
-  `/etc/sysctl.conf` 始終最後載入並覆蓋 `99-corefusion.conf`； `CFG-02` 列出第一
+  `/etc/sysctl.conf` 始終最後載入並覆蓋 `99-tervion.conf`； `CFG-02` 列出第一
   符合 sshd 指令 — sshd 使用它看到的第一個值，drop-ins 需要 `00-` 前綴，並且
   `Include /etc/ssh/sshd_config.d/*.conf` 必須出現在這些指令之前，否則直接插入
   完全忽略（報告為警告）。
@@ -1875,11 +1875,11 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 - 檢查連接埠是否已被使用
 - 检查`.env`是否有效
-- 檢視日誌：`journalctl -u corefusion -f`；不含 systemd、`tail -f <install-dir>/data/logs/panel.log`
+- 檢視日誌：`journalctl -u tervion -f`；不含 systemd、`tail -f <install-dir>/data/logs/panel.log`
 
 ### 26.2 節點下線
 
-- 检查代理是否正在运行：`systemctl status corefusion-agent`
+- 检查代理是否正在运行：`systemctl status tervion-agent`
 - 檢查網路連接
 - 检查防火墙规则（端口`18443`）
 
@@ -1941,27 +1941,27 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 面板二進位檔案支援這些子命令（無參數啟動伺服器）：
 
 ```bash
-# Start the panel (same as ./corefusion server)
-./corefusion
+# Start the panel (same as ./tervion server)
+./tervion
 
 # Run database migrations
-./corefusion migrate
+./tervion migrate
 
 # Non-interactive init / reset init state (see 3.4, 3.5)
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # Offline administration (when you cannot sign in)
-./corefusion admin reset-password -u admin -p 'new-password'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p 'new-password'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # Version / help
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> 與systemd一起使用`systemctl restart corefusion`和`journalctl -u corefusion -f`；沒有
+> 與systemd一起使用`systemctl restart tervion`和`journalctl -u tervion -f`；沒有
 > systemd（容器和類似），停止舊進程並使用 `nohup` 重新啟動，日誌為
 > 在`data/logs/panel.log`。
 
@@ -1969,4 +1969,4 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 > **文檔版本**: v1.4
 > **最後更新**: 2026-11-27
-> **適用於**: CoreFusion v0.17.1
+> **適用於**: TERVION v0.18.0

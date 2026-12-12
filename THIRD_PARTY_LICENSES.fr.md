@@ -3,7 +3,7 @@
 
 > Langues : [简体中文](THIRD_PARTY_LICENSES.md) · [English](THIRD_PARTY_LICENSES.en.md) · [繁體中文](THIRD_PARTY_LICENSES.zh-TW.md) · [Русский](THIRD_PARTY_LICENSES.ru.md) · [日本語](THIRD_PARTY_LICENSES.ja.md) · [한국어](THIRD_PARTY_LICENSES.ko.md) · [Deutsch](THIRD_PARTY_LICENSES.de.md) · Français · [Español](THIRD_PARTY_LICENSES.es.md) · [Português](THIRD_PARTY_LICENSES.pt.md) · [Türkçe](THIRD_PARTY_LICENSES.tr.md) · [Bahasa Indonesia](THIRD_PARTY_LICENSES.id.md) · [ไทย](THIRD_PARTY_LICENSES.th.md) · [Tiếng Việt](THIRD_PARTY_LICENSES.vi.md) · [العربية](THIRD_PARTY_LICENSES.ar.md) · [فارسی](THIRD_PARTY_LICENSES.fa.md)
 
-CoreFusion utilise les composants open source suivants. Ce fichier répertorie les principaux composants et licences ; **la liste complète est définie par `go.mod` / `go.sum`, `web/admin/package.json` et le fichier LICENSE de chaque module**.
+TERVION utilise les composants open source suivants. Ce fichier répertorie les principaux composants et licences ; **la liste complète est définie par `go.mod` / `go.sum`, `web/admin/package.json` et le fichier LICENSE de chaque module**.
 
 Lors de la distribution des binaires de ce projet, conservez ce fichier, le projet `LICENSE` et les mentions de copyright/licence de tous les composants tiers.
 

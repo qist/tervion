@@ -382,12 +382,13 @@ func (u *SelfUpdater) replaceBinary(newBinaryPath string) error {
 // Strategy 2 (fallback): Re-exec — start a new process with the same args,
 // then exit the current process. The new process runs in a new session.
 func (u *SelfUpdater) restart() error {
-	if u.isSystemdManaged() {
+	if unit := agentSystemdUnit(); unit != "" {
 		// 老版本安装的 unit 没有 KillMode=process：不补的话 `systemctl restart`
 		// 会连核心/代理子进程一起回收，节点升级就断流。drop-in 写失败不阻断。
-		systemdunit.EnsureKillModeProcess("corefusion-agent")
-		log.Println("[SelfUpdater] restarting via systemctl")
-		cmd := exec.Command("systemctl", "restart", "corefusion-agent")
+		// unit 可能是 corefusion-agent.service（旧部署）或 tervion-agent.service（新装）。
+		systemdunit.EnsureKillModeProcess(unit)
+		log.Printf("[SelfUpdater] restarting via systemctl (%s)", unit)
+		cmd := exec.Command("systemctl", "restart", strings.TrimSuffix(unit, ".service"))
 		if err := cmd.Run(); err != nil {
 			log.Printf("[SelfUpdater] systemctl restart failed: %v, falling back to re-exec", err)
 		} else {
@@ -424,15 +425,10 @@ func (u *SelfUpdater) restart() error {
 
 // isSystemdManaged checks if the Agent is running under systemd.
 func (u *SelfUpdater) isSystemdManaged() bool {
-	// Check 1: systemd service file exists
-	if _, err := os.Stat("/etc/systemd/system/corefusion-agent.service"); err == nil {
+	if agentSystemdUnit() != "" {
 		return true
 	}
-	// Check 2: INVOCATION_ID environment variable (set by systemd)
-	if os.Getenv("INVOCATION_ID") != "" {
-		return true
-	}
-	return false
+	return os.Getenv("INVOCATION_ID") != ""
 }
 
 // CheckCrashRecovery 判定"上一次自更新到底成不成功"，并在新二进制没起来时回滚。

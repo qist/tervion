@@ -3,7 +3,7 @@
 
 > Langues : [简体中文](oauth-google-verification.md) · [English](oauth-google-verification.en.md) · [繁體中文](oauth-google-verification.zh-TW.md) · [Русский](oauth-google-verification.ru.md) · [日本語](oauth-google-verification.ja.md) · [한국어](oauth-google-verification.ko.md) · [Deutsch](oauth-google-verification.de.md) · Français · [Español](oauth-google-verification.es.md) · [Português](oauth-google-verification.pt.md) · [Türkçe](oauth-google-verification.tr.md) · [Bahasa Indonesia](oauth-google-verification.id.md) · [ไทย](oauth-google-verification.th.md) · [Tiếng Việt](oauth-google-verification.vi.md) · [العربية](oauth-google-verification.ar.md) · [فارسی](oauth-google-verification.fa.md)
 
-> Portée : connexion Google pour le portail CoreFusion (`internal/service/oauth`, portées : `openid`, `email`, `profile`).
+> Portée : connexion Google pour le portail TERVION (`internal/service/oauth`, portées : `openid`, `email`, `profile`).
 > Comparaison GitHub à la fin (GitHub n'a pas de flux de vérification).
 
 ## 1. Mode test vs mode production

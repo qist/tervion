@@ -3,7 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-// ⚠ 不能写死绝对路径 ✗（原来写的是 '/opt/corefusion/web/admin/src'）：换目录/在别处跑时会
+// ⚠ 不能写死绝对路径 ✗（原来写的是 '/opt/tervion/web/admin/src'）：换目录/在别处跑时会
 // 审计错误的位置，甚至"审了个不存在但恰好有旧文件"的树 → 给出**假通过** ✗。
 // 从脚本自身位置推导：<web/admin>/scripts/i18n-audit.mjs → <web/admin>/src
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src')

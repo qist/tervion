@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# test_backup_ftp_s3.sh — 测试 CoreFusion 备份/上传/还原全链路(FTP + S3)
+# test_backup_ftp_s3.sh — 测试 TERVION 备份/上传/还原全链路(FTP + S3)
 #
 # 测试矩阵见内部节点规划文档第 4.5 节
 # 链路: ①创建全量备份 → ②上传FTP → ③上传S3 → ④下载校验sha256 → ⑤全量还原
 #
 # 前置:
-#   1. Panel 已运行(CoreFusion),且存在 super_admin 账号
+#   1. Panel 已运行(TERVION),且存在 super_admin 账号
 #   2. N5 vsftpd / N6 MinIO 已按 deploy_ftp_s3.sh 部署
 #   3. 已在 Panel 后台或 /backups/storages 配置好名为 ftp-n5 / minio-n6 的存储
 #      (本脚本也提供 --setup-storages 自动创建这两个存储配置)
@@ -27,7 +27,7 @@ PASS="${CF_PASS:-}"
 FTP_HOST=""
 S3_HOST=""
 SETUP_STORAGES=0
-DATA_DIR="${DATA_DIR:-/opt/corefusion/data}"
+DATA_DIR="${DATA_DIR:-/opt/tervion/data}"
 FTP_PASS="${FTP_PASS:-}"
 S3_PASS="${S3_PASS:-}"
 
@@ -77,7 +77,7 @@ if [[ $SETUP_STORAGES -eq 1 ]]; then
     -d "{\"name\":\"ftp-n5\",\"type\":\"ftp\",\"endpoint\":\"ftp://$FTP_HOST:21\",\"access_key\":\"ftpuser\",\"secret_key\":\"$FTP_PASS\"}" \
     && echo "  ftp-n5 已注册"
   curl -sf -X POST "$API/backups/storages" -H "$AUTH" -H 'Content-Type: application/json' \
-    -d "{\"name\":\"minio-n6\",\"type\":\"s3\",\"endpoint\":\"http://$S3_HOST:9000\",\"bucket\":\"corefusion-backup\",\"access_key\":\"cf_s3\",\"secret_key\":\"$S3_PASS\",\"use_path_style\":true}" \
+    -d "{\"name\":\"minio-n6\",\"type\":\"s3\",\"endpoint\":\"http://$S3_HOST:9000\",\"bucket\":\"tervion-backup\",\"access_key\":\"cf_s3\",\"secret_key\":\"$S3_PASS\",\"use_path_style\":true}" \
     && echo "  minio-n6 已注册"
 fi
 

@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "Pemeriksaan",
-    "persistHint": "Perintah yang disarankan menulis ke file konfigurasi lalu memuat ulang: parameter kernel ke /etc/sysctl.d/99-corefusion.conf, SSH ke /etc/ssh/sshd_config.d/, sehingga bertahan setelah reboot. `sysctl -w` saja akan kembali saat restart.",
+    "persistHint": "Perintah yang disarankan menulis ke file konfigurasi lalu memuat ulang: parameter kernel ke /etc/sysctl.d/99-tervion.conf, SSH ke /etc/ssh/sshd_config.d/, sehingga bertahan setelah reboot. `sysctl -w` saja akan kembali saat restart.",
     "guide": "Panduan penyetelan lengkap",
     "copyAll": "Salin semua",
     "download": "Unduh .md",
@@ -617,7 +617,7 @@ export default {
     "host": "Tuan rumah",
     "saved": "Tersimpan",
     "deleteConfirm": "Yakin ingin menghapus?",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "Semua",
     "confirm": "Konfirmasi",
     "cancel": "Batal",
@@ -675,7 +675,7 @@ export default {
     "tip": "Pemberitahuan"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - Kode Pemulihan Verifikasi Dua Langkah",
+    "recoveryFileTitle": "TERVION - Kode Pemulihan Verifikasi Dua Langkah",
     "recoveryFileAccount": "Akun",
     "recoveryFileGeneratedAt": "Dibuat pada",
     "recoveryFileNote": "Setiap kode pemulihan hanya dapat dipakai sekali. Simpan dengan aman (sebaiknya offline).",
@@ -684,7 +684,7 @@ export default {
     "logout": "Keluar",
     "username": "Nama pengguna",
     "password": "Kata sandi",
-    "loginTitle": "Masuk ke CoreFusion",
+    "loginTitle": "Masuk ke TERVION",
     "loginButton": "Masuk",
     "loginSuccess": "Berhasil masuk",
     "loginFailed": "Gagal masuk, periksa nama pengguna dan kata sandi/kode verifikasi",
@@ -2095,7 +2095,7 @@ export default {
       "config": "Konfigurasi",
       "autoStart": "Mulai saat boot",
       "autoRestart": "Mulai ulang saat crash",
-      "autoStartHint": "Jalankan otomatis saat CoreFusion dimulai",
+      "autoStartHint": "Jalankan otomatis saat TERVION dimulai",
       "autoRestartHint": "Mulai ulang otomatis setelah crash",
       "maxRestarts": "Jumlah maksimum mulai ulang",
       "binaryInstalled": "Terpasang",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "Alamat listen",
       "listenPort": "Port listen",
       "dataDir": "Direktori data",
-      "dataDirHint": "Default data (di direktori panel), dapat diisi path absolut seperti /opt/corefusion/data",
+      "dataDirHint": "Default data (di direktori panel), dapat diisi path absolut seperti /opt/tervion/data",
       "migrate": "Migrasikan data",
       "migrateConfirm": "Yakin ingin memigrasikan data ke {dir}? Semua file akan disalin dan panel akan dimulai ulang.",
       "migrateSuccess": "Migrasi data selesai, memulai ulang...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "Pengingat kedaluwarsa langganan (dikirim ke pelanggan)",
           "name": "Pengingat kedaluwarsa langganan",
           "subject": "Langganan Anda akan segera berakhir",
-          "content": "Yth. Pengguna,\n\nLangganan Anda akan berakhir pada {'{'}expire_date{'}'} (tersisa {'{'}days{'}'} hari).\n\nUntuk mencegah gangguan layanan, segera perpanjang langganan di pusat akun.\n\n—— CoreFusion"
+          "content": "Yth. Pengguna,\n\nLangganan Anda akan berakhir pada {'{'}expire_date{'}'} (tersisa {'{'}days{'}'} hari).\n\nUntuk mencegah gangguan layanan, segera perpanjang langganan di pusat akun.\n\n—— TERVION"
         },
         "balance_low_sub": {
           "label": "Pengingat saldo tidak mencukupi (untuk pelanggan)",
           "name": "Pengingat saldo tidak mencukupi",
           "subject": "Pengingat saldo akun tidak mencukupi",
-          "content": "Yth. Pengguna,\n\nSaldo akun Anda sebesar {'{'}balance{'}'} yuan dan sudah berada di bawah ambang pengingat.\n\nSaldo yang tidak mencukupi dapat mengganggu penggunaan layanan, jadi segera isi ulang.\n\n—— CoreFusion"
+          "content": "Yth. Pengguna,\n\nSaldo akun Anda sebesar {'{'}balance{'}'} yuan dan sudah berada di bawah ambang pengingat.\n\nSaldo yang tidak mencukupi dapat mengganggu penggunaan layanan, jadi segera isi ulang.\n\n—— TERVION"
         }
       },
       "recipients": "Penerima",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "Gunakan biner lokal panel",
     "updateAllFromGithub": "Pilih versi dari GitHub",
     "updateAllNoLocal": "Biner/versi Agent belum dikonfigurasi di panel ini. Pilih versi dari GitHub.",
-    "updateAllPanelHint": "Menggunakan biner di data/binaries/active/corefusion-agent; versi diambil dari file VERSION di sebelahnya.",
+    "updateAllPanelHint": "Menggunakan biner di data/binaries/active/tervion-agent; versi diambil dari file VERSION di sebelahnya.",
     "updateAllGithubHint": "Paket dipilih sesuai OS/arsitektur tiap node dan diverifikasi dengan sha256.",
     "selectAgentVersion": "Pilih versi yang akan didorong",
     "agentUpdate": "Pembaruan Agent",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "Pengumuman situs",
           "dataTitle": "📢 Pengumuman",
-          "markdown": "Selamat datang di platform manajemen langganan **CoreFusion**!\n\n- Mendukung berbagai protokol seperti VLESS / VMess / Trojan / TUIC\n- Salin tautan langganan dengan sekali klik\n- Pantau penggunaan data secara real-time"
+          "markdown": "Selamat datang di platform manajemen langganan **TERVION**!\n\n- Mendukung berbagai protokol seperti VLESS / VMess / Trojan / TUIC\n- Salin tautan langganan dengan sekali klik\n- Pantau penggunaan data secara real-time"
         },
         "sub": {
           "title": "Informasi langganan",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "Kuat",
     "strengthVeryStrong": "Sangat kuat",
     "title": "Panduan penyiapan awal",
-    "subtitle": "Setelah menyelesaikan konfigurasi berikut, Anda dapat mulai menggunakan CoreFusion; semua konfigurasi dapat diubah nanti di panel.",
+    "subtitle": "Setelah menyelesaikan konfigurasi berikut, Anda dapat mulai menggunakan TERVION; semua konfigurasi dapat diubah nanti di panel.",
     "tokenMissing": "Token inisialisasi tidak ditemukan. Silakan akses halaman ini melalui alamat dengan init_token yang ditampilkan di konsol.",
     "sessionExpired": "Sesi inisialisasi telah kedaluwarsa. Mulai ulang panel, lalu lakukan inisialisasi ulang.",
     "stepDB": "Basis data",

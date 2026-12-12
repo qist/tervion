@@ -960,9 +960,17 @@ func (u *AgentUpdater) CleanupCompleted(maxAge time.Duration) {
 //
 // Supported binary naming:
 //   - tervion-agent-{os}-{arch}  (e.g. tervion-agent-linux-amd64, tervion-agent-darwin-arm64)
-//   - corefusion-agent              (generic/fallback, treated as linux-amd64)
+//   - corefusion-agent-{os}-{arch} (legacy directory, kept during the in-place upgrade)
+//   - tervion-agent / corefusion-agent (generic fallback, treated as linux-amd64)
 func (u *AgentUpdater) scanLocalAgentBinaries() error {
-	agentDir := filepath.Join(u.dataDir, "binaries", "active", "corefusion-agent")
+	agentDir := filepath.Join(u.dataDir, "binaries", "active", "tervion-agent")
+	// 老面板的数据目录仍叫 corefusion-agent；在线升级后继续复用其中的二进制。
+	if _, err := os.Stat(filepath.Join(agentDir, "VERSION")); err != nil {
+		legacyDir := filepath.Join(u.dataDir, "binaries", "active", "corefusion-agent")
+		if _, legacyErr := os.Stat(filepath.Join(legacyDir, "VERSION")); legacyErr == nil {
+			agentDir = legacyDir
+		}
+	}
 
 	// Read VERSION file
 	versionFile := filepath.Join(agentDir, "VERSION")
@@ -995,8 +1003,15 @@ func (u *AgentUpdater) scanLocalAgentBinaries() error {
 			continue
 		}
 
-		// Must start with "corefusion-agent"
-		if !strings.HasPrefix(name, "corefusion-agent") {
+		// Must start with one of the two known prefixes.
+		prefix := ""
+		for _, candidate := range []string{"tervion-agent-", "corefusion-agent-"} {
+			if strings.HasPrefix(name, candidate) {
+				prefix = candidate
+				break
+			}
+		}
+		if prefix == "" && name != "tervion-agent" && name != "corefusion-agent" {
 			continue
 		}
 
@@ -1004,8 +1019,8 @@ func (u *AgentUpdater) scanLocalAgentBinaries() error {
 
 		// Parse os-arch from filename
 		var osName, arch, platformKey string
-		suffix := strings.TrimPrefix(name, "tervion-agent-")
-		if suffix != name {
+		suffix := strings.TrimPrefix(name, prefix)
+		if prefix != "" && suffix != name {
 			// Has os-arch suffix: e.g. "linux-amd64"
 			parts := strings.SplitN(suffix, "-", 2)
 			if len(parts) == 2 {
@@ -1017,7 +1032,7 @@ func (u *AgentUpdater) scanLocalAgentBinaries() error {
 			}
 			platformKey = osName + "-" + arch
 		} else {
-			// Generic name "corefusion-agent" — treat as linux-amd64 fallback
+			// Generic name without os-arch — treat as linux-amd64 fallback
 			osName = "linux"
 			arch = "amd64"
 			platformKey = "generic"

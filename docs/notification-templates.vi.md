@@ -52,7 +52,7 @@ Khi bạn nhấp vào “Gửi” để kiểm tra khả năng kết nối, các
 | Biến | Mô tả | Ví dụ |
 |---|---|---|
 | `{node}` | Tên nút | `node-01` |
-| `{backup_file}` | Tên tập tin sao lưu | `corefusion-20260101-0900.tar.gz` |
+| `{backup_file}` | Tên tập tin sao lưu | `tervion-20260101-0900.tar.gz` |
 | `{size}` | Kích thước tệp | `128MB` |
 | `{domain}` | Tên miền | `example.com` |
 | `{expire_date}` | Ngày hết hạn | `2026-10-12` |

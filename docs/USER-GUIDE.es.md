@@ -1,9 +1,9 @@
 <!-- source: USER-GUIDE.md | locale: es | updated: 2026-11-27 -->
-# Guía de operaciones CoreFusion
+# Guía de operaciones TERVION
 
 > Idiomas: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · Español · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
 
-> Esta guía es para usuarios de CoreFusion y cubre el flujo de trabajo completo desde la instalación hasta las operaciones diarias.
+> Esta guía es para usuarios de TERVION y cubre el flujo de trabajo completo desde la instalación hasta las operaciones diarias.
 
 ---
 
@@ -41,7 +41,7 @@
 
 ## 1. Descripción general del sistema
 
-CoreFusion es un panel de gestión de proxy multiprotocolo que admite VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC y más, con gestión de nodos, entrega de suscripciones, gestión de clientes, facturación, certificados y proxies encadenados.
+TERVION es un panel de gestión de proxy multiprotocolo que admite VLESS, VMess, Trojan, Shadowsocks, Hysteria2, TUIC y más, con gestión de nodos, entrega de suscripciones, gestión de clientes, facturación, certificados y proxies encadenados.
 
 ### 1.1 Funciones principales
 
@@ -82,7 +82,7 @@ CoreFusion es un panel de gestión de proxy multiprotocolo que admite VLESS, VMe
 | Puerto del panel | elegido en el asistente de configuración (puerto libre aleatorio por defecto; `8080` y similares están bien) |
 | Agente gRPC | `18443` por defecto |
 
-El instalador instala automáticamente los comandos externos en tiempo de ejecución (`scripts/install.sh` y el script de instalación del Agente generado por el panel; omita con `--no-deps` / `CF_SKIP_DEPS=1`):
+El instalador instala automáticamente los comandos externos en tiempo de ejecución (`scripts/install.sh` y el script de instalación del Agente generado por el panel; omita con `--no-deps` / `TERVION_SKIP_DEPS=1`):
 
 | Propósito | Paquete |
 |---------|---------|
@@ -102,21 +102,21 @@ El instalador instala automáticamente los comandos externos en tiempo de ejecuc
 ### 2.2 Instalación unifilar (recomendada)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh -o install.sh
 sudo bash install.sh
 ```
 
 O canalícelo directamente (sin interacción, sin indicadores adicionales):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash
 ```
 
 El guión:
 
 1. Detecte la distribución, la arquitectura de la CPU y la libc, luego instale los paquetes base y las dependencias de tiempo de ejecución;
-2. Descargue `corefusion-linux-<arch>` de las versiones GitHub y verifíquelo con el `.sha256` correspondiente;
-3. Instale en `/opt/corefusion` y cree `data/{sqlite,certs,logs,runtime}`;
+2. Descargue `tervion-linux-<arch>` de las versiones GitHub y verifíquelo con el `.sha256` correspondiente;
+3. Instale en `/opt/tervion` y cree `data/{sqlite,certs,logs,runtime}`;
 4. Escriba solo un marcador de posición `.env` con `SAFE_PATHS=data` (sin configuración de base de datos) para que el primer inicio ingrese al asistente de configuración (el asistente genera el `.env` completo);
 5. Instale e inicie un servicio systemd (o ejecútelo en `nohup` cuando systemd no esté disponible);
 6. Espere hasta que esté listo, luego imprima la configuración URL, el token y las rutas del directorio.
@@ -125,12 +125,12 @@ Salida de ejemplo:
 
 ```text
 ==================================================================
- CoreFusion installation complete
+ TERVION installation complete
 ------------------------------------------------------------------
- Install dir : /opt/corefusion
- Data dir    : /opt/corefusion/data
- Binary      : /opt/corefusion/corefusion
- Logs        : journalctl -u corefusion -f
+ Install dir : /opt/tervion
+ Data dir    : /opt/tervion/data
+ Binary      : /opt/tervion/tervion
+ Logs        : journalctl -u tervion -f
 ------------------------------------------------------------------
  Setup wizard : http://<server-ip>:<random-port>/init?init_token=<token>
  Setup token  : <token>
@@ -141,8 +141,8 @@ Salida de ejemplo:
 
 Si el panel solo escucha en `127.0.0.1` (por ejemplo, detrás de un proxy inverso), el script imprime un comando de túnel SSH en lugar de un URL inalcanzable.
 
-> ¿Perdiste la ficha? Lea el registro de inicio nuevamente: `journalctl -u corefusion -n 50 --no-pager`
-> (sin systemd: `tail -n 50 /opt/corefusion/data/logs/panel.log`).
+> ¿Perdiste la ficha? Lea el registro de inicio nuevamente: `journalctl -u tervion -n 50 --no-pager`
+> (sin systemd: `tail -n 50 /opt/tervion/data/logs/panel.log`).
 
 ### 2.2.1 Salida multilingüe
 
@@ -153,10 +153,10 @@ El instalador incluye cuatro idiomas de interfaz de usuario: chino simplificado,
 sudo bash install.sh --lang en
 
 # Persian via environment variable
-sudo CF_LANG=fa bash install.sh
+sudo TERVION_LANG=fa bash install.sh
 
 # Pass options through a pipe
-curl -fsSL https://raw.githubusercontent.com/qist/corefusion/main/scripts/install.sh | sudo bash -s -- --lang ru
+curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash -s -- --lang ru
 ```
 
 Valores admitidos: `zh` / `en` / `fa` / `ru`; También se acepta `--lang=ru`. Un valor explícito no admitido falla con la lista de idiomas disponibles.
@@ -165,16 +165,16 @@ Valores admitidos: `zh` / `en` / `fa` / `ru`; También se acepta `--lang=ru`. Un
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v0.17.1
+sudo bash install.sh --version v0.18.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
 
 # Use a local binary (offline / intranet / pre-built)
-sudo bash install.sh --local ./dist/corefusion-linux-arm64
+sudo bash install.sh --local ./dist/tervion-linux-arm64
 
 # Explicit target architecture
-sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
+sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ```
 
 > Sin `--version`, el script utiliza la entrada más reciente en la lista de versiones de GitHub.
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./corefusion-linux-arm64
 ### 2.4 Construyendo desde la fuente
 
 ```bash
-sudo bash install.sh --source --version v0.17.1
+sudo bash install.sh --source --version v0.18.0
 ```
 
 `--source` clona el repositorio (o usa el checkout existente cuando el script está dentro de él) y ejecuta `make panel`. Las versiones de la cadena de herramientas se eligen por entorno:
@@ -201,17 +201,17 @@ Anulaciones:
 
 ```bash
 # Force Go / Node versions
-sudo CF_GO_VERSION=1.27.5 CF_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
-sudo CF_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
+sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
 ```
 
 Construcción manual (desarrollo/depuración):
 
 ```bash
-git clone https://github.com/qist/corefusion.git
-cd corefusion
+git clone https://github.com/qist/tervion.git
+cd tervion
 
 # Frontend + panel for the current architecture; the frontend is embedded via go:embed
 make panel
@@ -222,20 +222,20 @@ make panel-linux-arm64
 ```
 
 > `go build ./...` no produce un binario. Construye el panel con
-> `go build -o corefusion ./cmd/corefusion/` o `make panel`.
+> `go build -o tervion ./cmd/tervion/` o `make panel`.
 
 ### 2.5 Banderas del instalador
 
 | Bandera | Descripción |
 |------|-------------|
-| `-d, --dir <PATH>` | Directorio de instalación, predeterminado `/opt/corefusion` |
-| `-v, --version <TAG>` | Versión de panel, p. `v0.17.1`; predeterminado `latest` |
+| `-d, --dir <PATH>` | Directorio de instalación, predeterminado `/opt/tervion` |
+| `-v, --version <TAG>` | Versión de panel, p. `v0.18.0`; predeterminado `latest` |
 | `--binary` | Utilice el binario de versión GitHub (predeterminado) |
 | `--source` | Compile desde el código fuente y prepare la coincidencia Go/Node |
 | `--local <FILE>` | Utilice un binario local (instalación sin conexión) |
 | `--arch <ARCH>` | Arquitectura de destino: `amd64` / `arm64` / `armv7` / `armv6` / `386` / `ppc64le` / `s390x` / `riscv64` / `loong64` |
 | `--mirror <URL>` | Prefijo de descarga GitHub, p. `https://ghproxy.net` |
-| `--repo <URL>` | Repositorio de origen, predeterminado `https://github.com/qist/corefusion.git` |
+| `--repo <URL>` | Repositorio de origen, predeterminado `https://github.com/qist/tervion.git` |
 | `--ref <REF>` | Rama/etiqueta de origen; El valor predeterminado es `--version`; de lo contrario, `main`. |
 | `--no-deps` | Omitir instalación de dependencia del sistema |
 | `--no-start` | Instale y escriba el archivo de servicio sin iniciar |
@@ -251,18 +251,18 @@ Variables de entorno relacionadas:
 
 | variable | Propósito |
 |----------|---------|
-| `CF_GO_VERSION` | Anular la versión de Go requerida para las compilaciones de código fuente |
-| `CF_NODE_MAJOR` | Anular la versión principal del nodo (predeterminada 22) |
-| `CF_GO_MIRROR` | Ir al espejo de descarga de la cadena de herramientas |
-| `CF_SKIP_DEPS` | Establezca en `1` en el script de instalación del agente para omitir la instalación de dependencia. |
-| `CF_LANG` | Anular el idioma de salida del instalador (igual que `--lang`) |
+| `TERVION_GO_VERSION` | Anular la versión de Go requerida para las compilaciones de código fuente |
+| `TERVION_NODE_MAJOR` | Anular la versión principal del nodo (predeterminada 22) |
+| `TERVION_GO_MIRROR` | Ir al espejo de descarga de la cadena de herramientas |
+| `TERVION_SKIP_DEPS` | Establezca en `1` en el script de instalación del agente para omitir la instalación de dependencia. |
+| `TERVION_LANG` | Anular el idioma de salida del instalador (igual que `--lang`) |
 
 ### 2.6 Diseño del directorio
 
 ```text
-/opt/corefusion/
-├── corefusion                 # panel binary
-├── corefusion.bak             # previous version (when upgrading)
+/opt/tervion/
+├── tervion                 # panel binary
+├── tervion.bak             # previous version (when upgrading)
 ├── .env                       # environment file (0600, generated by the setup wizard)
 ├── .env.secret                # encryption key file (0600, generated on first start)
 ├── .toolchain/                # Go / Node downloaded for source builds
@@ -283,18 +283,18 @@ Variables de entorno relacionadas:
 systemd (la mayoría de las distribuciones):
 
 ```bash
-systemctl status corefusion --no-pager
-systemctl restart corefusion
-systemctl stop corefusion
-journalctl -u corefusion -f          # follow logs
-journalctl -u corefusion -n 100      # last 100 lines
+systemctl status tervion --no-pager
+systemctl restart tervion
+systemctl stop tervion
+journalctl -u tervion -f          # follow logs
+journalctl -u tervion -n 100      # last 100 lines
 ```
 
 Sin systemd (contenedores, etc.):
 
 ```bash
-cd /opt/corefusion && ./corefusion            # foreground (debugging)
-cd /opt/corefusion && setsid nohup ./corefusion >> data/logs/panel.log 2>&1 &
+cd /opt/tervion && ./tervion            # foreground (debugging)
+cd /opt/tervion && setsid nohup ./tervion >> data/logs/panel.log 2>&1 &
 tail -f data/logs/panel.log
 ```
 
@@ -308,7 +308,7 @@ Actualización (mantiene los datos y la configuración):
 sudo bash install.sh --version <new-version>
 ```
 
-El script detiene el servicio, realiza una copia de seguridad del binario antiguo como `corefusion.bak`, lo reemplaza y reinicia. Los modelos `.env` y `data/` existentes no se modifican.
+El script detiene el servicio, realiza una copia de seguridad del binario antiguo como `tervion.bak`, lo reemplaza y reinicia. Los modelos `.env` y `data/` existentes no se modifican.
 
 Desinstalar:
 
@@ -332,19 +332,19 @@ En una instalación nueva, el instalador escribe solo este marcador de posición
 SAFE_PATHS=data
 ```
 
-> Cuando ya existe una configuración completa (`.env` con `CF_DB_DSN`), el instalador nunca la sobrescribe y el asistente no vuelve a aparecer.
+> Cuando ya existe una configuración completa (`.env` con `TERVION_DB_DSN`), el instalador nunca la sobrescribe y el asistente no vuelve a aparecer.
 > Las ediciones manuales posteriores al `.env` entran en vigor después de reiniciar.
 
 #### Directorio de datos
 
 ```env
 SAFE_PATHS=data                       # relative to the install directory
-# SAFE_PATHS=/srv/corefusion-data     # or an absolute path
+# SAFE_PATHS=/srv/tervion-data     # or an absolute path
 ```
 
 #### Base de datos
 
-`CF_DB_DSN` se detecta por prefijo:
+`TERVION_DB_DSN` se detecta por prefijo:
 
 | Prefijo | Base de datos |
 |--------|----------|
@@ -353,41 +353,41 @@ SAFE_PATHS=data                       # relative to the install directory
 | `mysql://` | MySQL |
 | `postgres://` / `postgresql://` | PostgreSQL |
 
-`CF_DB_TYPE` es opcional y anula la detección (`sqlite` / `mysql` / `postgres`).
+`TERVION_DB_TYPE` es opcional y anula la detección (`sqlite` / `mysql` / `postgres`).
 
 > **Contraseñas cifradas**: DSN de MySQL/PostgreSQL escritos por el panel (asistente de configuración/cambio de base de datos)
-> se almacenan en `.env` como `enc:...` (AES-256-GCM, clave `CF_SECRET_ENCRYPTION_KEY`).
+> se almacenan en `.env` como `enc:...` (AES-256-GCM, clave `TERVION_SECRET_ENCRYPTION_KEY`).
 > Se descifran al leer; Los DSN en texto plano escritos a mano todavía funcionan.
 
 **SQLite (predeterminado)**
 
 ```env
 # Bare path (detected as SQLite)
-CF_DB_DSN=data/sqlite/app.db
+TERVION_DB_DSN=data/sqlite/app.db
 
 # Or explicit sqlite:// prefix
-CF_DB_DSN=sqlite:///opt/corefusion/data/sqlite/app.db
+TERVION_DB_DSN=sqlite:///opt/tervion/data/sqlite/app.db
 ```
 
 **MySQL**
 
 ```env
 # Format: mysql://user:password@tcp(host:port)/dbname?params
-CF_DB_DSN=mysql://corefusion:password@tcp(127.0.0.1:3306)/corefusion?charset=utf8mb4&parseTime=True&loc=Local
+TERVION_DB_DSN=mysql://tervion:password@tcp(127.0.0.1:3306)/tervion?charset=utf8mb4&parseTime=True&loc=Local
 ```
 
 **PostgreSQL**
 
 ```env
 # Format: postgres://user:password@host:port/dbname?params
-CF_DB_DSN=postgres://corefusion:password@127.0.0.1:5432/corefusion?sslmode=disable
+TERVION_DB_DSN=postgres://tervion:password@127.0.0.1:5432/tervion?sslmode=disable
 ```
 
 #### Grupo de conexiones (opcional, MySQL/PostgreSQL)
 
 ```env
-CF_DB_MAX_OPEN_CONNS=100
-CF_DB_MAX_IDLE_CONNS=10
+TERVION_DB_MAX_OPEN_CONNS=100
+TERVION_DB_MAX_IDLE_CONNS=10
 ```
 
 #### Otras variables comunes
@@ -395,12 +395,12 @@ CF_DB_MAX_IDLE_CONNS=10
 | variable | Descripción |
 |----------|-------------|
 | `JWT_SECRET` | Clave de firma para tokens de inicio de sesión; generado en el primer inicio cuando falta |
-| `CF_SECRET_ENCRYPTION_KEY` | Clave para cifrar ajustes sensibles y credenciales de suscripción (AES-256-GCM); se genera si falta |
-| `CF_INITIAL_ADMIN_PASSWORD` | Contraseña de administrador inicial (opcional; aleatoria e impresa una vez de forma predeterminada) |
-| `CF_NETWORK_TRAFFIC_ACCOUNTING` | Establezca en `0` para deshabilitar la contabilidad de tráfico basada en iptables (habilitada de forma predeterminada) |
-| `CF_NETWORK_TRAFFIC_TABLE` | Tabla de iptables utilizada para la contabilidad del tráfico, predeterminada `corefusion` |
+| `TERVION_SECRET_ENCRYPTION_KEY` | Clave para cifrar ajustes sensibles y credenciales de suscripción (AES-256-GCM); se genera si falta |
+| `TERVION_INITIAL_ADMIN_PASSWORD` | Contraseña de administrador inicial (opcional; aleatoria e impresa una vez de forma predeterminada) |
+| `TERVION_NETWORK_TRAFFIC_ACCOUNTING` | Establezca en `0` para deshabilitar la contabilidad de tráfico basada en iptables (habilitada de forma predeterminada) |
+| `TERVION_NETWORK_TRAFFIC_TABLE` | Tabla de iptables utilizada para la contabilidad del tráfico, predeterminada `tervion` |
 
-> **La clave de cifrado reside en `.env.secret`**: en el primer inicio, `CF_SECRET_ENCRYPTION_KEY` se escribe en `.env.secret` (0600, el mismo directorio que `.env`) en lugar de `.env`; una clave heredada en `.env` se migra automáticamente. Haga una copia de seguridad de este archivo por separado; perderlo hace que todos los valores de `enc:` no se puedan descifrar.
+> **La clave de cifrado reside en `.env.secret`**: en el primer inicio, `TERVION_SECRET_ENCRYPTION_KEY` se escribe en `.env.secret` (0600, el mismo directorio que `.env`) en lugar de `.env`; una clave heredada en `.env` se migra automáticamente. Haga una copia de seguridad de este archivo por separado; perderlo hace que todos los valores de `enc:` no se puedan descifrar.
 >
 > Desde v0.14.4, `subscriptions.token`, los códigos cortos y el historial de rotación, y `external_node_sources.source_url` también usan esta clave: los tokens/URL se muestran desde el cifrado AES-256-GCM y la búsqueda de enlaces cortos usa una huella HMAC-SHA256. Si se pierde la clave, estas credenciales tampoco se podrán descifrar ni emparejar.
 
@@ -415,11 +415,11 @@ El repositorio **no** incluye un Dockerfile. Si lo coloca en un contenedor, escr
 
 ```bash
 docker run -d \
-  --name corefusion \
+  --name tervion \
   -p 8080:8080 \
   -p 18443:18443 \
-  -v /opt/corefusion/data:/app/data \
-  -v /opt/corefusion/.env:/app/.env \
+  -v /opt/tervion/data:/app/data \
+  -v /opt/tervion/.env:/app/.env \
   <your-image>
 ```
 
@@ -433,20 +433,20 @@ docker run -d \
 sudo bash install.sh --cpu-info
 
 # Service state
-systemctl is-active corefusion
+systemctl is-active tervion
 
 # Startup log (contains the setup URL and token)
-journalctl -u corefusion -n 50 --no-pager
+journalctl -u tervion -n 50 --no-pager
 
 # Listening ports
-ss -lntp | grep corefusion
+ss -lntp | grep tervion
 ```
 
 ---
 
 ## 3. Configuración inicial
 
-En el primer inicio, si `.env` no tiene un `CF_DB_DSN` válido, el panel **no** ofrece la interfaz de usuario del administrador todavía. Comienza el
+En el primer inicio, si `.env` no tiene un `TERVION_DB_DSN` válido, el panel **no** ofrece la interfaz de usuario del administrador todavía. Comienza el
 **asistente de configuración** en un puerto aleatorio entre 18000–18999 con un token único, luego se reinicia como el panel normal una vez guardado.
 
 ### 3.1 Abrir el asistente de configuración
@@ -455,11 +455,11 @@ En el primer inicio, si `.env` no tiene un `CF_DB_DSN` válido, el panel **no** 
 2. Lea el registro en el servidor:
 
 ```bash
-journalctl -u corefusion -n 50 --no-pager | grep -A2 'setup wizard'
+journalctl -u tervion -n 50 --no-pager | grep -A2 'setup wizard'
 ```
 
 ```text
-CoreFusion first start - setup wizard
+TERVION first start - setup wizard
   URL   : http://<ip>:<port>/init?init_token=<token>
   Token : <token>
   Valid : 2h0m0s
@@ -478,7 +478,7 @@ El asistente tiene 8 pasos. Puedes regresar en cualquier momento; no se comprome
 |------|---------|
 | 1. Base de datos | SQLite / MySQL / PostgreSQL |
 | 2. Directorio de datos | Escrito en `SAFE_PATHS` en `.env` |
-| 3. Claves de cifrado | `JWT_SECRET` y `CF_SECRET_ENCRYPTION_KEY` |
+| 3. Claves de cifrado | `JWT_SECRET` y `TERVION_SECRET_ENCRYPTION_KEY` |
 | 4. Núcleos | Qué núcleos de proxy instalar |
 | 5. Apoderado | Ninguno / Nginx / Caddy |
 | 6. Sitios y dominios | Puertos, ruta web, cuenta de administrador, moneda, zona horaria, dominios |
@@ -501,8 +501,8 @@ no encontrará la base de datos ni los certificados existentes.
 #### Paso 3: claves de cifrado
 
 - `JWT_SECRET`: firma tokens de inicio de sesión.
-- `CF_SECRET_ENCRYPTION_KEY`: cifra ajustes sensibles (contraseña de base de datos, credenciales DNS de certificados, tarjetas de recarga, etc.) y tokens de suscripción / códigos cortos / historial de rotación / URL de suscripción upstream.
-- Ambos se generan aleatoriamente de forma predeterminada; utilice "Regenerar" para obtener nuevos valores. **Cambiar `CF_SECRET_ENCRYPTION_KEY` hace que los datos previamente cifrados sean ilegibles**: haga una copia de seguridad.
+- `TERVION_SECRET_ENCRYPTION_KEY`: cifra ajustes sensibles (contraseña de base de datos, credenciales DNS de certificados, tarjetas de recarga, etc.) y tokens de suscripción / códigos cortos / historial de rotación / URL de suscripción upstream.
+- Ambos se generan aleatoriamente de forma predeterminada; utilice "Regenerar" para obtener nuevos valores. **Cambiar `TERVION_SECRET_ENCRYPTION_KEY` hace que los datos previamente cifrados sean ilegibles**: haga una copia de seguridad.
 
 #### Paso 4: Núcleos
 
@@ -568,17 +568,17 @@ Haga clic en "Guardar y reiniciar" para escribir la base de datos y `.env`; el p
 
 - El servicio se reinicia y el registro de inicio imprime la dirección de escucha final;
 - Inicie sesión con la cuenta de administrador, acceda a URL y a la ruta web desde el resumen;
-- Si pierde la contraseña, restablezcala sin conexión con `./corefusion admin reset-password`.
+- Si pierde la contraseña, restablezcala sin conexión con `./tervion admin reset-password`.
 
 ### 3.4 Configuración del CLI no interactivo
 
 Para servidores automatizados o sin cabeza, escriba la configuración y marque la configuración completada directamente:
 
 ```bash
-cd /opt/corefusion
-./corefusion init \
+cd /opt/tervion
+./tervion init \
   --db-type sqlite \
-  --data-dir /opt/corefusion/data \
+  --data-dir /opt/tervion/data \
   --admin-username admin \
   --admin-password 'change-me-strong-password' \
   --listen-port 8080 \
@@ -605,10 +605,10 @@ Banderas comunes:
 | `--acme-provider` | `lets_encrypt` / `lets_encrypt_staging` / `zerossl` / `google` |
 | `--currency` / `--timezone` | Moneda predeterminada/zona horaria |
 
-Lista completa: `./corefusion init --help`. Luego inicie el servicio:
+Lista completa: `./tervion init --help`. Luego inicie el servicio:
 
 ```bash
-systemctl restart corefusion
+systemctl restart tervion
 ```
 
 ### 3.5 Volver a ejecutar el asistente de configuración
@@ -616,9 +616,9 @@ systemctl restart corefusion
 Para empezar de nuevo (elimina `.env` y las marcas de configuración, **conserva los datos**):
 
 ```bash
-cd /opt/corefusion
-./corefusion reset-init      # type RESET to confirm
-systemctl restart corefusion
+cd /opt/tervion
+./tervion reset-init      # type RESET to confirm
+systemctl restart tervion
 ```
 
 Luego use el nuevo URL y el token del registro de inicio.
@@ -628,7 +628,7 @@ Luego use el nuevo URL y el token del registro de inicio.
 > `reset-init` elimina todo el `.env` (incluido el `SAFE_PATHS`). **Si su directorio de datos es una ruta absoluta personalizada**, restaure `SAFE_PATHS` antes de reiniciar; de lo contrario, el panel se verá en `./data`:
 >
 > ```bash
-> printf 'SAFE_PATHS=/srv/corefusion-data\n' > /opt/corefusion/.env
+> printf 'SAFE_PATHS=/srv/tervion-data\n' > /opt/tervion/.env
 > ```
 
 ### 3.6 Seguridad después del primer inicio de sesión
@@ -662,8 +662,8 @@ Iniciar sesión después:
 Si se pierde el autenticador y se agotan los códigos de recuperación, desactive 2FA sin conexión en el servidor:
 
 ```bash
-cd /opt/corefusion
-./corefusion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
+cd /opt/tervion
+./tervion admin 2fa reset -u admin    # disables 2FA, clears the secret and recovery codes, revokes all sessions
 ```
 
 > Un superadministrador único que no tenga el autenticador ni los códigos de recuperación no puede realizar la recuperación a través de la interfaz de usuario web y debe usar el comando anterior.
@@ -701,7 +701,7 @@ El panel muestra la descripción general del clúster de múltiples nodos y el e
 
 ## 5. Gestión de nodos
 
-La gestión de nodos es el núcleo de CoreFusion y admite varios tipos de nodos.
+La gestión de nodos es el núcleo de TERVION y admite varios tipos de nodos.
 
 ### 5.1 tipos de nodos
 
@@ -771,11 +771,11 @@ Detalles del nodo → "Checkup": rerecolección de solo lectura, nunca cambia ni
   si el puerto 22 tiene restricción de origen), detección de firewall (firewalld/ufw/nftables/iptables),
   Parámetros del kernel (atrasos, buffers, control de congestión, conntrack, IPv6) y precedencia entre archivos de configuración.
 - **Severidad**: alta / advertir / información / ok. Sólo se emiten consejos en los puntos que no se cumplen, para evitar ruidos.
-- **Los comandos sugeridos se guardan en disco**: los parámetros del kernel van a `/etc/sysctl.d/99-corefusion.conf`
-  (desduplicado por clave, luego `sysctl --system`); SSH pasa a `/etc/ssh/sshd_config.d/00-corefusion-*.conf`;
+- **Los comandos sugeridos se guardan en disco**: los parámetros del kernel van a `/etc/sysctl.d/99-tervion.conf`
+  (desduplicado por clave, luego `sysctl --system`); SSH pasa a `/etc/ssh/sshd_config.d/00-tervion-*.conf`;
   el módulo BBR va a `/etc/modules-load.d/`. Todos sobreviven a un reinicio.
 - **Prioridad de la configuración**: `CFG-01` enumera, por clave sysctl, el archivo y la línea que entran en vigor en último lugar.
-  `/etc/sysctl.conf` siempre se carga al final y anula `99-corefusion.conf`; `CFG-02` enumera el primero
+  `/etc/sysctl.conf` siempre se carga al final y anula `99-tervion.conf`; `CFG-02` enumera el primero
   directiva sshd coincidente: sshd usa el primer valor que ve, los complementos necesitan el prefijo `00-` y
   `Include /etc/ssh/sshd_config.d/*.conf` debe aparecer antes de esas directivas; de lo contrario, las visitas sin cita previa
   ignorado por completo (reportado como advertencia).
@@ -1820,11 +1820,11 @@ La gestión de registros muestra los registros del sistema.
 
 - Compruebe si el puerto ya está en uso
 - Compruebe que `.env` sea válido
-- Verifique los registros: `journalctl -u corefusion -f`; sin systemd, `tail -f <install-dir>/data/logs/panel.log`
+- Verifique los registros: `journalctl -u tervion -f`; sin systemd, `tail -f <install-dir>/data/logs/panel.log`
 
 ### 26.2 Nodo fuera de línea
 
-- Verifique que el Agente se esté ejecutando: `systemctl status corefusion-agent`
+- Verifique que el Agente se esté ejecutando: `systemctl status tervion-agent`
 - Verificar la conectividad de la red
 - Verifique las reglas del firewall (puerto `18443`)
 
@@ -1886,27 +1886,27 @@ La gestión de registros muestra los registros del sistema.
 El binario del panel admite estos subcomandos (sin argumentos se inicia el servidor):
 
 ```bash
-# Start the panel (same as ./corefusion server)
-./corefusion
+# Start the panel (same as ./tervion server)
+./tervion
 
 # Run database migrations
-./corefusion migrate
+./tervion migrate
 
 # Non-interactive init / reset init state (see 3.4, 3.5)
-./corefusion init --help
-./corefusion reset-init
+./tervion init --help
+./tervion reset-init
 
 # Offline administration (when you cannot sign in)
-./corefusion admin reset-password -u admin -p 'new-password'
-./corefusion admin 2fa reset -u admin
-./corefusion admin list
+./tervion admin reset-password -u admin -p 'new-password'
+./tervion admin 2fa reset -u admin
+./tervion admin list
 
 # Version / help
-./corefusion version
-./corefusion help
+./tervion version
+./tervion help
 ```
 
-> Con systemd, utilice `systemctl restart corefusion` y `journalctl -u corefusion -f`; sin
+> Con systemd, utilice `systemctl restart tervion` y `journalctl -u tervion -f`; sin
 > systemd (contenedores y similares), detenga el proceso anterior y reinícielo con `nohup`, los registros son
 > en `data/logs/panel.log`.
 
@@ -1938,4 +1938,4 @@ El binario del panel admite estos subcomandos (sin argumentos se inicia el servi
 
 > **Versión del documento**: v1.4
 > **Última actualización**: 2026-11-27
-> **Se aplica a**: CoreFusion v0.17.1
+> **Se aplica a**: TERVION v0.18.0

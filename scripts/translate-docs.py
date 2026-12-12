@@ -15,7 +15,7 @@ import time
 
 import requests
 
-ROOT = '/opt/corefusion'
+ROOT = '/opt/tervion'
 
 LOCALE_NAMES = {
     'zh-CN': '简体中文',
@@ -81,7 +81,7 @@ LINK_EN_RE = re.compile(r'\]\(([^)#]+)\.en\.md(#[^)]*)?\)')
 URL = 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl={}'
 
 BRAND_RE = re.compile(
-    r'(?i)\b(CoreFusion|Telegram|GitHub|GitLab|Docker|Nginx|Caddy|Xray|sing-box|Mihomo|Clash|'
+    r'(?i)\b(TERVION|CoreFusion|Telegram|GitHub|GitLab|Docker|Nginx|Caddy|Xray|sing-box|Mihomo|Clash|'
     r'Surge|Quantumult|Shadowrocket|V2RayN|AnyTLS|NaiveProxy|'
     r'VLESS|VMess|'
     r'Trojan|Shadowsocks|Hysteria2|TUIC|WireGuard|Cloudflare|ZeroSSL|Google|Apple|'

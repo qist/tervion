@@ -10,7 +10,7 @@ Bu belge **tamamen kopyalanabilir** bloklar sunar; satır satır çalıştırman
 
 ## 1. Çekirdek parametreleri (kalıcı)
 
-Bloğun tamamını şuraya yazın: `/etc/sysctl.d/99-corefusion.conf`:
+Bloğun tamamını şuraya yazın: `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ Uygula ve doğrula:
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ Yükleme sırası
 
 Bu nedenle:
 
-- `/etc/sysctl.conf` içindeki aynı anahtarlar `/etc/sysctl.d/99-corefusion.conf` dosyasını **her zaman ezer**;
-- `/etc/sysctl.d/99-sysctl.conf` (`../sysctl.conf`e sık bağlı symlink) `99-corefusion.conf` sonrasında gelir ve o da ezer;
+- `/etc/sysctl.conf` içindeki aynı anahtarlar `/etc/sysctl.d/99-tervion.conf` dosyasını **her zaman ezer**;
+- `/etc/sysctl.d/99-sysctl.conf` (`../sysctl.conf`e sık bağlı symlink) `99-tervion.conf` sonrasında gelir ve o da ezer;
 - `10-*`, `50-*` ve daha erken dosyaları biz ezeriz.
 
 Önce kontrol edin, sonra nereye yazacağınıza karar verin; **aynı anahtar yalnızca tek dosyada** olsun.
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 `/etc/sysctl.conf` aynı anahtarı zaten içeriyorsa iki seçenek:
 
-1. o satırları yorum satırı yapıp `/etc/sysctl.d/99-corefusion.conf` ile yönetmek;
+1. o satırları yorum satırı yapıp `/etc/sysctl.d/99-tervion.conf` ile yönetmek;
 2. ya da `/etc/sysctl.conf` dosyasını düzenleyip buradaki kaydı kaldırmak.
 
 **sshd: ilk eşleşme kazanır (sysctl'in tersi)**
 
 `sshd` okuduğu ilk değeri kullanır. Drop-in dosyaları `Include` satırında, dosya adı sözlük sırasına göre işlenir. Bu yüzden:
 
-- `00-corefusion-*.conf` öneki kullanılır, böylece drop-in'ler arasında ilk olur;
+- `00-tervion-*.conf` öneki kullanılır, böylece drop-in'ler arasında ilk olur;
 - `Include /etc/ssh/sshd_config.d/*.conf` ana yapılandırmanın üst kısmında (`PasswordAuthentication` vb. öncesinde) olmalıdır; aksi halde ana dosya kazanır ve drop-in yok sayılır;
 - aynı direktifi yazan mevcut bir `00-`/`01-` dosyası varsa o kazanır.
 
@@ -167,7 +167,7 @@ Notlar:
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ Notlar:
 ## 4. Geri alma
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

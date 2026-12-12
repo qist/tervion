@@ -10,7 +10,7 @@
 
 ## 1. Параметры ядра (постоянно)
 
-Запишите весь блок в `/etc/sysctl.d/99-corefusion.conf`:
+Запишите весь блок в `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -80,7 +80,7 @@ kernel.pid_max = 4194304
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -107,8 +107,8 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_connt
 
 Поэтому:
 
-- те же ключи в `/etc/sysctl.conf` **всегда перекрывают** `/etc/sysctl.d/99-corefusion.conf`;
-- `/etc/sysctl.d/99-sysctl.conf` (частая ссылка на `../sysctl.conf`) идёт после `99-corefusion.conf` и тоже перекрывает;
+- те же ключи в `/etc/sysctl.conf` **всегда перекрывают** `/etc/sysctl.d/99-tervion.conf`;
+- `/etc/sysctl.d/99-sysctl.conf` (частая ссылка на `../sysctl.conf`) идёт после `99-tervion.conf` и тоже перекрывает;
 - файлы `10-*`, `50-*` и более ранние перекрываем мы.
 
 Сначала проверьте, потом решайте, куда писать; **каждый ключ — только в одном файле**.
@@ -120,14 +120,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control
 
 Если ключ уже есть в `/etc/sysctl.conf`, выберите одно:
 
-1. закомментировать те строки и управлять через `/etc/sysctl.d/99-corefusion.conf`;
+1. закомментировать те строки и управлять через `/etc/sysctl.d/99-tervion.conf`;
 2. или править `/etc/sysctl.conf`, убрав дубль здесь.
 
 **sshd: побеждает первое совпадение (наоборот, чем sysctl)**
 
 `sshd` берёт первое прочитанное значение. Drop-in подключаются на строке `Include` в лексикографическом порядке. Поэтому:
 
-- используем префикс `00-corefusion-*.conf`, чтобы быть первыми среди drop-in;
+- используем префикс `00-tervion-*.conf`, чтобы быть первыми среди drop-in;
 - `Include /etc/ssh/sshd_config.d/*.conf` должен стоять в начале основного конфига (до `PasswordAuthentication` и т.п.), иначе победит основной файл и drop-in не подействует;
 - если уже есть `00-`/`01-` с той же директивой, побеждает он.
 
@@ -167,7 +167,7 @@ sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permit
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -229,10 +229,10 @@ nft add rule inet filter input tcp dport 22 drop
 ## 4. Откат
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

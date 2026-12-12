@@ -20,7 +20,7 @@ import (
 // 或以该服务账号的身份调 GCP 接口 ✗（现网真机上这两项原先就是明文 ✗）。
 //
 // 加解密**只在这一层**做 ✓（AES-256-GCM ✓，见 `internal/security/crypto` ✓，
-// 与**充值卡 / DNS 渠道凭据共用同一把密钥** ✓ —— `CF_SECRET_ENCRYPTION_KEY` ✓）→
+// 与**充值卡 / DNS 渠道凭据共用同一把密钥** ✓ —— `TERVION_SECRET_ENCRYPTION_KEY` ✓）→
 //   - 上层（service / router / 节点下发）拿到的**永远是明文** ✓ → 调用点一行都不用改 ✓；
 //   - 存进库的**永远是密文** ✓ → 不会再有人"顺手"写出明文 ✗。
 //

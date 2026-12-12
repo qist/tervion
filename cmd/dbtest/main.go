@@ -6,15 +6,18 @@ import (
 
 	"github.com/qist/tervion/internal/migration"
 	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/util/envcompat"
 )
 
-// dbtest: 验证 CoreFusion 在 SQLite / MySQL / PostgreSQL 之间的数据库相互迁移。
+// dbtest: 验证 TERVION 在 SQLite / MySQL / PostgreSQL 之间的数据库相互迁移。
 // 用法:
-//   CF_DB_DSN=<源DSN> go run ./cmd/dbtest <目标DSN> [<目标DSN2> ...]
-// 源 DSN 默认取环境变量 CF_DB_DSN(当前运行的库),目标 DSN 作为位置参数。
+//
+//	TERVION_DB_DSN=<源DSN> go run ./cmd/dbtest <目标DSN> [<目标DSN2> ...]
+//
+// 源 DSN 默认取环境变量 TERVION_DB_DSN(当前运行的库),目标 DSN 作为位置参数。
 // 每个目标: TestConnection -> db.MigrateTo(建表+拷贝) -> migration.AutoMigrate(补全索引/修复)
 func main() {
-	srcDSN := os.Getenv("CF_DB_DSN")
+	srcDSN := envcompat.Get(envcompat.DBDSN)
 	if srcDSN == "" {
 		srcDSN = "data/sqlite/app.db"
 	}

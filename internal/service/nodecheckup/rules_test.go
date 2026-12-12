@@ -110,7 +110,7 @@ func TestSysctlCommandPersists(t *testing.T) {
 	if !strings.Contains(text, sysctlPersistFile) {
 		t.Fatalf("内核参数应写入 %s：%s", sysctlPersistFile, text)
 	}
-	if strings.Contains(text, "99-corefusion-net") || strings.Contains(text, "99-corefusion-bbr") {
+	if strings.Contains(text, "99-tervion-net") || strings.Contains(text, "99-tervion-bbr") {
 		t.Fatalf("不应再按 key 拆文件：%s", text)
 	}
 	if !strings.Contains(text, "sed -i") {
@@ -133,7 +133,7 @@ func TestBBRCommandWritesBothParams(t *testing.T) {
 	if !strings.Contains(text, sysctlPersistFile) {
 		t.Fatalf("BBR 应写入统一文件 %s：%s", sysctlPersistFile, text)
 	}
-	if strings.Contains(text, "99-corefusion-bbr.conf") {
+	if strings.Contains(text, "99-tervion-bbr.conf") {
 		t.Fatalf("BBR 不应单独开文件：%s", text)
 	}
 	// 两个参数必须在同一条命令里写入同一个文件。
@@ -148,7 +148,7 @@ func TestBBRCommandWritesBothParams(t *testing.T) {
 func TestSSHPersistScriptWritesDropIn(t *testing.T) {
 	text := sshPersistScript("ssh-password", "PasswordAuthentication no", "KbdInteractiveAuthentication no")
 	for _, want := range []string{
-		"/etc/ssh/sshd_config.d/00-corefusion-ssh-password.conf",
+		"/etc/ssh/sshd_config.d/00-tervion-ssh-password.conf",
 		"PasswordAuthentication no",
 		"sshd -t && systemctl reload sshd",
 	} {
@@ -245,11 +245,11 @@ func TestSSHExposedByFirewall(t *testing.T) {
 func TestBuildGuideContainsFullConfig(t *testing.T) {
 	md := BuildGuide(nodecheckup.Env{OS: "Debian 12", Kernel: "6.8", Kind: "host"}, 2222, "firewalld")
 	for _, want := range []string{
-		"# CoreFusion node tuning & hardening guide",
+		"# TERVION node tuning & hardening guide",
 		"net.core.somaxconn = 32768",
 		"net.ipv4.tcp_congestion_control = bbr",
 		"sysctl --system",
-		"/etc/ssh/sshd_config.d/00-corefusion-hardening.conf",
+		"/etc/ssh/sshd_config.d/00-tervion-hardening.conf",
 		"firewall-cmd --permanent --remove-service=ssh",
 		"port=\"2222\"",
 		"## 4. Rollback",
@@ -363,7 +363,7 @@ func TestBBRModuleScript(t *testing.T) {
 	if len(cmds) != 1 {
 		t.Fatalf("应生成一条命令：%+v", cmds)
 	}
-	for _, want := range []string{"modprobe tcp_bbr", "/etc/modules-load.d/99-corefusion-bbr.conf", sysctlPersistFile} {
+	for _, want := range []string{"modprobe tcp_bbr", "/etc/modules-load.d/99-tervion-bbr.conf", sysctlPersistFile} {
 		if !strings.Contains(cmds[0].Text, want) {
 			t.Fatalf("缺少 %q：%s", want, cmds[0].Text)
 		}
@@ -446,13 +446,13 @@ func TestBuildGuideIPv6AndOldKernel(t *testing.T) {
 	}
 }
 
-// sysctl 后加载覆盖先加载：/etc/sysctl.conf 会让 99-corefusion.conf 失效，
+// sysctl 后加载覆盖先加载：/etc/sysctl.conf 会让 99-tervion.conf 失效，
 // 必须明确告警，否则用户改了自己的文件却不生效。
 func TestJudgeSysctlConfigPrecedence(t *testing.T) {
 	facts := &nodecheckup.Facts{
 		Env: nodecheckup.Env{Kind: "host", Kernel: "5.14.0-1.el9"},
 		SysctlFiles: []nodecheckup.ConfigHit{
-			{File: "/etc/sysctl.d/99-corefusion.conf", Line: 3, Key: "net.core.somaxconn", Value: "32768", Order: 5},
+			{File: "/etc/sysctl.d/99-tervion.conf", Line: 3, Key: "net.core.somaxconn", Value: "32768", Order: 5},
 			{File: "/etc/sysctl.conf", Line: 85, Key: "net.core.somaxconn", Value: "1024", Order: 99},
 		},
 	}
@@ -465,7 +465,7 @@ func TestJudgeSysctlConfigPrecedence(t *testing.T) {
 		t.Fatalf("被 /etc/sysctl.conf 覆盖应判 warn，实际 %s", it.Severity)
 	}
 	joined := strings.Join(it.Evidence, "\n")
-	if !strings.Contains(joined, "overrides /etc/sysctl.d/99-corefusion.conf") {
+	if !strings.Contains(joined, "overrides /etc/sysctl.d/99-tervion.conf") {
 		t.Fatalf("证据应说明谁覆盖谁：%s", joined)
 	}
 	if summary.Warn < 1 {
@@ -478,7 +478,7 @@ func TestJudgeSysctlConfigOnlyManaged(t *testing.T) {
 	facts := &nodecheckup.Facts{
 		Env: nodecheckup.Env{Kind: "host", Kernel: "5.14.0-1.el9"},
 		SysctlFiles: []nodecheckup.ConfigHit{
-			{File: "/etc/sysctl.d/99-corefusion.conf", Line: 3, Key: "net.core.somaxconn", Value: "32768", Order: 5},
+			{File: "/etc/sysctl.d/99-tervion.conf", Line: 3, Key: "net.core.somaxconn", Value: "32768", Order: 5},
 		},
 	}
 	_, _, items := Judge(facts, DefaultThresholds())
@@ -491,7 +491,7 @@ func TestJudgeSysctlConfigOnlyManaged(t *testing.T) {
 	}
 }
 
-// sshd 先匹配生效：主配置在 Include 之前的行会压过 00-corefusion-*。
+// sshd 先匹配生效：主配置在 Include 之前的行会压过 00-tervion-*。
 func TestJudgeSSHDConfigPrecedence(t *testing.T) {
 	facts := &nodecheckup.Facts{
 		Env: nodecheckup.Env{Kind: "host", Kernel: "5.14.0-1.el9"},
@@ -500,7 +500,7 @@ func TestJudgeSSHDConfigPrecedence(t *testing.T) {
 			IncludeLine: 12,
 			ConfigHits: []nodecheckup.ConfigHit{
 				{File: "/etc/ssh/sshd_config", Line: 5, Key: "passwordauthentication", Value: "yes", Order: 5},
-				{File: "/etc/ssh/sshd_config.d/00-corefusion-ssh-password.conf", Line: 1, Key: "passwordauthentication", Value: "no", Order: 10000},
+				{File: "/etc/ssh/sshd_config.d/00-tervion-ssh-password.conf", Line: 1, Key: "passwordauthentication", Value: "no", Order: 10000},
 			},
 		},
 	}
@@ -526,7 +526,7 @@ func TestJudgeSSHDConfigNoInclude(t *testing.T) {
 			Present:     true,
 			IncludeLine: 0,
 			ConfigHits: []nodecheckup.ConfigHit{
-				{File: "/etc/ssh/sshd_config.d/00-corefusion-ssh-password.conf", Line: 1, Key: "passwordauthentication", Value: "no", Order: 200000},
+				{File: "/etc/ssh/sshd_config.d/00-tervion-ssh-password.conf", Line: 1, Key: "passwordauthentication", Value: "no", Order: 200000},
 			},
 		},
 	}
@@ -552,7 +552,7 @@ func TestBuildGuidePrecedenceSection(t *testing.T) {
 		"the **first** value seen wins",
 		"/etc/sysctl.conf:85 = 1024",
 		"/etc/ssh/sshd_config:5 = yes",
-		"00-corefusion-hardening.conf",
+		"00-tervion-hardening.conf",
 	} {
 		if !strings.Contains(md, want) {
 			t.Fatalf("guide 缺少 %q", want)
@@ -564,7 +564,7 @@ func TestSysctlLoadsAfterManaged(t *testing.T) {
 	cases := map[string]bool{
 		managedSysctlFile:                   false,
 		"/etc/sysctl.conf":                  true,
-		"/etc/sysctl.d/99-sysctl.conf":      true,
+		"/etc/sysctl.d/99-sysctl.conf":      false,
 		"/etc/sysctl.d/99-zzz.conf":         true,
 		"/etc/sysctl.d/10-network.conf":     false,
 		"/etc/sysctl.d/50-default.conf":     false,

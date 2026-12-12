@@ -11,7 +11,7 @@ Copy the whole block; no need to run commands one by one. Targets proxy / forwar
 
 ## 1. Kernel parameters (persistent)
 
-Write the whole block to `/etc/sysctl.d/99-corefusion.conf`:
+Write the whole block to `/etc/sysctl.d/99-tervion.conf`:
 
 ```ini
 # ---- core ----
@@ -83,7 +83,7 @@ Apply and verify:
 ```sh
 # BBR is a module on most distros; load and persist it first
 modprobe tcp_bbr 2>/dev/null || true
-mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-corefusion-bbr.conf
+mkdir -p /etc/modules-load.d && echo tcp_bbr > /etc/modules-load.d/99-tervion-bbr.conf
 
 sysctl --system
 sysctl net.core.somaxconn net.ipv4.tcp_congestion_control net.netfilter.nf_conntrack_max
@@ -109,7 +109,7 @@ Load order is fixed:
 -> /etc/sysctl.conf (always last)
 ```
 
-So `/etc/sysctl.conf` always overrides `/etc/sysctl.d/99-corefusion.conf`, and so does
+So `/etc/sysctl.conf` always overrides `/etc/sysctl.d/99-tervion.conf`, and so does
 `/etc/sysctl.d/99-sysctl.conf` (a common symlink to `../sysctl.conf`). Files such as `10-*` / `50-*`
 are overridden by ours.
 
@@ -121,14 +121,14 @@ sysctl net.core.somaxconn net.ipv4.tcp_congestion_control   # effective value
 ```
 
 If `/etc/sysctl.conf` already sets a key, either comment those lines out and manage it from
-`/etc/sysctl.d/99-corefusion.conf`, or edit `/etc/sysctl.conf` and drop the duplicate here.
+`/etc/sysctl.d/99-tervion.conf`, or edit `/etc/sysctl.conf` and drop the duplicate here.
 
 **sshd: the first value wins (opposite of sysctl)**
 
 `sshd` takes the first value it reads. Drop-ins are expanded at the `Include` line and processed in
 lexical order. Therefore:
 
-- this guide writes `00-corefusion-*.conf` so it comes first among drop-ins;
+- this guide writes `00-tervion-*.conf` so it comes first among drop-ins;
 - `Include /etc/ssh/sshd_config.d/*.conf` must appear near the top of the main config (before
   `PasswordAuthentication` etc.), otherwise the main file wins and the drop-in is ignored;
 - an existing `00-` / `01-` file with the same directive still takes precedence.
@@ -177,7 +177,7 @@ Notes:
 
 ```sh
 mkdir -p /etc/ssh/sshd_config.d
-cat > /etc/ssh/sshd_config.d/00-corefusion-hardening.conf <<'EOF'
+cat > /etc/ssh/sshd_config.d/00-tervion-hardening.conf <<'EOF'
 PasswordAuthentication no
 KbdInteractiveAuthentication no
 MaxAuthTries 4
@@ -241,10 +241,10 @@ Notes:
 ## 4. Rollback
 
 ```sh
-rm -f /etc/sysctl.d/99-corefusion.conf
+rm -f /etc/sysctl.d/99-tervion.conf
 sysctl --system
 
-rm -f /etc/ssh/sshd_config.d/00-corefusion-hardening.conf
+rm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf
 sshd -t && systemctl reload sshd
 ```
 

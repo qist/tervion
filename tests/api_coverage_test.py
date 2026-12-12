@@ -227,7 +227,7 @@ def main():
     ap.add_argument("--concurrency", "-c", type=int, default=16)
     ap.add_argument("--json-out", "-o", default="")
     ap.add_argument("--router", "-r",
-                    default="/opt/corefusion/internal/api/router/router.go")
+                    default="/opt/tervion/internal/api/router/router.go")
     ap.add_argument("--delay", type=float, default=0.02)
     args = ap.parse_args()
 

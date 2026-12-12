@@ -808,15 +808,19 @@ async function regenerateBootstrapToken() {
 
 // 恢复步骤：只替换 bootstrap.token，不动其它配置（配置里的 host/port 仍然有效）
 function buildRecoveryCmd(token) {
+  // 旧节点仍在 /opt/corefusion-agent + corefusion-agent.service；新节点使用
+  // /opt/tervion-agent + tervion-agent.service。命令自动选择实际存在的目录，
+  // 在线升级不需要人工改启动脚本或迁移目录。
+  const agentEnv = 'AGENT_DIR=/opt/tervion-agent; [ -d /opt/corefusion-agent ] && AGENT_DIR=/opt/corefusion-agent; AGENT_BIN="$AGENT_DIR/$(basename "$AGENT_DIR")"; AGENT_SERVICE="$(basename "$AGENT_DIR").service"'
   return [
     t('nodeServer.recoveryStep1'),
-    `sed -i 's|^[[:space:]]*token:.*|  token: "${token}"|' /opt/corefusion-agent/config.yaml`,
+    `${agentEnv}; sed -i 's|^[[:space:]]*token:.*|  token: "${token}"|' "$AGENT_DIR/config.yaml"`,
     '',
     t('nodeServer.recoveryStep2'),
-    'systemctl restart corefusion-agent || (pkill -9 -x corefusion-agent; sleep 1; cd /opt/corefusion-agent && setsid nohup ./corefusion-agent -config config.yaml >> /tmp/agent.log 2>&1 &)',
+    `${agentEnv}; systemctl restart "$AGENT_SERVICE" || (pkill -9 -x "$(basename "$AGENT_BIN")"; sleep 1; cd "$AGENT_DIR" && setsid nohup "$AGENT_BIN" -config config.yaml >> /tmp/agent.log 2>&1 &)`,
     '',
     t('nodeServer.recoveryStep3'),
-    'journalctl -u corefusion-agent -n 20 --no-pager | grep -iE "bootstrap|mTLS|connected to panel"',
+    `${agentEnv}; journalctl -u "$AGENT_SERVICE" -n 20 --no-pager | grep -iE "bootstrap|mTLS|connected to panel"`,
   ].join('\n')
 }
 

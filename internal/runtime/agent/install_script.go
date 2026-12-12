@@ -241,9 +241,9 @@ BOOTSTRAP_TOKEN="{{.BootstrapToken}}"
 SERVER_ID="{{.ServerID}}"
 AGENT_VERSION="{{.AgentVersion}}"
 GITHUB_URL="{{.GitHubURL}}"
-INSTALL_DIR="/opt/corefusion-agent"
+INSTALL_DIR="/opt/tervion-agent"
 CONFIG_FILE="$INSTALL_DIR/config.yaml"
-SERVICE_FILE="/etc/systemd/system/corefusion-agent.service"
+SERVICE_FILE="/etc/systemd/system/tervion-agent.service"
 
 # Colors
 RED='\033[0;31m'
@@ -289,8 +289,8 @@ echo "OS: $OS, Arch: $AGENT_ARCH"
 #   lsof/openssl   端口占用检测 / DH 参数生成
 # 装不上不阻断安装：缺这些只会让限速/防火墙能力受限。
 install_runtime_deps() {
-  if [ "${CF_SKIP_DEPS:-0}" = "1" ]; then
-    echo "已跳过系统依赖安装（CF_SKIP_DEPS=1）"
+  if [ "${TERVION_SKIP_DEPS:-${CF_SKIP_DEPS:-0}}" = "1" ]; then
+    echo "已跳过系统依赖安装（TERVION_SKIP_DEPS=1）"
     return 0
   fi
 
@@ -398,7 +398,7 @@ fi
 
 # 先下到临时文件再 mv 覆盖：重装/升级时目标二进制正在运行，直接 curl -o
 # 会命中 ETXTBSY（Text file busy）→ 下载失败。mv 换 inode 不受影响。
-AGENT_TMP="$INSTALL_DIR/corefusion-agent.new"
+AGENT_TMP="$INSTALL_DIR/tervion-agent.new"
 
 # 只接受真正的 ELF 文件：面板挂在 CDN/反代后面时，/api/v1/agent/download
 # 可能被拦成 200 的 HTML/JSON —— curl -f 判定为成功，节点执行时才会报
@@ -433,7 +433,7 @@ else
   exit 1
 fi
 chmod +x "$AGENT_TMP"
-mv -f "$AGENT_TMP" "$INSTALL_DIR/corefusion-agent"
+mv -f "$AGENT_TMP" "$INSTALL_DIR/tervion-agent"
 
 # Generate config
 echo -e "${YELLOW}Writing config...${NC}"
@@ -488,7 +488,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-ExecStart=$INSTALL_DIR/corefusion-agent -config $CONFIG_FILE
+ExecStart=$INSTALL_DIR/tervion-agent -config $CONFIG_FILE
 Restart=on-failure
 RestartSec=5
 LimitNOFILE=65535
@@ -503,26 +503,26 @@ EOF
 
 # Reload and start
 systemctl daemon-reload
-systemctl enable corefusion-agent
-systemctl restart corefusion-agent
+systemctl enable tervion-agent
+systemctl restart tervion-agent
 
 # Wait and check
 sleep 3
-if systemctl is-active --quiet corefusion-agent; then
+if systemctl is-active --quiet tervion-agent; then
   echo ""
   echo -e "${GREEN}=== Installation Complete ===${NC}"
-  echo "Agent installed at: $INSTALL_DIR/corefusion-agent"
+  echo "Agent installed at: $INSTALL_DIR/tervion-agent"
   echo "Config: $CONFIG_FILE"
-  echo "Service: corefusion-agent"
+  echo "Service: tervion-agent"
   echo ""
-  echo "Check status: systemctl status corefusion-agent"
-  echo "View logs: journalctl -u corefusion-agent -f"
+  echo "Check status: systemctl status tervion-agent"
+  echo "View logs: journalctl -u tervion-agent -f"
   echo ""
   echo -e "${YELLOW}The Agent will bootstrap with the panel and begin mTLS communication.${NC}"
 else
   echo ""
   echo -e "${RED}Agent failed to start. Recent logs:${NC}"
-  journalctl -u corefusion-agent --no-pager -n 20
+  journalctl -u tervion-agent --no-pager -n 20
   exit 1
 fi
 `))

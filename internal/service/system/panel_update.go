@@ -501,7 +501,7 @@ func (s *PanelUpdateService) restartSelf() {
 	os.Exit(0)
 }
 
-// systemdUnitName 从 cgroup 解析当前进程所属的 systemd 单元名（如 corefusion.service）。
+// systemdUnitName 从 cgroup 解析当前进程所属的 systemd 单元名（如 tervion.service）。
 // docker 容器（面板进程不受 systemd 管理时）cgroup 段以容器 id 或 .scope 结尾，
 // 不会误匹配；找不到 .service 段则返回空。
 func systemdUnitName() string {
@@ -510,8 +510,8 @@ func systemdUnitName() string {
 		return ""
 	}
 	for _, line := range strings.Split(string(data), "\n") {
-		// 形如 1:name=systemd:/system.slice/corefusion.service
-		// 或嵌套 1:name=systemd:/docker/<id>/system.slice/corefusion.service
+		// 形如 1:name=systemd:/system.slice/tervion.service
+		// 或嵌套 1:name=systemd:/docker/<id>/system.slice/tervion.service
 		idx := strings.LastIndex(line, "/")
 		if idx < 0 {
 			continue

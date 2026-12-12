@@ -5,7 +5,7 @@
 
 > Sprachen: [简体中文](LEGAL.md) · [English](LEGAL.en.md) · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · Deutsch · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
 
-> In diesem Dokument werden die Lizenz von CoreFusion, die Richtlinie zur kommerziellen Nutzung, die Verpflichtungen Dritter und die Compliance-Punkte erläutert, die Benutzer in ihren eigenen Gerichtsbarkeiten beachten sollten.
+> In diesem Dokument werden die Lizenz von TERVION, die Richtlinie zur kommerziellen Nutzung, die Verpflichtungen Dritter und die Compliance-Punkte erläutert, die Benutzer in ihren eigenen Gerichtsbarkeiten beachten sollten.
 >
 > **Dieses Dokument stellt keine Rechtsberatung dar.** Die Einhaltung hängt von Ihrer Bereitstellungsregion, Ihren Kunden und Ihrem Betriebsmodell ab. Konsultieren Sie einen qualifizierten Anwalt vor Ort.
 >
@@ -13,7 +13,7 @@
 
 ## 1. Projektlizenz
 
-CoreFusion wird unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** veröffentlicht; Den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
+TERVION wird unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** veröffentlicht; Den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
 
 ```
 Copyright (C) 2026 qist
@@ -26,7 +26,7 @@ by the Free Software Foundation, either version 3 of the License, or
 
 ## 2. Kommerzielle Nutzung und kommerzielles Hosting: ausdrücklich erlaubt
 
-**Jede Einzelperson oder Organisation darf CoreFusion für kommerzielle Zwecke nutzen, einschließlich, aber nicht beschränkt auf:**
+**Jede Einzelperson oder Organisation darf TERVION für kommerzielle Zwecke nutzen, einschließlich, aber nicht beschränkt auf:**
 
 - Selbsthosting und interne Bereitstellung;
 - Betrieb eines kostenpflichtigen Proxy-/Knotendienstes für Dritte;
@@ -58,7 +58,7 @@ Besondere Hinweise:
 
 ## 4. Regionale Compliance und Benutzerverantwortung
 
-CoreFusion ist **Allzwecksoftware**: Sie stellt keinen Proxy oder Netzwerkdienst bereit, versendet keine Knoten, Bandbreite oder Anmeldeinformationen und erhebt keine Gebühren. Der Betrieb liegt in der Verantwortung des Bereitstellers.
+TERVION ist **Allzwecksoftware**: Sie stellt keinen Proxy oder Netzwerkdienst bereit, versendet keine Knoten, Bandbreite oder Anmeldeinformationen und erhebt keine Gebühren. Der Betrieb liegt in der Verantwortung des Bereitstellers.
 
 Betreiber/Betreiber müssen feststellen, ob für ihr Unternehmen in ihrem Zuständigkeitsbereich Lizenzen, Einreichungen oder Sicherheitsbewertungen erforderlich sind, einschließlich, aber nicht beschränkt auf:
 
@@ -91,5 +91,5 @@ Diese Software wird „wie besehen“ gemäß AGPL-3.0 §§15–17 bereitgestell
 
 ## 7. Kontakt
 
-- Projekt: <https://github.com/qist/corefusion>
+- Projekt: <https://github.com/qist/tervion>
 - Fragen zur kommerziellen Lizenzierung/Compliance: Nutzen Sie die Projektprobleme oder die auf der Repository-Seite veröffentlichten Kontaktdaten.

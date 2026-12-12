@@ -36,7 +36,7 @@ export default {
 
   nodeCheckup: {
     "tab": "Kiểm tra",
-    "persistHint": "Các lệnh gợi ý đều ghi vào tệp cấu hình rồi nạp lại: tham số kernel vào /etc/sysctl.d/99-corefusion.conf, SSH vào /etc/ssh/sshd_config.d/, nên vẫn giữ sau khi khởi động lại. Chỉ chạy `sysctl -w` sẽ bị khôi phục khi restart.",
+    "persistHint": "Các lệnh gợi ý đều ghi vào tệp cấu hình rồi nạp lại: tham số kernel vào /etc/sysctl.d/99-tervion.conf, SSH vào /etc/ssh/sshd_config.d/, nên vẫn giữ sau khi khởi động lại. Chỉ chạy `sysctl -w` sẽ bị khôi phục khi restart.",
     "guide": "Hướng dẫn tinh chỉnh đầy đủ",
     "copyAll": "Sao chép tất cả",
     "download": "Tải .md",
@@ -617,7 +617,7 @@ export default {
     "host": "Máy chủ",
     "saved": "Đã lưu",
     "deleteConfirm": "Bạn có chắc chắn muốn xóa không?",
-    "appName": "CoreFusion",
+    "appName": "TERVION",
     "all": "Tất cả",
     "confirm": "Xác nhận",
     "cancel": "Hủy",
@@ -675,7 +675,7 @@ export default {
     "tip": "Thông báo"
   },
   "auth": {
-    "recoveryFileTitle": "CoreFusion - Mã khôi phục xác thực hai bước",
+    "recoveryFileTitle": "TERVION - Mã khôi phục xác thực hai bước",
     "recoveryFileAccount": "Tài khoản",
     "recoveryFileGeneratedAt": "Tạo lúc",
     "recoveryFileNote": "Mỗi mã khôi phục chỉ dùng được một lần. Hãy lưu trữ an toàn (tốt nhất là ngoại tuyến).",
@@ -684,7 +684,7 @@ export default {
     "logout": "Đăng xuất",
     "username": "Tên đăng nhập",
     "password": "Mật khẩu",
-    "loginTitle": "Đăng nhập CoreFusion",
+    "loginTitle": "Đăng nhập TERVION",
     "loginButton": "Đăng nhập",
     "loginSuccess": "Đăng nhập thành công",
     "loginFailed": "Đăng nhập thất bại, vui lòng kiểm tra tên đăng nhập và mật khẩu/mã xác minh",
@@ -2095,7 +2095,7 @@ export default {
       "config": "Cấu hình",
       "autoStart": "Khởi động cùng hệ thống",
       "autoRestart": "Khởi động lại khi gặp sự cố",
-      "autoStartHint": "Tự động khởi động khi CoreFusion khởi chạy",
+      "autoStartHint": "Tự động khởi động khi TERVION khởi chạy",
       "autoRestartHint": "Tự động khởi động lại sau khi gặp sự cố",
       "maxRestarts": "Số lần khởi động lại tối đa",
       "binaryInstalled": "Đã cài đặt",
@@ -2583,7 +2583,7 @@ export default {
       "listenAddr": "Địa chỉ lắng nghe",
       "listenPort": "Cổng lắng nghe",
       "dataDir": "Thư mục dữ liệu",
-      "dataDirHint": "Mặc định là data (trong thư mục bảng điều khiển), có thể nhập đường dẫn tuyệt đối như /opt/corefusion/data",
+      "dataDirHint": "Mặc định là data (trong thư mục bảng điều khiển), có thể nhập đường dẫn tuyệt đối như /opt/tervion/data",
       "migrate": "Di chuyển dữ liệu",
       "migrateConfirm": "Xác nhận di chuyển dữ liệu đến {dir}? Tất cả tệp sẽ được sao chép và khởi động lại.",
       "migrateSuccess": "Di chuyển dữ liệu hoàn tất, đang khởi động lại...",
@@ -2844,13 +2844,13 @@ export default {
           "label": "Nhắc nhở gói đăng ký sắp hết hạn (gửi cho khách hàng)",
           "name": "Nhắc nhở gói đăng ký sắp hết hạn",
           "subject": "Gói đăng ký của bạn sắp hết hạn",
-          "content": "Kính gửi người dùng:\n\nGói đăng ký của bạn sẽ hết hạn vào {'{'}expire_date{'}'} (còn {'{'}days{'}'} ngày).\n\nĐể tránh gián đoạn dịch vụ, vui lòng gia hạn kịp thời tại trung tâm cá nhân.\n\n—— CoreFusion"
+          "content": "Kính gửi người dùng:\n\nGói đăng ký của bạn sẽ hết hạn vào {'{'}expire_date{'}'} (còn {'{'}days{'}'} ngày).\n\nĐể tránh gián đoạn dịch vụ, vui lòng gia hạn kịp thời tại trung tâm cá nhân.\n\n—— TERVION"
         },
         "balance_low_sub": {
           "label": "Nhắc nhở số dư không đủ (gửi cho khách hàng)",
           "name": "Nhắc nhở số dư không đủ",
           "subject": "Nhắc nhở số dư tài khoản không đủ",
-          "content": "Kính gửi người dùng:\n\nSố dư tài khoản của bạn là {'{'}balance{'}'} nhân dân tệ, đã thấp hơn ngưỡng nhắc nhở.\n\nSố dư không đủ có thể ảnh hưởng đến việc sử dụng dịch vụ, vui lòng nạp tiền kịp thời.\n\n—— CoreFusion"
+          "content": "Kính gửi người dùng:\n\nSố dư tài khoản của bạn là {'{'}balance{'}'} nhân dân tệ, đã thấp hơn ngưỡng nhắc nhở.\n\nSố dư không đủ có thể ảnh hưởng đến việc sử dụng dịch vụ, vui lòng nạp tiền kịp thời.\n\n—— TERVION"
         }
       },
       "recipients": "Người nhận",
@@ -3923,7 +3923,7 @@ export default {
     "updateAllFromPanel": "Dùng tệp nhị phân cục bộ của bảng điều khiển",
     "updateAllFromGithub": "Chọn phiên bản từ GitHub",
     "updateAllNoLocal": "Chưa cấu hình tệp nhị phân/phiên bản Agent trên bảng điều khiển này. Hãy chọn phiên bản từ GitHub.",
-    "updateAllPanelHint": "Dùng tệp nhị phân trong data/binaries/active/corefusion-agent; phiên bản lấy từ tệp VERSION bên cạnh.",
+    "updateAllPanelHint": "Dùng tệp nhị phân trong data/binaries/active/tervion-agent; phiên bản lấy từ tệp VERSION bên cạnh.",
     "updateAllGithubHint": "Gói được chọn theo hệ điều hành/kiến trúc của từng nút và xác minh bằng sha256.",
     "selectAgentVersion": "Chọn phiên bản để đẩy",
     "agentUpdate": "Cập nhật Agent",
@@ -5655,7 +5655,7 @@ export default {
         "notice": {
           "title": "Thông báo trang",
           "dataTitle": "📢 Thông báo",
-          "markdown": "Chào mừng bạn đến với nền tảng quản lý gói đăng ký **CoreFusion**!\n\n- Hỗ trợ nhiều giao thức như VLESS / VMess / Trojan / TUIC\n- Sao chép liên kết đăng ký chỉ với một cú nhấp\n- Xem mức sử dụng lưu lượng theo thời gian thực"
+          "markdown": "Chào mừng bạn đến với nền tảng quản lý gói đăng ký **TERVION**!\n\n- Hỗ trợ nhiều giao thức như VLESS / VMess / Trojan / TUIC\n- Sao chép liên kết đăng ký chỉ với một cú nhấp\n- Xem mức sử dụng lưu lượng theo thời gian thực"
         },
         "sub": {
           "title": "Thông tin gói đăng ký",
@@ -7131,7 +7131,7 @@ export default {
     "strengthStrong": "Mạnh",
     "strengthVeryStrong": "Rất mạnh",
     "title": "Trình hướng dẫn thiết lập lần đầu",
-    "subtitle": "Sau khi hoàn tất các cấu hình dưới đây, bạn có thể bắt đầu sử dụng CoreFusion; mọi cấu hình sau này đều có thể thay đổi trong bảng điều khiển.",
+    "subtitle": "Sau khi hoàn tất các cấu hình dưới đây, bạn có thể bắt đầu sử dụng TERVION; mọi cấu hình sau này đều có thể thay đổi trong bảng điều khiển.",
     "tokenMissing": "Thiếu token khởi tạo, vui lòng truy cập trang này bằng địa chỉ có chứa init_token do console xuất ra.",
     "sessionExpired": "Phiên khởi tạo đã hết hạn, vui lòng khởi động lại bảng điều khiển rồi khởi tạo lại.",
     "stepDB": "Cơ sở dữ liệu",
