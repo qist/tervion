@@ -1,11 +1,13 @@
 # TERVION 改名与迁移计划
 
-- 状态：P0–P4 已完成，P5 待发布
+- 状态：P0–P4 已完成；P5 发布准备中（已构建并验证，未 push、未发版）；加密主密钥加固已完成
 - 基线：CoreFusion `v0.17.1` / `657f4529b`
 - 新仓库：`qist/tervion`（本地 `/opt/tervion`）
 - 旧仓库：`qist/corefusion`（冻结，不再改动）
-- 当前分支：`rebrand/tervion`
+- 当前分支：`rebrand/tervion`（与 `main` 同步）
+- 当前提交：`a5f5f389`
 - 目标首版：`v0.18.0`（已确认）
+- 最后更新：2026-12-12
 
 ## 1. 目标
 
@@ -100,7 +102,7 @@ git switch -c rebrand/tervion
 ### P0.5：历史清理（已完成）
 
 - [x] 备份 refs：`/tmp/tervion-refs-before-cleanup.txt`
-- [x] 备份完整仓库：`/tmp/tervion-before-cleanup.bundle`
+- [x] 备份完整仓库：`/tmp/tervion-before-cleanup.bundle`（临时文件已不存在；当前可用备份见 §10）
 - [x] 删除旧重复历史线上的 10 个 `v0.13.0-alpha.1`–`alpha.16` tag
 - [x] 验证 `git rev-list --all` 从 2245 降到 1455，重复历史不再可见
 - [x] 删除临时 `.mailmap`，将个人邮箱与 `codebuddy` 作者统一重写到 qist GitHub noreply 身份
@@ -166,10 +168,10 @@ git switch -c rebrand/tervion
 
 ### P5：CI、发布与安装
 
-- [ ] `.github/workflows/ci.yml`、`release.yml` 的 artifact 名、路径、二进制名
-- [ ] Release 资产：`tervion-linux-amd64`、`tervion-linux-arm64`、`tervion-agent-linux-*`
-- [ ] 安装脚本 raw URL 改为 `qist/tervion`
-- [x] 版本号 `internal/constants/version` 改为 `v0.18.0`
+- [x] `.github/workflows/ci.yml`、`release.yml` 的 artifact 名、路径、二进制名
+- [ ] Release 资产发布：`tervion-linux-amd64`、`tervion-linux-arm64`、`tervion-agent-linux-*`（workflow 已能生成，尚未发版）
+- [x] 安装脚本 `REPO`、默认目录、raw URL 改为 `qist/tervion`
+- [x] 版本号构建参数改为 `v0.18.0`
 - [ ] `CHANGELOG/v0.18.md` 写 TERVION 首版说明
 - [ ] GitHub Release、tag、校验和、许可证附件
 - [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v0.18.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。
@@ -177,21 +179,22 @@ git switch -c rebrand/tervion
 
 验收：在测试机用安装脚本装到 `/opt/tervion`，Panel/Agent 能启动；旧 `/opt/corefusion` 不受影响。
 
-### P6：迁移与兼容（不做自动数据迁移）
+### P6：迁移与兼容（不做数据迁移）
 
-- [ ] 写 `scripts/migrate-corefusion-to-tervion.sh`
+- [x] 决定：不提供 `scripts/migrate-corefusion-to-tervion.sh`；旧安装保留原目录、原服务、原数据继续运行
 - [x] 环境变量改名由程序启动时自动完成，不需要停机手动迁移
 - [x] Agent 在线更新原地替换二进制，继续使用原目录与原证书
-- [ ] 在文档中明确：不迁移也可以，旧 CoreFusion 继续可用
+- [x] 文档明确：不迁移也可以，旧 CoreFusion 继续可用（见 `docs/TERVION-HANDOFF.md`）
 
-验收：测试数据目录完成迁移，回滚脚本可用。
+验收：新安装与旧安装可在同一台机器并存；回滚只需删除 `/opt/tervion`，旧安装不受影响。
 
 ## 7. 风险与回滚
 
 | 风险 | 处理 |
 |---|---|
 | 旧用户 `systemctl restart corefusion` 失效 | 旧仓库保持原样；TERVION 作为新安装，不覆盖旧服务 |
-| 数据目录/数据库名变化导致读不到数据 | 第一版不自动迁移；P6 提供显式迁移脚本 |
+| 数据目录/数据库名变化导致读不到数据 | 不做自动迁移、不提供迁移脚本；新安装用新路径，旧安装照常运行；搬数据由用户手工处理 |
+| 升级/回滚丢失或静默更换加密主密钥 | `.env.secret` 中 `TERVION_*`/`CF_*` 始终同值；文件存在但读写失败时拒绝启动；`.env` 与 `.env.secret` 冲突时保持 `.env` 优先且不自动改写；详见 `docs/TERVION-HANDOFF.md` |
 | Agent 服务名/路径变化导致断连 | 新 Agent 用新路径；旧 Agent 继续连旧 Panel |
 | 环境变量改名导致启动失败 | 启动时同时接受 `TERVION_*` 和 `COREFUSION_*` 一个版本，文档标记 deprecated |
 | 16 语言文档漏改 | 用 `scripts/translate-docs.py` 和 i18n audit；发布前跑链接检查 |
@@ -204,7 +207,8 @@ git switch -c rebrand/tervion
 
 ```bash
 cd /opt/tervion
-go test ./...
+# 本机 8080 附近端口被占用时跳过该测试；干净环境可去掉 -skip 跑全量
+go test -count=1 -skip 'TestPrepareHTTP01TempServerWhenPortFree' ./...
 go vet ./...
 npm --prefix web/admin ci
 npm --prefix web/admin run build
@@ -230,4 +234,12 @@ bash -n scripts/install.sh
 2. 环境变量：`TERVION_*` 为主；`CF_*` / `COREFUSION_*` 自动兼容，启动时在 `.env` / `.env.secret` 中补齐新键并保留旧键，保留一个版本。
 3. 数据迁移：不写迁移脚本。旧目录、旧启动脚本、旧 systemd 单元保持原样；新安装使用新路径；在线更新原地替换二进制。
 4. 域名：暂不在代码/文档里写死 `tervion.io`，只保留 GitHub 链接。
-5. 旧仓库：`/opt/corefusion` 不改、不 rebase、不 push。
+5. 旧仓库：`/opt/corefusion` 不改、不 rebase、不 push；唯一例外是用户明确授权后发布旧面板桥接 Release（需要推一个 tag），不修改源码历史。
+
+## 10. 交接状态
+
+- 当前提交 `a5f5f389`：`fix(security): never lose or silently rotate the encryption master key`。
+- `main` 与 `rebrand/tervion` 已同步；`origin` 为 `https://github.com/qist/tervion.git`。
+- 远端仓库 `qist/tervion` **尚未创建**，也尚未 push。
+- 详细状态、验证证据、发布步骤、主密钥操作规范见 `docs/TERVION-HANDOFF.md`。
+- 下一步：确认仓库可见性并创建 `qist/tervion` → 用户授权后 push → 写 `CHANGELOG/v0.18.md` → 打 tag `v0.18.0` 触发 release → 干净机器安装验证 →（可选，需再次授权）旧仓库桥接 Release。
