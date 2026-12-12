@@ -102,8 +102,10 @@ git switch -c rebrand/tervion
 - [x] 备份完整仓库：`/tmp/tervion-before-cleanup.bundle`
 - [x] 删除旧重复历史线上的 10 个 `v0.13.0-alpha.1`–`alpha.16` tag
 - [x] 验证 `git rev-list --all` 从 2245 降到 1455，重复历史不再可见
-- [x] 删除临时 `.mailmap`，将个人邮箱与 `codebuddy` 作者统一重写为匿名身份
-- [x] 重写历史中的 author/committer；旧 hash 已变化，改名前备份保留在 `/tmp/tervion-before-anon-rewrite.bundle`
+- [x] 删除临时 `.mailmap`，将个人邮箱与 `codebuddy` 作者统一重写到 qist GitHub noreply 身份
+- [x] 清理 commit message 中的 Claude/Copilot `Co-Authored-By` trailer
+- [x] 本地默认提交身份改为指定的 qist GitHub noreply
+- [x] 重写历史中的 author/committer；旧 hash 已变化，改名前备份保留在 `/tmp/tervion-before-identity-rewrite.bundle`
 
 ### P1：构建身份（Go module）
 
