@@ -14,7 +14,7 @@
 | 版本 | `v1.1.0`（`internal/constants/version`） |
 | 构建 | 面板与 Agent 已按当前源码重建，`./tervion --version` 输出 `tervion v1.1.0` |
 | 远端 | `qist/tervion` 已创建（Public）；`main` 已推送；tag `v1.1.0` 与 Release 已发布 |
-| 线上验证 | v1.0.0 → v1.1.0 面板在线自更新通过；`.env`/`.env.secret` 不变，旧 ECDSA CA 保留并自动补 ML-DSA-65 CA |
+| 线上验证 | v1.0.0 → v1.1.0 面板在线自更新通过；v0.17.1 旧面板数据/密钥原地切换通过；v0.17.1 Agent 在线升级到 v1.1.0 通过 |
 | 旧仓库 | `/opt/corefusion` @ `657f4529b`，工作树干净，未做任何改动 |
 | 主密钥 | `.env.secret` 加固已完成：新旧键名同值，禁止静默换钥 |
 
@@ -85,7 +85,7 @@
 - **Agent 端**：新增 `certs/agent-pq-cert.pem` / `agent-pq-key.pem`，与旧 `agent-cert.pem` / `agent-key.pem` 并存；连接时优先携带 ML-DSA 客户端证书，同时保留 ECDSA 供旧面板选择。收到续期命令后写盘并立即重连，使 PQ 认证生效。
 - **续期与信任锚**：`RenewCertCommand` 新增 ML-DSA 证书/私钥、双 CA bundle 字段；旧 Agent 忽略未知字段。PQ 材料只通过已认证的 mTLS 流下发，不经 bootstrap HTTP（避免 CDN 替换信任锚）。Agent 的 CA bundle 包含新旧两套 CA。
 - **兼容矩阵**：新 Agent/新面板走 ML-DSA；新 Agent/旧面板回退 ECDSA；旧 Agent/新面板保持 ECDSA；回滚旧 Agent 仍读 ECDSA 主证书。
-- **测试**：`internal/runtime/agent/pq_mtls_test.go` 覆盖双 CA 生成、证书对签发、ALPN 选择、生产配置下的真实 mTLS 握手（新 Agent 选 ML-DSA、旧 Agent 选 ECDSA、新 Agent 连旧面板回退 ECDSA）；`cmd/agent/pq_cert_test.go` 覆盖 PQ 证书加载与续期落盘。
+- **测试**：`internal/runtime/agent/pq_mtls_test.go` 覆盖双 CA 生成、证书对签发、ALPN 选择、生产配置下的真实 mTLS 握手（新 Agent 选 ML-DSA、旧 Agent 选 ECDSA、新 Agent 连旧面板回退 ECDSA）；`cmd/agent/pq_cert_test.go` 覆盖 PQ 证书加载与续期落盘。线上已验证 v0.17.1 Agent 连接 v1.1.0 面板并可在线升级到 v1.1.0。
 
 ## 3. 验证证据（当前源码）
 
@@ -131,6 +131,8 @@ python3 scripts/gen-install-i18n.py --check
 | Release 资产与校验和 | 已发布并验证（amd64/arm64 + sha256） | — |
 | 干净测试机安装验证 | 已完成（Docker ubuntu:22.04，v1.1.0 `install.sh` + 首启向导） | — |
 | v1.0.0 → v1.1.0 在线升级 | 已完成（面板自更新；`.env`/`.env.secret` 不变，CA 自动补 ML-DSA-65） | — |
+| CoreFusion v0.17.1 → TERVION v1.1.0 | 已完成（二进制原位替换模拟桥接；旧目录/旧 `.env`/旧 `.env.secret`/旧数据库/旧 CA 原地切换；管理员登录正常） | — |
+| v0.17.1 Agent → v1.1.0 | 已完成（旧 Agent 连接新面板后由面板在线升级；二进制 SHA 与 Release 一致） | — |
 | 旧仓库桥接 Release | 未执行 | 用户再次明确授权 |
 | Logo / wordmark / 社交预览图 | 未完成 | 设计资源 |
 | `tervion.ai` 等商标检索 | 未完成 | 发布前人工检索 |
@@ -188,7 +190,11 @@ workflow 会构建并上传：
 
 ### 5.4 干净机器安装验证（已完成）
 
-2026-12-12 已在 Docker `ubuntu:22.04` 完成 v1.1.0 干净安装：release 下载、sha256、安装到 `/opt/tervion`、`tervion v1.1.0`、首启初始化向导均通过。另已验证 v1.0.0 面板通过 `/api/v1/system/update` 在线自更新到 v1.1.0：`.env`/`.env.secret` 校验和不变、管理员可重新登录、`ca_roots` 自动补出 `ml-dsa-65` CA。
+2026-12-12 已在 Docker `ubuntu:22.04` 完成 v1.1.0 干净安装：release 下载、sha256、安装到 `/opt/tervion`、`tervion v1.1.0`、首启初始化向导均通过。另已验证：
+
+- v1.0.0 面板通过 `/api/v1/system/update` 在线自更新到 v1.1.0：`.env`/`.env.secret` 校验和不变、管理员可重新登录、`ca_roots` 自动补出 `ml-dsa-65` CA。
+- CoreFusion v0.17.1 旧面板的数据、`.env`（仅 `CF_*`）、`.env.secret`（仅 `CF_SECRET_ENCRYPTION_KEY`）和旧数据库原位切换到 TERVION v1.1.0：旧管理员登录正常、旧 web_path 正常、`.env.secret` 保留旧键并补出同值 `TERVION_SECRET_ENCRYPTION_KEY`、旧 `CoreFusion Agent CA` 保留并补出 ML-DSA-65 CA。
+- v0.17.1 Agent 连接 v1.1.0 面板成功；从面板触发在线升级后二进制 SHA 与 `tervion-agent-linux-amd64` Release 完全一致，版本上报 `v1.1.0`，面板同时签发 ECDSA + ML-DSA-65 证书。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.sh | sudo bash

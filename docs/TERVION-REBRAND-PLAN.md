@@ -241,6 +241,6 @@ bash -n scripts/install.sh
 - 发布提交 `a5033adc`：`feat: add ML-DSA-65 mTLS and random panel path (v1.1.0)`。
 - `main` 与 `rebrand/tervion` 已同步；`origin` 为 `https://github.com/qist/tervion.git`。
 - 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.1.0` 与 Release 已发布。
-- 线上验证：v1.1.0 干净安装、v1.0.0 → v1.1.0 面板在线自更新、CA 自动迁移、Release 资产与 CI 均通过。
+- 线上验证：v1.1.0 干净安装、v1.0.0 → v1.1.0 面板在线自更新、CoreFusion v0.17.1 数据/密钥原位切换、v0.17.1 Agent 在线升级、CA 自动迁移、Release 资产与 CI 均通过。
 - 详细状态、验证证据、发布步骤、主密钥操作规范见 `docs/TERVION-HANDOFF.md`。
 - 下一步：旧仓库桥接 Release（需再次授权）；Logo/wordmark/商标检索等品牌资产。

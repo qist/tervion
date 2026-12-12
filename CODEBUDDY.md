@@ -8,7 +8,7 @@ Go 后端 + Vue 3 管理端 + Go Agent；仓库 `https://github.com/qist/tervion
 - 分支 `main`（`rebrand/tervion` 同步），发布提交 `a5033adc`。
 - 版本 `v1.1.0`；面板与 Agent 已构建并验证。
 - 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.1.0` 与 Release 已发布。
-- 线上验证：v1.1.0 干净安装、v1.0.0 → v1.1.0 面板在线自更新、CI/Release workflow 均通过。
+- 线上验证：v1.1.0 干净安装、v1.0.0 → v1.1.0 面板在线自更新、CoreFusion v0.17.1 数据/密钥原位切换、v0.17.1 Agent 在线升级到 v1.1.0 均通过。
 - **继续任何发布/升级/密钥相关工作前，先读 `docs/TERVION-HANDOFF.md`。**
 - 阶段计划与验收清单：`docs/TERVION-REBRAND-PLAN.md`。
 
