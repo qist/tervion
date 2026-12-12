@@ -5,11 +5,11 @@ import "testing"
 // 证书路径改写必须幂等：绝对路径再拼一次 dataDir 会得到 /data/data/certs/...
 // （真机事故：xray 启动直接失败，整个核心所有入站一起挂）。
 func TestRewritePathToLocalIdempotent(t *testing.T) {
-	dataDir := "/opt/corefusion/data"
+	dataDir := "/opt/tervion/data"
 	cases := map[string]string{
-		"certs/example.com/fullchain.pem":                      "/opt/corefusion/data/certs/example.com/fullchain.pem",
-		"/opt/corefusion/data/certs/example.com/fullchain.pem": "/opt/corefusion/data/certs/example.com/fullchain.pem",
-		"/opt/corefusion/data/opt/corefusion/data/certs/a.pem": "/opt/corefusion/data/certs/a.pem",
+		"certs/example.com/fullchain.pem":                   "/opt/tervion/data/certs/example.com/fullchain.pem",
+		"/opt/tervion/data/certs/example.com/fullchain.pem": "/opt/tervion/data/certs/example.com/fullchain.pem",
+		"/opt/tervion/data/opt/tervion/data/certs/a.pem":    "/opt/tervion/data/certs/a.pem",
 		"":                           "",
 		"/etc/ssl/private/other.pem": "/etc/ssl/private/other.pem",
 	}

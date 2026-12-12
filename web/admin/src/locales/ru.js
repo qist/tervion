@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "Заголовок модуля",
     "showModule": "Показывать модуль",
     "heroEyebrow": "Надзаголовок",
-    "heroEyebrowPlaceholder": "Например: CORE FUSION",
+    "heroEyebrowPlaceholder": "Например: TERVION",
     "heroHeading": "Заголовок",
     "heroHeadingPlaceholder": "Например: С возвращением",
     "heroDescription": "Описание",

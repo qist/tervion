@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把系统 nginx（配合 xray-ui）的站点按 CoreFusion 现有设计对等迁移。
+"""把系统 nginx（配合 xray-ui）的站点按 TERVION 现有设计对等迁移。
 
 迁移目标（不是 raw 透传）：
-  * 每个域名组 → CoreFusion 站点（同域名多 location 自动合并成一个 server 块）
+  * 每个域名组 → TERVION 站点（同域名多 location 自动合并成一个 server 块）
   * location → template=http/grpc/websocket/static/return_code/redirect
-  * 证书 → 上传到 CoreFusion 证书中心，站点引用 dataDir 相对路径
+  * 证书 → 上传到 TERVION 证书中心，站点引用 dataDir 相对路径
   * stream ssl_preread → template=sni 的记录（一条域名一条）
   * 非 TLS 探测流量 → settings.stream_nontls_target
   * 公网 443 被 stream 占用、HTTP 只监听 127.0.0.1:443 → listen_port=127.0.0.1:443 + quic_listen=443
 
-脚本只读取 nginx 配置与证书，所有写入都走 CoreFusion 管理端 API。
+脚本只读取 nginx 配置与证书，所有写入都走 TERVION 管理端 API。
 
 用法：
   # 1) 生成计划并人工核对（不写面板）
@@ -241,7 +241,7 @@ class Panel:
 
 
 def upstream_value(proxy_target, upstreams):
-    """把 proxy_pass 目标解析成 CoreFusion 的 upstream 值。"""
+    """把 proxy_pass 目标解析成 TERVION 的 upstream 值。"""
     m = re.match(r"^(https?)://([^/]+)(/.*)?$", proxy_target)
     if m:
         scheme, host, uri = m.group(1), m.group(2), m.group(3) or ""
@@ -361,7 +361,7 @@ def build_plan(root, certs_dir, upstreams, skip_ipv6=False, sni_listen_override=
                 skipped.append((sv["file"], sv["names"], listens, "非 443/8080 的探测或内部 server"))
             continue
         if is_8080:
-            # CoreFusion 一个域名只有一个 server 块（按域名组合并），无法同时表达
+            # TERVION 一个域名只有一个 server 块（按域名组合并），无法同时表达
             # 同域名的 8080 与 443 两个 server；8080 只是 CDN 回源的静态页，先跳过。
             skipped.append((sv["file"], sv["names"], listens, "同域名 8080 回源页（单域名单 server 块无法并存）"))
             continue
@@ -396,7 +396,7 @@ def build_plan(root, certs_dir, upstreams, skip_ipv6=False, sni_listen_override=
                 cert_domain = d
                 cert_dirs.add(d)
 
-        # server 级配置：只保留 CoreFusion 不自动生成的指令
+        # server 级配置：只保留 TERVION 不自动生成的指令
         # 生成器会自动写这些：重复会导致 "directive is duplicate" / 证书路径失效。
         drop_prefix = ("listen ", "server_name ", "ssl_certificate ", "ssl_certificate_key ",
                        "http2 ", "ssl_protocols ", "ssl_ciphers ", "ssl_ecdh_curve ",
@@ -472,7 +472,7 @@ def build_plan(root, certs_dir, upstreams, skip_ipv6=False, sni_listen_override=
             continue
 
         for path, loc_body in locs:
-            # location 修饰符与路径分开（CoreFusion 直接拼 location %s）
+            # location 修饰符与路径分开（TERVION 直接拼 location %s）
             loc_path = path
             # 顶层指令与嵌套块分开解析：if 块必须原样保留（里面的 return 不能被当成
             # location 顶层 return，否则会误判模板类型并丢语义）。
@@ -617,7 +617,7 @@ def build_plan(root, certs_dir, upstreams, skip_ipv6=False, sni_listen_override=
 
 
 def main():
-    ap = argparse.ArgumentParser(description="按 CoreFusion 站点模型对等迁移 nginx")
+    ap = argparse.ArgumentParser(description="按 TERVION 站点模型对等迁移 nginx")
     ap.add_argument("--root", required=True, help="nginx 配置目录（含 nginx.conf/conf.d）")
     ap.add_argument("--certs-dir", default="/apps/nginx/sslkey",
                     help="证书根目录（含 <domain>/fullchain.crt、<domain>/private.key）")
@@ -771,7 +771,7 @@ def main():
 
     # 3) stream 设置
     settings = panel.call("GET", "/api/v1/node-servers/%d/proxy/nginx-settings" % server_id) or {}
-    # 超时/体积用 CoreFusion 的独立设置字段，不能重复写进 custom_config
+    # 超时/体积用 TERVION 的独立设置字段，不能重复写进 custom_config
     # （默认全局块已经生成 client_header_timeout 等，重复会导致 nginx -t 失败）。
     settings.update({
         "stream_sni_enabled": True,

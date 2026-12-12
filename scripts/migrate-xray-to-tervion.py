@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""xray-ui → CoreFusion 迁移：只迁「入口（入站）」和「路由」，不迁出口。
+"""xray-ui → TERVION 迁移：只迁「入口（入站）」和「路由」，不迁出口。
 
 背景：生产 xray-ui 里只有一个 wireguard（WARP）出口，其余是 direct/blocked 内置。
-CoreFusion 的出口由管理员手工创建（WARP），所以本脚本：
+TERVION 的出口由管理员手工创建（WARP），所以本脚本：
 
   - 入站：读 x-ui 的 inbounds（协议/端口/监听/settings/streamSettings/sniffing），
-    通过面板 API 写成 CoreFusion 的 inbound_configs；同 tag 已存在则更新（幂等）。
+    通过面板 API 写成 TERVION 的 inbound_configs；同 tag 已存在则更新（幂等）。
   - 路由：读 x-ui 模板里的 routing 段，通过面板 API 合并进 core_configs 的
     xray/routing 段；出口 tag 按映射改写（direct/blocked 直接对应，wireguard →
-    --warp-tag 指定的 CoreFusion WARP 出口）。
+    --warp-tag 指定的 TERVION WARP 出口）。
   - 出口：**完全不碰** outbound_configs，WARP 需要管理员先在面板里建好。
 
 用法（在面板所在机器上执行，避免把明文令牌发到远端）：
 
-  python3 scripts/migrate-xray-to-corefusion.py \
+  python3 scripts/migrate-xray-to-tervion.py \
       --db /etc/xray-ui/xray-ui.db \
       --panel https://127.0.0.1:10111 --insecure \
       --token "$TOKEN" \
@@ -161,7 +161,7 @@ def plan_routing(template, existing_section, tag_map):
         if not isinstance(rule, dict):
             continue
         if rule.get("outboundTag") == "api" or "api" in (rule.get("inboundTag") or []):
-            skipped.append("API 路由由 CoreFusion 自己生成，跳过")
+            skipped.append("API 路由由 TERVION 自己生成，跳过")
             continue
         out = rule.get("outboundTag")
         if out:
@@ -192,13 +192,13 @@ def plan_routing(template, existing_section, tag_map):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="xray-ui → CoreFusion：迁移入站和路由（不迁出口）")
+    ap = argparse.ArgumentParser(description="xray-ui → TERVION：迁移入站和路由（不迁出口）")
     ap.add_argument("--db", required=True, help="x-ui 数据库路径（只读打开）")
     ap.add_argument("--panel", required=True, help="面板地址，如 https://127.0.0.1:10111")
     ap.add_argument("--token", required=True, help="管理员 access token")
     ap.add_argument("--server-id", type=int, default=1, help="目标节点 ID（默认 1）")
     ap.add_argument("--core-type", choices=["xray", "singbox"], default="xray", help="入站写入哪个核心（默认 xray）")
-    ap.add_argument("--warp-tag", default="", help="x-ui wireguard 出口对应的 CoreFusion 出口 tag")
+    ap.add_argument("--warp-tag", default="", help="x-ui wireguard 出口对应的 TERVION 出口 tag")
     ap.add_argument("--map", action="append", default=[], help="额外出口映射 old=new，可重复")
     ap.add_argument("--only", choices=["all", "inbounds", "routing"], default="all")
     ap.add_argument("--insecure", action="store_true", help="跳过 TLS 校验（自签证书）")

@@ -51,7 +51,7 @@ func restartProcess() {
 }
 
 // systemdUnitName 从 cgroup 解析当前进程所属的 systemd 单元名（如 tervion.service；
-// 旧安装仍可能是 corefusion.service）。
+// 旧安装仍可能是旧服务名）。
 // docker 容器（面板进程不受 systemd 管理时）cgroup 段以容器 id 或 .scope 结尾，
 // 不会误匹配；找不到 .service 段则返回空。
 func systemdUnitName() string {

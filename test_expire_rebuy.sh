@@ -87,7 +87,7 @@ EXPIRES_AT=$(echo "$CLIENT_INFO" | jval "['data']['expires_at']")
 ok "套餐状态: $CLIENT_STATUS, 到期时间: $EXPIRES_AT"
 
 # 检查账号同步日志
-SYNC_LOG=$(grep "xray add user.*${TEST_USER_EMAIL}" /tmp/corefusion.log 2>/dev/null | tail -3)
+SYNC_LOG=$(grep "xray add user.*${TEST_USER_EMAIL}" /tmp/tervion.log 2>/dev/null | tail -3)
 if [ -n "$SYNC_LOG" ]; then
   ok "首次购买账号同步成功"
 else
@@ -96,7 +96,7 @@ fi
 
 # ========== 4. 手动将客户端标记为过期 ==========
 info "手动将客户端标记为过期..."
-sqlite3 /opt/corefusion/data/sqlite/app.db \
+sqlite3 /opt/tervion/data/sqlite/app.db \
   "UPDATE clients SET status='expired', expires_at='2020-01-01 00:00:00+00:00' WHERE id=$TEST_USER_ID;" 2>/dev/null
 sleep 1
 CLIENT_STATUS=$(curl -s "$BASE/clients/$TEST_USER_ID" -H "Authorization: Bearer $ADMIN_TOKEN" | jval "['data']['status']")
@@ -144,7 +144,7 @@ ok "重新购买后状态: $CLIENT_STATUS, 到期时间: $EXPIRES_AT"
 # ========== 6. 检查账号同步是否触发 ==========
 info "检查过期重新购买后账号同步（检查 $MARKER_TIME 之后的日志）..."
 sleep 2
-SYNC_LOG=$(awk -v t="$MARKER_TIME" '$0 ~ /[0-9]{2}:[0-9]{2}:[0-9]{2}/ { ts=substr($2,1,8); if (ts >= t) print }' /tmp/corefusion.log | grep -i "account sync completed\|account sync complete" | tail -3)
+SYNC_LOG=$(awk -v t="$MARKER_TIME" '$0 ~ /[0-9]{2}:[0-9]{2}:[0-9]{2}/ { ts=substr($2,1,8); if (ts >= t) print }' /tmp/tervion.log | grep -i "account sync completed\|account sync complete" | tail -3)
 if [ -n "$SYNC_LOG" ]; then
   ok "过期重新购买后账号同步已触发:"
   echo "$SYNC_LOG" | head -3
@@ -183,7 +183,7 @@ fi
 
 info "检查续费后账号同步（检查 $RENEW_MARKER_TIME 之后的日志）..."
 sleep 2
-RENEW_SYNC_LOG=$(awk -v t="$RENEW_MARKER_TIME" '$0 ~ /[0-9]{2}:[0-9]{2}:[0-9]{2}/ { ts=substr($2,1,8); if (ts >= t) print }' /tmp/corefusion.log | grep -i "account sync completed\|account sync complete" | tail -3)
+RENEW_SYNC_LOG=$(awk -v t="$RENEW_MARKER_TIME" '$0 ~ /[0-9]{2}:[0-9]{2}:[0-9]{2}/ { ts=substr($2,1,8); if (ts >= t) print }' /tmp/tervion.log | grep -i "account sync completed\|account sync complete" | tail -3)
 if [ -n "$RENEW_SYNC_LOG" ]; then
   ok "续费后账号同步已触发（幂等检查，已存在账号会跳过）:"
   echo "$RENEW_SYNC_LOG" | head -3

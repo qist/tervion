@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "ชื่อโมดูล",
     "showModule": "แสดงโมดูล",
     "heroEyebrow": "ข้อความเหนือหัวข้อ",
-    "heroEyebrowPlaceholder": "เช่น: CORE FUSION",
+    "heroEyebrowPlaceholder": "เช่น: TERVION",
     "heroHeading": "หัวข้อ",
     "heroHeadingPlaceholder": "เช่น: ยินดีต้อนรับกลับมา",
     "heroDescription": "คำอธิบาย",

@@ -1,6 +1,6 @@
 // Package providercfg 定义套餐级订阅来源（proxy-providers）配置。
 //
-// 设计见 /opt/corefusion-private/design/SUBSCRIPTION_PROVIDERS_DESIGN.md §5.1。
+// 设计见订阅来源设计文档 §5.1。
 // 该配置只属于套餐（plan_templates.subscription_provider_config），
 // 绝不能写入共享 mihomo_configs.config_json —— 一份共享 YAML 会被多个套餐复用。
 package providercfg

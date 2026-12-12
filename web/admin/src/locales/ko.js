@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "모듈 제목",
     "showModule": "모듈 표시",
     "heroEyebrow": "상단 라벨",
-    "heroEyebrowPlaceholder": "예: CORE FUSION",
+    "heroEyebrowPlaceholder": "예: TERVION",
     "heroHeading": "제목",
     "heroHeadingPlaceholder": "예: 다시 오신 것을 환영합니다",
     "heroDescription": "설명",

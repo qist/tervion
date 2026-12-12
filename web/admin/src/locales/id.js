@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "Judul modul",
     "showModule": "Tampilkan modul",
     "heroEyebrow": "Teks di atas judul",
-    "heroEyebrowPlaceholder": "Contoh: CORE FUSION",
+    "heroEyebrowPlaceholder": "Contoh: TERVION",
     "heroHeading": "Judul",
     "heroHeadingPlaceholder": "Contoh: Selamat datang kembali",
     "heroDescription": "Deskripsi",

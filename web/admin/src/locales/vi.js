@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "Tiêu đề mô-đun",
     "showModule": "Hiển thị mô-đun",
     "heroEyebrow": "Dòng giới thiệu",
-    "heroEyebrowPlaceholder": "Ví dụ: CORE FUSION",
+    "heroEyebrowPlaceholder": "Ví dụ: TERVION",
     "heroHeading": "Tiêu đề",
     "heroHeadingPlaceholder": "Ví dụ: Chào mừng trở lại",
     "heroDescription": "Mô tả",

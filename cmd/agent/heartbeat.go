@@ -248,18 +248,24 @@ func (a *AgentApp) dialPanel(ctx context.Context) (*grpc.ClientConn, error) {
 		return nil, fmt.Errorf("failed to parse CA cert")
 	}
 
-	tlsConfig := buildPanelTLSConfig(cert, caPool)
-
-	// 依次尝试候选地址（上次成功的 → 发现的源站 → grpc_host → panel.host）。
+	// 依次尝试候选地址（上次成功的 → 发现的源站 → grpc_host → panel.host），
+	// 每个地址内先试新证书名、证书名不匹配再回退旧名（旧面板尚未换证书的场景）。
 	// 每个候选都有独立的就绪超时，任何一个能完成 mTLS 握手即用，并记为 lastGood。
 	var failures []string
 	for _, addr := range a.panelGRPCAddresses() {
-		conn, err := a.dialPanelAddr(ctx, addr, tlsConfig)
-		if err == nil {
-			a.setLastGoodGRPCAddr(addr)
-			return conn, nil
+		for _, serverName := range panelCertServerNames {
+			tlsConfig := buildPanelTLSConfig(cert, caPool, serverName)
+			conn, err := a.dialPanelAddr(ctx, addr, tlsConfig)
+			if err == nil {
+				a.setLastGoodGRPCAddr(addr)
+				return conn, nil
+			}
+			failures = append(failures, fmt.Sprintf("%s (%s): %v", addr, serverName, err))
+			if !isPanelCertNameMismatch(err) {
+				// 网络不通 / CA 不受信等错误换名字也没用，直接试下一个地址。
+				break
+			}
 		}
-		failures = append(failures, err.Error())
 	}
 	if len(failures) == 0 {
 		return nil, fmt.Errorf("dial panel: no candidate address configured")
@@ -292,11 +298,31 @@ func (a *AgentApp) dialPanelAddr(ctx context.Context, addr string, tlsConfig *tl
 	return conn, nil
 }
 
-// panelCertServerName 是面板 gRPC 服务端证书的名字：`IssueServerCertificate`
-// （internal/runtime/agent/ca.go）把它同时写进 CommonName 与 DNSNames。
+// 面板 gRPC 服务端证书的名字。`IssueServerCertificate`（internal/runtime/agent/ca.go）
+// 在新面板证书里同时写入两个 SAN：tervion-panel 与 corefusion-panel。
+//   - 新面板：优先用 tervion-panel 校验；
+//   - 旧面板（在线升级期间还没换证书）：只有 corefusion-panel，按顺序回退。
+//
 // 面板证书在**内存里签发、不落盘**，而 Agent 连的地址通常是 IP 或任意主机名 →
 // 必须显式指定 ServerName，否则标准校验无法通过。
-const panelCertServerName = "corefusion-panel"
+const (
+	panelCertServerName       = "tervion-panel"
+	legacyPanelCertServerName = "corefusion-panel"
+)
+
+// panelCertServerNames 是连接时依次尝试的 ServerName，新名在前、旧名兜底。
+var panelCertServerNames = []string{panelCertServerName, legacyPanelCertServerName}
+
+// isPanelCertNameMismatch 判断握手错误是否只是「证书名字不匹配」。
+// 只有这种错误换 ServerName 重试才有意义；未知 CA、连接失败等换名字也连不上。
+func isPanelCertNameMismatch(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "certificate is valid for") ||
+		strings.Contains(msg, "certificate is not valid for any names")
+}
 
 // buildPanelTLSConfig 组装「Agent → 面板」的 mTLS 客户端配置。
 //
@@ -305,12 +331,12 @@ const panelCertServerName = "corefusion-panel"
 // 以 **root** 写任意路径、执行命令——
 // 相当于把整条控制面交出去。`RootCAs` 本来就已由 bootstrap 落盘的 CA 建好，
 // 这里改成正常校验 + 显式 ServerName 即可，不需要任何"开发用"放松。
-func buildPanelTLSConfig(cert tls.Certificate, caPool *x509.CertPool) *tls.Config {
+func buildPanelTLSConfig(cert tls.Certificate, caPool *x509.CertPool, serverName string) *tls.Config {
 	return &tls.Config{
 		Certificates: []tls.Certificate{cert},
 		RootCAs:      caPool,
 		MinVersion:   tls.VersionTLS13,
-		ServerName:   panelCertServerName,
+		ServerName:   serverName,
 	}
 }
 

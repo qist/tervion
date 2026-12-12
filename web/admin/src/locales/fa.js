@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "عنوان ماژول",
     "showModule": "نمایش ماژول",
     "heroEyebrow": "تیتر بالایی",
-    "heroEyebrowPlaceholder": "مثال: CORE FUSION",
+    "heroEyebrowPlaceholder": "مثال: TERVION",
     "heroHeading": "عنوان",
     "heroHeadingPlaceholder": "مثال: خوش برگشتید",
     "heroDescription": "توضیحات",

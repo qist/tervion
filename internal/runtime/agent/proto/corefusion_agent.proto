@@ -1,8 +1,10 @@
 syntax = "proto3";
 
+// 包名是 gRPC 线协议标识：旧版 Agent 只认 corefusion.agent.v1，
+// 改名需要 Panel 同时注册两套服务，因此 v1.0.0 继续保留。
 package corefusion.agent.v1;
 
-option go_package = "corefusion/internal/runtime/agent/proto;agentpb";
+option go_package = "github.com/qist/tervion/internal/runtime/agent/proto;agentpb";
 
 // ============================================================
 // 核心设计原则
@@ -246,7 +248,7 @@ message GetRateLimitStatusRequest {
 }
 
 // IP 黑名单下发（Panel→Agent，运维配置的面板级策略）。
-// Agent 在本机 nft 表 corefusion_ratelimit 的 blocked_chain 里维护
+// Agent 在本机限流 nft 表的 blocked_chain 里维护
 // ip_blacklist / ip_blacklist6 两个 interval 集合 + drop 规则，对**核心入站**
 // 流量按源地址阻断（面板面拦截由面板自身中间件负责，两者互补）。
 message SetIPBlacklistRequest {

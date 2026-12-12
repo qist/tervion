@@ -558,12 +558,13 @@ func (ca *CertificateAuthority) IssueServerCertificate() (tls.Certificate, error
 	expiresAt := time.Now().Add(CAValidity / 2) // 5 years
 
 	// 面板自身的服务证书：把**本机所有 IP** 都放进 SAN ✓ —— 原来只有 127.0.0.1 / 0.0.0.0 ✗，
-	// 于是按局域网 IP 访问面板时证书校验必然失败（Agent 引导期只能靠 ServerName=corefusion-panel
-	// 绕过 ✗）。现在带上本机 IP，按 IP 访问/校验也能通过 ✓。
-	// 保留 corefusion-panel 作为 ServerName：升级期间的旧 Agent 只认这个名字。
-	// 同时加入 tervion-panel，后续版本可以平滑切换。
-	serverDNSNames, serverIPs := BuildCertSANs("corefusion-panel", localIPStrings()...)
-	serverDNSNames = append(serverDNSNames, "tervion-panel", "localhost")
+	// 于是按局域网 IP 访问面板时证书校验必然失败。
+	// SAN 必须同时带新旧两个证书名：
+	//   - 新 Agent 优先用 tervion-panel 校验，只有证书名不匹配才回退 corefusion-panel；
+	//   - 升级期间的旧 Agent 仍只认 corefusion-panel。
+	// 等旧 Agent 全部淘汰后，下一版本再移除 corefusion-panel。
+	serverDNSNames, serverIPs := BuildCertSANs("tervion-panel", localIPStrings()...)
+	serverDNSNames = append(serverDNSNames, "corefusion-panel", "localhost")
 	if ip := net.ParseIP("0.0.0.0"); ip != nil {
 		serverIPs = append(serverIPs, ip)
 	}
@@ -572,7 +573,7 @@ func (ca *CertificateAuthority) IssueServerCertificate() (tls.Certificate, error
 		SerialNumber: serialNumber,
 		Subject: pkix.Name{
 			Organization: []string{"TERVION"},
-			CommonName:   "corefusion-panel",
+			CommonName:   "tervion-panel",
 		},
 		NotBefore:   time.Now().Add(-5 * time.Minute),
 		NotAfter:    expiresAt,

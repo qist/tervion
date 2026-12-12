@@ -12,7 +12,7 @@ import (
 )
 
 func ctxWithCert(ous ...string) context.Context {
-	cert := &x509.Certificate{Subject: pkix.Name{Organization: []string{"CoreFusion"}, OrganizationalUnit: ous}}
+	cert := &x509.Certificate{Subject: pkix.Name{Organization: []string{"TERVION"}, OrganizationalUnit: ous}}
 	return peer.NewContext(context.Background(), &peer.Peer{
 		AuthInfo: credentials.TLSInfo{State: tls.ConnectionState{
 			VerifiedChains: [][]*x509.Certificate{{cert}},

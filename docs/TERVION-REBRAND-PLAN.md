@@ -6,7 +6,7 @@
 - 旧仓库：`qist/corefusion`（冻结，不再改动）
 - 当前分支：`rebrand/tervion`（与 `main` 同步）
 - 当前提交：`a5f5f389`
-- 目标首版：`v0.18.0`（已确认）
+- 目标首版：`v1.0.0`（已确认）
 - 最后更新：2026-12-12
 
 ## 1. 目标
@@ -171,10 +171,10 @@ git switch -c rebrand/tervion
 - [x] `.github/workflows/ci.yml`、`release.yml` 的 artifact 名、路径、二进制名
 - [ ] Release 资产发布：`tervion-linux-amd64`、`tervion-linux-arm64`、`tervion-agent-linux-*`（workflow 已能生成，尚未发版）
 - [x] 安装脚本 `REPO`、默认目录、raw URL 改为 `qist/tervion`
-- [x] 版本号构建参数改为 `v0.18.0`
-- [ ] `CHANGELOG/v0.18.md` 写 TERVION 首版说明
+- [x] 版本号构建参数改为 `v1.0.0`
+- [ ] `CHANGELOG/v1.0.md` 写 TERVION 首版说明
 - [ ] GitHub Release、tag、校验和、许可证附件
-- [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v0.18.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。
+- [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v1.0.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。
 - [ ] 可选：Docker 镜像、包管理器、官网下载页
 
 验收：在测试机用安装脚本装到 `/opt/tervion`，Panel/Agent 能启动；旧 `/opt/corefusion` 不受影响。
@@ -230,7 +230,7 @@ bash -n scripts/install.sh
 
 ## 9. 已确认的决定
 
-1. 首版版本号：`v0.18.0`。
+1. 首版版本号：`v1.0.0`。
 2. 环境变量：`TERVION_*` 为主；`CF_*` / `COREFUSION_*` 自动兼容，启动时在 `.env` / `.env.secret` 中补齐新键并保留旧键，保留一个版本。
 3. 数据迁移：不写迁移脚本。旧目录、旧启动脚本、旧 systemd 单元保持原样；新安装使用新路径；在线更新原地替换二进制。
 4. 域名：暂不在代码/文档里写死 `tervion.io`，只保留 GitHub 链接。
@@ -242,4 +242,4 @@ bash -n scripts/install.sh
 - `main` 与 `rebrand/tervion` 已同步；`origin` 为 `https://github.com/qist/tervion.git`。
 - 远端仓库 `qist/tervion` **尚未创建**，也尚未 push。
 - 详细状态、验证证据、发布步骤、主密钥操作规范见 `docs/TERVION-HANDOFF.md`。
-- 下一步：确认仓库可见性并创建 `qist/tervion` → 用户授权后 push → 写 `CHANGELOG/v0.18.md` → 打 tag `v0.18.0` 触发 release → 干净机器安装验证 →（可选，需再次授权）旧仓库桥接 Release。
+- 下一步：确认仓库可见性并创建 `qist/tervion` → 用户授权后 push → 写 `CHANGELOG/v1.0.md` → 打 tag `v1.0.0` 触发 release → 干净机器安装验证 →（可选，需再次授权）旧仓库桥接 Release。

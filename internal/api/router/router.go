@@ -210,7 +210,7 @@ func (a *binaryListerAdapter) ListReleasesForPlatform(ctx context.Context, coreT
 func RandomEphemeralSecret() string {
 	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
-		panic("corefusion: cannot generate JWT secret: " + err.Error())
+		panic("tervion: cannot generate JWT secret: " + err.Error())
 	}
 	return hex.EncodeToString(buf)
 }

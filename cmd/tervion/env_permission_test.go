@@ -60,7 +60,7 @@ func TestSaveEnvValueUses0600AndFixesExistingFile(t *testing.T) {
 	_ = filepath.Join(dir, ".env")
 }
 
-// 启动时自动为 CoreFusion 旧键补一份 TERVION_* 键；系统环境变量仍然优先于
+// 启动时自动为旧版 CF_ 键补一份 TERVION_* 键；系统环境变量仍然优先于
 // .env（与升级前行为一致），旧键保留以支持回滚。
 func TestLoadEnvMigratesLegacyKeysAndKeepsSystemPrecedence(t *testing.T) {
 	dir := t.TempDir()

@@ -1,5 +1,5 @@
 #!/bin/bash
-# CoreFusion 全链路测试脚本 v2
+# TERVION 全链路测试脚本 v2
 # 覆盖：注册 → 推广绑定 → 充值 → 套餐购买（余额/套餐卡/三方）→ 节点同步 → 返利 → 退款
 
 BASE="http://127.0.0.1:8082"
@@ -144,8 +144,8 @@ ok "获取套餐规格成功 variant_id=$VARIANT_ID"
 info "========== 场景A：余额购买套餐 =========="
 # 通过 SQLite 直接给被推广人充余额
 info "SQLite 直接充值 50000 分..."
-sqlite3 /opt/corefusion/data/sqlite/app.db "INSERT OR IGNORE INTO client_balances (client_id, balance, frozen, currency, created_at, updated_at) VALUES ($REFEREE_ID, 50000, 0, 'CNY', datetime('now'), datetime('now'));" 2>/dev/null
-sqlite3 /opt/corefusion/data/sqlite/app.db "UPDATE client_balances SET balance=50000 WHERE client_id=$REFEREE_ID;" 2>/dev/null
+sqlite3 /opt/tervion/data/sqlite/app.db "INSERT OR IGNORE INTO client_balances (client_id, balance, frozen, currency, created_at, updated_at) VALUES ($REFEREE_ID, 50000, 0, 'CNY', datetime('now'), datetime('now'));" 2>/dev/null
+sqlite3 /opt/tervion/data/sqlite/app.db "UPDATE client_balances SET balance=50000 WHERE client_id=$REFEREE_ID;" 2>/dev/null
 ok "余额准备完成: 50000 分"
 
 # 购买套餐
@@ -190,7 +190,7 @@ fi
 info "检查余额购买后节点同步..."
 sleep 1
 REFEREE_EMAIL=$(curl -s "$BASE/api/v1/clients/$REFEREE_ID" -H "Authorization: Bearer $ADMIN_TOKEN" | jval '.data.email' 2>/dev/null || echo "")
-SYNC_LOG=$(grep -i "account sync completed\|xray add user.*${REFEREE_EMAIL:-referee_test}" /tmp/corefusion.log 2>/dev/null | tail -3)
+SYNC_LOG=$(grep -i "account sync completed\|xray add user.*${REFEREE_EMAIL:-referee_test}" /tmp/tervion.log 2>/dev/null | tail -3)
 if [ -n "$SYNC_LOG" ]; then
   ok "节点同步已触发: $SYNC_LOG"
 else
@@ -274,7 +274,7 @@ fi
 info "检查套餐卡购买后节点同步..."
 sleep 1
 CARD_USER_EMAIL=$(curl -s "$BASE/api/v1/clients/$CARD_USER_ID" -H "Authorization: Bearer $ADMIN_TOKEN" | jval '.data.email' 2>/dev/null || echo "")
-SYNC_LOG=$(grep -i "xray add user.*${CARD_USER_EMAIL:-card_user}" /tmp/corefusion.log 2>/dev/null | tail -3)
+SYNC_LOG=$(grep -i "xray add user.*${CARD_USER_EMAIL:-card_user}" /tmp/tervion.log 2>/dev/null | tail -3)
 if [ -n "$SYNC_LOG" ]; then
   ok "套餐卡购买节点同步已触发: $SYNC_LOG"
 else
@@ -434,7 +434,7 @@ fi
 # ========== 10. 检查节点移除 ==========
 info "========== 检查退款后节点移除 =========="
 sleep 1
-REMOVE_LOG=$(grep "UserSync" /tmp/corefusion.log 2>/dev/null | grep -i "remove\|client $REFEREE_ID" | tail -5)
+REMOVE_LOG=$(grep "UserSync" /tmp/tervion.log 2>/dev/null | grep -i "remove\|client $REFEREE_ID" | tail -5)
 if [ -n "$REMOVE_LOG" ]; then
   info "节点同步日志: $REMOVE_LOG"
   ok "退款后节点移除逻辑已触发"

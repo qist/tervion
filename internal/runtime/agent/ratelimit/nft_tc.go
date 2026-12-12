@@ -33,6 +33,8 @@ type NftTcBackend struct {
 }
 
 const (
+	// 表名是原地升级时保持连续的运行时标识，改名会遗留旧表和计数器；
+	// 新装与旧装都继续使用同一张表。
 	nftTable         = "corefusion_ratelimit"
 	nftChain         = "prerouting"      // 上行 mark 链（priority mangle = -150）
 	nftPostChain     = "postrouting"     // 下行 mark 链：按 daddr 给"发给客户端的包"打标
@@ -129,7 +131,7 @@ func probeNftConnLimitSupport() (bool, string) {
 	if ok, ver := kernelAtLeast(4, 18); !ok {
 		return false, "kernel " + ver + " too old for nft dynamic sets / ct count (need >= 4.18)"
 	}
-	tbl := "corefusion_ratelimit_probe"
+	tbl := "tervion_ratelimit_probe"
 	cleanup := func() { _ = exec.Command("nft", "delete", "table", "inet", tbl).Run() }
 	cleanup()
 	defer cleanup()

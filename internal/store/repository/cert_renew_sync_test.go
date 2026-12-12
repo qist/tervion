@@ -16,7 +16,7 @@ import (
 // 用真实库的副本验证重签内容同步：sing-box / xray / endpoint 三种形态的
 // 内嵌 PEM 都要被替换，未绑定 _certBind 的行不动。
 func TestSyncEmbeddedCertContent(t *testing.T) {
-	src := "/opt/corefusion/data/sqlite/app.db"
+	src := "/opt/tervion/data/sqlite/app.db"
 	if _, err := os.Stat(src); err != nil {
 		t.Skipf("本地库不存在，跳过: %v", err)
 	}

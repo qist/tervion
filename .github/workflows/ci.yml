@@ -53,7 +53,7 @@ jobs:
         run: go vet ./...
 
       # TestPrepareHTTP01TempServerWhenPortFree 依赖真机环境：
-      # 它要写 /var/lib/corefusion-agent/acme-challenge（需 root），并按 80 端口是否被占用分支。
+      # 它要写 /var/lib/tervion-agent/acme-challenge（需 root），并按 80 端口是否被占用分支。
       # GitHub runner 非 root + 80 空闲 → 必然走到 t.Fatal。真机验证走 scripts/e2e。
       - name: go test
         run: go test -count=1 -skip 'TestPrepareHTTP01TempServerWhenPortFree' ./...

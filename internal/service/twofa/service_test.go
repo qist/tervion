@@ -43,7 +43,7 @@ func TestValidateTOTP(t *testing.T) {
 
 // TestBeginSetup 验证 BeginSetup 生成可用的 secret 与 otpauth URI（无 DB 依赖）。
 func TestBeginSetup(t *testing.T) {
-	svc := &Service{issuer: "CoreFusion Panel", pending: newPendingLoginStore()}
+	svc := &Service{issuer: "TERVION Panel", pending: newPendingLoginStore()}
 	user := &entity.User{Username: "admin", TOTPEnabled: false}
 	secret, uri, err := svc.BeginSetup(context.Background(), user)
 	if err != nil {

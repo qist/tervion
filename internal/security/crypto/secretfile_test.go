@@ -294,7 +294,7 @@ func TestReencryptEnvFileLegacy(t *testing.T) {
 	// 1) 模拟老部署：没有 env 密钥 → 用 legacy hostname 派生密钥加密
 	os.Unsetenv("CF_SECRET_ENCRYPTION_KEY")
 	defaultKey = nil
-	const dsn = "postgres://user:p%40ss@127.0.0.1:5432/corefusion"
+	const dsn = "postgres://user:p%40ss@127.0.0.1:5432/tervion"
 	legacyEnc, err := EncryptSecret(dsn)
 	if err != nil {
 		t.Fatal(err)

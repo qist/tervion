@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CoreFusion 全接口覆盖测试
+TERVION 全接口覆盖测试
 
 遍历 internal/api/router/router.go 中所有注册路由，逐个发送请求并分类记录。
 
@@ -218,7 +218,7 @@ def login(base, username, password):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="CoreFusion 全接口覆盖测试（默认只读）")
+    ap = argparse.ArgumentParser(description="TERVION 全接口覆盖测试（默认只读）")
     ap.add_argument("base", nargs="?", default="http://127.0.0.1:8080")
     ap.add_argument("--mode", choices=("safe", "write", "unsafe"), default="safe",
                     help="safe=只发 GET（默认）；write=发写请求但用幽灵 ID 并跳过破坏性路由；unsafe=旧行为")

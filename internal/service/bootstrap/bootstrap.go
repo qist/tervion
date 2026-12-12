@@ -25,7 +25,7 @@ import (
 // 首次启动初始化。
 const (
 	SessionFileName = ".tervion_init"
-	// LegacySessionFileName 是 CoreFusion 时期的初始化会话文件；首次读取时
+	// LegacySessionFileName 是旧版的初始化会话文件；首次读取时
 	// 自动改名，正在初始化中的旧部署不会因为升级而丢掉会话。
 	LegacySessionFileName = ".corefusion_init"
 	BootstrapCompletedKey = "bootstrap.completed"

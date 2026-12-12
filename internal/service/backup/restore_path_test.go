@@ -7,7 +7,7 @@ func TestIsRestorableBackupPath(t *testing.T) {
 	allowed := []string{
 		"sqlite/app.db",
 		"./sqlite/app.db",
-		"db_dump/corefusion.sql",
+		"db_dump/tervion.sql",
 		"db_dump/app.SQL",
 	}
 	for _, p := range allowed {

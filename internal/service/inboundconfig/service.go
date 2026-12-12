@@ -270,7 +270,7 @@ func inboundEmailSuffix(tag string) string {
 // xray-ui 迁移过来的客户端通常不带 email，结果这些用户的流量既不会出现在面板，
 // 也不会落到 inbound_user_traffic（只按 email 归户）。
 //
-// base 由凭据的 SHA256 派生（u<8hex>@cf.local），不是每次真随机：
+// base 由凭据的 SHA256 派生（u<8hex>@tervion.local），不是每次真随机：
 // 重复保存/重跑迁移得到同一套 email，便于对账；再拼上 `_{tag后缀}`，与订阅的
 // generateInboundEmail 同口径。已有 email 的客户端保持原样（不擅自改写存量邮箱）。
 func ensureClientEmails(coreType, tag, configJSON string) string {
@@ -311,7 +311,7 @@ func ensureClientEmails(coreType, tag, configJSON string) string {
 				seed = fmt.Sprintf("%s#%d", tag, idx)
 			}
 			sum := sha256.Sum256([]byte(seed))
-			base := fmt.Sprintf("u%x@cf.local", sum[:4])
+			base := fmt.Sprintf("u%x@tervion.local", sum[:4])
 			email := base
 			if suffix != "" {
 				email = base + "_" + suffix

@@ -19,7 +19,7 @@ import (
 // 必须与 Agent 侧保持一致 ✗（cmd/agent/acme_webserver.go 的 acmeChallengeDir ✓），
 // 且**不能在 /tmp** ✗ —— nginx 服务单元常带 PrivateTmp=yes ✗，放 /tmp 会恒 404 ✗（真机踩过 ✓）。
 //
-// 路径保持 CoreFusion 时期的固定值：老 Agent 只写这里；新 Agent 使用新目录时
+// 路径保持旧版的固定值：老 Agent 只写这里；新 Agent 使用新目录时
 // 会自动创建指向新目录的兼容软链（cmd/agent/acme_webserver.go）。
 const nodeACMEChallengeDir = "/var/lib/corefusion-agent/acme-challenge"
 

@@ -402,7 +402,7 @@ func (h *Handler) VerifyDomainHTTP(c *gin.Context) {
 	response.OK(c, gin.H{"verified": true, "method": "http", "verified_at": now, "verify_expire_at": expire})
 }
 
-// 域名归属验证的 TXT 前缀。旧 CoreFusion 期间生成的记录仍可验证一次，
+// 域名归属验证的 TXT 前缀。旧版期间生成的记录仍可验证一次，
 // 避免升级时正在进行的验证直接失效。
 const (
 	verifyDNSRecordName       = "_tervion_verify."

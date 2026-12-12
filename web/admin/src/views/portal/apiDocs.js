@@ -31,7 +31,7 @@ export function buildApiGroups(t) {
     ],
     "modules": [
       { "id": "mod-hero", "type": "hero", "title": "${t('portal.api.ex.heroTitle')}", "visible": true,
-        "data": { "eyebrow": "CORE FUSION", "heading": "${t('portal.api.ex.heroHeading')}", "description": "..." },
+        "data": { "eyebrow": "TERVION", "heading": "${t('portal.api.ex.heroHeading')}", "description": "..." },
         "style": { "variant": "primary", "align": "left" } }
     ]
   }

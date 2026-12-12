@@ -75,7 +75,7 @@ func newTestCA(t *testing.T) (*CertificateAuthority, *x509.Certificate) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{Organization: []string{"CoreFusion"}, CommonName: "Test CA"},
+		Subject:               pkix.Name{Organization: []string{"TERVION"}, CommonName: "Test CA"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(24 * time.Hour),
 		IsCA:                  true,
@@ -205,7 +205,7 @@ func TestIssueServerCertificateIncludesLocalIPs(t *testing.T) {
 //
 // 默认跳过（不碰真实数据）—— 要跑就指定数据目录：
 //
-//	CF_TEST_DATA_DIR=/opt/corefusion/data go test ./internal/runtime/agent/ -run RealCA -v
+//	CF_TEST_DATA_DIR=/opt/tervion/data go test ./internal/runtime/agent/ -run RealCA -v
 func TestIssueAgentCertificateWithRealCA(t *testing.T) {
 	dataDir := os.Getenv("CF_TEST_DATA_DIR")
 	if dataDir == "" {

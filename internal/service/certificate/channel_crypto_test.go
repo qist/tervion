@@ -48,12 +48,12 @@ func TestDNSChannelCredentialsEncryptedAtRest(t *testing.T) {
 	const token = "y3whwemmJU78D-IhZPekX-DWaIcbJ22fifPe3g7S"
 	gcpJSON := `{
   "type": "service_account",
-  "project_id": "corefusion-test",
+  "project_id": "tervion-test",
   "private_key_id": "abc123",
   "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkq\n-----END PRIVATE KEY-----\n"
 }`
 	want := map[string]string{
-		"GCE_PROJECT":              "corefusion-test",
+		"GCE_PROJECT":              "tervion-test",
 		"GCE_SERVICE_ACCOUNT_FILE": gcpJSON,
 		"CF_Token":                 token,
 	}
@@ -73,7 +73,7 @@ func TestDNSChannelCredentialsEncryptedAtRest(t *testing.T) {
 	for _, plain := range []string{
 		token,
 		"BEGIN PRIVATE KEY",
-		"corefusion-test",
+		"tervion-test",
 		base64.StdEncoding.EncodeToString(rawJSON),
 	} {
 		if strings.Contains(ch.EnvVars, plain) {

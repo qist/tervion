@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"errors"
 	"math/big"
 	"net"
 	"testing"
@@ -26,7 +27,7 @@ func mintCA(t *testing.T) (*x509.Certificate, *ecdsa.PrivateKey) {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{Organization: []string{"CoreFusion"}, CommonName: "CoreFusion Agent CA"},
+		Subject:               pkix.Name{Organization: []string{"TERVION"}, CommonName: "TERVION Agent CA"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(24 * time.Hour),
 		IsCA:                  true,
@@ -52,7 +53,7 @@ func mintServerCert(t *testing.T, ca *x509.Certificate, caKey *ecdsa.PrivateKey,
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber: big.NewInt(2),
-		Subject:      pkix.Name{Organization: []string{"CoreFusion"}, CommonName: dnsNames[0]},
+		Subject:      pkix.Name{Organization: []string{"TERVION"}, CommonName: dnsNames[0]},
 		NotBefore:    time.Now().Add(-time.Hour),
 		NotAfter:     time.Now().Add(24 * time.Hour),
 		KeyUsage:     x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
@@ -71,7 +72,7 @@ func mintServerCert(t *testing.T, ca *x509.Certificate, caKey *ecdsa.PrivateKey,
 }
 
 // handshakeOK 起一个 TLS 服务端（用给定证书），并用**生产代码构造的客户端配置**去握手。
-func handshakeOK(t *testing.T, serverCert tls.Certificate, pool *x509.CertPool) bool {
+func handshakeOK(t *testing.T, serverCert tls.Certificate, pool *x509.CertPool, serverName string) bool {
 	t.Helper()
 	ln, err := tls.Listen("tcp", "127.0.0.1:0", &tls.Config{
 		Certificates: []tls.Certificate{serverCert},
@@ -93,7 +94,7 @@ func handshakeOK(t *testing.T, serverCert tls.Certificate, pool *x509.CertPool) 
 		}
 	}()
 
-	cfg := buildPanelTLSConfig(tls.Certificate{}, pool)
+	cfg := buildPanelTLSConfig(tls.Certificate{}, pool, serverName)
 	dialer := &net.Dialer{Timeout: 3 * time.Second}
 	conn, err := tls.DialWithDialer(dialer, "tcp", ln.Addr().String(), cfg)
 	if err != nil {
@@ -105,7 +106,7 @@ func handshakeOK(t *testing.T, serverCert tls.Certificate, pool *x509.CertPool) 
 
 func TestBuildPanelTLSConfigNeverSkipsVerification(t *testing.T) {
 	pool := x509.NewCertPool()
-	cfg := buildPanelTLSConfig(tls.Certificate{}, pool)
+	cfg := buildPanelTLSConfig(tls.Certificate{}, pool, panelCertServerName)
 
 	if cfg.InsecureSkipVerify {
 		t.Fatal("不得关闭服务端证书校验 —— Agent 不校验对端身份就能被人冒充面板并以 root 接管节点")
@@ -126,22 +127,56 @@ func TestPanelTLSConfigAcceptsRealPanelAndRejectsImpostor(t *testing.T) {
 	pool := x509.NewCertPool()
 	pool.AddCert(ca)
 
-	// ① 真面板：由该 CA 签发、SAN 含 corefusion-panel → 必须握手成功
-	realPanel := mintServerCert(t, ca, caKey, []string{panelCertServerName, "localhost"})
-	if !handshakeOK(t, realPanel, pool) {
+	// ① 新面板：SAN 同时含 tervion-panel 与 corefusion-panel → 主名必须握手成功
+	realPanel := mintServerCert(t, ca, caKey, []string{panelCertServerName, legacyPanelCertServerName, "localhost"})
+	if !handshakeOK(t, realPanel, pool, panelCertServerName) {
 		t.Fatal("正常面板证书应当握手成功（否则修复会打断所有节点连接）")
 	}
 
-	// ② 冒充者：另一套 CA 自签 → 必须被拒（这就是修复要挡住的攻击）
+	// ② 旧面板：只有 corefusion-panel → 主名失败，必须能回退旧名成功
+	legacyPanel := mintServerCert(t, ca, caKey, []string{legacyPanelCertServerName})
+	if handshakeOK(t, legacyPanel, pool, panelCertServerName) {
+		t.Fatal("旧面板证书不应通过新名校验")
+	}
+	if !handshakeOK(t, legacyPanel, pool, legacyPanelCertServerName) {
+		t.Fatal("旧面板证书必须能通过旧名回退（在线升级不能断连）")
+	}
+
+	// ③ 冒充者：另一套 CA 自签 → 必须被拒（这就是修复要挡住的攻击）
 	rogueCA, rogueKey := mintCA(t)
 	impostor := mintServerCert(t, rogueCA, rogueKey, []string{panelCertServerName})
-	if handshakeOK(t, impostor, pool) {
+	if handshakeOK(t, impostor, pool, panelCertServerName) {
 		t.Fatal("不受信 CA 签发的证书被接受了 —— 攻击者可以冒充面板控制 Agent")
 	}
 
-	// ③ 受信 CA 签发但名字不对 → 必须被拒
+	// ④ 受信 CA 签发但名字不对 → 必须被拒
 	wrongName := mintServerCert(t, ca, caKey, []string{"evil.example.com"})
-	if handshakeOK(t, wrongName, pool) {
+	if handshakeOK(t, wrongName, pool, panelCertServerName) {
 		t.Fatal("证书名不匹配被接受了 —— ServerName 校验形同虚设")
+	}
+}
+
+func TestIsPanelCertNameMismatch(t *testing.T) {
+	yes := []string{
+		"transport: authentication handshake failed: tls: failed to verify certificate: x509: certificate is valid for corefusion-panel, not tervion-panel",
+		"x509: certificate is not valid for any names, but wanted to match tervion-panel",
+	}
+	for _, msg := range yes {
+		if !isPanelCertNameMismatch(errors.New(msg)) {
+			t.Errorf("应识别为证书名不匹配：%q", msg)
+		}
+	}
+	no := []string{
+		"x509: certificate signed by unknown authority",
+		"connection refused",
+		"context deadline exceeded",
+	}
+	for _, msg := range no {
+		if isPanelCertNameMismatch(errors.New(msg)) {
+			t.Errorf("不应识别为证书名不匹配：%q", msg)
+		}
+	}
+	if isPanelCertNameMismatch(nil) {
+		t.Error("nil 错误不应识别为证书名不匹配")
 	}
 }

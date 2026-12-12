@@ -8,12 +8,12 @@ import (
 
 // 片段内容：必须是"只接管挑战路径"的独立 server 块 ✓，alias 对齐写入路径 ✓
 func TestNginxSnippetContent(t *testing.T) {
-	s := nginxSnippet("/var/lib/corefusion-agent/acme-challenge", []string{"test.example.com", "203.0.113.48"})
+	s := nginxSnippet("/var/lib/tervion-agent/acme-challenge", []string{"test.example.com", "203.0.113.48"})
 	for _, want := range []string{
 		"listen 80;",
 		"server_name test.example.com 203.0.113.48;",
 		"location ^~ /.well-known/acme-challenge/ {",
-		"alias /var/lib/corefusion-agent/acme-challenge/.well-known/acme-challenge/;",
+		"alias /var/lib/tervion-agent/acme-challenge/.well-known/acme-challenge/;",
 	} {
 		if !strings.Contains(s, want) {
 			t.Fatalf("片段缺少 %q：\n%s", want, s)

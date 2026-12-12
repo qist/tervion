@@ -40,7 +40,7 @@ func TestDecideRecoveryNoMarker(t *testing.T) {
 
 func TestUpdateMarkerRoundTrip(t *testing.T) {
 	dir := t.TempDir()
-	selfPath := filepath.Join(dir, "corefusion-agent")
+	selfPath := filepath.Join(dir, "tervion-agent")
 	u := &SelfUpdater{dataDir: dir}
 
 	// 写标记需要 SelfBinaryPath()（当前测试进程可执行文件），这里只验证
@@ -79,9 +79,9 @@ func TestUpdateMarkerRoundTrip(t *testing.T) {
 // 否则 replaceBinary / re-exec 都会作用在 .bak 上（节点 18 的事故）。
 func TestStripBackupSuffix(t *testing.T) {
 	cases := map[string]string{
-		"/opt/corefusion-agent/corefusion-agent":         "",
-		"/opt/corefusion-agent/corefusion-agent.bak":     "/opt/corefusion-agent/corefusion-agent",
-		"/opt/corefusion-agent/corefusion-agent.bak.bak": "/opt/corefusion-agent/corefusion-agent",
+		"/opt/tervion-agent/tervion-agent":         "",
+		"/opt/tervion-agent/tervion-agent.bak":     "/opt/tervion-agent/tervion-agent",
+		"/opt/tervion-agent/tervion-agent.bak.bak": "/opt/tervion-agent/tervion-agent",
 	}
 	for in, want := range cases {
 		got, stripped := stripBackupSuffix(in)
@@ -100,7 +100,7 @@ func TestStripBackupSuffix(t *testing.T) {
 // 运行在 .bak 上、且安装路径存在 → SelfBinaryPath 必须返回安装路径。
 func TestSelfBinaryPathSkipsBackupWhenBaseExists(t *testing.T) {
 	dir := t.TempDir()
-	base := filepath.Join(dir, "corefusion-agent")
+	base := filepath.Join(dir, "tervion-agent")
 	if err := os.WriteFile(base, []byte("x"), 0755); err != nil {
 		t.Fatal(err)
 	}

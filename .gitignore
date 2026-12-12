@@ -6,10 +6,6 @@ internal/app/embed/dist
 /tervion.bak
 /tervion.bak.json
 /tervion.bak-*
-/corefusion
-/corefusion.bak
-/corefusion.bak.json
-/corefusion.bak-*
 /dist/
 geosite.dat
 geoip.metadb
@@ -17,10 +13,8 @@ GeoLite2-ASN.mmdb
 country.mmdb
 geoip.dat
 /tervion-agent
-/corefusion-agent
 /agent
 tervion.log
-corefusion.log
 
 # 本地工具目录与内部资料，不入库
 .codebuddy/
@@ -36,7 +30,7 @@ scripts/e2e/__pycache__/
 
 # 敏感配置（密钥/数据库 DSN），只跟踪 .env.example 模板
 .env
-# 独立密钥文件（CF_SECRET_ENCRYPTION_KEY）与迁移备份：绝不入库
+# 独立密钥文件（TERVION_SECRET_ENCRYPTION_KEY，兼容旧 CF_ 名）与迁移备份：绝不入库
 .env.secret
 .env.secret.tmp
 .env.bak-*

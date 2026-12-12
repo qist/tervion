@@ -42,14 +42,14 @@ func TestBootstrapEndpointsPrefersPublic(t *testing.T) {
 	}
 
 	// Both TLS: the public entry goes first (the origin port may be closed),
-	// direct stays as a fallback.
+	// direct stays as a fallback with both the new and the legacy certificate name.
 	a.cfg.Panel.TLS = true
 	endpoints, err = a.bootstrapEndpoints()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(endpoints) != 2 {
-		t.Fatalf("expected public + direct endpoints, got %d", len(endpoints))
+	if len(endpoints) != 3 {
+		t.Fatalf("expected public + direct (new/legacy) endpoints, got %d", len(endpoints))
 	}
 	if endpoints[0].url != "https://panel.example.com:443/api/v1/agent/bootstrap" {
 		t.Errorf("public endpoint should be first, got %q", endpoints[0].url)
@@ -57,8 +57,17 @@ func TestBootstrapEndpointsPrefersPublic(t *testing.T) {
 	if endpoints[1].url != "https://203.0.113.10:8080/api/v1/agent/bootstrap" {
 		t.Errorf("second (direct fallback) URL = %q", endpoints[1].url)
 	}
+	if endpoints[1].tlsCfg == nil || endpoints[1].tlsCfg.ServerName != panelCertServerName {
+		t.Errorf("direct endpoint must try %q first, got %+v", panelCertServerName, endpoints[1].tlsCfg)
+	}
+	if endpoints[2].url != "https://203.0.113.10:8080/api/v1/agent/bootstrap" {
+		t.Errorf("third (legacy direct fallback) URL = %q", endpoints[2].url)
+	}
+	if endpoints[2].tlsCfg == nil || endpoints[2].tlsCfg.ServerName != legacyPanelCertServerName {
+		t.Errorf("legacy direct endpoint must try %q, got %+v", legacyPanelCertServerName, endpoints[2].tlsCfg)
+	}
 
-	// Same endpoint twice: no pointless retry.
+	// Same endpoint twice: no pointless retry (only the two cert-name variants remain).
 	a.cfg.Panel.PublicHost = a.cfg.Panel.Host
 	a.cfg.Panel.PublicPort = a.cfg.Panel.Port
 	a.cfg.Panel.PublicTLS = a.cfg.Panel.TLS
@@ -66,8 +75,8 @@ func TestBootstrapEndpointsPrefersPublic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(endpoints) != 1 {
-		t.Fatalf("duplicate endpoint should be skipped, got %d", len(endpoints))
+	if len(endpoints) != 2 {
+		t.Fatalf("duplicate public endpoint should be skipped (new/legacy direct remain), got %d", len(endpoints))
 	}
 }
 
@@ -114,7 +123,7 @@ func makeBootstrapCert(t *testing.T, serverID int64) (certPEM, keyPEM, caPEM []b
 	}
 	caTmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{Organization: []string{"CoreFusion"}, CommonName: "CoreFusion Agent CA"},
+		Subject:               pkix.Name{Organization: []string{"TERVION"}, CommonName: "TERVION Agent CA"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(24 * time.Hour),
 		IsCA:                  true,
@@ -137,7 +146,7 @@ func makeBootstrapCert(t *testing.T, serverID int64) (certPEM, keyPEM, caPEM []b
 	agentTmpl := &x509.Certificate{
 		SerialNumber: big.NewInt(2),
 		Subject: pkix.Name{
-			Organization:       []string{"CoreFusion"},
+			Organization:       []string{"TERVION"},
 			OrganizationalUnit: []string{"server-" + strconv.FormatInt(serverID, 10)},
 			CommonName:         "agent-test",
 		},

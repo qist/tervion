@@ -125,7 +125,7 @@ func TestDownloadFileUsesDataDirTempWith0600(t *testing.T) {
 	if filepath.Dir(tmp) != dir {
 		t.Errorf("临时文件应在数据目录内（%s），实际 %s", dir, tmp)
 	}
-	if filepath.Base(tmp) == "corefusion-agent-new" {
+	if filepath.Base(tmp) == "corefusion-agent-new" || filepath.Base(tmp) == "tervion-agent-new" {
 		t.Error("不应再使用可预测的固定文件名")
 	}
 	info, err := os.Stat(tmp)

@@ -154,17 +154,11 @@ type bootstrapResult struct {
 // with the system roots, the direct endpoint uses the panel CA. The issued
 // Agent certificate is verified against the panel CA in both cases.
 func (a *AgentApp) bootstrapEndpoints() ([]bootstrapEndpoint, error) {
-	tlsCfg, directErr := a.bootstrapTLSConfig()
+	directs, directErr := a.directBootstrapEndpoints()
 	if a.cfg.Panel.TLS && directErr != nil {
 		// 安全审计 v7 L-5：直连 TLS 没有信任锚点（无 CA、无指纹、未开 TOFU）→ 直连不可用。
 		// 如果还有公共 HTTPS 入口，仍可只走公共入口；否则 fail closed。
 		log.Printf("[Agent] bootstrap: direct TLS endpoint unavailable: %v", directErr)
-	}
-	direct := bootstrapEndpoint{
-		url:     bootstrapURL(a.cfg.Panel.Host, a.cfg.Panel.Port, a.cfg.Panel.TLS),
-		tlsCfg:  tlsCfg,
-		label:   "direct",
-		timeout: 8 * time.Second,
 	}
 
 	publicHost := strings.TrimSpace(a.cfg.Panel.PublicHost)
@@ -172,7 +166,7 @@ func (a *AgentApp) bootstrapEndpoints() ([]bootstrapEndpoint, error) {
 		if directErr != nil {
 			return nil, directErr
 		}
-		return []bootstrapEndpoint{direct}, nil
+		return directs, nil
 	}
 	publicPort := a.cfg.Panel.PublicPort
 	if publicPort <= 0 {
@@ -184,7 +178,7 @@ func (a *AgentApp) bootstrapEndpoints() ([]bootstrapEndpoint, error) {
 		if directErr != nil {
 			return nil, directErr
 		}
-		return []bootstrapEndpoint{direct}, nil
+		return directs, nil
 	}
 
 	var publicTLS *tls.Config
@@ -212,17 +206,49 @@ func (a *AgentApp) bootstrapEndpoints() ([]bootstrapEndpoint, error) {
 		return []bootstrapEndpoint{publicEndpoint}, nil
 	}
 
-	switch {
-	case publicEndpoint.tlsCfg != nil && direct.tlsCfg == nil:
-		// 公共入口走 HTTPS 而直连是明文：只走公共入口，绝不把 token 裸奔。
-		return []bootstrapEndpoint{publicEndpoint}, nil
-	case direct.tlsCfg == nil && publicEndpoint.tlsCfg == nil:
+	if !a.cfg.Panel.TLS {
+		// 直连是明文：公共 HTTPS 存在时只走公共入口，绝不把 token 裸奔。
+		if publicEndpoint.tlsCfg != nil {
+			return []bootstrapEndpoint{publicEndpoint}, nil
+		}
 		// 两端都是明文（纯内网）：直连优先，公共兜底。
-		return []bootstrapEndpoint{direct, publicEndpoint}, nil
-	default:
-		// 公共 HTTPS 入口优先（源站端口可能被关闭），直连仅作兜底。
-		return []bootstrapEndpoint{publicEndpoint, direct}, nil
+		return append(directs, publicEndpoint), nil
 	}
+	// 公共 HTTPS 入口优先（源站端口可能被关闭），直连仅作兜底。
+	return append([]bootstrapEndpoint{publicEndpoint}, directs...), nil
+}
+
+// directBootstrapEndpoints 返回直连 bootstrap 入口。
+// 面板走 HTTPS 时同时生成两个入口：先 tervion-panel（新证书），再 corefusion-panel
+// （旧面板尚未换证书时回退）；明文 HTTP 时只有一个入口。
+func (a *AgentApp) directBootstrapEndpoints() ([]bootstrapEndpoint, error) {
+	url := bootstrapURL(a.cfg.Panel.Host, a.cfg.Panel.Port, a.cfg.Panel.TLS)
+	if !a.cfg.Panel.TLS {
+		return []bootstrapEndpoint{{url: url, label: "direct", timeout: 8 * time.Second}}, nil
+	}
+
+	var eps []bootstrapEndpoint
+	var firstErr error
+	for _, name := range panelCertServerNames {
+		cfg, err := a.bootstrapTLSConfig(name)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			log.Printf("[Agent] bootstrap: direct TLS endpoint (%s) unavailable: %v", name, err)
+			continue
+		}
+		eps = append(eps, bootstrapEndpoint{
+			url:     url,
+			tlsCfg:  cfg,
+			label:   "direct (" + name + ")",
+			timeout: 8 * time.Second,
+		})
+	}
+	if len(eps) == 0 {
+		return nil, firstErr
+	}
+	return eps, nil
 }
 
 func bootstrapURL(host string, port int, useTLS bool) string {
@@ -380,14 +406,15 @@ func publicKeyOf(key any) any {
 // bootstrapTLSConfig 组装引导阶段的 TLS 配置（返回 nil 表示面板走 http，无需 TLS）。
 //
 // 优先级：① 有面板 CA → 标准链校验（ServerName 用面板证书名，因为面板证书是自签 CA 签发、
-// SAN 只有 corefusion-panel/localhost，而 Agent 连的是 IP/任意主机名）；
+// SAN 里同时有新旧证书名和 localhost，而 Agent 连的是 IP/任意主机名）；
 // ② 没 CA → TOFU：首次接受并把证书指纹落盘，之后必须一致（自动，不需要人工填指纹）。
-func (a *AgentApp) bootstrapTLSConfig() (*tls.Config, error) {
+// serverName 取 panelCertServerNames 里的名字，新名失败时由调用方换旧名重试。
+func (a *AgentApp) bootstrapTLSConfig(serverName string) (*tls.Config, error) {
 	if !a.cfg.Panel.TLS {
 		return nil, nil
 	}
 
-	cfg := &tls.Config{MinVersion: tls.VersionTLS13, ServerName: panelCertServerName}
+	cfg := &tls.Config{MinVersion: tls.VersionTLS13, ServerName: serverName}
 
 	if caPEM, err := os.ReadFile(a.caPath); err == nil && len(caPEM) > 0 {
 		pool := x509.NewCertPool()

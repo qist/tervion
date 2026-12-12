@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "模組標題",
     "showModule": "顯示模組",
     "heroEyebrow": "眉標",
-    "heroEyebrowPlaceholder": "例如：CORE FUSION",
+    "heroEyebrowPlaceholder": "例如：TERVION",
     "heroHeading": "標題",
     "heroHeadingPlaceholder": "例如：歡迎回來",
     "heroDescription": "描述",

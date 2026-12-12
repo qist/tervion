@@ -146,7 +146,7 @@ func isNftablesAvailableLocal() bool {
 	if _, err := exec.LookPath("nft"); err != nil {
 		return false
 	}
-	const probe = "corefusion_fw_probe"
+	const probe = "tervion_fw_probe"
 	_ = exec.Command("nft", "delete", "table", "inet", probe).Run()
 	if out, err := exec.Command("nft", "add", "table", "inet", probe).CombinedOutput(); err != nil {
 		_ = out

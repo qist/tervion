@@ -13,7 +13,7 @@ import (
 // 路由必须"只匹配挑战路径"，并且 file_server 的 root = 挑战目录 ✓
 // （这样 URI /.well-known/acme-challenge/<token> 才正好映射到 WebrootProvider 写入的位置 ✓）
 func TestCaddyChallengeRouteJSON(t *testing.T) {
-	raw := caddyChallengeRouteJSON("/var/lib/corefusion-agent/acme-challenge")
+	raw := caddyChallengeRouteJSON("/var/lib/tervion-agent/acme-challenge")
 	var route struct {
 		Match []struct {
 			Path []string `json:"path"`
@@ -33,7 +33,7 @@ func TestCaddyChallengeRouteJSON(t *testing.T) {
 	if len(route.Handle) != 1 || route.Handle[0].Handler != "file_server" {
 		t.Fatalf("应使用 file_server：%s", raw)
 	}
-	if route.Handle[0].Root != "/var/lib/corefusion-agent/acme-challenge" {
+	if route.Handle[0].Root != "/var/lib/tervion-agent/acme-challenge" {
 		t.Fatalf("root 应为挑战目录：%s", raw)
 	}
 	if !route.Terminal {
@@ -90,7 +90,7 @@ func TestLiveCaddyConfigureAndRestore(t *testing.T) {
 	}
 
 	// 挑战目录必须在 web 服务器可见处 ✗ /tmp（PrivateTmp 风险 ✓）
-	dir := "/var/lib/corefusion-agent/acme-livetest"
+	dir := "/var/lib/tervion-agent/acme-livetest"
 	if err := os.MkdirAll(filepath.Join(dir, ".well-known", "acme-challenge"), 0755); err != nil {
 		t.Fatal(err)
 	}

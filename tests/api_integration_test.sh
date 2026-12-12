@@ -1,5 +1,5 @@
 #!/bin/bash
-# CoreFusion API Integration Test Suite
+# TERVION API Integration Test Suite
 # Tests all API endpoints systematically
 # Usage: bash tests/api_integration_test.sh [BASE_URL]
 set -euo pipefail
@@ -109,7 +109,7 @@ req_code() {
 }
 
 echo "================================================"
-echo "  CoreFusion API Integration Test Suite"
+echo "  TERVION API Integration Test Suite"
 echo "  Base URL: $BASE"
 echo "================================================"
 

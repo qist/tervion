@@ -31,7 +31,7 @@ const SecretEnvFile = ".env.secret"
 // 不应写进 .env（否则会随 .env 被抄送/贴日志，且首次启动还会触发一次"搬家"）。
 const SecretEncryptionKeyName = envcompat.SecretEncryptionKey
 
-// LegacySecretEncryptionKeyName 是 CoreFusion 时期的主密钥键名。升级后保留
+// LegacySecretEncryptionKeyName 是旧版的主密钥键名。升级后保留
 // 一份同值键，保证面板回滚到旧二进制时仍能解开已有密文。
 const LegacySecretEncryptionKeyName = "CF_SECRET_ENCRYPTION_KEY"
 

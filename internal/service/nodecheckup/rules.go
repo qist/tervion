@@ -1141,11 +1141,11 @@ const (
 	// sshManagedPrefix 是 SSH 建议的 drop-in 前缀。sshd 先匹配生效，
 	// 所以必须是 00- 才能优先于其它 50-/99- 文件。
 	sshManagedPrefix = "/etc/ssh/sshd_config.d/00-tervion-"
-	// legacySSHPrefix 是 CoreFusion 时期写下的同名 drop-in；仍然视为“我们管理的文件”。
+	// legacySSHPrefix 是旧版写下的同名 drop-in；仍然视为“我们管理的文件”。
 	legacySSHPrefix = "/etc/ssh/sshd_config.d/00-corefusion-"
 )
 
-// isManagedSSHConfig 同时识别 TERVION 新前缀与 CoreFusion 旧前缀。
+// isManagedSSHConfig 同时识别 TERVION 新前缀与旧版前缀。
 func isManagedSSHConfig(file string) bool {
 	return strings.HasPrefix(file, sshManagedPrefix) || strings.HasPrefix(file, legacySSHPrefix)
 }

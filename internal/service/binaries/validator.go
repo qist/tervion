@@ -124,6 +124,7 @@ func (v *CoreValidator) xrayAssetDir() string {
 	}
 	for _, dir := range []string{
 		filepath.Join(v.resolver.dataDir, "rules"),
+		filepath.Join(v.resolver.dataDir, "binaries", "active", "tervion"),
 		filepath.Join(v.resolver.dataDir, "binaries", "active", "corefusion"),
 		filepath.Join(v.resolver.dataDir, "binaries", "staging"),
 	} {

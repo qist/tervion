@@ -11,7 +11,7 @@ import (
 
 // selectMembersForSubscription 按套餐「订阅限量 N 个节点」规则为订阅挑选节点。
 //
-// 设计要点（详见 /opt/corefusion-private/design/SUBSCRIPTION_NODE_SELECTION.md）：
+// 设计要点（详见订阅节点选择设计文档）：
 //   - **稳定**：同一订阅 + 同一批候选 + 同一 epoch，结果恒定；不是每请求随机。
 //   - **可复现**：用 sha256("<subID>:<memberID>:<epoch>") 排序，进程重启/多副本一致。
 //   - **可控轮换**：tmpl.SubRotateHours>0 时按小时分桶换 epoch；0 表示不主动轮换。

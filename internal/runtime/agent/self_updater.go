@@ -195,7 +195,7 @@ const agentDownloadTimeout = 30 * time.Minute
 // If the URL is a GitHub URL, GitHub acceleration domain and proxy settings
 // are automatically applied from the Agent's local settings.
 func (u *SelfUpdater) downloadFile(downloadURL string) (string, error) {
-	// ⚠ 不再用固定的 /tmp/corefusion-agent-new ✗：那是全世界可写的目录 + 可预测文件名，
+	// ⚠ 不再用固定路径的旧版临时文件名 ✗：那是全世界可写的目录 + 可预测文件名，
 	// 本机其他用户可以抢先占位/符号链接攻击。改为在 Agent 自己的数据目录里创建**随机名**临时文件
 	// （目录本身 0750、由 Agent 独占），并立刻收紧到 0600 ✓。
 	tmpFile, err := os.CreateTemp(u.dataDir, "agent-update-*")

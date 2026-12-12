@@ -37,6 +37,7 @@ SBOX_BIN = os.environ.get("E2E_SINGBOX", f"{ROOT}/data/binaries/active/singbox/s
 
 # xray 的 geosite/geoip 资源目录（`run -test` 需要，否则会因找不到 geosite 报错）。
 XRAY_ASSET_CANDIDATES = [
+    f"{ROOT}/data/binaries/active/tervion/data/rules",
     f"{ROOT}/data/binaries/active/corefusion/data/rules",
     f"{ROOT}/data/rules",
 ]

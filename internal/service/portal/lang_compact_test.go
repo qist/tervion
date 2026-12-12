@@ -87,7 +87,7 @@ func TestCompactBuiltinLangKeepsCustomText(t *testing.T) {
 func TestValidatePortalConfigAcceptsFullBuiltinLang(t *testing.T) {
 	full := MergeBuiltinLangFallback(json.RawMessage(defaultMultiLangJSON))
 	cfg, _ := json.Marshal(map[string]interface{}{
-		"site_name":             "CoreFusion",
+		"site_name":             "TERVION",
 		"lang":                  json.RawMessage(full),
 		"portal_editor_version": 1,
 	})

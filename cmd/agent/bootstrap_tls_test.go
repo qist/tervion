@@ -35,13 +35,13 @@ func newBootstrapApp(t *testing.T, panelTLS bool) *AgentApp {
 //   - 没 CA → 安全审计 v7 L-5：不再自动信任首连证书，必须由配置/历史 pin 提供指纹（否则失败关闭）。
 func TestBootstrapTLSConfigPrefersPanelCA(t *testing.T) {
 	a := newBootstrapApp(t, false)
-	if cfg, err := a.bootstrapTLSConfig(); err != nil || cfg != nil {
+	if cfg, err := a.bootstrapTLSConfig(panelCertServerName); err != nil || cfg != nil {
 		t.Fatalf("http 面板不应有 TLS 配置：cfg=%v err=%v", cfg, err)
 	}
 
 	a = newBootstrapApp(t, true)
 	// 没有 CA、没有指纹、没开 allow_tofu → 必须失败关闭（不能静默 TOFU）
-	if _, err := a.bootstrapTLSConfig(); err == nil {
+	if _, err := a.bootstrapTLSConfig(panelCertServerName); err == nil {
 		t.Fatal("没有 CA 且没有固定指纹时必须拒绝引导（避免首连 MITM）")
 	}
 
@@ -53,7 +53,7 @@ func TestBootstrapTLSConfigPrefersPanelCA(t *testing.T) {
 	if err := os.WriteFile(a.caPath, caPEM, 0640); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := a.bootstrapTLSConfig()
+	cfg, err := a.bootstrapTLSConfig(panelCertServerName)
 	if err != nil {
 		t.Fatalf("有 CA 时不应报错：%v", err)
 	}
@@ -78,7 +78,7 @@ func TestBootstrapTLSConfigUsesConfiguredFingerprint(t *testing.T) {
 	withColons := fp[:2] + ":" + fp[2:]
 	a.cfg.Bootstrap.PanelCertFingerprint = withColons
 
-	cfg, err := a.bootstrapTLSConfig()
+	cfg, err := a.bootstrapTLSConfig(panelCertServerName)
 	if err != nil {
 		t.Fatalf("配置了指纹应可使用：%v", err)
 	}
@@ -103,7 +103,7 @@ func TestBootstrapTLSConfigHonorsLegacyPinFile(t *testing.T) {
 	if err := writePinnedFingerprint(a.panelTLSPinPath(), hex.EncodeToString(sum[:])); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err := a.bootstrapTLSConfig()
+	cfg, err := a.bootstrapTLSConfig(panelCertServerName)
 	if err != nil {
 		t.Fatalf("已有 pin 文件时不应报错：%v", err)
 	}
@@ -119,7 +119,7 @@ func TestTOFUPinAcceptsOnceThenRequiresSameCert(t *testing.T) {
 	a := newBootstrapApp(t, true)
 	// 显式开启 TOFU 才允许首连自动固定（默认关闭）
 	a.cfg.Bootstrap.AllowTOFU = true
-	cfg, err := a.bootstrapTLSConfig()
+	cfg, err := a.bootstrapTLSConfig(panelCertServerName)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +181,7 @@ func selfSignedCAPEM(t *testing.T) []byte {
 	}
 	tmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{Organization: []string{"CoreFusion"}, CommonName: "CoreFusion Agent CA"},
+		Subject:               pkix.Name{Organization: []string{"TERVION"}, CommonName: "TERVION Agent CA"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(24 * time.Hour),
 		IsCA:                  true,

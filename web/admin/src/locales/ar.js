@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "عنوان الوحدة",
     "showModule": "وحدة العرض",
     "heroEyebrow": "عنوان علوي",
-    "heroEyebrowPlaceholder": "مثال: CORE FUSION",
+    "heroEyebrowPlaceholder": "مثال: TERVION",
     "heroHeading": "العنوان",
     "heroHeadingPlaceholder": "مثال: مرحبًا بعودتك",
     "heroDescription": "الوصف",

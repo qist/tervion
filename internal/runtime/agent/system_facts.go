@@ -466,7 +466,7 @@ func collectFirewall() *nodecheckup.Firewall {
 	}
 
 	// nft：只有 input 链里存在真正的过滤规则才算"启用的防火墙"。
-	// 否则像 corefusion 的 ratelimit 记账表（无 hook input）、
+	// 否则像本项目 ratelimit 的记账表（无 hook input）、
 	// podman/netavark 的 `jump NETAVARK_INPUT` 也会被误判成 nftables。
 	if out, err := runCommand(5*time.Second, "nft", "list", "ruleset"); err == nil &&
 		strings.TrimSpace(out) != "" && nftInputHasEffectiveRules(out) {

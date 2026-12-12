@@ -155,7 +155,7 @@ func TestNormalizeServiceAccountJSONMissingFields(t *testing.T) {
 
 // 非 JSON（比如只粘了一行 / 粘了文件路径 ✓）→ 明确提示要"整个文件内容" ✓
 func TestNormalizeServiceAccountJSONNotJSON(t *testing.T) {
-	_, err := normalizeServiceAccountJSON("/root/corefusion-eab.json")
+	_, err := normalizeServiceAccountJSON("/root/tervion-eab.json")
 	if err == nil || !strings.Contains(err.Error(), "完整内容") {
 		t.Fatalf("应提示要给整个文件内容：%v", err)
 	}

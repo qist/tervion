@@ -6,7 +6,7 @@ import (
 )
 
 // 配了隐藏管理路径（webPath）后，根路径不得再提供前端静态文件：
-// 否则任何人抓一份 /assets/*.js 或 /favicon.ico 就能确认这里跑的是 CoreFusion，
+// 否则任何人抓一份 /assets/*.js 或 /favicon.ico 就能确认这里跑的是 TERVION，
 // 隐藏入口形同虚设（真机现象：直连源站 10111 根路径能拿到面板资源）。
 func TestAdminStaticAssetPath(t *testing.T) {
 	const wp = "/hiddenpath"

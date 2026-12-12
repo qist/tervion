@@ -1,5 +1,5 @@
 // Package envcompat centralises the TERVION_* environment variable names and
-// keeps the CoreFusion-era CF_*/COREFUSION_* names working during the in-place
+// keeps the old CF_*/COREFUSION_* names working during the in-place
 // online upgrade.
 //
 // Compatibility rules:
@@ -247,7 +247,7 @@ func setValue(path, key, value string, mirror bool) error {
 
 // SetPairValue writes key and alias with the same value. It is used for the
 // encryption master key in .env.secret so that both the TERVION spelling and
-// the CoreFusion legacy spelling always carry the same key. Existing missing
+// the legacy spelling always carry the same key. Existing missing
 // keys are appended; both are updated atomically (0600).
 func SetPairValue(path, key, alias, value string) error {
 	keys := []string{key}

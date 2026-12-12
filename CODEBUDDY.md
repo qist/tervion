@@ -6,7 +6,7 @@ Go 后端 + Vue 3 管理端 + Go Agent；仓库 `https://github.com/qist/tervion
 ## 当前状态（2026-12-12）
 
 - 分支 `rebrand/tervion`，与 `main` 同步，HEAD `a5f5f389`。
-- 版本 `v0.18.0`；面板与 Agent 已构建并验证。
+- 版本 `v1.0.0`；面板与 Agent 已构建并验证。
 - 远端仓库 `qist/tervion` 尚未创建；未 push、未打 tag、未发布 Release。
 - **继续任何发布/升级/密钥相关工作前，先读 `docs/TERVION-HANDOFF.md`。**
 - 阶段计划与验收清单：`docs/TERVION-REBRAND-PLAN.md`。
@@ -28,7 +28,7 @@ Go 后端 + Vue 3 管理端 + Go Agent；仓库 `https://github.com/qist/tervion
    - `.env` 与 `.env.secret` 冲突时保持 `.env` 优先，只告警，不自动改写。
    - 不得删除 `.env.secret` 来“修复”启动问题。
 5. 不做数据迁移脚本。旧安装保留原目录、原服务、原数据继续运行；新安装使用新路径。
-6. 首版版本固定 `v0.18.0`；域名暂不写死，只保留 GitHub 链接。
+6. 首版版本固定 `v1.0.0`；域名暂不写死，只保留 GitHub 链接。
 7. 不要改写新仓库历史；匿名化重写已经完成。
 
 ## 常用命令
@@ -38,7 +38,7 @@ make backend                 # 构建面板 ./tervion
 make agent                   # 构建 Agent 到 data/binaries/active/tervion-agent/
 make frontend                # 构建管理端
 make panel                   # frontend + backend
-./tervion --version          # tervion v0.18.0
+./tervion --version          # tervion v1.0.0
 
 go test ./...
 go vet ./...
@@ -72,9 +72,9 @@ go test -count=1 -skip 'TestPrepareHTTP01TempServerWhenPortFree' ./...
 
 1. 与用户确认可见性并创建远端仓库（当前不存在），授权后 push：
    `gh repo create qist/tervion --private`（或 `--public`），然后 `git push -u origin main`
-2. 写 `CHANGELOG/v0.18.md`。
+2. 写 `CHANGELOG/v1.0.md`。
 3. 打 tag 并推送，触发 release workflow：
-   `git tag -a v0.18.0 -m "TERVION v0.18.0" && git push origin v0.18.0`
+   `git tag -a v1.0.0 -m "TERVION v1.0.0" && git push origin v1.0.0`
    （workflow 要求 tag 与 `internal/constants/version` 完全一致）
 4. 干净机器用 `scripts/install.sh` 安装验证。
 5. 旧仓库桥接 Release 需再次获得用户授权，细节见 `docs/TERVION-HANDOFF.md` §5.5。

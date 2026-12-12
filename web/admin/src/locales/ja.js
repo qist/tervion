@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "モジュールタイトル",
     "showModule": "モジュールを表示",
     "heroEyebrow": "小見出し",
-    "heroEyebrowPlaceholder": "例：CORE FUSION",
+    "heroEyebrowPlaceholder": "例：TERVION",
     "heroHeading": "タイトル",
     "heroHeadingPlaceholder": "例：おかえりなさい",
     "heroDescription": "説明",

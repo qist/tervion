@@ -111,7 +111,7 @@ func detectUFW() (Status, bool) {
 }
 
 // detectNftables 把「存在 input hook 的 base chain」视为启用了 nftables 防火墙。
-// 只有我们自己的 nat 表（hysteria_porthopping / corefusion_fw）不算。
+// 只有我们自己的 nat 表（hysteria_porthopping / 本项目防火墙表）不算。
 func detectNftables() (Status, bool) {
 	out, err := runOut("nft", "list", "ruleset")
 	if err != nil || out == "" {

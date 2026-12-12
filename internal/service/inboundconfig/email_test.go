@@ -36,7 +36,7 @@ func TestEnsureClientEmailsFillsMissing(t *testing.T) {
 		if !strings.HasPrefix(email, "u") || !strings.HasSuffix(email, "_vless20296") {
 			t.Fatalf("client[%d] email 未按 {base}_{tag后缀} 生成：%q", i, email)
 		}
-		if !strings.Contains(email, "@cf.local_") {
+		if !strings.Contains(email, "@tervion.local_") {
 			t.Fatalf("client[%d] email 形状不对：%q", i, email)
 		}
 	}

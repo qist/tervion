@@ -9,7 +9,7 @@ import (
 // agentSystemdUnit returns the systemd unit that currently manages this Agent.
 //
 // The binary path is intentionally irrelevant: an in-place online update keeps
-// the old CoreFusion install directory and unit (corefusion-agent.service),
+// the old install directory and unit (corefusion-agent.service),
 // while a fresh TERVION install uses tervion-agent.service. Both must restart
 // themselves through the unit that actually owns the process.
 func agentSystemdUnit() string {

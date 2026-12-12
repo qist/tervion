@@ -629,8 +629,7 @@ func (h *PublicHandler) serveResolvedSubscription(c *gin.Context, sub *entity.Su
 		billingTemplates.BillingNodeIDs = []int64(tmpl.BillingNodeIDs)
 	}
 	// 套餐「订阅限量 N 个节点」：按订阅稳定挑选（同一订阅反复拉取结果一致，
-	// 轮换周期见 plan_templates.sub_rotate_hours）。详见设计文档
-	// /opt/corefusion-private/design/SUBSCRIPTION_NODE_SELECTION.md
+	// 轮换周期见 plan_templates.sub_rotate_hours）。详见订阅节点选择设计文档。
 	{
 		nowSel := time.Now()
 		excluded := h.subscriptionCapacityExclusions(ctx, members, nowSel)

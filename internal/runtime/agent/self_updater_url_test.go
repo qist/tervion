@@ -21,7 +21,7 @@ func TestValidateUpdateURL(t *testing.T) {
 	}
 
 	denied := []string{
-		"https://evil.example.net/corefusion-agent",
+		"https://evil.example.net/tervion-agent",
 		"https://panel.example.com.evil.net/agent",
 		"ftp://panel.example.com/agent",
 		"http://github.com/qist/tervion/releases/download/v1/x", // GitHub 必须 https

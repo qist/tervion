@@ -8,7 +8,7 @@ inbound_user_traffic。服务端保存入站时已经会自动补（见 ensureCl
 但**迁移时已经落库的历史数据**需要用本脚本回填一次。
 
 默认只处理 xray 入站；email 格式与迁移脚本、服务端保持一致：
-    u<8hex>@cf.local_{tag后缀}      例：u1a2b3c4d@cf.local_vless20296
+    u<8hex>@tervion.local_{tag后缀}      例：u1a2b3c4d@tervion.local_vless20296
 
 用法：
   # 1. 预览（不写库）

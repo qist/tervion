@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 xray-ui（qist/xray-ui）的 Xray 配置迁移到 CoreFusion。
+"""把 xray-ui（qist/xray-ui）的 Xray 配置迁移到 TERVION。
 
 迁移范围（只处理 Xray 侧，不改 nginx）：
   * 入站（inbounds）：tag/remark/protocol/listen/port/settings/streamSettings/sniffing 原样透传
   * 出站（outbounds）：direct/blocked/wireguard 等原样透传
   * 路由（routing）：domain/ip/geoip -> outboundTag 原样透传（自动剔除 api 规则）
 
-xray-ui 的 client 通常没有 email，而 CoreFusion 订阅按
+xray-ui 的 client 通常没有 email，而 TERVION 订阅按
 `{客户邮箱}_{入站tag片段}` 精确匹配，没有 email 会被静默跳过。
 默认行为（--email-mode auto）：按**凭据**分组，为每组随机生成一个 base email
-（`u<8hex>@cf.local`），再把各入站里的 client 补成 `{base}_{tag片段}`。
+（`u<8hex>@tervion.local`），再把各入站里的 client 补成 `{base}_{tag片段}`。
 同一凭据在多个入站复用时，会得到同一个客户邮箱（不同 tag 后缀），凭据本身不变，
 旧分享链接继续可用。
 
@@ -140,7 +140,7 @@ def resolve_port(ib, port_map):
 
 
 def strip_internal(obj):
-    """递归删除 xray-ui 注入的 _ 前缀字段（CoreFusion 也会删，这里提前清理便于对比）。"""
+    """递归删除 xray-ui 注入的 _ 前缀字段（TERVION 也会删，这里提前清理便于对比）。"""
     if isinstance(obj, dict):
         return {k: strip_internal(v) for k, v in obj.items() if not str(k).startswith("_")}
     if isinstance(obj, list):
@@ -149,7 +149,7 @@ def strip_internal(obj):
 
 
 def tag_suffix(tag: str) -> str:
-    """与 CoreFusion 的 generateInboundEmail 保持一致：
+    """与 TERVION 的 generateInboundEmail 保持一致：
     inbound-vless-20296 -> vless20296"""
     parts = tag.split("-")
     if len(parts) >= 3:
@@ -171,7 +171,7 @@ def build_email_map(inbounds, mode, fixed):
     """凭据 -> base email。
 
     auto：xray-ui 没有 email，就按**凭据**分组生成一个 base
-    （`u<8hex>@cf.local`），同一凭据在多个入站复用同一个 base；
+    （`u<8hex>@tervion.local`），同一凭据在多个入站复用同一个 base；
     若某个 client 本来就填了 email，则拿它当 base（保留人可读的部分）。
 
     base 由凭据的 SHA256 派生（而不是每次真随机），这样 dry-run 看到的邮箱、
@@ -198,14 +198,14 @@ def build_email_map(inbounds, mode, fixed):
                     mapping[ck] = existing
                 else:
                     digest = hashlib.sha256(ck.encode("utf-8")).hexdigest()[:8]
-                    mapping[ck] = "u%s@cf.local" % digest
+                    mapping[ck] = "u%s@tervion.local" % digest
     return mapping
 
 
 def assign_emails(settings, tag, email_map, mode):
     """把 client 的 email 规整成 {base}_{tag片段}，凭据不动。
 
-    已经是 `{base}_{suffix}` 的保持原样（重复执行幂等）。CoreFusion 订阅按
+    已经是 `{base}_{suffix}` 的保持原样（重复执行幂等）。TERVION 订阅按
     `generateInboundEmail(client.Email, tag)` 精确匹配，缺这段后缀就会跳过整个入站，
     所以即使 client 原本有 email，也要补上后缀。
     """
@@ -268,13 +268,13 @@ def build_outbound_payload(ob):
         "tag": ob.get("tag") or "",
         "config_json": {k: v for k, v in ob.items() if k not in ("tag", "protocol")},
         "enabled": True,
-        # xray 的兜底出站必须是第一个；CoreFusion 用 sort_order 表达，创建后再统一排序。
+        # xray 的兜底出站必须是第一个；TERVION 用 sort_order 表达，创建后再统一排序。
         "is_default": ob.get("tag") == "direct",
     }
 
 
 def clean_routing(routing):
-    """去掉 api 规则（CoreFusion 会自己注入 api inbound/outbound 与规则）。"""
+    """去掉 api 规则（TERVION 会自己注入 api inbound/outbound 与规则）。"""
     out = json.loads(json.dumps(routing or {}))
     rules = []
     for rule in out.get("rules") or []:
@@ -290,10 +290,10 @@ def clean_routing(routing):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="迁移 xray-ui 的 Xray 配置到 CoreFusion")
+    ap = argparse.ArgumentParser(description="迁移 xray-ui 的 Xray 配置到 TERVION")
     ap.add_argument("--db", required=True, help="x-ui.db 路径（只读）")
     ap.add_argument("--config", help="xray 运行配置 config.json（用于出站/路由；不给则跳过）")
-    ap.add_argument("--panel", default="http://127.0.0.1:8080", help="CoreFusion 面板地址")
+    ap.add_argument("--panel", default="http://127.0.0.1:8080", help="TERVION 面板地址")
     ap.add_argument("--user", help="管理员用户名（执行迁移时必填）")
     ap.add_argument("--password", help="管理员密码（执行迁移时必填）")
     ap.add_argument("--token", help="直接使用 access token（与 --user/--password 二选一）")
@@ -435,7 +435,7 @@ def main():
         print("\n处理建议：REALITY serverNames 冲突时，先改冲突入站的 serverNames；"
               "端口冲突时用 --port-map 覆盖。")
         return 1
-    print("迁移完成。下一步：核对 CoreFusion 生成的运行配置并重启 xray（面板会自动下发）。")
+    print("迁移完成。下一步：核对 TERVION 生成的运行配置并重启 xray（面板会自动下发）。")
     return 0
 
 

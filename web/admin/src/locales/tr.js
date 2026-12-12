@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "Modül başlığı",
     "showModule": "Modülü göster",
     "heroEyebrow": "Üst başlık",
-    "heroEyebrowPlaceholder": "Ör: CORE FUSION",
+    "heroEyebrowPlaceholder": "Ör: TERVION",
     "heroHeading": "Başlık",
     "heroHeadingPlaceholder": "Ör: Tekrar hoş geldiniz",
     "heroDescription": "Açıklama",

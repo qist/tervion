@@ -5356,7 +5356,7 @@ export default {
     "moduleTitle": "Título del módulo",
     "showModule": "Mostrar módulo",
     "heroEyebrow": "Antetítulo",
-    "heroEyebrowPlaceholder": "Ej.: CORE FUSION",
+    "heroEyebrowPlaceholder": "Ej.: TERVION",
     "heroHeading": "Título",
     "heroHeadingPlaceholder": "Ej.: Bienvenido de nuevo",
     "heroDescription": "Descripción",

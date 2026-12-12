@@ -7,7 +7,7 @@ import (
 
 // 安全审计 v7 M-7：日志路径除「像日志文件」外，还必须落在白名单目录。
 func TestResolveRelPathWhitelist(t *testing.T) {
-	dataDir := "/opt/corefusion-agent/data"
+	dataDir := "/opt/tervion-agent/data"
 	a := &AgentApp{dataDir: dataDir}
 
 	allowed := map[string]string{

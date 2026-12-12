@@ -8,7 +8,7 @@ func TestIsLogFileName(t *testing.T) {
 		"/var/log/nginx/access.log",
 		"/var/log/nginx/error.log.1",
 		"logs/xray-access.log",
-		"/opt/corefusion/data/logs/caddy.log",
+		"/opt/tervion/data/logs/caddy.log",
 		"data/logs/run.out",
 		"logs/xray.err",
 	}

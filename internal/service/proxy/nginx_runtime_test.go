@@ -8,15 +8,15 @@ import "testing"
 func TestParseNginxMasterCmdline_ManagedRelative(t *testing.T) {
 	bin, conf, ok := parseNginxMasterCmdline(
 		"nginx: master process binaries/proxy/nginx-linux-amd64 -c proxy/nginx.conf",
-		"/opt/corefusion/data",
+		"/opt/tervion/data",
 	)
 	if !ok {
 		t.Fatal("托管的 nginx master 应被识别")
 	}
-	if bin != "/opt/corefusion/data/binaries/proxy/nginx-linux-amd64" {
+	if bin != "/opt/tervion/data/binaries/proxy/nginx-linux-amd64" {
 		t.Errorf("bin = %q", bin)
 	}
-	if conf != "/opt/corefusion/data/proxy/nginx.conf" {
+	if conf != "/opt/tervion/data/proxy/nginx.conf" {
 		t.Errorf("conf = %q", conf)
 	}
 }
@@ -26,7 +26,7 @@ func TestParseNginxMasterCmdline_ManagedRelative(t *testing.T) {
 func TestParseNginxMasterCmdline_ExternalAbsolute(t *testing.T) {
 	bin, conf, ok := parseNginxMasterCmdline(
 		"nginx: master process /apps/nginx/sbin/nginx -c /etc/nginx/nginx.conf",
-		"/opt/corefusion-agent/data",
+		"/opt/tervion-agent/data",
 	)
 	if !ok {
 		t.Fatal("外部 nginx master 应被识别")

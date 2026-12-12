@@ -93,7 +93,7 @@ Commands:
 
 // loadEnv reads the .env file and returns a map of key-value pairs.
 // It also populates os.Environ so that code using os.Getenv (e.g.
-// TERVION_SECRET_ENCRYPTION_KEY, JWT_SECRET, CF_TRUSTED_PROXIES) can read values
+// TERVION_SECRET_ENCRYPTION_KEY, JWT_SECRET) can read values
 // from .env. Existing system environment variables are NOT overwritten.
 // hardenDotEnvPermissions 确保 `.env` 与 `.env.secret` 只有属主可读
 // （安全审计 v5 P-4：它们含 JWT_SECRET / 加密密钥）。
@@ -127,7 +127,7 @@ func loadEnv() map[string]string {
 	dotEnvHardened.Do(hardenDotEnvPermissions)
 	env := make(map[string]string)
 
-	// 在线升级迁移：旧 CoreFusion 的 CF_* 键旁边补一份 TERVION_* 键，旧键保留，
+	// 在线升级迁移：旧版的 CF_* 键旁边补一份 TERVION_* 键，旧键保留，
 	// 这样新进程读新键、回滚旧二进制读旧键，均无需停机手工改配置。
 	// 主密钥跳过：它只属于 .env.secret，搬迁由 RelocateKeyToSecretFile 负责，
 	// 不能顺手复制进 .env（会被备份/截图/日志带出）。
@@ -623,7 +623,7 @@ func runServer(args []string) {
 
 	// Phase 4: Setup JWT
 	// JWT_SECRET: auto-generate a random secret on first run if not set.
-	// This avoids the insecure default "corefusion-dev-secret".
+	// This avoids the insecure legacy default dev secret.
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if jwtSecret == "" {
 		b := make([]byte, 32)

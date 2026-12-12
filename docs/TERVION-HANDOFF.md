@@ -11,8 +11,8 @@
 | 仓库 | `/opt/tervion` → `https://github.com/qist/tervion.git` |
 | 当前分支 | `rebrand/tervion`，与 `main` 同步 |
 | 当前提交 | `a5f5f389 fix(security): never lose or silently rotate the encryption master key` |
-| 版本 | `v0.18.0`（`internal/constants/version`） |
-| 构建 | 面板与 Agent 已按当前源码重建，`./tervion --version` 输出 `tervion v0.18.0` |
+| 版本 | `v1.0.0`（`internal/constants/version`） |
+| 构建 | 面板与 Agent 已按当前源码重建，`./tervion --version` 输出 `tervion v1.0.0` |
 | 远端 | `qist/tervion` 仓库**尚未创建**（`gh repo view` 返回 not found）；未 push、未打 tag、未发 Release |
 | 旧仓库 | `/opt/corefusion` @ `657f4529b`，工作树干净，未做任何改动 |
 | 主密钥 | `.env.secret` 加固已完成：新旧键名同值，禁止静默换钥 |
@@ -48,7 +48,7 @@
 - 服务与目录：`tervion.service`、`/opt/tervion`、`/opt/tervion-agent`、`tervion.db`、`.tervion_init`。
 - 安装脚本默认仓库 `qist/tervion`、默认目录 `/opt/tervion`，16 语言帮助文本同步。
 - 前端、16 语言 README/USER-GUIDE/LEGAL/THIRD_PARTY、面板标题、PWA、通知模板、证书包标题全部改为 TERVION。
-- 版本 `v0.18.0`。
+- 版本 `v1.0.0`。
 
 ### 2.2 在线升级与回滚兼容
 
@@ -87,7 +87,7 @@ go test -count=1 ./internal/security/crypto ./internal/util/envcompat \
   ./internal/service/bootstrap ./cmd/tervion   # 全部 ok
 go test -count=1 -skip 'TestPrepareHTTP01TempServerWhenPortFree' ./...  # 退出码 0，无 FAIL
 make backend && make agent        # 成功
-./tervion --version               # tervion v0.18.0
+./tervion --version               # tervion v1.0.0
 ```
 
 此前还验证过：
@@ -115,8 +115,8 @@ python3 scripts/gen-install-i18n.py --check
 | 事项 | 状态 | 需要 |
 |---|---|---|
 | 推送到 `qist/tervion` | 未执行 | 用户明确授权 |
-| `CHANGELOG/v0.18.md` | 未写 | 无 |
-| tag `v0.18.0` + GitHub Release | 未执行 | push 之后 |
+| `CHANGELOG/v1.0.md` | 未写 | 无 |
+| tag `v1.0.0` + GitHub Release | 未执行 | push 之后 |
 | Release 资产与校验和 | workflow 已就绪，未发布 | push tag |
 | 干净测试机安装验证 | 未执行 | 发布后 |
 | 旧仓库桥接 Release | 未执行 | 用户再次明确授权 |
@@ -149,7 +149,7 @@ git push origin rebrand/tervion    # 可选，保留工作分支
 
 ### 5.2 写首版 CHANGELOG
 
-新建 `CHANGELOG/v0.18.md`，可参考 `CHANGELOG/v0.17.md` 的格式。至少写清：
+新建 `CHANGELOG/v1.0.md`，可参考 `CHANGELOG/v0.17.md` 的格式。至少写清：
 
 - TERVION 首次发布，替代 CoreFusion 品牌。
 - 新仓库、新安装路径、新服务名；旧安装不受影响。
@@ -159,12 +159,12 @@ git push origin rebrand/tervion    # 可选，保留工作分支
 
 ### 5.3 打 tag 并发布
 
-release workflow 会校验 **tag 必须等于 `internal/constants/version`**（当前是 `v0.18.0`）：
+release workflow 会校验 **tag 必须等于 `internal/constants/version`**（当前是 `v1.0.0`）：
 
 ```bash
 cd /opt/tervion
-git tag -a v0.18.0 -m "TERVION v0.18.0"
-git push origin v0.18.0
+git tag -a v1.0.0 -m "TERVION v1.0.0"
+git push origin v1.0.0
 ```
 
 workflow 会构建并上传：
@@ -173,7 +173,7 @@ workflow 会构建并上传：
 - `tervion-agent-linux-amd64` / `tervion-agent-linux-arm64`
 - 对应 `.sha256` 与 `SHA256SUMS.txt`
 
-发布后检查 Release 页面资产完整、`./tervion --version` 为 `tervion v0.18.0`。
+发布后检查 Release 页面资产完整、`./tervion --version` 为 `tervion v1.0.0`。
 
 ### 5.4 干净机器安装验证
 
@@ -197,14 +197,14 @@ journalctl -u tervion -n 100 --no-pager
 
 前置条件：
 
-1. `qist/tervion` 的 `v0.18.0` Release 已发布，资产已校验。
+1. `qist/tervion` 的 `v1.0.0` Release 已发布，资产已校验。
 2. 用户明确授权在旧仓库创建 tag/Release（这是旧仓库唯一的例外动作）。
 
 建议步骤：
 
 ```bash
 mkdir -p /tmp/tervion-bridge && cd /tmp/tervion-bridge
-gh release download v0.18.0 --repo qist/tervion \
+gh release download v1.0.0 --repo qist/tervion \
   -p 'tervion-linux-amd64' -p 'tervion-linux-arm64'
 
 cp tervion-linux-amd64 corefusion-linux-amd64
@@ -215,7 +215,7 @@ sha256sum corefusion-linux-arm64 > corefusion-linux-arm64.sha256
 gh release create v0.17.2 --repo qist/corefusion \
   --target 657f4529b \
   --title "v0.17.2 bridge to TERVION" \
-  --notes "Bridge release: installs the TERVION v0.18.0 panel binary using the legacy corefusion-linux-* asset names. Subsequent updates use qist/tervion." \
+  --notes "Bridge release: installs the TERVION v1.0.0 panel binary using the legacy corefusion-linux-* asset names. Subsequent updates use qist/tervion." \
   corefusion-linux-amd64 corefusion-linux-amd64.sha256 \
   corefusion-linux-arm64 corefusion-linux-arm64.sha256
 ```
@@ -223,9 +223,9 @@ gh release create v0.17.2 --repo qist/corefusion \
 说明：
 
 - `--target 657f4529b` 把 tag 指向旧仓库当前 HEAD，不修改源码历史；tag 本身是新增 ref，需要用户授权。
-- 资产内容是 TERVION `v0.18.0` 二进制，只是文件名沿用旧名。旧面板原地替换后，下次启动报告 `tervion v0.18.0`，之后的更新走 `qist/tervion`。
+- 资产内容是 TERVION `v1.0.0` 二进制，只是文件名沿用旧名。旧面板原地替换后，下次启动报告 `tervion v1.0.0`，之后的更新走 `qist/tervion`。
 - 旧 Agent 不必强制做桥接资产：新面板可以直接在线更新旧 Agent；如确实需要旧面板更新 Agent，再按同样方式提供 `corefusion-agent-linux-*`。
-- 建议先在测试机用旧 `v0.17.1` 面板验证：能看到 `v0.17.2`、更新成功、重启后版本变为 `tervion v0.18.0`、原有数据与 `.env.secret` 仍可用。
+- 建议先在测试机用旧 `v0.17.1` 面板验证：能看到 `v0.17.2`、更新成功、重启后版本变为 `tervion v1.0.0`、原有数据与 `.env.secret` 仍可用。
 - 旧面板更新会保留 `.bak`，出问题可回滚；但回滚后的旧二进制仍读旧键名，`.env.secret` 双键同值正是为此准备。
 
 ### 5.6 品牌资产与商标

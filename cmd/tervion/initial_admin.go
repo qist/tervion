@@ -23,7 +23,7 @@ const initialAdminPasswordEnv = envcompat.InitialAdminPassword
 const passwordAlphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%^*-_=+"
 
 // resolveInitialAdminPassword 决定**新建**部署的初始管理员口令：
-//  1. 环境变量 `CF_INITIAL_ADMIN_PASSWORD` 优先（运维可控）；
+//  1. 环境变量 `TERVION_INITIAL_ADMIN_PASSWORD` 优先（兼容旧 `CF_INITIAL_ADMIN_PASSWORD`）；
 //  2. 否则用 crypto/rand 随机生成（不再使用可预测的固定口令）。
 //
 // 返回 (口令, 是否为随机生成)。

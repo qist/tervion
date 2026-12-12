@@ -45,7 +45,7 @@ func nftKernelUnsupported(err error) bool {
 //
 // 运维在面板安全设置维护 panel.ip_blacklist → 面板面（订阅拉取/门户）由
 // 面板中间件拦截；**已拿到节点连接信息的客户端直连核心**则由本组件兜底：
-// 在 nft 表 corefusion_ratelimit 的 blocked_chain（priority -160，早于 mark/计数链）
+// 在限流 nft 表的 blocked_chain（priority -160，早于 mark/计数链）
 // 里维护两个 interval 集合 + drop 规则，对核心入站流量按源地址阻断。
 //
 // 设计要点：

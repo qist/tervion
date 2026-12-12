@@ -964,7 +964,7 @@ func (u *AgentUpdater) CleanupCompleted(maxAge time.Duration) {
 //   - tervion-agent / corefusion-agent (generic fallback, treated as linux-amd64)
 func (u *AgentUpdater) scanLocalAgentBinaries() error {
 	agentDir := filepath.Join(u.dataDir, "binaries", "active", "tervion-agent")
-	// 老面板的数据目录仍叫 corefusion-agent；在线升级后继续复用其中的二进制。
+	// 老面板的数据目录仍是旧名；在线升级后继续复用其中的二进制。
 	if _, err := os.Stat(filepath.Join(agentDir, "VERSION")); err != nil {
 		legacyDir := filepath.Join(u.dataDir, "binaries", "active", "corefusion-agent")
 		if _, legacyErr := os.Stat(filepath.Join(legacyDir, "VERSION")); legacyErr == nil {

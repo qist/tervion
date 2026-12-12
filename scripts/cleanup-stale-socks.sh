@@ -13,7 +13,7 @@
 #   sudo bash scripts/cleanup-stale-socks.sh /run/xray  # 指定目录
 #   sudo bash scripts/cleanup-stale-socks.sh --dry-run  # 只打印
 #
-# systemd 过渡方案（xray-ui.service / corefusion.service）：
+# systemd 过渡方案（xray-ui.service / tervion.service）：
 #   [Service]
 #   ExecStartPre=-/usr/local/bin/cleanup-stale-socks.sh
 

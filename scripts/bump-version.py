@@ -34,7 +34,6 @@ GUIDE_MARKERS = (
     "install.sh --version",
     "install.sh --source",
     "--version <TAG>",
-    "CoreFusion v",
     "TERVION v",
 )
 
