@@ -16,12 +16,12 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"corefusion/internal/api/handlers/exportutil"
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/handlers/exportutil"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // PlanRefunder handles plan-related refund operations.

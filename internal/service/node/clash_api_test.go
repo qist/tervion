@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	agentsvc "corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentsvc "github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 type fakeOnlineProvider struct {

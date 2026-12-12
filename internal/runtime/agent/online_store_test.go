@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // ONLINE_USERS 上报除了刷新快照，还必须触发注入的钩子，

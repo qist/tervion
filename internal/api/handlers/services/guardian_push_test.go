@@ -14,9 +14,9 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/process"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/process"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // pushRecorder 记录 PushCoreGuardians 的调用（守护设置下发必须被触发）。

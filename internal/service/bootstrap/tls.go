@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	corecert "corefusion/internal/runtime/cert"
-	certsvc "corefusion/internal/service/certificate"
+	"github.com/qist/tervion/internal/model/entity"
+	corecert "github.com/qist/tervion/internal/runtime/cert"
+	certsvc "github.com/qist/tervion/internal/service/certificate"
 )
 
 // 面板 TLS 证书**复用面板既有的证书库**（internal/service/certificate）：

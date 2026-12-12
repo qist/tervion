@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	seccrypto "corefusion/internal/security/crypto"
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
 )
 
 // 向导第 3 步展示/下载的密钥必须与 Complete 落盘的一致。

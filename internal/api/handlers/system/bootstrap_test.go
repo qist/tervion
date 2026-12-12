@@ -12,9 +12,9 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"corefusion/internal/model/entity"
-	serviceSystem "corefusion/internal/service/system"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	serviceSystem "github.com/qist/tervion/internal/service/system"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // newBootstrapHandler 构造一个挂载了 FinishBootstrap 的 system.Handler（内存 SQLite）。

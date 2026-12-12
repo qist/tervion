@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // NginxImportResult 是从一份 nginx 配置文本解析出来的站点导入结果。

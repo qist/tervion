@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Scheduler manages cron jobs for rule source syncing.

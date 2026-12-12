@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/coredata"
+	"github.com/qist/tervion/internal/coredata"
 )
 
 // InboundConfigService provides access to inbound configurations.

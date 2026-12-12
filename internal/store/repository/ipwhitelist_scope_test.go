@@ -7,7 +7,7 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func newTestDB(t *testing.T) *gorm.DB {

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // standbyConfigSyncKey 是主备配置同步总开关（system_settings）。

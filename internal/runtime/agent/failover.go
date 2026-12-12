@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // FailoverNodeManager 是 FailoverManager 对 Agent 连接与状态的依赖。

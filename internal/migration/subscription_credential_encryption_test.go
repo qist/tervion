@@ -7,8 +7,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // 迁移「历史密钥重加密」必须对 token 列用确定性 nonce：GetByToken 依赖

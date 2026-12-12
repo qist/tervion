@@ -8,8 +8,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // CoreServiceCounter 统计所有节点上「已安装核心」的实时运行状态。

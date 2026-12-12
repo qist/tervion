@@ -10,8 +10,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/runtime/firewall"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/runtime/firewall"
 )
 
 // portRangePattern matches valid port ranges: single port (e.g. "443") or range (e.g. "20000-30000").

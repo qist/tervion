@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // CaddyImportResult 是从一份 Caddyfile 文本解析出来的站点导入结果。

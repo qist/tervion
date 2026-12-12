@@ -9,9 +9,9 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/clienttraffic"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/clienttraffic"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // NetworkTrafficBridge consumes nftables traffic delta events and applies them to the

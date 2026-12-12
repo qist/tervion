@@ -8,9 +8,9 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // fakeFailoverNodeMgr 让状态机可在纯内存里跑：id → 是否在线 / 核心状态。

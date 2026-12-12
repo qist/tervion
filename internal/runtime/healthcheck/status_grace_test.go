@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 type fakeStatusChecker struct{ online bool }

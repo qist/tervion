@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/auth/jwt"
+	"github.com/qist/tervion/internal/auth/jwt"
 )
 
 // 安全审计 v5 M10 真机踩到的坑：客户端与管理端**共用同一把 JWT 签名密钥** ✗，

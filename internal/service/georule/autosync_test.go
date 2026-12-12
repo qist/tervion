@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 定时开关关闭的源不参与自动同步（启动修复 / 安装核心后的同步）。

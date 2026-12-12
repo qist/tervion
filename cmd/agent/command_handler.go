@@ -14,12 +14,12 @@ import (
 	"strings"
 	"time"
 
-	agent "corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	ratelimit "corefusion/internal/runtime/agent/ratelimit"
-	proxySvc "corefusion/internal/service/proxy"
-	"corefusion/internal/util/safepath"
-	"corefusion/pkg/netutil"
+	agent "github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	ratelimit "github.com/qist/tervion/internal/runtime/agent/ratelimit"
+	proxySvc "github.com/qist/tervion/internal/service/proxy"
+	"github.com/qist/tervion/internal/util/safepath"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // handlePanelCommand dispatches a PanelCommand received via the heartbeat stream

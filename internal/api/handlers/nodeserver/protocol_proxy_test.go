@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // 远程节点的 proxy/status 必须把 Agent 上报的 capabilities 透传给前端：

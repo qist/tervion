@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 生产回归：non-tls.invalid 是系统内部站点，默认**不继承**全局 IPv6；

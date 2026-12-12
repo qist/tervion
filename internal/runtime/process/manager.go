@@ -15,9 +15,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/healthcheck"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/healthcheck"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // LogModeProvider provides the log output mode for a core type.

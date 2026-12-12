@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"corefusion/internal/model/nodecheckup"
-	agentpb "corefusion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/model/nodecheckup"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 func TestCollectSystemFactsReadOnly(t *testing.T) {

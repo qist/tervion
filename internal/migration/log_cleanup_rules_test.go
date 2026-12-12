@@ -6,7 +6,7 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 老库里针对已停建/不存在表的清理规则必须被清掉，真实表的规则不能动。

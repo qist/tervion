@@ -5,8 +5,8 @@ import (
 	"log"
 	"sync"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // BillingFilter determines which servers participate in user creation and

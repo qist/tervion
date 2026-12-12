@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // xray 与 sing-box 不能共用同一条 WARP 记录：即使「所有核心」（core_type 为空）

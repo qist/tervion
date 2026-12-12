@@ -11,10 +11,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"corefusion/internal/api/handlers/exportutil"
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/dto"
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/api/handlers/exportutil"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/dto"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // Handler handles security HTTP requests.

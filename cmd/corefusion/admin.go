@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/auth/password"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 离线管理命令（= 恢复路径）。

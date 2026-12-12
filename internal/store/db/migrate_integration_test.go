@@ -8,8 +8,8 @@ import (
 
 	"gorm.io/gorm/clause"
 
-	"corefusion/internal/migration"
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/migration"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // requireDisposableTestDB 只允许对“名字里明显是测试库”的目标执行。

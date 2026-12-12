@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
+	"github.com/qist/tervion/internal/api/response"
 )
 
 // MaintenanceConfig holds the in-memory maintenance state.

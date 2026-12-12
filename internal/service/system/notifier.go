@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // Notifier handles sending notifications via Telegram and Email.

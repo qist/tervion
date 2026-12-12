@@ -5,7 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // ClientTrafficPeriodRepository 读写客户购买周期的流量统计。

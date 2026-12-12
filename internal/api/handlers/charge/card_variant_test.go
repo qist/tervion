@@ -8,7 +8,7 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 套餐卡必须绑定有效规格：缺参/类型不符要拒绝，普通金额卡不需要规格。

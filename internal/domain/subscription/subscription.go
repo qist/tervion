@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"corefusion/internal/domain"
+	"github.com/qist/tervion/internal/domain"
 )
 
 // Subscription represents a server-side subscription credential.

@@ -4,8 +4,8 @@ import (
 	"log"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // config_json **按需**加密落库（与充值卡、DNS 渠道、EAB 同一把密钥、同一 enc: 格式）：

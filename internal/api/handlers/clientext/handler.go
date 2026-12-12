@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"time"
 
-	"corefusion/internal/api/handlers/subscriptions"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/clientauth"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/handlers/subscriptions"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/clientauth"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"

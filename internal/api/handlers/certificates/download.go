@@ -11,9 +11,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	rtcert "corefusion/internal/runtime/cert"
-	certService "corefusion/internal/service/certificate"
+	"github.com/qist/tervion/internal/api/response"
+	rtcert "github.com/qist/tervion/internal/runtime/cert"
+	certService "github.com/qist/tervion/internal/service/certificate"
 )
 
 // 单个证书打包下载时，zip 里的固定文件名 ✓（可直接按惯例丢给 nginx 用 ✓）。

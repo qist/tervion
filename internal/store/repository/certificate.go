@@ -7,9 +7,9 @@ import (
 
 	"gorm.io/gorm"
 
-	certpkg "corefusion/internal/runtime/cert"
+	certpkg "github.com/qist/tervion/internal/runtime/cert"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // CertificateRepository handles certificate database operations.

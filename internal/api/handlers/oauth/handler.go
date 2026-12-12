@@ -11,8 +11,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/auth/jwt"
-	oauthSvc "corefusion/internal/service/oauth"
+	"github.com/qist/tervion/internal/auth/jwt"
+	oauthSvc "github.com/qist/tervion/internal/service/oauth"
 )
 
 // stateEntry stores a state parameter with its creation time.

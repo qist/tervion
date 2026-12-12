@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 面板 / 订阅 / 门户共用同一份 TLS 材料，但**必须能热加载** ✓：

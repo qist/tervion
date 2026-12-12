@@ -34,11 +34,11 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/agent"
-	"corefusion/internal/service/binaries"
-	"corefusion/internal/service/coreconfig"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/agent"
+	"github.com/qist/tervion/internal/service/binaries"
+	"github.com/qist/tervion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 const (

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 永久流量包（extend_plan + duration_days=-1）：应用后客户端与订阅的到期时间

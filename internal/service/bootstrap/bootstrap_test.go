@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
-	secretcrypto "corefusion/internal/security/crypto"
-	"corefusion/internal/store/db"
+	"github.com/qist/tervion/internal/model/entity"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/db"
 )
 
 func TestIsFirstBoot(t *testing.T) {

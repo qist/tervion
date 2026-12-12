@@ -8,8 +8,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	secretcrypto "corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/model/entity"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
 )
 
 // EABConfigRepository handles EAB config database operations.

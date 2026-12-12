@@ -8,12 +8,12 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/coredata"
-	"corefusion/internal/model/entity"
-	agentsvc "corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/service/inbounduser"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/coredata"
+	"github.com/qist/tervion/internal/model/entity"
+	agentsvc "github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/service/inbounduser"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Service handles node business logic.

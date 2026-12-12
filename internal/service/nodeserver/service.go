@@ -14,14 +14,14 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"corefusion/internal/api/handlers/services"
-	"corefusion/internal/constants"
-	"corefusion/internal/model/dto"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/model/vo"
-	"corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/api/handlers/services"
+	"github.com/qist/tervion/internal/constants"
+	"github.com/qist/tervion/internal/model/dto"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/vo"
+	"github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // BinaryLister lists available binary releases from GitHub.

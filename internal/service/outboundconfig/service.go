@@ -7,8 +7,8 @@ import (
 	"os"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Service handles outbound config business logic.

@@ -20,11 +20,11 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
-	"corefusion/internal/service/clienttraffic"
-	"corefusion/internal/service/system"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/service/clienttraffic"
+	"github.com/qist/tervion/internal/service/system"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // ============================================================

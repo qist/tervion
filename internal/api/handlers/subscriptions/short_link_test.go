@@ -13,9 +13,9 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	shortlinkSvc "corefusion/internal/service/shortlink"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	shortlinkSvc "github.com/qist/tervion/internal/service/shortlink"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 type shortLinkTestEnv struct {

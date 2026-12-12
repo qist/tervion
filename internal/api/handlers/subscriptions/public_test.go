@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/subscription/formatter"
 
 	"github.com/gin-gonic/gin"
 	sqlite "github.com/qist/sqlite"

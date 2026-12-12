@@ -30,13 +30,13 @@ import (
 	"github.com/xtls/xray-core/proxy/vless"
 	"github.com/xtls/xray-core/proxy/vmess"
 
-	"corefusion/internal/coredata"
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/runtime/agent/ratelimit"
-	"corefusion/internal/runtime/process"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/coredata"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/runtime/agent/ratelimit"
+	"github.com/qist/tervion/internal/runtime/process"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/safepath"
 )
 
 // LocalAgent 本地节点适配器。

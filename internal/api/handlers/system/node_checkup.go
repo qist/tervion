@@ -3,8 +3,8 @@ package system
 import (
 	"strconv"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/nodecheckup"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/nodecheckup"
 	"github.com/gin-gonic/gin"
 )
 

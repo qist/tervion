@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"strings"
 
-	realityutil "corefusion/internal/reality"
-	"corefusion/internal/service/inbounduser"
-	"corefusion/internal/subscription/formatter"
-	"corefusion/internal/subscription/sharelink"
+	realityutil "github.com/qist/tervion/internal/reality"
+	"github.com/qist/tervion/internal/service/inbounduser"
+	"github.com/qist/tervion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/sharelink"
 )
 
 // ─────────────────────────────────────────────────────────────────────────────

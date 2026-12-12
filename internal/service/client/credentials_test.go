@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func TestGeneratePasswordIsStrongBase64(t *testing.T) {

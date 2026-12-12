@@ -11,8 +11,8 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 充值订单列表按类型筛选：套餐购买(purchase) 与充值(charge) 必须能分开查，

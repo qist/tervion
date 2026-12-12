@@ -3,7 +3,7 @@ package subscriptions
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 const fallbackEntryCfg = `{

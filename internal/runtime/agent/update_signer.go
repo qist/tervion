@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync"
 
-	secretcrypto "corefusion/internal/security/crypto"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
 )
 
 // AgentUpdateSigner 用 ed25519 给 Agent 更新包签名（安全审计 v7 L-6）。

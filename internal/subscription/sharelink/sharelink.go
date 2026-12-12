@@ -12,8 +12,8 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/domain"
-	realityutil "corefusion/internal/reality"
+	"github.com/qist/tervion/internal/domain"
+	realityutil "github.com/qist/tervion/internal/reality"
 )
 
 // Node holds parsed inbound info for share link generation.

@@ -20,8 +20,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // PanelGitHubRepo 是面板（本仓库）的 GitHub 仓库，用于拉取版本列表与发布产物。

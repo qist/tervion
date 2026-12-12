@@ -8,7 +8,7 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 清理规则上的 cleanup_cron 必须真的驱动调度：以前是一个全局 ticker 把所有规则

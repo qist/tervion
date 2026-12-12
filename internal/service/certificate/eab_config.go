@@ -5,8 +5,8 @@ import (
 	"errors"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // EABConfigService 管理**独立**的 EAB 配置 ✓（和 ACME 邮箱 / DNS 通道一样的独立配置项 ✓）。

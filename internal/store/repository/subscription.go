@@ -8,8 +8,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // SubscriptionRepository handles subscription database operations.

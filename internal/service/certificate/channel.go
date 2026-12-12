@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	cert "corefusion/internal/runtime/cert"
-	secretcrypto "corefusion/internal/security/crypto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	cert "github.com/qist/tervion/internal/runtime/cert"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // SupportedDNSProviders returns the supported DNS providers and their required env vars.

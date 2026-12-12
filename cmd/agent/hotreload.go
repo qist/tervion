@@ -11,7 +11,7 @@ import (
 	"reflect"
 	"strings"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // ============================================================

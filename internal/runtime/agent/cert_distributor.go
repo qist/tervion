@@ -6,12 +6,12 @@ import (
 	"log"
 	"strings"
 
-	certpkg "corefusion/internal/runtime/cert"
+	certpkg "github.com/qist/tervion/internal/runtime/cert"
 	"sync"
 	"time"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/store/repository"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // CertDistributor manages the distribution of external service TLS certificates

@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/domain"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/subscription/sharelink"
+	"github.com/qist/tervion/internal/domain"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/subscription/sharelink"
 )
 
 // downloadInboundKey 是入站配置里「下行入口」的引用键，存放在

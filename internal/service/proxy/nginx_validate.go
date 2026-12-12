@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"strings"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 安全审计 v7 M-6：nginx 配置由管理端参数拼接生成，参数里出现换行、分号或

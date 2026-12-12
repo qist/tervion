@@ -12,9 +12,9 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	secretcrypto "corefusion/internal/security/crypto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // fakeCF 模拟 Cloudflare 的 zone / A 记录接口，记录收到的写请求。

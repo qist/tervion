@@ -15,9 +15,9 @@ CGO_ENABLED ?= 0
 export CGO_ENABLED
 
 # 默认产出版本：-trimpath 去掉本机路径、-s -w 去掉符号表与 DWARF、-buildid= 禁buildid；
-# 调试时用 make GOBUILDFLAGS= LDFLAGS="-X corefusion/internal/constants.Version=$(VERSION)" 覆盖。
+# 调试时用 make GOBUILDFLAGS= LDFLAGS="-X github.com/qist/tervion/internal/constants.Version=$(VERSION)" 覆盖。
 GOBUILDFLAGS ?= -trimpath
-LDFLAGS      ?= -s -w -buildid= -X corefusion/internal/constants.Version=$(VERSION)
+LDFLAGS      ?= -s -w -buildid= -X github.com/qist/tervion/internal/constants.Version=$(VERSION)
 
 FRONTEND_DIR := web/admin
 EMBED_DIR    := internal/app/embed/dist
@@ -66,7 +66,7 @@ help:
 	@echo "    make distclean          连同 embed 产物一起清理"
 	@echo ""
 	@echo "  构建参数（可覆盖）："
-	@echo "    make test GOBUILDFLAGS= LDFLAGS=\"-X corefusion/internal/constants.Version=$(VERSION)\""
+	@echo "    make test GOBUILDFLAGS= LDFLAGS=\"-X github.com/qist/tervion/internal/constants.Version=$(VERSION)\""
 	@echo "                          调试用：保留符号表/本地路径"
 	@echo "    默认 CGO_ENABLED=$(CGO_ENABLED)（静态链接）、-trimpath、-s -w -buildid="
 

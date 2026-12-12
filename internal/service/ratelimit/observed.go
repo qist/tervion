@@ -5,10 +5,10 @@ import (
 	"log"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // ObservedUser 是「核心观测到的一条在线用户」：某个订阅当前用哪些源 IP 连接。

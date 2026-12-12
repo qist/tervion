@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // MASQUE 目前只有 xray 实现：注册必须带 core_type=xray，否则会得到一条

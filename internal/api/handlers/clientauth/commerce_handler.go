@@ -10,9 +10,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/clientauth"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/clientauth"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // CommerceHandler handles client commerce HTTP requests.

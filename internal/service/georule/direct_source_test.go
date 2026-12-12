@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 直连源（一个 URL = 一个文件）删掉「已选规则文件」后，点同步不能恒返回 0：

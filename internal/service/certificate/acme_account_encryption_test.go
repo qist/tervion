@@ -7,8 +7,8 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 const svcEABMAC = "S30IILacK_mOa6pdcByyIIRxKL_KbSZelD3UsxAeaXge1DExample"

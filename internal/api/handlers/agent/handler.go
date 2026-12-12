@@ -20,11 +20,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/constants"
-	"corefusion/internal/runtime/agent"
-	"corefusion/internal/service/binaries"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/constants"
+	"github.com/qist/tervion/internal/runtime/agent"
+	"github.com/qist/tervion/internal/service/binaries"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // Handler handles Agent binary download and install script endpoints.

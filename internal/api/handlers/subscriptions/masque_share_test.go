@@ -3,7 +3,7 @@ package subscriptions
 import (
 	"testing"
 
-	"corefusion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/formatter"
 )
 
 // TestMasqueOnlyXrayFormat MASQUE 没有 URI 方案、mihomo 的 masque 只认 mTLS、

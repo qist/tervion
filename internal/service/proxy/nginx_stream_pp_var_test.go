@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // nginx 带 stream_pp_var 补丁时，PROXY Protocol 要按 SNI 分别发送：

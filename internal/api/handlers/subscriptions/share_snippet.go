@@ -5,10 +5,10 @@ import (
 	"net"
 	"strings"
 
-	"corefusion/internal/domain"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/subscription/formatter"
-	"corefusion/internal/subscription/sharelink"
+	"github.com/qist/tervion/internal/domain"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/sharelink"
 )
 
 // 编辑器"分享"弹窗的片段渲染。

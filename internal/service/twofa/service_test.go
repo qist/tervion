@@ -8,7 +8,7 @@ import (
 
 	"github.com/pquerna/otp/totp"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestValidateTOTP 用同一库生成动态码再验证：时间窗口 ±1 内必须通过，错误码必须失败。

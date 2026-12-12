@@ -7,11 +7,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	certservice "corefusion/internal/service/certificate"
-	"corefusion/internal/service/dnsrecord"
-	"corefusion/internal/service/sharedomainconfig"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	certservice "github.com/qist/tervion/internal/service/certificate"
+	"github.com/qist/tervion/internal/service/dnsrecord"
+	"github.com/qist/tervion/internal/service/sharedomainconfig"
 )
 
 // Handler handles share domain config HTTP requests.

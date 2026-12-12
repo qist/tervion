@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/proxy"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/proxy"
 
 	"github.com/gin-gonic/gin"
 )

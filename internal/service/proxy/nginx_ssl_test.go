@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestNginxConfigGlobalTLS 锁定全局 TLS 指令的生成：ssl_dhparam / ssl_session_ticket_key

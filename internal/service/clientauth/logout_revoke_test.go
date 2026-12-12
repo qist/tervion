@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"corefusion/internal/auth/password"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 审计 v5 M8 明确标注的遗留项：**客户端侧**（Portal）的登出/刷新没有纳入令牌版本机制 ✗ ——

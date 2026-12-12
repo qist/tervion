@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/process"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/process"
+	"github.com/qist/tervion/internal/store/repository"
 
 	"github.com/gin-gonic/gin"
 )

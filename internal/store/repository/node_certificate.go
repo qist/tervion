@@ -6,7 +6,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // NodeCertificateRepository 维护"节点 ↔ 证书"的多对多绑定 ✓。

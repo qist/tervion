@@ -5,7 +5,7 @@ import (
 	"net"
 	"sort"
 
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // GeoIPResolver resolves an IP address to a country code.

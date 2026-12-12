@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 只挂 unix socket 的站点（典型：REALITY 回落 server /dev/shm/nginx.sock）：

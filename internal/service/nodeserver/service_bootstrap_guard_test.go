@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 重新引导令牌的签发门：只有证书不可用（从未签发 / 已过期）时才允许。

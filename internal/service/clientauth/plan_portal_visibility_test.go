@@ -8,8 +8,8 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 门户套餐开关：show_in_portal=false 的套餐不出现在列表里，也不能被客户下单购买。

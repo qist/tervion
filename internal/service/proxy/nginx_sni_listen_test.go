@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 编辑已有 SNI 站点并修改监听地址时，预览必须按 ID 替换旧行；

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Service handles mihomo configuration business logic.

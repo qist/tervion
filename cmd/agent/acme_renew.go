@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/runtime/cert"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // 节点自续期的阈值（**比面板晚一步** ✓，这是刻意的 ✓）：

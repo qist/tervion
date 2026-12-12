@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/util/safepath"
 )
 
 // TestCreateBackupRejectsPathTraversalName 锁定安全审计 v6 M-1：

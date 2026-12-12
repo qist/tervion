@@ -19,13 +19,13 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	bootstrap "corefusion/internal/service/bootstrap"
-	"corefusion/internal/service/system"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	bootstrap "github.com/qist/tervion/internal/service/bootstrap"
+	"github.com/qist/tervion/internal/service/system"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Handler handles system HTTP requests.

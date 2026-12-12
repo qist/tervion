@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	portalService "corefusion/internal/service/portal"
+	"github.com/qist/tervion/internal/api/response"
+	portalService "github.com/qist/tervion/internal/service/portal"
 )
 
 // Handler handles portal template HTTP requests.

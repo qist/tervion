@@ -8,7 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/auth/jwt"
+	"github.com/qist/tervion/internal/auth/jwt"
 )
 
 // 安全审计 v5 S2：Portal 客户端 token 与管理端 token 共用同一把密钥、结构一致

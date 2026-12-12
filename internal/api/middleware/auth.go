@@ -7,9 +7,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/auth/jwt"
-	authsvc "corefusion/internal/service/auth"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/auth/jwt"
+	authsvc "github.com/qist/tervion/internal/service/auth"
 )
 
 var jwtHandler *jwt.JWT

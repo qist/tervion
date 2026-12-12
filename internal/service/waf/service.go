@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/safepath"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/safepath"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // wafRuleNamePattern 限制 WAF 规则名：规则名最终会作为文件名写进 waf-rules/，

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 反代模板必须透传 X-Forwarded-Host：订阅 provider URL 按「本次请求实际使用的域名」

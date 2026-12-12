@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // certPairChecker 判断一组证书文件**此刻在本地是否真的可用** ✓（nil = 不检查 ✓）。

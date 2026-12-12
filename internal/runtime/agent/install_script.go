@@ -6,7 +6,7 @@ import (
 	"strings"
 	"text/template"
 
-	"corefusion/internal/constants"
+	"github.com/qist/tervion/internal/constants"
 )
 
 // installHostPattern 限制安装脚本里出现的 host：脚本用双引号包住变量，

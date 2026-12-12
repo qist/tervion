@@ -10,8 +10,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/subscription/providercfg"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/subscription/providercfg"
 )
 
 const (

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // NodeOnlineSnapshot 保存某节点的在线订阅人快照与刷新时间。

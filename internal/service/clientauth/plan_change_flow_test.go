@@ -9,9 +9,9 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/plan"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/plan"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 套餐「续费累加 / 升级到期切换」端到端验证：真实 service + 内存库，

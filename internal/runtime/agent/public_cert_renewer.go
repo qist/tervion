@@ -10,10 +10,10 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	certpkg "corefusion/internal/runtime/cert"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	certpkg "github.com/qist/tervion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // PublicCertRenewer 让**公网证书**（ACME 签的域名/IP 证书）也自动续期 ✓。

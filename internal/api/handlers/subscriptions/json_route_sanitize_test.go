@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func parseJSONMap(t *testing.T, data []byte) map[string]interface{} {

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"time"
 
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // LoadBalancer provides weight-based node selection for subscription delivery.

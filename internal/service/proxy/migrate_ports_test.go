@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 一键迁移必须支持“旧本地 HTTPS 端口 → 新本地 HTTPS 端口”（8443 → 7443），

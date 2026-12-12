@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // SupportedCoreTypes lists all supported proxy core types.

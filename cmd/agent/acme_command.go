@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // handleIssuePublicCert 处理面板下发的"在节点本机签发公网证书"指令 ✓。

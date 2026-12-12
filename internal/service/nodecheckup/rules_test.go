@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/nodecheckup"
+	"github.com/qist/tervion/internal/model/nodecheckup"
 )
 
 func itemByID(items []nodecheckup.Item, id string) *nodecheckup.Item {

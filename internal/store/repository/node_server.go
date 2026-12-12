@@ -6,8 +6,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/constants"
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/constants"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // NodeServerRepository handles node_servers database operations.

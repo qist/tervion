@@ -8,7 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/service/audit"
+	"github.com/qist/tervion/internal/service/audit"
 )
 
 // auditWriteExemptPrefixes 不写「管理操作审计」的路径：

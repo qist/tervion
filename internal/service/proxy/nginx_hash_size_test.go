@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 历史默认值 512/64 会让 nginx 告警并忽略 bucket_size，生成时必须抬到下限。

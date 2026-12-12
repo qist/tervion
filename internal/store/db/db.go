@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/migration"
-	seccrypto "corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/migration"
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
 
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"

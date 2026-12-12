@@ -5,7 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // ServerMetricRepository 读取节点指标（订阅容量判定用）。

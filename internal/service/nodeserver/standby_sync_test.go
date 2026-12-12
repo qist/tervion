@@ -9,8 +9,8 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 func newStandbyTest(t *testing.T) (*StandbyReconciler, *repository.NodeServerRepository, int64, int64, *int) {

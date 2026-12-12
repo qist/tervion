@@ -12,12 +12,12 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/dto"
-	"corefusion/internal/model/entity"
-	runtimeagent "corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	ratelimit "corefusion/internal/runtime/agent/ratelimit"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/dto"
+	"github.com/qist/tervion/internal/model/entity"
+	runtimeagent "github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	ratelimit "github.com/qist/tervion/internal/runtime/agent/ratelimit"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Service handles rate limit configuration business logic.

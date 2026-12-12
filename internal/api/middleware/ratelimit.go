@@ -10,8 +10,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // 本文件提供两类与"公开端点"相关的保护（安全审计 v5 M4 / M9 / M10）：

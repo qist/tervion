@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 生产形态回归：公网 443 归 stream，HTTP 在 127.0.0.1:443，QUIC 在公网 443，

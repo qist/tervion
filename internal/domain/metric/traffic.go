@@ -3,7 +3,7 @@ package metric
 import (
 	"time"
 
-	"corefusion/internal/domain"
+	"github.com/qist/tervion/internal/domain"
 )
 
 // TrafficDeltaEvent represents a traffic increment event from a core collector.

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 接入域名的设计语义：

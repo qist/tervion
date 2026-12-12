@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // 存量 EAB 凭据（明文 HMAC-Key / GCP 服务账号 JSON）必须在启动迁移后被加密 ✓，且语义不变 ✓、幂等 ✓。

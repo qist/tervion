@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 历史端点（core_configs.endpoints）必须搬到 endpoint_configs，并在全部落表后

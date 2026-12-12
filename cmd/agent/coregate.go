@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/runtime/process"
+	"github.com/qist/tervion/internal/runtime/process"
 )
 
 const (

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Service provides business logic for endpoint configs.

@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	subdomain "corefusion/internal/domain/subscription"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/plan"
-	"corefusion/internal/store/repository"
+	subdomain "github.com/qist/tervion/internal/domain/subscription"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/plan"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // TrafficResetHook resets inbound config traffic and triggers remote sync.

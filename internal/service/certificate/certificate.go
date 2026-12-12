@@ -20,11 +20,11 @@ import (
 	"crypto/rsa"
 	"crypto/x509"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/cert"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/safepath"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/safepath"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // Service handles certificate business logic.

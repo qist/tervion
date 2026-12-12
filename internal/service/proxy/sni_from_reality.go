@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // derivedSNIRule 是一条从入站派生出来的 SNI 转发规则（**不落库**，只在生成

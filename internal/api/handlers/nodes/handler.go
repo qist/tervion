@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/node"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/node"
 )
 
 // Handler handles node HTTP requests.

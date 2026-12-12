@@ -8,7 +8,7 @@ import (
 
 	statsService "github.com/xtls/xray-core/app/stats/command"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // CoreDataProvider 是前端/面板的唯一依赖。实现按 serverID 路由：

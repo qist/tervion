@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/model/dto"
+	"github.com/qist/tervion/internal/model/dto"
 )
 
 // OK sends a 200 success response.

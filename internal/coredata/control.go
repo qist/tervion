@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/grpc"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // CoreControl 是写操作（控制面）的公共层抽象，与 CoreDataProvider（读操作）

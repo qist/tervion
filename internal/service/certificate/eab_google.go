@@ -14,8 +14,8 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 
-	"corefusion/internal/model/entity"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // GooglePublicCAKeyEndpoint 是 GCP 的**外部账号密钥（EAB）**创建接口 ✓。

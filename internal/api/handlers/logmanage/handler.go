@@ -11,11 +11,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/service/logmanage"
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/service/logmanage"
+	"github.com/qist/tervion/internal/util/safepath"
 )
 
 // Handler handles log management HTTP requests.

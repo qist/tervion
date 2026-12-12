@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	coreconfigSvc "corefusion/internal/service/coreconfig"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/model/entity"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/safepath"
 
-	agent "corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agent "github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

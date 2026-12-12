@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestNginxIsLocalTargetByParam 锁定：判断「配置落到哪个节点」必须按 serverID 参数，

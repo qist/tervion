@@ -17,18 +17,18 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/domain"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/plan"
-	ratelimitsvc "corefusion/internal/service/ratelimit"
-	"corefusion/internal/service/shortlink"
-	"corefusion/internal/service/traffic"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/subscription/formatter"
-	"corefusion/internal/subscription/mihomoconv"
-	"corefusion/internal/subscription/providercfg"
-	"corefusion/internal/subscription/sharelink"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/domain"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/plan"
+	ratelimitsvc "github.com/qist/tervion/internal/service/ratelimit"
+	"github.com/qist/tervion/internal/service/shortlink"
+	"github.com/qist/tervion/internal/service/traffic"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/mihomoconv"
+	"github.com/qist/tervion/internal/subscription/providercfg"
+	"github.com/qist/tervion/internal/subscription/sharelink"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // RateLimitPusher pushes IP association to rate limit agents.

@@ -7,10 +7,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/cronutil"
-	trafficSvc "corefusion/internal/service/traffic"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/cronutil"
+	trafficSvc "github.com/qist/tervion/internal/service/traffic"
 )
 
 // SettingStore is the interface for reading/writing system settings.

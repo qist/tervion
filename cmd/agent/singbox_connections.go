@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	coreconfigSvc "corefusion/internal/service/coreconfig"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
 )
 
 // clash_api 的 /connections 可能很大（几千条连接），限制读取上限避免打爆内存。

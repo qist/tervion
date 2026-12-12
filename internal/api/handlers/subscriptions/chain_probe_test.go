@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 链路探测的目标视图必须保留探针入站自己的 TLS SNI/ALPN：

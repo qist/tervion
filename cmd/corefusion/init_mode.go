@@ -15,14 +15,14 @@ import (
 	"syscall"
 	"time"
 
-	"corefusion/internal/migration"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/agent"
-	bootstrap "corefusion/internal/service/bootstrap"
-	"corefusion/internal/service/certificate"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/migration"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/agent"
+	bootstrap "github.com/qist/tervion/internal/service/bootstrap"
+	"github.com/qist/tervion/internal/service/certificate"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // runInitMode 以“初始化向导服务”方式启动：独立随机端口 + init_token（设计 3.2 / 3.5）。

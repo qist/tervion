@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/coredata"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/coredata"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // XrayUserAPI 把用户热增删下发到运行中的 xray。

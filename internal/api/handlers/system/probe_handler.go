@@ -7,11 +7,11 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/binaries"
-	"corefusion/internal/service/healthprobe"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/binaries"
+	"github.com/qist/tervion/internal/service/healthprobe"
+	"github.com/qist/tervion/internal/store/repository"
 
 	"github.com/gin-gonic/gin"
 )

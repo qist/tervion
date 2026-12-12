@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	binariesSvc "corefusion/internal/service/binaries"
+	binariesSvc "github.com/qist/tervion/internal/service/binaries"
 )
 
 // BinaryInstallerAdapter 包装 binaries.Installer 使其实现 BinaryInstaller 接口。

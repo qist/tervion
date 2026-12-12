@@ -5,7 +5,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // PlanTemplateRepository handles plan_templates database operations.

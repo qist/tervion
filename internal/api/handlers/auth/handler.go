@@ -7,13 +7,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/api/response"
-	"corefusion/internal/auth/password"
-	"corefusion/internal/service/audit"
-	"corefusion/internal/service/auth"
-	"corefusion/internal/service/twofa"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/service/audit"
+	"github.com/qist/tervion/internal/service/auth"
+	"github.com/qist/tervion/internal/service/twofa"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // Handler handles auth HTTP requests.

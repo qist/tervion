@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	certService "corefusion/internal/service/certificate"
+	"github.com/qist/tervion/internal/api/response"
+	certService "github.com/qist/tervion/internal/service/certificate"
 )
 
 // EmailHandler handles ACME email/account HTTP requests.

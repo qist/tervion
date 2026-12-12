@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // scriptedRemote 按方法返回预设的 xray 错误（队列为空即成功），并记录调用顺序。

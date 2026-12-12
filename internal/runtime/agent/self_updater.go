@@ -18,10 +18,10 @@ import (
 	"syscall"
 	"time"
 
-	"corefusion/internal/constants"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/systemdunit"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/constants"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/systemdunit"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // SelfUpdater handles the Agent's self-update process.

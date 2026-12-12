@@ -1,7 +1,7 @@
 package main
 
 import (
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 	"log"
 
 	"gorm.io/gorm"

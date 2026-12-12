@@ -9,10 +9,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/model/nodecheckup"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/nodecheckup"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // FactsFetcher 由上层注入（NodeServerManager 同时支持本机与远程 Agent）。

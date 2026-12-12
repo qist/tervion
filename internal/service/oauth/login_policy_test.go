@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func pastTime() *time.Time   { t := time.Now().Add(-24 * time.Hour); return &t }

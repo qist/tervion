@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // EnsureResult 是「确保 WARP/MASQUE 出站存在」的结果。

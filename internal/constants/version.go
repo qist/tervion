@@ -4,7 +4,7 @@
 // the Panel (cmd/corefusion) and the Agent (cmd/agent).
 //
 // Resolution order:
-//  1. -ldflags override: go build -ldflags "-X corefusion/internal/constants.Version=v2.0" .
+//  1. -ldflags override: go build -ldflags "-X github.com/qist/tervion/internal/constants.Version=v2.0" .
 //  2. Embedded version file (internal/constants/version)
 package constants
 
@@ -19,8 +19,8 @@ var versionFile string
 // Version holds the program version. It can be overridden at build time via
 // -ldflags:
 //
-//	go build -ldflags "-X corefusion/internal/constants.Version=v2.0" ./cmd/corefusion
-//	go build -ldflags "-X corefusion/internal/constants.Version=v2.0" ./cmd/agent
+//	go build -ldflags "-X github.com/qist/tervion/internal/constants.Version=v2.0" ./cmd/corefusion
+//	go build -ldflags "-X github.com/qist/tervion/internal/constants.Version=v2.0" ./cmd/agent
 var Version = ""
 
 func init() {

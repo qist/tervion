@@ -18,7 +18,7 @@ import (
 	"sort"
 	"time"
 
-	"corefusion/internal/coredata"
+	"github.com/qist/tervion/internal/coredata"
 )
 
 func main() {

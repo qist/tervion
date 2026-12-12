@@ -16,7 +16,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"corefusion/internal/service/system"
+	"github.com/qist/tervion/internal/service/system"
 )
 
 // BOM 是 UTF-8 BOM ✗：不加的话 Excel 打开中文列（备注、错误信息等）会乱码 ✓。

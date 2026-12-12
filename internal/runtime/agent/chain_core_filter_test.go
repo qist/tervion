@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // coreOfFixture 模拟"入口入站 → 所属核心"的查表：

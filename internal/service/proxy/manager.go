@@ -22,14 +22,14 @@ import (
 	"syscall"
 	"time"
 
-	"corefusion/internal/runtime/healthcheck"
-	"corefusion/internal/runtime/process"
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/runtime/healthcheck"
+	"github.com/qist/tervion/internal/runtime/process"
+	"github.com/qist/tervion/internal/util/safepath"
 
-	"corefusion/internal/model/entity"
-	systemSvc "corefusion/internal/service/system"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	systemSvc "github.com/qist/tervion/internal/service/system"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // notifyProxyCrash 把代理进程（Caddy/Nginx）崩溃接到 admin 模板「核心进程异常告警」

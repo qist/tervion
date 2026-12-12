@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/formatter"
 )
 
 // 分享弹窗的用户列表由**后端**给出（`/share-links` 的 users[]，index 指回 items），

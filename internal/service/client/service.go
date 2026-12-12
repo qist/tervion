@@ -10,12 +10,12 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/auth/password"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/clienttraffic"
-	"corefusion/internal/service/inbounduser"
-	"corefusion/internal/service/plan"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/clienttraffic"
+	"github.com/qist/tervion/internal/service/inbounduser"
+	"github.com/qist/tervion/internal/service/plan"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // InboundUserManager manages users in inbound configs (pause/resume/add/remove).

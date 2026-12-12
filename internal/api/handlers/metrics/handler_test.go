@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 告警窗口必须随有效期收缩：固定的 30 天会让 6–7 天的 IP 证书

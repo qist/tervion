@@ -12,15 +12,15 @@ import (
 	"path/filepath"
 	"strings"
 
-	"corefusion/internal/auth/password"
-	"corefusion/internal/migration"
-	"corefusion/internal/model/entity"
-	seccrypto "corefusion/internal/security/crypto"
-	certsvc "corefusion/internal/service/certificate"
-	systemsvc "corefusion/internal/service/system"
-	wafsvc "corefusion/internal/service/waf"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/migration"
+	"github.com/qist/tervion/internal/model/entity"
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
+	certsvc "github.com/qist/tervion/internal/service/certificate"
+	systemsvc "github.com/qist/tervion/internal/service/system"
+	wafsvc "github.com/qist/tervion/internal/service/waf"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // PendingApply 描述"重启后要落地的安装任务"：代理类型、要安装的核心、

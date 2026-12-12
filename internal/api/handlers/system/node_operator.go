@@ -3,7 +3,7 @@ package system
 import (
 	"context"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // NodeOperator provides node-level proxy operations for both local and remote nodes.

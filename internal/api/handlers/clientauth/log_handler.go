@@ -7,8 +7,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/logmanage"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/logmanage"
 )
 
 // LogHandler handles client log package requests.

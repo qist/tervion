@@ -10,11 +10,11 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/domain"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/clienttraffic"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/subscription/providercfg"
+	"github.com/qist/tervion/internal/domain"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/clienttraffic"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/subscription/providercfg"
 )
 
 // AccountSyncer is implemented by client.Service to synchronize accounts

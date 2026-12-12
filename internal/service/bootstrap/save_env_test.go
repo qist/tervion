@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	seccrypto "corefusion/internal/security/crypto"
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
 )
 
 // 初始化生成的 .env 不能包含加密主密钥：它只应写进 .env.secret。

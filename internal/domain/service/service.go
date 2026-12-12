@@ -3,7 +3,7 @@ package service
 import (
 	"time"
 
-	"corefusion/internal/domain"
+	"github.com/qist/tervion/internal/domain"
 )
 
 // InboundService represents a proxy service instance.

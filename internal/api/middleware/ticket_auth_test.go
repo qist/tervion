@@ -8,7 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	authsvc "corefusion/internal/service/auth"
+	authsvc "github.com/qist/tervion/internal/service/auth"
 )
 
 // 安全审计 v5 M10：SSE/下载这类无法自定义请求头的场景改用**一次性短时票据**，

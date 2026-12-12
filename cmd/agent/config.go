@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"corefusion/internal/constants"
+	"github.com/qist/tervion/internal/constants"
 	"gopkg.in/yaml.v3"
 )
 

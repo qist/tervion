@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	secretcrypto "corefusion/internal/security/crypto"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
 )
 
 func newTestSigner(t *testing.T) *AgentUpdateSigner {

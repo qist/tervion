@@ -25,10 +25,10 @@ import (
 	"syscall"
 	"time"
 
-	"corefusion/internal/constants"
-	agent "corefusion/internal/runtime/agent"
-	"corefusion/internal/runtime/process"
-	secretcrypto "corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/constants"
+	agent "github.com/qist/tervion/internal/runtime/agent"
+	"github.com/qist/tervion/internal/runtime/process"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
 )
 
 // initAgentEncryptionKey 确保节点有**自己的随机加密密钥**（不是从 hostname 派生）。

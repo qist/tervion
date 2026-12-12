@@ -16,8 +16,8 @@ import (
 	"syscall"
 	"time"
 
-	"corefusion/internal/model/nodecheckup"
-	agentpb "corefusion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/model/nodecheckup"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // defaultSysctlKeys 是体检白名单。面板可以覆盖，但不允许任意 key 落到 Agent。

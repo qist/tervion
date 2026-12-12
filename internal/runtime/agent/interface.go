@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // NodeOperator 是对所有节点服务器操作的统一抽象。

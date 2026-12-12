@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // nodeACMEChallengeDir 是**节点上** ACME 挑战文件的落盘目录 ✓。

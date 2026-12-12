@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"corefusion/internal/util/systemdunit"
+	"github.com/qist/tervion/internal/util/systemdunit"
 )
 
 // restartProcess restarts the current process (Unix).

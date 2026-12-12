@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestNginxConfigProxyProtocolRealIP 锁定 unix socket + PROXY protocol 的取址链路：

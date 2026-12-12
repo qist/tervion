@@ -5,13 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"corefusion/internal/coredata"
-	agentrt "corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	coreconfigSvc "corefusion/internal/service/coreconfig"
-	endpointconfigSvc "corefusion/internal/service/endpointconfig"
-	inboundconfigSvc "corefusion/internal/service/inboundconfig"
-	outboundconfigSvc "corefusion/internal/service/outboundconfig"
+	"github.com/qist/tervion/internal/coredata"
+	agentrt "github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
+	endpointconfigSvc "github.com/qist/tervion/internal/service/endpointconfig"
+	inboundconfigSvc "github.com/qist/tervion/internal/service/inboundconfig"
+	outboundconfigSvc "github.com/qist/tervion/internal/service/outboundconfig"
 )
 
 // 本文件负责「控制面不可达期间的热更改动，Agent 重连后自动补下发」：

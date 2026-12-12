@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // sing-box REALITY 的 SNI 也要能派生 443 分流规则（TLS 在核心内完成，

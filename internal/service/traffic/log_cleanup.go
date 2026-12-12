@@ -9,8 +9,8 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/cronutil"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/cronutil"
 )
 
 // cleanupScanInterval 是调度扫描粒度：每轮读一次规则表，按各规则自己的

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // 采样 key 必须跨轮稳定：key 与条目存的账号不一致时，cleanupSamples 每轮都会

@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/subscription/formatter"
-	"corefusion/internal/subscription/mihomoconv"
-	"corefusion/internal/subscription/sharelink"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/mihomoconv"
+	"github.com/qist/tervion/internal/subscription/sharelink"
 )
 
 func plainWSConfig() map[string]interface{} {

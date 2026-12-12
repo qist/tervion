@@ -15,12 +15,12 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/domain/user"
-	"corefusion/internal/model/entity"
-	authsvc "corefusion/internal/service/auth"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/safepath"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/domain/user"
+	"github.com/qist/tervion/internal/model/entity"
+	authsvc "github.com/qist/tervion/internal/service/auth"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/safepath"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // NodeOperator handles remote node operations for geo rule files.

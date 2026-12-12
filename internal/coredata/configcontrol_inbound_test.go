@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // fakeXrayRemote 模拟远端 Agent 的 proxyman 调用；addFailures 控制 addInbound 前 N 次失败。

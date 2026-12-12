@@ -6,10 +6,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/auth/password"
-	"corefusion/internal/model/dto"
-	"corefusion/internal/service/client"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/model/dto"
+	"github.com/qist/tervion/internal/service/client"
 )
 
 // Handler handles client HTTP requests.

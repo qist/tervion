@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/constants"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/constants"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // SettingService handles system settings business logic.

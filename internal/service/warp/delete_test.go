@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // withFakeWarpAPI 把包级 base URL 临时指向 httptest 服务。

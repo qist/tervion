@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/runtime/agent/ratelimit"
+	"github.com/qist/tervion/internal/runtime/agent/ratelimit"
 )
 
 func TestErrIsNftUnavailable(t *testing.T) {

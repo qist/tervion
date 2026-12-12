@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	planSvc "corefusion/internal/service/plan"
+	"github.com/qist/tervion/internal/api/response"
+	planSvc "github.com/qist/tervion/internal/service/plan"
 )
 
 // Handler handles plan template, variant, node group, promotion, and order HTTP requests.

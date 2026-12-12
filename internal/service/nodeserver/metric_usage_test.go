@@ -3,7 +3,7 @@ package nodeserver
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 历史库里存在负速率（差分回退）；读接口必须裁剪成 0，

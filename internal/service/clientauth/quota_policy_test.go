@@ -9,8 +9,8 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 续费时按配额策略处理：accumulate 保留剩余额度并叠加；reset_on_renew 按新套餐配额重置。

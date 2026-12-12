@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"

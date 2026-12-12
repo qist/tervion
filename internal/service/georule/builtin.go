@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // builtinSyncCron 是内置规则源的默认同步周期：每 24 小时一次（凌晨 4 点）。

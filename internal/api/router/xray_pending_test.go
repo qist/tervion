@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	agentrt "corefusion/internal/runtime/agent"
+	agentrt "github.com/qist/tervion/internal/runtime/agent"
 )
 
 func TestXrayPendingOpOf(t *testing.T) {

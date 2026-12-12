@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // DNSUpdater 把域名的 A 记录指向指定 IP（由 dnsrecord.Service 实现）。

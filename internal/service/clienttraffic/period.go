@@ -13,7 +13,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // mu serializes period open/accumulate operations inside the process. There is

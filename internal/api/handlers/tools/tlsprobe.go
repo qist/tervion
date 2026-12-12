@@ -11,7 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
+	"github.com/qist/tervion/internal/api/response"
 )
 
 // tlsProbeTimeout 是对目标发起 TLS 握手的总超时。

@@ -6,7 +6,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // Subscription is the GORM model for the subscriptions table.

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // NginxManager handles Nginx-specific site management and config generation.

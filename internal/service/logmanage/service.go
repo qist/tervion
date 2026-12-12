@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/safepath"
 )
 
 // SettingStore provides access to system settings.

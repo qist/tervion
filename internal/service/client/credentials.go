@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 客户端凭据生成统一收口。

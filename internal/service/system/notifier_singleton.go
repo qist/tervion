@@ -3,7 +3,7 @@ package system
 import (
 	"context"
 
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 var (

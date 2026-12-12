@@ -3,7 +3,7 @@ package subscriptions
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 历史数据只有扁平字段（sing-box 编辑器旧行为），必须能被归一成订阅端读取的

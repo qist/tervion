@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // parseConfigMap 把 config_json 解成 map；坏数据返回 nil（调用方按"没有引用关系"处理）。

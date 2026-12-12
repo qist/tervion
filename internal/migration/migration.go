@@ -10,10 +10,10 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"corefusion/internal/auth/password"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Models returns the complete, ordered list of entity models.

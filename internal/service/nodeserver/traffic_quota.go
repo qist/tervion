@@ -13,11 +13,11 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	systemSvc "corefusion/internal/service/system"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	systemSvc "github.com/qist/tervion/internal/service/system"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 流量配额告警：监控类通知（有问题才发，每账期每节点最多一条）

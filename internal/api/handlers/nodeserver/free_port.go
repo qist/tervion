@@ -10,7 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
+	"github.com/qist/tervion/internal/api/response"
 )
 
 // reservedPorts 是面板/核心自身占用的端口，不允许分配给业务入站。

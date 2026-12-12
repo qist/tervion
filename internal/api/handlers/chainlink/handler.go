@@ -9,12 +9,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/api/response"
-	domainuser "corefusion/internal/domain/user"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/agent"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/response"
+	domainuser "github.com/qist/tervion/internal/domain/user"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/agent"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // HealthChecker checks if a server's Agent is online.

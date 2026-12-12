@@ -7,8 +7,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/endpointconfig"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/endpointconfig"
 )
 
 // ConfigSyncHook triggers config sync to a specific server after data changes.

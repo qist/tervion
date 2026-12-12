@@ -19,14 +19,14 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/middleware"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
-	systemSvc "corefusion/internal/service/system"
-	"corefusion/internal/store/db"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
+	systemSvc "github.com/qist/tervion/internal/service/system"
+	"github.com/qist/tervion/internal/store/db"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/util/safepath"
 
 	"github.com/robfig/cron/v3"
 

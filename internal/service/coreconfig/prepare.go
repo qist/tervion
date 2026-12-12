@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/domain"
+	"github.com/qist/tervion/internal/domain"
 )
 
 // InboundConfigProvider loads enabled inbound configs for a server.

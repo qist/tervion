@@ -1,4 +1,4 @@
-module corefusion
+module github.com/qist/tervion
 
 go 1.27
 

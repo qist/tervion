@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	seccrypto "corefusion/internal/security/crypto"
-	"corefusion/internal/store/db"
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/db"
 )
 
 // 首次启动初始化。

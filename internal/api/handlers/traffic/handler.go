@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Handler surfaces traffic quota *monitoring* data sourced from the real,

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/store/db"
+	"github.com/qist/tervion/internal/store/db"
 
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"

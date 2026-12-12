@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 
 	"gopkg.in/yaml.v3"
 )

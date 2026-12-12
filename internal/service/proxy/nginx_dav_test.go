@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // WebDAV 目录不能带 try_files：RFC4918 的 PUT/MKCOL/DELETE 会在 precontent 阶段

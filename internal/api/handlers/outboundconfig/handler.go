@@ -9,10 +9,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/domain"
-	"corefusion/internal/service/audit"
-	"corefusion/internal/service/outboundconfig"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/domain"
+	"github.com/qist/tervion/internal/service/audit"
+	"github.com/qist/tervion/internal/service/outboundconfig"
 )
 
 // ConfigSyncHook triggers config sync to a specific server after data changes.

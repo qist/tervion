@@ -9,10 +9,10 @@ import (
 	sqlitedrv "github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	certpkg "corefusion/internal/runtime/cert"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	certpkg "github.com/qist/tervion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 type fakeIssuer struct {

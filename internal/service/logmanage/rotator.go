@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // Rotate executes log rotation for a single policy.

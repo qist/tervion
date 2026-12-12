@@ -13,12 +13,12 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/domain"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/firewall"
-	"corefusion/internal/service/clienttraffic"
-	coreconfigSvc "corefusion/internal/service/coreconfig"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/domain"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/firewall"
+	"github.com/qist/tervion/internal/service/clienttraffic"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // ErrServerNamesConflict is returned when a reality inbound tries to reuse a

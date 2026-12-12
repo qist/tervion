@@ -12,11 +12,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/domain"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/service/audit"
-	coreconfigSvc "corefusion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/domain"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/service/audit"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
 )
 
 // ──────────────────── Protocol Config Management ────────────────────

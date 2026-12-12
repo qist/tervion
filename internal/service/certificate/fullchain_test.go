@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestSyncCertsToDiskBackfillsFullchain 锁定启动回填 ✓：

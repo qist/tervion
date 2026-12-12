@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/model/nodecheckup"
+	"github.com/qist/tervion/internal/model/nodecheckup"
 )
 
 const (

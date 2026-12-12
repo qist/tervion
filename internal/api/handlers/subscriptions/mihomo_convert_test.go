@@ -3,7 +3,7 @@ package subscriptions
 import (
 	"testing"
 
-	"corefusion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/formatter"
 )
 
 // mihomo 与 sing-box 的代理类型名不同，必须归一 —— 否则外部订阅里的 ss / socks5 节点

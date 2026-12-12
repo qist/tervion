@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // AgentGitHubRepo 是面板/Agent 二进制的发布仓库。

@@ -10,15 +10,15 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/audit"
-	"corefusion/internal/service/auth"
-	"corefusion/internal/service/clientauth"
-	ratelimitsvc "corefusion/internal/service/ratelimit"
-	systemSvc "corefusion/internal/service/system"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/audit"
+	"github.com/qist/tervion/internal/service/auth"
+	"github.com/qist/tervion/internal/service/clientauth"
+	ratelimitsvc "github.com/qist/tervion/internal/service/ratelimit"
+	systemSvc "github.com/qist/tervion/internal/service/system"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // RateLimitPusher pushes IP association to rate limit agents.

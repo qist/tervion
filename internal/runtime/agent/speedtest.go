@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // SpeedTestManager manages node latency testing and auto-sorting.

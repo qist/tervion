@@ -6,7 +6,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // SubscriptionShortLink 是订阅短链。

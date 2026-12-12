@@ -8,7 +8,7 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func newCleanupTestAgent(t *testing.T) (*LocalAgent, *gorm.DB) {

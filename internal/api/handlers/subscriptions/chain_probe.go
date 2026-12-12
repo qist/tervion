@@ -8,10 +8,10 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/healthprobe"
-	"corefusion/internal/subscription/formatter"
-	"corefusion/internal/subscription/sharelink"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/healthprobe"
+	"github.com/qist/tervion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/subscription/sharelink"
 )
 
 // 链路探测的目标/出口解析：复用订阅渲染的同一套逻辑（协议凭证、传输层、

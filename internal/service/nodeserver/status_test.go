@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"corefusion/internal/runtime/agent"
+	"github.com/qist/tervion/internal/runtime/agent"
 )
 
 // 状态轮询的过渡态错误应降级为空状态（否则 Agent 重启时前端每 5s 报一次 500）。

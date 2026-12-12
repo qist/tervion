@@ -6,7 +6,7 @@ import (
 	"sort"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // selectMembersForSubscription 按套餐「订阅限量 N 个节点」规则为订阅挑选节点。

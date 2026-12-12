@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	cert "corefusion/internal/runtime/cert"
-	"corefusion/internal/util/safepath"
+	"github.com/qist/tervion/internal/model/entity"
+	cert "github.com/qist/tervion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/util/safepath"
 )
 
 // AgentIssuedCertInput 是"节点本机 ACME 签发完成"后回传的入库输入 ✓。

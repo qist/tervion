@@ -7,10 +7,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	backupSvc "corefusion/internal/service/backup"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	backupSvc "github.com/qist/tervion/internal/service/backup"
 )
 
 // Handler handles backup HTTP requests.

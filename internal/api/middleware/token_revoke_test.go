@@ -9,7 +9,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/auth/jwt"
+	"github.com/qist/tervion/internal/auth/jwt"
 )
 
 type fakeVersionProvider struct{ versions map[int64]int }

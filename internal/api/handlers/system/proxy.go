@@ -1,10 +1,10 @@
 package system
 
 import (
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/service/proxy"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/service/proxy"
 	"github.com/gin-gonic/gin"
 	"runtime"
 	"sort"

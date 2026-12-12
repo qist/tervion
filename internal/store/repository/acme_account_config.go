@@ -6,7 +6,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // ACMEAccountConfigRepository handles ACME account config database operations.

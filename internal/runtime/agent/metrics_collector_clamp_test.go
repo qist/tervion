@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 负速率来自累计计数器回退（核心重启 / trafficsync 每 30s reset）。

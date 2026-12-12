@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func realityInbound(t *testing.T, listen string, port int, serverNames []string, proxyProtocol bool) entity.InboundConfig {

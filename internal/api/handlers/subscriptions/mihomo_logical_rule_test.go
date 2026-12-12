@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // mihomo 的逻辑规则（AND/OR/NOT）条件里带逗号和括号，订阅生成必须原样输出，

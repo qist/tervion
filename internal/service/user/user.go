@@ -3,9 +3,9 @@ package user
 import (
 	"context"
 
-	"corefusion/internal/auth/password"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Service handles user business logic.

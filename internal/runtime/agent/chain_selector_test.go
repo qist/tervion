@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // autoTagFor 模拟生成器里那个"自动 tag"回退（chain-<入口入站ID>-<出口ID> / -ext<外部ID>）。

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // DeleteResult 描述一次删除操作里本地与云端的执行结果。

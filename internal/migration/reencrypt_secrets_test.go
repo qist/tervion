@@ -11,8 +11,8 @@ import (
 	"os"
 	"testing"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // encryptWithKey 用**指定**密钥产出与 crypto.EncryptSecret 完全相同的 `enc:` 格式。

@@ -5,8 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/cfip"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/cfip"
 )
 
 // Handler handles CF IP HTTP requests.

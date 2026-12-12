@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // sing-box 入站的用户字段与 xray 不同（顶层 users[]、字段 name/uuid/password），

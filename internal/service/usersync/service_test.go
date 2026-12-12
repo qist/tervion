@@ -3,7 +3,7 @@ package usersync
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // add/update 必须用入站里现存账号的真实 email 与凭据（而不是裸客户邮箱 + clientID）：

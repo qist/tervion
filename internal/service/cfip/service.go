@@ -8,9 +8,9 @@ import (
 	"regexp"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // cfipMaxResponseBytes 是 CF IP 源响应的上限（正常优选源只有几十 KB）。

@@ -21,9 +21,9 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/keepalive"
 
-	"corefusion/internal/constants"
-	"corefusion/internal/coredata"
-	agentpb "corefusion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/constants"
+	"github.com/qist/tervion/internal/coredata"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // RunHeartbeatLoop connects to the Panel gRPC server and maintains a persistent

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestSplitDomains 锁定多域名解析规则：分隔符、大小写、去重、去 scheme/路径。

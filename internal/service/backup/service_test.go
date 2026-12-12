@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // 存储密钥加密落库 → 读取解密 → 对外掩码 的完整往返行为锁。

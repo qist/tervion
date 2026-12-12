@@ -21,11 +21,11 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/peer"
 
-	"corefusion/internal/model/dto"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/runtime/agent/ratelimit"
-	"corefusion/internal/store/repository"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/dto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/runtime/agent/ratelimit"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // NodeServerManager manages all node server Agent connections.

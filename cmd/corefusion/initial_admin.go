@@ -7,8 +7,8 @@ import (
 	"math/big"
 	"strings"
 
-	"corefusion/internal/auth/password"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/auth/password"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // weakDefaultAdminPassword 是历史上写死的初始口令（`admin/admin123`）。

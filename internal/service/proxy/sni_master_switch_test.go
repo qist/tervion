@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // SNI 总开关关闭时，Caddy 不能再生成任何 SNI 规则（含显式/派生 fallback）。

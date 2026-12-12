@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/runtime/cert"
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // certMetaFile 是"这张证书当初是怎么签出来的"落盘文件名 ✓（0600 ✓ DNS 凭据 AES-256-GCM 加密 ✓）。

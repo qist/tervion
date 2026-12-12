@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 被 SNI 前置代理承载的入站（unix/abstract 监听或 acceptProxyProtocol）对外必须是

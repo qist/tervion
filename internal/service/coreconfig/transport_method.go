@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"corefusion/internal/domain"
+	"github.com/qist/tervion/internal/domain"
 )
 
 // 背景：xray 把 streamSettings 的传输字段从 `network` 改名为 `method`

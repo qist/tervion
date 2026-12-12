@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func TestUniquePositiveInt64sPreservesExplicitOrder(t *testing.T) {

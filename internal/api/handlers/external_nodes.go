@@ -14,14 +14,14 @@ import (
 	"github.com/gin-gonic/gin"
 	"gopkg.in/yaml.v3"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/domain"
-	domainuser "corefusion/internal/domain/user"
-	"corefusion/internal/model/entity"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/domain"
+	domainuser "github.com/qist/tervion/internal/domain/user"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/pkg/netutil"
 
-	"corefusion/internal/store/repository"
-	"corefusion/internal/subscription/mihomoconv"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/subscription/mihomoconv"
 )
 
 // externalLinkNetwork 读取外部节点的传输方式（兼容 xray 新字段 method），

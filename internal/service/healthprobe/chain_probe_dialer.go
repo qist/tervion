@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/runtime/agent"
-	"corefusion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/runtime/agent"
+	"github.com/qist/tervion/internal/service/coreconfig"
 )
 
 // 链路探测的临时核心是**两跳**的：

@@ -26,9 +26,9 @@ import (
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 var (

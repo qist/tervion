@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // ZeroSSLEABEndpoint 是 ZeroSSL 用**邮箱换 EAB** 的接口 ✓。

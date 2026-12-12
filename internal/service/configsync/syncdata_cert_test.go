@@ -3,7 +3,7 @@ package configsync
 import (
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestMatchCertificateVariants 覆盖真机场景 ✓：

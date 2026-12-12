@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	proxySvc "corefusion/internal/service/proxy"
+	proxySvc "github.com/qist/tervion/internal/service/proxy"
 )
 
 // ProxyManagerAdapter 包装 proxy.Manager 使其实现 ProxyManager 接口。

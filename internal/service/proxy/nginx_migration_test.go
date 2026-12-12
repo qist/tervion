@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 公网 443 被 stream 占用时：HTTP 监听 127.0.0.1:443，QUIC 仍监听公网 443。

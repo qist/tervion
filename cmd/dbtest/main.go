@@ -4,8 +4,8 @@ import (
 	"log"
 	"os"
 
-	"corefusion/internal/migration"
-	"corefusion/internal/store/db"
+	"github.com/qist/tervion/internal/migration"
+	"github.com/qist/tervion/internal/store/db"
 )
 
 // dbtest: 验证 CoreFusion 在 SQLite / MySQL / PostgreSQL 之间的数据库相互迁移。

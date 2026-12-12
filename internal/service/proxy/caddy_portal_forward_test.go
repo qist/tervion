@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // fakeSettingStore 是 SettingStore 的内存实现，仅用于派生字段解析测试。

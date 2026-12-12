@@ -3,8 +3,8 @@ package middleware
 import (
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	domainuser "corefusion/internal/domain/user"
+	"github.com/qist/tervion/internal/api/response"
+	domainuser "github.com/qist/tervion/internal/domain/user"
 )
 
 // roleRank maps a role to its privilege level. A higher rank implies all the

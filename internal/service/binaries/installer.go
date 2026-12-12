@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // GitHubRelease represents a GitHub release.

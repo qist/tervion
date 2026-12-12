@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	rtcert "corefusion/internal/runtime/cert"
-	certService "corefusion/internal/service/certificate"
+	rtcert "github.com/qist/tervion/internal/runtime/cert"
+	certService "github.com/qist/tervion/internal/service/certificate"
 )
 
 func mkBlock(marker string) []byte {

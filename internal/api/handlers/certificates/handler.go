@@ -11,13 +11,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/dto"
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/runtime/cert"
-	"corefusion/internal/service/audit"
-	certService "corefusion/internal/service/certificate"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/dto"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/service/audit"
+	certService "github.com/qist/tervion/internal/service/certificate"
 )
 
 // CertUpdateCallback is called after a certificate is updated or renewed.

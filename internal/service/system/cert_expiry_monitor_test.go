@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestCertExpiryWindowFor IP 证书与面板「异常告警」同口径（有效期 1/3），

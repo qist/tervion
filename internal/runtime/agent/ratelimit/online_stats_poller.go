@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/coredata"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/coredata"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // OnlineStatsPoller polls the Xray Stats API for online user IPs

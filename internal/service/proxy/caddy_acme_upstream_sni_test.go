@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // ACME HTTP-01 只访问 80：带证书的 site block（443）里不应生成挑战路由。

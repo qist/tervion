@@ -7,12 +7,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/api/response"
-	domainuser "corefusion/internal/domain/user"
-	"corefusion/internal/model/entity"
-	shortlinkSvc "corefusion/internal/service/shortlink"
-	subService "corefusion/internal/service/subscription"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/response"
+	domainuser "github.com/qist/tervion/internal/domain/user"
+	"github.com/qist/tervion/internal/model/entity"
+	shortlinkSvc "github.com/qist/tervion/internal/service/shortlink"
+	subService "github.com/qist/tervion/internal/service/subscription"
 )
 
 // ShortLinkHandler 管理后台的订阅短链接。

@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 const (

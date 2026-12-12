@@ -7,7 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	domainuser "corefusion/internal/domain/user"
+	domainuser "github.com/qist/tervion/internal/domain/user"
 )
 
 func init() {

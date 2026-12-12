@@ -5,8 +5,8 @@ import (
 	"log"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // ReloadFunc triggers a proxy config reload for the given type.

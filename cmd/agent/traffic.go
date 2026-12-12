@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"corefusion/internal/coredata"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	coreconfigSvc "corefusion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/coredata"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
 )
 
 // trafficCollector periodically queries the local xray gRPC Stats API

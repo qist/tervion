@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // ChainLinkGenerator generates core configuration snippets for chain proxy

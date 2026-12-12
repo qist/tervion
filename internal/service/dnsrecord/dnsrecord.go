@@ -20,9 +20,9 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	secretcrypto "corefusion/internal/security/crypto"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	secretcrypto "github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // Service 用 dns_channels 里保存的凭据操作 DNS 记录。

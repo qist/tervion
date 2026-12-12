@@ -3,7 +3,7 @@ package router
 import (
 	"testing"
 
-	proxySvc "corefusion/internal/service/proxy"
+	proxySvc "github.com/qist/tervion/internal/service/proxy"
 )
 
 // 证书刷新后的动作必须是：nginx reload（重读证书文件、不断连接），caddy restart（内存缓存）。

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // nginxServerBlocks 按 `server {` 切出各 server 块，便于断言“某个监听上到底有没有挑战”。

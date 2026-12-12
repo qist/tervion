@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/model/entity"
-	coreconfigSvc "corefusion/internal/service/coreconfig"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // CoreConfigService provides access to core configuration.

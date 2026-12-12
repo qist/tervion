@@ -1,6 +1,6 @@
 package main
 
-import "corefusion/internal/constants"
+import "github.com/qist/tervion/internal/constants"
 
 // Version is the program version, sourced from the shared constants package.
 // Deprecated: use constants.Version directly in new code.

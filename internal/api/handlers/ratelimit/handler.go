@@ -8,10 +8,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/model/dto"
-	"corefusion/internal/service/audit"
-	ratelimitsvc "corefusion/internal/service/ratelimit"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/model/dto"
+	"github.com/qist/tervion/internal/service/audit"
+	ratelimitsvc "github.com/qist/tervion/internal/service/ratelimit"
 )
 
 // Handler handles rate limit HTTP requests.

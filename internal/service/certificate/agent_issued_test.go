@@ -18,8 +18,8 @@ import (
 	sqlitedrv "github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // makeAgentCert 造一张自签证书（含 SAN ✓）+ 对应私钥 PEM ✓，供上报路径的测试用 ✓。

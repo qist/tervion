@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // TestResolveDownloadSettings 校验「引用式下行入口」的解析：

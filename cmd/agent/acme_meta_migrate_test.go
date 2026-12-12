@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // encryptWithGivenKey 用指定密钥产出与 crypto.EncryptSecret 相同格式的 `enc:` 密文。

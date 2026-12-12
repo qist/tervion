@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"corefusion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/runtime/cert"
 )
 
 // IP 证书用 2 天阈值 ✓、域名证书用 10 天阈值 ✓（都比面板晚一步 ✓）

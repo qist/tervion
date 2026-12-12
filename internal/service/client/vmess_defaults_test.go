@@ -9,8 +9,8 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // 面板自动建号（新建客户 / 上下行对齐 / 镜像扩散）以前把 vmess 的 alterId 写死 0

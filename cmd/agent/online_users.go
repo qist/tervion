@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/coredata"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/internal/coredata"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // onlineUsersReporter 定期查询核心的按用户统计，计算实时速率，

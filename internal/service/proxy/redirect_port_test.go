@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // HTTP→HTTPS 跳转默认不能把内部监听端口（8443）写进 Location：

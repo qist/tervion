@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // 老节点升级后靠这个 RPC 补齐 update.public_key；返回的必须是可解析的 ed25519 PEM。

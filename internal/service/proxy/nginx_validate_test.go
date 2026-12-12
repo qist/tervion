@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 安全审计 v7 M-6：多行自定义片段是正常用法，只有花括号逃逸/标量换行才应被拒绝。

@@ -12,12 +12,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/app/embed"
-	corecert "corefusion/internal/runtime/cert"
-	seccrypto "corefusion/internal/security/crypto"
-	certsvc "corefusion/internal/service/certificate"
-	"corefusion/internal/store/db"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/app/embed"
+	corecert "github.com/qist/tervion/internal/runtime/cert"
+	seccrypto "github.com/qist/tervion/internal/security/crypto"
+	certsvc "github.com/qist/tervion/internal/service/certificate"
+	"github.com/qist/tervion/internal/store/db"
 )
 
 // Server 是首次启动初始化向导服务（独立端口 + init_token，设计 3.2/3.5）。

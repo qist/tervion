@@ -6,12 +6,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/middleware"
-	"corefusion/internal/api/response"
-	subDomain "corefusion/internal/domain/subscription"
-	domainuser "corefusion/internal/domain/user"
-	"corefusion/internal/model/dto"
-	subService "corefusion/internal/service/subscription"
+	"github.com/qist/tervion/internal/api/middleware"
+	"github.com/qist/tervion/internal/api/response"
+	subDomain "github.com/qist/tervion/internal/domain/subscription"
+	domainuser "github.com/qist/tervion/internal/domain/user"
+	"github.com/qist/tervion/internal/model/dto"
+	subService "github.com/qist/tervion/internal/service/subscription"
 )
 
 // Handler handles subscription HTTP requests.

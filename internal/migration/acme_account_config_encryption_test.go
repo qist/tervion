@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
 )
 
 // 存量账号绑定的 EAB MAC 必须在启动迁移后转成密文 ✓，语义不变 ✓，幂等 ✓。

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // xray 与 sing-box 的用户容器结构不同，这里集中处理差异，避免各处重复判断：

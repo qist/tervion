@@ -13,7 +13,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // writeFakeELF 写入以 ELF magic 开头的假二进制。

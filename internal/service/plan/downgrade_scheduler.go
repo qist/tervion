@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/clienttraffic"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/clienttraffic"
 )
 
 var downgradeSchedulerOnce sync.Once

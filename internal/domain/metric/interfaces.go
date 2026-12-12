@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"corefusion/internal/domain"
+	"github.com/qist/tervion/internal/domain"
 )
 
 // TrafficCollectorAdapter is the interface for core-specific traffic collectors.

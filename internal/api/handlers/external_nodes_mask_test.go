@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	domainuser "corefusion/internal/domain/user"
+	domainuser "github.com/qist/tervion/internal/domain/user"
 )
 
 // 只读角色不能拿到外部源的上游 URL（内嵌 token）与节点凭据。

@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/domain"
+	"github.com/qist/tervion/internal/domain"
 )
 
 // 防火墙类型。检测顺序：firewalld → ufw → nftables → iptables → none。

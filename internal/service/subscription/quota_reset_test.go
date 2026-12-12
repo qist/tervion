@@ -9,9 +9,9 @@ import (
 	"github.com/qist/sqlite"
 	"gorm.io/gorm"
 
-	"corefusion/internal/model/entity"
-	plansvc "corefusion/internal/service/plan"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	plansvc "github.com/qist/tervion/internal/service/plan"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 func newQuotaTestEnv(t *testing.T) (*gorm.DB, *Service, *repository.ClientRepository, *repository.SubscriptionRepository, *repository.PlanVariantRepository, *repository.PlanTemplateRepository) {

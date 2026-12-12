@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // MASQUE 注册与 WireGuard 注册并行存在：旧路径（Register）完全不动，

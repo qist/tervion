@@ -8,12 +8,12 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/runtime/agent"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	"corefusion/internal/service/inbounduser"
-	"corefusion/internal/service/plan"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/runtime/agent"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	"github.com/qist/tervion/internal/service/inbounduser"
+	"github.com/qist/tervion/internal/service/plan"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // UserSyncService fans out user credential changes to multiple node servers.

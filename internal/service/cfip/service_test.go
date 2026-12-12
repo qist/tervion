@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // TestFetchIPsRejectsLoopback 锁定 SSRF 防护（安全审计 v6 H-2）：

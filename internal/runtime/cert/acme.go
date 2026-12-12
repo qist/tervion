@@ -20,7 +20,7 @@ import (
 	"sync"
 	"time"
 
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/pkg/netutil"
 
 	"github.com/go-acme/lego/v5/acme"
 	"github.com/go-acme/lego/v5/certcrypto"

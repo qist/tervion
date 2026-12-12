@@ -7,7 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/pkg/netutil"
+	"github.com/qist/tervion/pkg/netutil"
 )
 
 // lockOut 把某个 IP 打到锁定（多打几次，避免依赖内部阈值常量）。

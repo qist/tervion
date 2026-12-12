@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	realityutil "corefusion/internal/reality"
+	realityutil "github.com/qist/tervion/internal/reality"
 )
 
 // xray 25 起 TCP 传输的新名字是 "raw"，但链接里必须写标准值 **"tcp"**：

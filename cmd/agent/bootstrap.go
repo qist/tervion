@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/constants"
+	"github.com/qist/tervion/internal/constants"
 )
 
 // EnsureCert loads an existing mTLS certificate or bootstraps a new one from the Panel.

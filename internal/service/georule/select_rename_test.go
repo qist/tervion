@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 func TestSelectFileInputUnmarshal(t *testing.T) {

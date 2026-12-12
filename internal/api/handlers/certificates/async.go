@@ -8,8 +8,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"corefusion/internal/api/response"
-	"corefusion/internal/service/audit"
+	"github.com/qist/tervion/internal/api/response"
+	"github.com/qist/tervion/internal/service/audit"
 )
 
 // 证书签发/续期是**长任务** ✓：dns-01 每个授权都要等 DNS 传播（实测一次 60s 上下，

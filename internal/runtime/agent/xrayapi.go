@@ -11,7 +11,7 @@ import (
 
 	"google.golang.org/grpc"
 
-	"corefusion/internal/coredata"
+	"github.com/qist/tervion/internal/coredata"
 	proxymanCommand "github.com/xtls/xray-core/app/proxyman/command"
 	routerCommand "github.com/xtls/xray-core/app/router/command"
 	statsCommand "github.com/xtls/xray-core/app/stats/command"
@@ -19,9 +19,9 @@ import (
 	"github.com/xtls/xray-core/common/serial"
 	"github.com/xtls/xray-core/infra/conf"
 
-	"corefusion/internal/runtime/firewall"
+	"github.com/qist/tervion/internal/runtime/firewall"
 
-	agentpb "corefusion/internal/runtime/agent/proto"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
 // XrayAPIProxy handles generic xray API calls by proxying them to the local

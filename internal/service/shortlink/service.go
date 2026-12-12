@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/security/crypto"
-	"corefusion/internal/store/repository"
-	"corefusion/internal/subscription/formatter"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/security/crypto"
+	"github.com/qist/tervion/internal/store/repository"
+	"github.com/qist/tervion/internal/subscription/formatter"
 )
 
 const (

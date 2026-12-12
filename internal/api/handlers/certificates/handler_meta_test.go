@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/model/entity"
+	"github.com/qist/tervion/internal/model/entity"
 )
 
 // 接口出参：① 算出 has_content ✓；② **绝不回传 PEM/私钥** ✗。

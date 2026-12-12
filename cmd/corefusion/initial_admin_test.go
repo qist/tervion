@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"corefusion/internal/auth/password"
+	"github.com/qist/tervion/internal/auth/password"
 )
 
 // 安全审计 v5 S4：新部署不允许再出现可预测的固定初始口令。

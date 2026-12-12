@@ -5,8 +5,8 @@ import (
 	"log"
 	"time"
 
-	"corefusion/internal/model/entity"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // CertRenewer periodically checks and auto-renews Agent certificates nearing expiry.

@@ -6,9 +6,9 @@ import (
 	"log"
 	"strings"
 
-	"corefusion/internal/domain"
-	"corefusion/internal/model/entity"
-	"corefusion/internal/service/inbounduser"
+	"github.com/qist/tervion/internal/domain"
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/inbounduser"
 )
 
 // downloadAccount 是「某客户在某个下行入站上应有的账号」。

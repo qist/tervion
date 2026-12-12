@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/domain"
-	coreconfigSvc "corefusion/internal/service/coreconfig"
+	"github.com/qist/tervion/internal/domain"
+	coreconfigSvc "github.com/qist/tervion/internal/service/coreconfig"
 
-	"corefusion/internal/model/entity"
-	agentpb "corefusion/internal/runtime/agent/proto"
-	certpkg "corefusion/internal/runtime/cert"
-	"corefusion/internal/store/repository"
+	"github.com/qist/tervion/internal/model/entity"
+	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
+	certpkg "github.com/qist/tervion/internal/runtime/cert"
+	"github.com/qist/tervion/internal/store/repository"
 )
 
 // RawDataProvider provides direct database access for building SyncDataRequest.

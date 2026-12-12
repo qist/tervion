@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"corefusion/internal/runtime/cert"
-	certsvc "corefusion/internal/service/certificate"
+	"github.com/qist/tervion/internal/runtime/cert"
+	certsvc "github.com/qist/tervion/internal/service/certificate"
 )
 
 // certSubcommandUsage 是 `corefusion-agent cert` 的帮助文本。
