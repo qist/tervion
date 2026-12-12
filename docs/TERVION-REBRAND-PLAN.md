@@ -172,6 +172,7 @@ git switch -c rebrand/tervion
 - [x] 版本号 `internal/constants/version` 改为 `v0.18.0`
 - [ ] `CHANGELOG/v0.18.md` 写 TERVION 首版说明
 - [ ] GitHub Release、tag、校验和、许可证附件
+- [ ] 旧面板在线升级桥接（唯一需要旧仓库参与的动作）：在 `qist/corefusion` 发布一个桥接 Release，资产名沿用旧名 `corefusion-linux-{amd64,arm64}`（内容为 TERVION `v0.18.0` 面板二进制）及 `.sha256`；旧 Agent 同理可提供 `corefusion-agent-linux-*`。旧面板下载并原地替换后即切到 `qist/tervion`，后续版本不再需要桥接。
 - [ ] 可选：Docker 镜像、包管理器、官网下载页
 
 验收：在测试机用安装脚本装到 `/opt/tervion`，Panel/Agent 能启动；旧 `/opt/corefusion` 不受影响。
