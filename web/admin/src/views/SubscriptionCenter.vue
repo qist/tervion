@@ -276,6 +276,7 @@
           <span style="font-size:12px;color:#909399">{{ t('subfmt.rawRulesLineCount', { n: rawRuleItems.length }) }}</span>
           <el-button type="primary" size="small" @click="openNewRawRule">{{ t('subfmt.addRule') }}</el-button>
         </div>
+        <div class="table-scroll">
         <el-table :data="rawRuleItems" stripe size="small" max-height="360" :empty-text="t('common.noData')">
           <el-table-column label="#" width="50"><template #default="{ $index }">{{ $index + 1 }}</template></el-table-column>
           <el-table-column :label="t('subfmt.ruleContent')">
@@ -290,6 +291,7 @@
             </template>
           </el-table-column>
         </el-table>
+        </div>
         <!-- sing-box 外部规则集：引入方式与 Clash 的 rule-providers 一致，定义存 config_json（route.rule_set），生成订阅时注入 route.rule_set -->
         <template v-if="rulesFmt === 'singbox_json'">
           <div style="margin-top:14px;font-size:12px;font-weight:500">{{ t('subfmt.ruleSetTitle') }}</div>
@@ -357,6 +359,7 @@
         </el-select>
         <el-button size="small" type="primary" @click="addRule">{{ t('subfmt.addRule') }}</el-button>
       </div>
+      <div class="table-scroll">
       <el-table :data="formatRules" stripe size="small" max-height="400">
         <el-table-column label="#" width="50"><template #default="{ $index }">{{ $index + 1 }}</template></el-table-column>
         <el-table-column :label="t('subfmt.ruleType')" width="140">
@@ -378,6 +381,7 @@
           </template>
         </el-table-column>
       </el-table>
+      </div>
       </template>
     </el-dialog>
 
@@ -483,7 +487,7 @@
     <!-- Subscription short links -->
     <el-dialog v-model="shortDialog" :title="t('shortLink.manage')" width="820">
       <div style="margin-bottom:8px;color:#909399;font-size:12px">{{ t('shortLink.dialogHint') }}</div>
-      <el-table :data="shortLinks" v-loading="shortLoading" size="small" stripe>
+      <el-table v-if="!isMobile" :data="shortLinks" v-loading="shortLoading" size="small" stripe>
         <el-table-column :label="t('shortLink.url')" min-width="300">
           <template #default="{ row }">
             <span style="font-family:monospace;font-size:12px;word-break:break-all">{{ row.url || row.code_masked }}</span>
@@ -504,7 +508,20 @@
           </template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="!shortLoading && shortLinks.length === 0" :description="t('shortLink.noLinks')" :image-size="60" />
+      <MobileCards
+        v-else
+        :rows="shortLinks"
+        :title-fn="(row) => (row.format || '-') + (row.config_name ? ' · ' + row.config_name : '')"
+        :fields="shortLinkCardFields"
+      >
+        <template #actions="{ row }">
+          <el-button v-if="row.url" size="small" text @click="copyShortLink(row)">{{ t('shortLink.copy') }}</el-button>
+          <el-switch v-model="row.enabled" size="small" @change="toggleShortLink(row)" />
+          <el-button size="small" @click="rotateShortLink(row)">{{ t('shortLink.rotate') }}</el-button>
+          <el-button size="small" type="danger" @click="deleteShortLink(row)">{{ t('common.delete') }}</el-button>
+        </template>
+      </MobileCards>
+      <el-empty v-if="!isMobile && !shortLoading && shortLinks.length === 0" :description="t('shortLink.noLinks')" :image-size="60" />
 
       <el-divider />
       <el-form :model="shortForm" label-width="130px" size="small">
@@ -707,6 +724,7 @@ const clientEmail = (id) => clientsList.value.find(c => c.id === id)?.email || `
 const { isMobile } = useIsMobile()
 // 手机端卡片字段（与订阅授权表列对应）
 const subscriptionCardFields = computed(() => [
+  { label: t('common.id'), text: (row) => row.id ?? '-' },
   { label: t('subscription.token'), text: (row) => row.token_masked },
   { label: t('common.status'), text: (row) => row.status },
   { label: t('subscription.quotaState'), text: (row) => row.quota_state },
@@ -715,6 +733,7 @@ const subscriptionCardFields = computed(() => [
 
 // 移动端卡片字段（表格在手机上列太多会被挤成条状）
 const formatCardFields = computed(() => [
+  { label: t('common.id'), text: (row) => row.id ?? '-' },
   { label: t('subfmt.description'), text: (row) => row.description || '' },
   { label: t('subfmt.platform'), text: (row) => row.platform || 'Universal' },
   { label: t('subfmt.planIds'), text: (row) => (!row.plan_ids || row.plan_ids.length === 0) ? 'All' : `${row.plan_ids.length} plans` },
@@ -722,10 +741,15 @@ const formatCardFields = computed(() => [
 ])
 
 const endpointCardFields = computed(() => [
+  { label: t('common.id'), text: (row) => row.id ?? '-' },
   { label: t('subend.domain'), text: (row) => row.domain || '' },
   { label: t('subend.path'), text: (row) => row.path || '/' },
   { label: t('subend.description'), text: (row) => row.description || '' },
   { label: t('common.status'), text: (row) => row.enabled ? '✓' : '✗' },
+])
+const shortLinkCardFields = computed(() => [
+  { label: t('shortLink.url'), text: (row) => row.url || row.code_masked || '-' },
+  { label: t('shortLink.enabled'), text: (row) => row.enabled ? t('common.enabled') : t('common.disabled') },
 ])
 
 // Fetch

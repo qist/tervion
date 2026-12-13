@@ -603,7 +603,7 @@
 
     <!-- ════════════ Detail Dialog ════════════ -->
     <el-dialog v-model="detailVisible" :title="t('nodeServer.serverDetail')" width="780px">
-      <el-descriptions v-if="detailData" :column="2" border size="small">
+      <el-descriptions v-if="detailData" :column="isMobile ? 1 : 2" border size="small">
         <el-descriptions-item label="ID">{{ detailData.id }}</el-descriptions-item>
         <el-descriptions-item :label="t('common.name')">{{ detailData.name }}</el-descriptions-item>
         <el-descriptions-item :label="t('nodeServer.hostname')">{{ detailData.hostname }}</el-descriptions-item>
@@ -769,6 +769,7 @@
         <el-input v-model="newTagValue" :placeholder="t('protoCenter.finalmask.value')" size="small" style="flex:1" />
         <el-button size="small" type="primary" @click="addTag">+</el-button>
       </div>
+      <div class="table-scroll">
       <el-table :data="tags" size="small">
         <el-table-column prop="tag_key" :label="t('protoCenter.inbounds.key')" width="140" />
         <el-table-column prop="tag_value" :label="t('protoCenter.finalmask.value')" />
@@ -778,6 +779,7 @@
           </template>
         </el-table-column>
       </el-table>
+      </div>
     </el-dialog>
 
     <!-- ════════════ Update All Agents Dialog ════════════ -->
@@ -1777,6 +1779,7 @@ const serverCardFields = computed(() => [
   { label: 'CPU / ' + t('dashboard.memory') + ' / ' + t('dashboard.disk'), text: (row) => row.resource_usage ? `${row.resource_usage.cpu_usage?.toFixed(1) || 0}% / ${row.resource_usage.mem_usage?.toFixed(1) || 0}% / ${row.resource_usage.disk_usage?.toFixed(1) || 0}%` : '-' },
   { label: t('nodeServer.monthlyTraffic'), text: (row) => row.traffic_quota_bytes > 0 ? `${formatBytes(row.traffic_used_bytes)} / ${formatBytes(row.traffic_quota_bytes)}` : (row.traffic_suspended ? t('nodeServer.trafficSuspended') : '-') },
   { label: t('nodeServer.lastHeartbeat'), text: (row) => row.last_heartbeat_at ? formatAgo(row.last_heartbeat_at) : '-' },
+  { label: t('nodeServer.certStatus'), text: (row) => row.agent_cert_expires_at ? formatTime(row.agent_cert_expires_at, 'MM-DD') : '-' },
   { label: t('nodeServer.onlineSubscriptions'), text: (row) => String(onlineSummary.value?.[row.id]?.online_subscriptions ?? 0) },
 ])
 

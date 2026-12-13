@@ -207,7 +207,7 @@
       <div class="chain-kind-meta" style="margin:6px 0 8px">
         {{ t('service.cfip.chainProbeLabel') }}：{{ sec.probe || chainProbeLabel }}
       </div>
-      <el-table v-if="sec.results.length" :data="sec.results" size="small" border stripe max-height="360">
+      <el-table v-if="sec.results.length && !isMobile" :data="sec.results" size="small" border stripe max-height="360">
         <el-table-column :label="t('service.cfip.chainResultStatus')" width="90">
           <template #default="{ row }">
             <el-tag :type="row.healthy ? 'success' : 'danger'" size="small">
@@ -246,6 +246,12 @@
           <template #default="{ row }">{{ formatTime(row.checked_at) }}</template>
         </el-table-column>
       </el-table>
+      <MobileCards
+        v-else-if="isMobile && sec.results.length"
+        :rows="sec.results"
+        :title-fn="(row) => (row.host || '-') + ':' + (row.port || '-')"
+        :fields="chainResultCardFields"
+      />
       <el-empty v-else :description="t('service.cfip.chainNoResult')" :image-size="60" />
     </div>
   </el-card>
@@ -301,8 +307,11 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import client from '../../api/client'
 import { useAutoRefresh, notifyCfipRefresh, CFIP_REFRESH_EVENT } from '../../composables/useAutoRefresh'
+import { useIsMobile } from '../../composables/useIsMobile'
+import MobileCards from '../../components/MobileCards.vue'
 
 const { t } = useI18n()
+const { isMobile } = useIsMobile()
 
 const probeCfg = ref({ enabled: false, interval_minutes: 5, max_latency_ms: 0, entry: '', entry_node_id: 0, dialer: '', agent_id: 0, interface: '', available_dialers: [], dialer_versions: {} })
 const probeNodes = ref([])
@@ -388,6 +397,17 @@ const chainTargetCounts = computed(() => {
   }
   return counts
 })
+const chainResultCardFields = computed(() => [
+  { label: t('service.cfip.chainResultStatus'), text: (row) => row.healthy ? t('service.cfip.chainHealthy') : t('service.cfip.chainUnhealthy') },
+  { label: t('service.cfip.chainResultCDN'), text: (row) => (row.host || '-') + ':' + (row.port || '-') },
+  { label: t('service.cfip.chainResultProbe'), text: (row) => (row.name || ('#' + row.probe_inbound_id)) + (row.protocol ? ' · ' + row.protocol : '') + (row.node_name ? ' @' + row.node_name : '') },
+  { label: t('service.cfip.chainResultHTTP'), text: (row) => row.http_status || '-' },
+  { label: t('service.cfip.chainResultLatency'), text: (row) => row.latency_ms ? row.latency_ms + ' ms' : '-' },
+  { label: t('service.cfip.chainResultUp'), text: (row) => formatBytes(row.up_bytes) },
+  { label: t('service.cfip.chainResultDown'), text: (row) => formatBytes(row.down_bytes) },
+  { label: t('service.cfip.chainResultError'), text: (row) => row.error || '-', hide: (row) => !row.error },
+  { label: t('service.cfip.chainResultCheckedAt'), text: (row) => formatTime(row.checked_at) },
+])
 // 两个独立区块：域名 / IP 各自开关、名额、检测按钮、结果表。
 const chainSections = computed(() => [
   {

@@ -63,7 +63,7 @@
 
     <el-dialog v-model="dialogVisible" :title="t('ticket.detail')" width="700px">
       <div v-if="currentTicket">
-        <el-descriptions :column="2" border size="small" style="margin-bottom:16px">
+        <el-descriptions :column="isMobile ? 1 : 2" border size="small" style="margin-bottom:16px">
           <el-descriptions-item label="ID">{{ currentTicket.id }}</el-descriptions-item>
           <el-descriptions-item :label="t('ticket.clientId')">{{ currentTicket.client_id }}</el-descriptions-item>
           <el-descriptions-item :label="t('ticket.subject')">{{ currentTicket.subject }}</el-descriptions-item>

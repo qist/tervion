@@ -517,6 +517,7 @@
 
       <el-divider content-position="left">{{ t('plan.externalProviders') }}</el-divider>
       <div class="form-hint" style="margin:-4px 0 10px 16px">{{ t('plan.externalPathHint') }}</div>
+      <div class="table-scroll">
       <el-table :data="providerForm.external_providers" size="small" stripe>
         <el-table-column :label="t('common.name')" width="130">
           <template #default="{row}"><el-input v-model="row.name" /></template>
@@ -552,9 +553,11 @@
           </template>
         </el-table-column>
       </el-table>
+      </div>
       <el-button size="small" style="margin-top:8px" @click="addExternalProvider">+ {{ t('plan.addExternalProvider') }}</el-button>
 
       <el-divider content-position="left">{{ t('plan.groupMapping') }}</el-divider>
+      <div class="table-scroll">
       <el-table :data="providerForm.group_use" size="small" stripe>
         <el-table-column :label="t('plan.groupName')" min-width="200">
           <template #default="{row}">
@@ -576,6 +579,7 @@
           </template>
         </el-table-column>
       </el-table>
+      </div>
       <el-button size="small" style="margin-top:8px" @click="addGroupMapping">+ {{ t('plan.addGroupMapping') }}</el-button>
 
       <template #footer>

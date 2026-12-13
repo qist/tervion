@@ -86,6 +86,7 @@
     <div v-if="!passkeyPageAvailable" style="color:#e6a23c;font-size:13px;line-height:1.6;margin-bottom:12px">
       {{ t('auth.passkeyUnavailableHint') }}
     </div>
+    <div class="table-scroll">
     <el-table :data="passkeyList" style="width:100%" :empty-text="t('auth.passkeyEmpty')">
       <el-table-column :label="t('common.name')" prop="name" />
       <el-table-column :label="t('auth.passkeyRp')" prop="rpid" width="180" />
@@ -98,6 +99,7 @@
         </template>
       </el-table-column>
     </el-table>
+    </div>
     <template #footer>
       <el-button :loading="passkeyRegistering" :disabled="!passkeyPageAvailable" @click="handleAddPasskey">
         {{ t('auth.passkeyRegister') }}

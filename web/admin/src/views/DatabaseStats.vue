@@ -649,4 +649,12 @@ onUnmounted(() => {
 .text-success { color: #67c23a; }
 .text-danger { color: #f56c6c; }
 .text-warning { color: #e6a23c; }
+
+@media (max-width: 768px) {
+  .stats-header { flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+  .stats-header > div:last-child { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .overview-card { height: auto; min-height: 96px; }
+  .ov-value { font-size: 20px; }
+  .card-head { flex-wrap: wrap; gap: 4px; }
+}
 </style>

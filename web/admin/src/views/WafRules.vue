@@ -16,7 +16,7 @@
     </div>
 
     <!-- Global Rules Table -->
-    <div class="table-scroll" v-if="isMobile">
+    <div class="table-scroll" v-if="!isMobile">
       <el-table :data="globalRules" stripe style="width:100%" @row-click="openRuleEditor" class="rules-table">
       <el-table-column prop="name" :label="t('proxy.wafRule')" width="150" />
       <el-table-column :label="t('proxy.wafMergeMode')" width="100">

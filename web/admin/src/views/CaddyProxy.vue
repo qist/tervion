@@ -657,13 +657,15 @@
           <li v-for="(w, i) in importWarnings" :key="i">{{ w }}</li>
         </ul>
       </div>
-      <el-table v-if="importPreview.length" :data="importPreview" size="small" style="margin-top:10px" max-height="320">
+      <div v-if="importPreview.length" class="table-scroll" style="margin-top:10px">
+      <el-table :data="importPreview" size="small" max-height="320">
         <el-table-column prop="domain" :label="t('proxy.domain')" min-width="200" />
         <el-table-column prop="path" :label="t('proxy.path')" width="140" />
         <el-table-column prop="template" :label="t('proxy.template')" width="110" />
         <el-table-column prop="upstream" :label="t('site.upstream')" min-width="160" />
         <el-table-column prop="backend_path" :label="t('site.backend')" width="150" />
       </el-table>
+      </div>
       <template #footer>
         <el-button @click="importDialogVisible=false">{{ t('common.cancel') }}</el-button>
         <el-button :loading="importForm.loading" @click="runImport(true)">{{ t('proxy.importParse') }}</el-button>

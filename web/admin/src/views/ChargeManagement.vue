@@ -413,7 +413,7 @@
 
     <!-- 充值订单详情弹窗 -->
     <el-dialog v-model="orderDetailDialog" :title="t('charge.orderDetail')" width="600px">
-      <el-descriptions :column="2" border size="small" v-if="currentOrder">
+      <el-descriptions :column="isMobile ? 1 : 2" border size="small" v-if="currentOrder">
         <el-descriptions-item label="ID">{{ currentOrder.id }}</el-descriptions-item>
         <el-descriptions-item :label="t('charge.tradeNo')">{{ currentOrder.trade_no }}</el-descriptions-item>
         <el-descriptions-item :label="t('charge.clientId')">{{ currentOrder.client_id }}</el-descriptions-item>

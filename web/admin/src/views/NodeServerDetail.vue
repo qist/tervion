@@ -457,7 +457,24 @@
             :rows="onlineData?.users || []"
             title-field="email"
             :fields="onlineCardFields"
-          />
+            :has-extra="(row) => (row.sessions || []).length > 0"
+            :row-key-fn="onlineRowKey"
+          >
+            <template #extra="{ row }">
+              <div v-if="(row.sessions || []).length" class="mc-sessions">
+                <div class="mc-session mc-session-head">
+                  <span class="mc-session-ip">IP</span>
+                  <span class="mc-session-meta">{{ t('onlineUsers.lastActive') }}</span>
+                  <span class="mc-session-meta">{{ t('onlineUsers.duration') }}</span>
+                </div>
+                <div v-for="(s, i) in row.sessions" :key="(s.ip || '') + '-' + i" class="mc-session">
+                  <span class="mc-session-ip">{{ s.ip || '-' }}</span>
+                  <span class="mc-session-meta">{{ formatAgo(s.last_seen) }}</span>
+                  <span class="mc-session-meta">{{ formatSessionDuration(s) }}</span>
+                </div>
+              </div>
+            </template>
+          </MobileCards>
 
           <el-empty v-if="!onlineLoading && (!onlineData?.users || onlineData.users.length === 0)" :description="t('onlineUsers.noOnline')" style="margin-top:20px" />
 
@@ -528,6 +545,7 @@
               </span>
             </div>
             <el-table
+              v-if="!isMobile"
               :data="connData?.items || []"
               v-loading="connLoading"
               border
@@ -551,6 +569,12 @@
                 <template #default="{ row }">{{ formatDuration((connData?.updated_at || 0) - (row.start || 0)) }}</template>
               </el-table-column>
             </el-table>
+            <MobileCards
+              v-else-if="(connData?.items || []).length"
+              :rows="connData?.items || []"
+              :title-fn="(row) => (row.source_ip || '-') + (row.source_port ? ':' + row.source_port : '')"
+              :fields="connCardFields"
+            />
             <el-empty
               v-if="!connLoading && (!connData?.items || connData.items.length === 0)"
               :description="t('onlineUsers.connEmpty')"
@@ -1211,7 +1235,7 @@ const certCardFields = computed(() => [
   { label: t('nodeServer.certExpiry'), text: (row) => (row.expires_at ? formatTime(row.expires_at) : '-') },
   { label: t('nodeServer.certPath'), text: (row) => row.cert_path || '-' },
 ])
-// 在线用户卡片（桌面端展开列的会话明细在手机端不展示，设备数保留）
+// 在线用户卡片（会话明细在卡片下方以 IP / 最近活跃 / 时长列出）
 const onlineCardFields = computed(() => [
   { label: t('onlineUsers.subscription'), text: (row) => (row.subscription_id != null ? 'ID: ' + row.subscription_id : '-') },
   { label: t('onlineUsers.core'), text: (row) => row.core_type || '-' },
@@ -1225,6 +1249,13 @@ const onlineCardFields = computed(() => [
   { label: t('onlineUsers.totalDown'), text: (row) => formatBytes(row.downlink_bytes) },
   { label: t('onlineUsers.lastActive'), text: (row) => formatAgo(row.last_seen) },
   { label: t('onlineUsers.duration'), text: (row) => formatDuration(onlineNow() - (row.first_seen || 0)) },
+])
+// sing-box 实时连接卡片（桌面表格在手机上列太多）
+const connCardFields = computed(() => [
+  { label: t('onlineUsers.connInbound'), text: (row) => (row.inbound_name || row.inbound_tag || row.inbound || '-') + (row.inbound_port ? ':' + row.inbound_port : '') },
+  { label: t('onlineUsers.connDestination'), text: (row) => row.destination || '-' },
+  { label: t('onlineUsers.connTraffic'), text: (row) => '↑' + formatBytes(row.upload) + ' ↓' + formatBytes(row.download) },
+  { label: t('onlineUsers.duration'), text: (row) => formatDuration((connData.value?.updated_at || 0) - (row.start || 0)) },
 ])
 
 onMounted(() => {
@@ -1257,4 +1288,9 @@ onUnmounted(() => {
 .status-dot.offline { background: #f56c6c; }
 .status-dot.degraded { background: #e6a23c; }
 .status-dot.pending { background: #909399; }
+.mc-sessions { font-size: 12px; }
+.mc-session { display: flex; justify-content: space-between; gap: 8px; line-height: 1.7; }
+.mc-session-head { color: #909399; }
+.mc-session-ip { flex: 1; min-width: 0; font-family: monospace; word-break: break-all; }
+.mc-session-meta { color: #909399; flex: 0 0 auto; }
 </style>

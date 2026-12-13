@@ -8,6 +8,9 @@
           <span class="mc-label">{{ f.label }}</span>
           <span class="mc-value">{{ f.value }}</span>
         </div>
+        <div v-if="$slots.extra && (!hasExtra || hasExtra(row))" class="mc-extra">
+          <slot name="extra" :row="row" />
+        </div>
         <div v-if="$slots.actions" class="mc-actions">
           <slot name="actions" :row="row" />
         </div>
@@ -30,6 +33,10 @@ const props = defineProps({
   titleField: { type: String, default: 'name' },
   // 标题也可以传函数（如按 client_id 反查邮箱）
   titleFn: { type: Function, default: null },
+  // extra 插槽内容是否渲染（避免空插槽在每张卡片留出空行）
+  hasExtra: { type: Function, default: null },
+  // 列表 key：同一客户跨节点/核心时 id/email 会重复，需要调用方提供组合 key
+  rowKeyFn: { type: Function, default: null },
 })
 
 const props_ = props
@@ -44,7 +51,11 @@ function visibleFields(row) {
     .filter(f => f.value !== '' && f.value != null)
 }
 function rowKey(row, i) {
-  return row.id ?? row.ID ?? row.email ?? row.token ?? i
+  if (props_.rowKeyFn) {
+    const k = props_.rowKeyFn(row, i)
+    if (k !== undefined && k !== null && k !== '') return k
+  }
+  return row.rowKey ?? row.id ?? row.ID ?? row.email ?? row.token ?? i
 }
 </script>
 
@@ -55,6 +66,8 @@ function rowKey(row, i) {
 .mc-field { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 1.8; }
 .mc-label { color: #909399; flex: 0 0 auto; }
 .mc-value { text-align: right; word-break: break-all; }
+.mc-extra { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ebeef5; }
+.mc-extra:empty { display: none; }
 .mc-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ebeef5; }
 .mc-actions :deep(.el-button) { margin-left: 0; }
 </style>

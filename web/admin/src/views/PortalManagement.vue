@@ -94,4 +94,8 @@ provide('portalEditor', ed)
 @media (max-width: 1100px) {
   .builder-layout { flex-direction: column; }
 }
+@media (max-width: 768px) {
+  .editor-topbar { flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 8px 10px; }
+  .topbar-left, .topbar-right { width: 100%; flex-wrap: wrap; }
+}
 </style>

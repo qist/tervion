@@ -158,7 +158,7 @@
     <el-dialog v-model="detailsDlg" :title="t('protoCenter.inbounds.details')" width="700" top="5vh">
       <div v-if="detailsInbound">
         <!-- Config Info -->
-        <el-descriptions :column="2" border size="small">
+        <el-descriptions :column="isMobile ? 1 : 2" border size="small">
           <el-descriptions-item :label="t('protoCenter.inbounds.tag')">{{ detailsInbound.tag }}</el-descriptions-item>
           <el-descriptions-item :label="t('protoCenter.inbounds.protocol')">{{ detailsInbound.protocol?.toUpperCase() }}</el-descriptions-item>
           <el-descriptions-item :label="t('protoCenter.inbounds.port')">{{ detailsInbound.port }}</el-descriptions-item>

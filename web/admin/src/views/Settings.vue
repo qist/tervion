@@ -193,7 +193,7 @@
           </div>
 
           <el-divider content-position="left">{{ t('settings.panelUpdate.history') }}</el-divider>
-          <el-table v-if="panelJobs.length" :data="panelJobs" size="small" stripe>
+          <el-table v-if="panelJobs.length && !isMobile" :data="panelJobs" size="small" stripe>
             <el-table-column prop="id" label="ID" width="60" />
             <el-table-column :label="t('settings.panelUpdate.action')" width="90">
               <template #default="{ row }">
@@ -209,6 +209,12 @@
             </el-table-column>
             <el-table-column prop="error_message" :label="t('service.rules.error')" min-width="200" show-overflow-tooltip />
           </el-table>
+          <MobileCards
+            v-else-if="panelJobs.length"
+            :rows="panelJobs"
+            :title-fn="(row) => '#' + row.id + ' · ' + (row.action === 'rollback' ? t('settings.panelUpdate.rollbackAction') : t('settings.panelUpdate.updateAction'))"
+            :fields="panelJobCardFields"
+          />
           <el-text v-else type="info" size="small">{{ t('settings.panelUpdate.noJobs') }}</el-text>
         </el-card>
       </el-tab-pane>
@@ -917,7 +923,7 @@
         <!-- Current Status -->
         <el-card style="margin-bottom:20px">
           <template #header><span>{{ t('settings.db.currentStatus') }}</span></template>
-          <el-descriptions :column="2" border>
+          <el-descriptions :column="isMobile ? 1 : 2" border>
             <el-descriptions-item :label="t('settings.db.currentType')">
               <el-tag :type="dbForm.current_type === 'sqlite' ? 'info' : 'success'">{{ dbForm.current_type || 'sqlite' }}</el-tag>
             </el-descriptions-item>
@@ -2207,6 +2213,15 @@ function handleSaveDomain() {
 function handleDeleteDomain(index) { githubForm.value.domains.splice(index, 1) }
 
 // ── 移动端卡片字段（与桌面列一一对应）──
+const panelJobCardFields = computed(() => [
+  { label: 'ID', text: row => row.id },
+  { label: t('settings.panelUpdate.action'), text: row => row.action === 'rollback' ? t('settings.panelUpdate.rollbackAction') : t('settings.panelUpdate.updateAction') },
+  { label: t('common.status'), text: row => row.status || '-' },
+  { label: t('settings.proxy.version'), text: row => (row.from_version || '-') + ' → ' + (row.to_version || '-') },
+  { label: t('settings.panelUpdate.time'), text: row => formatPanelTime(row.finished_at || row.started_at || row.created_at) },
+  { label: t('service.rules.error'), text: row => row.error_message || '-', hide: row => !row.error_message },
+])
+
 const templateCardFields = computed(() => [
   { label: t('settings.templates.tplType'), text: row => row.type || '-' },
   { label: t('settings.templates.audience'), text: row => row.audience === 'subscriber' ? t('settings.templates.audienceSubscriber') : t('settings.templates.audienceAdmin') },

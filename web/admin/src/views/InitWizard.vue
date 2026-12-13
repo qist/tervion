@@ -334,10 +334,12 @@
           </el-descriptions>
 
           <h4 style="margin:14px 0 8px">.env</h4>
-          <el-table :data="(summary.env || [])" size="small" border>
-            <el-table-column prop="k" label="KEY" width="240" />
-            <el-table-column prop="v" label="VALUE" />
-          </el-table>
+          <div class="table-scroll">
+            <el-table :data="(summary.env || [])" size="small" border>
+              <el-table-column prop="k" label="KEY" width="240" />
+              <el-table-column prop="v" label="VALUE" />
+            </el-table>
+          </div>
           <el-button style="margin-top:10px" @click="downloadEnv">{{ t('init.downloadEnv') }}</el-button>
           <el-button style="margin-top:10px" type="warning" plain @click="downloadEnvSecret">{{ t('init.downloadEnvSecret') }}</el-button>
           <div style="margin-top:6px;font-size:12px;color:#e6a23c">{{ t('init.envSecretHint') }}</div>

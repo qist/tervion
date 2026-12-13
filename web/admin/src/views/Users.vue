@@ -47,6 +47,7 @@ const users=ref([]);const loading=ref(false);const total=ref(0);const dialogVisi
 const form=ref({username:'',email:'',password:'',role:'viewer'})
 const roleLabel=(r)=>({super_admin:t('user.roles.superAdmin'),admin:t('user.roles.admin'),operator:t('user.roles.operator'),viewer:t('user.roles.viewer')}[r]||r)
 const userCardFields=computed(()=>[
+  {label:t('common.id'),text:(row)=>row.id},
   {label:t('user.email'),text:(row)=>row.email||'-'},
   {label:t('user.role'),text:(row)=>roleLabel(row.role)},
   {label:t('common.status'),text:(row)=>row.status===1?t('common.enabled'):t('common.disabled')},

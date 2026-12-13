@@ -134,7 +134,23 @@
         :rows="users"
         :title-fn="(row) => row.client_name || row.email"
         :fields="onlineCardFields"
+        :has-extra="(row) => (row.sessions || []).length > 0"
+        :row-key-fn="(row) => row.rowKey"
       >
+        <template #extra="{ row }">
+          <div v-if="(row.sessions || []).length" class="mc-sessions">
+            <div class="mc-session mc-session-head">
+              <span class="mc-session-ip">IP</span>
+              <span class="mc-session-meta">{{ t('onlineUsers.lastActive') }}</span>
+              <span class="mc-session-meta">{{ t('onlineUsers.duration') }}</span>
+            </div>
+            <div v-for="(s, i) in row.sessions" :key="(s.ip || '') + '-' + i" class="mc-session">
+              <span class="mc-session-ip">{{ s.ip || '-' }}</span>
+              <span class="mc-session-meta">{{ formatAgo(s.last_seen) }}</span>
+              <span class="mc-session-meta">{{ formatDuration(onlineNow() - (s.connected_since || 0)) }}</span>
+            </div>
+          </div>
+        </template>
         <template #actions="{ row }">
           <span style="font-size:12px;color:#909399">{{ t('onlineUsers.node') }}:
             <el-link type="primary" @click="goNode(row.server_id)">{{ row.node_name || ('#' + row.server_id) }}</el-link>
@@ -307,6 +323,11 @@ onUnmounted(() => { if (timer) clearInterval(timer); clearTimeout(searchDebounce
 .sum-label { font-size: 13px; color: #909399; margin-bottom: 8px; }
 .sum-value { font-size: 28px; font-weight: 600; color: #303133; }
 .pager-wrap { display: flex; justify-content: flex-end; margin-top: 14px; }
+.mc-sessions { font-size: 12px; }
+.mc-session { display: flex; justify-content: space-between; gap: 8px; line-height: 1.7; }
+.mc-session-head { color: #909399; }
+.mc-session-ip { flex: 1; min-width: 0; font-family: monospace; word-break: break-all; }
+.mc-session-meta { color: #909399; flex: 0 0 auto; }
 
 @media (max-width: 768px) {
   .online-users-page { padding: 0; }

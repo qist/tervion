@@ -74,6 +74,7 @@
       :fields="clientCardFields"
     >
       <template #actions="{ row }">
+        <el-button v-if="getClientToken(row)" size="small" type="primary" @click="showSubDetail(row)">{{ t('client.subDetail') }}</el-button>
         <el-button size="small" type="primary" @click="showRenewDialog(row)">{{ t('client.renew') }}</el-button>
         <el-button size="small" type="success" @click="showUpgradeDialog(row)">{{ t('client.upgrade') }}</el-button>
         <el-button size="small" @click="showDowngradeDialog(row)">{{ t('client.downgrade') }}</el-button>
@@ -201,7 +202,7 @@
 
     <!-- Order History Dialog -->
     <el-dialog v-model="ordersDialog" :title="t('client.orderHistory')" width="860px">
-      <el-table :data="clientOrders" stripe size="small">
+      <el-table v-if="!isMobile" :data="clientOrders" stripe size="small">
         <el-table-column prop="id" label="ID" width="50" />
         <el-table-column :label="t('common.type')" width="80">
           <template #default="{row}">
@@ -225,11 +226,17 @@
           </template>
         </el-table-column>
       </el-table>
+      <MobileCards
+        v-else
+        :rows="clientOrders"
+        :title-fn="(row) => '#' + row.id + ' · ' + orderTypeLabel(row.order_type)"
+        :fields="clientOrderCardFields"
+      />
     </el-dialog>
 
     <!-- Traffic Periods Dialog -->
     <el-dialog v-model="periodsDialog" :title="t('client.trafficPeriods') + (periodsClient ? ' - ' + periodsClient.email : '')" width="860px">
-      <el-table :data="trafficPeriods" v-loading="periodsLoading" stripe size="small" max-height="480">
+      <el-table v-if="!isMobile" :data="trafficPeriods" v-loading="periodsLoading" stripe size="small" max-height="480">
         <el-table-column :label="t('client.periodStart')" min-width="150">
           <template #default="{row}">{{ fmtPeriodTime(row.started_at) }}</template>
         </el-table-column>
@@ -259,7 +266,13 @@
           </template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="!periodsLoading && trafficPeriods.length === 0" :description="t('common.noData')" />
+      <MobileCards
+        v-else
+        :rows="trafficPeriods"
+        :title-fn="(row) => fmtPeriodTime(row.started_at)"
+        :fields="periodCardFields"
+      />
+      <el-empty v-if="!isMobile && !periodsLoading && trafficPeriods.length === 0" :description="t('common.noData')" />
       <div class="hint" style="margin-top:8px">{{ t('client.periodHint') }}</div>
     </el-dialog>
 
@@ -567,12 +580,34 @@ const statusLabel = (s) => ({ active: t('client.statusActive'), suspended: t('cl
 const { isMobile } = useIsMobile()
 // 手机端卡片字段（与桌面表格列对应）
 const clientCardFields = computed(() => [
+  { label: 'ID', text: (row) => row.id },
   { label: t('client.plan'), text: (row) => row.plan_id ? templateName(row.plan_id) + (row.plan_variant_id ? ' / ' + variantName(row.plan_variant_id) : '') : '-' },
   { label: t('client.downloadSpeedLimit'), text: (row) => row.speed_limit_mbps ? row.speed_limit_mbps + 'Mbps' : '-' },
   { label: t('client.uploadSpeedLimit'), text: (row) => row.speed_limit_up_mbps ? row.speed_limit_up_mbps + 'Mbps' : '-' },
+  { label: t('client.concurrentLimit'), text: (row) => row.concurrent_limit > 0 ? row.concurrent_limit : '', hide: (row) => !row.concurrent_limit },
   { label: t('client.usage'), text: (row) => formatBytes(row.used_bytes) + ' / ' + formatQuota(row.quota_bytes) },
   { label: t('client.expires'), text: (row) => row.expires_at ? row.expires_at.substring(0, 10) : '-' },
   { label: t('client.status'), text: (row) => statusLabel(row.status) },
+  { label: t('client.remark'), text: (row) => row.remark || '', hide: (row) => !row.remark },
+])
+const clientOrderCardFields = computed(() => [
+  { label: t('common.type'), text: (row) => orderTypeLabel(row.order_type) },
+  { label: t('client.variantId'), text: (row) => row.to_variant_id ?? '-' },
+  { label: t('client.amount'), text: (row) => '¥' + (row.paid_amount / 100).toFixed(2) },
+  { label: t('client.promotionCode'), text: (row) => row.promotion_code || '-' },
+  { label: t('client.effectiveTime'), text: (row) => row.effective_from?.substring(0, 10) || '-' },
+  { label: t('client.expiryTime'), text: (row) => row.effective_to?.substring(0, 10) || '-' },
+  { label: t('common.status'), text: (row) => orderStatusLabel(row.status) },
+])
+const periodCardFields = computed(() => [
+  { label: t('client.periodStart'), text: (row) => fmtPeriodTime(row.started_at) },
+  { label: t('client.periodEnd'), text: (row) => row.ended_at ? fmtPeriodTime(row.ended_at) : t('client.periodActive') },
+  { label: t('client.plan'), text: (row) => row.plan_name || '-' },
+  { label: t('client.periodSource'), text: (row) => periodSourceLabel(row.source) },
+  { label: t('client.periodUpload'), text: (row) => formatBytes(row.used_up) },
+  { label: t('client.periodDownload'), text: (row) => formatBytes(row.used_down) },
+  { label: t('client.periodTotal'), text: (row) => formatBytes(row.used_total) },
+  { label: t('common.status'), text: (row) => row.status === 'active' ? t('client.periodActive') : t('client.periodClosed') },
 ])
 
 // Fetch
