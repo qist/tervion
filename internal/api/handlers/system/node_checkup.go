@@ -3,9 +3,9 @@ package system
 import (
 	"strconv"
 
+	"github.com/gin-gonic/gin"
 	"github.com/qist/tervion/internal/api/response"
 	"github.com/qist/tervion/internal/service/nodecheckup"
-	"github.com/gin-gonic/gin"
 )
 
 // NodeCheckupHandler 提供节点安全体检的只读查询与配置接口。
@@ -48,6 +48,7 @@ func (h *NodeCheckupHandler) GetGuide(c *gin.Context) {
 	}
 	sshPort := 22
 	fwType := ""
+	hasIPv6 := false
 	for _, it := range report.Items {
 		switch it.ID {
 		case "ENV-01":
@@ -59,6 +60,12 @@ func (h *NodeCheckupHandler) GetGuide(c *gin.Context) {
 					sshPort = n
 				}
 			}
+			switch v := it.Params["ipv6"].(type) {
+			case []string:
+				hasIPv6 = len(v) > 0
+			case []interface{}:
+				hasIPv6 = len(v) > 0
+			}
 		case "FW-01":
 			if v, ok := it.Params["value"].(string); ok && v != "" {
 				fwType = v
@@ -68,12 +75,13 @@ func (h *NodeCheckupHandler) GetGuide(c *gin.Context) {
 			}
 		}
 	}
-	markdown := nodecheckup.BuildGuideWithConflicts(report.Env, sshPort, fwType, report.Items)
+	markdown := nodecheckup.BuildGuideForNode(report.Env, sshPort, fwType, report.Items, hasIPv6)
 	response.OK(c, gin.H{
 		"server_id":    id,
 		"generated_at": report.GeneratedAt,
 		"ssh_port":     sshPort,
 		"firewall":     fwType,
+		"has_ipv6":     hasIPv6,
 		"markdown":     markdown,
 	})
 }

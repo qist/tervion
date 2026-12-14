@@ -481,7 +481,13 @@ func collectFirewall() *nodecheckup.Firewall {
 	// 只有 INPUT 策略非 ACCEPT，或存在真正的 `-A INPUT` 规则时才算启用。
 	if out, err := runCommand(5*time.Second, "iptables", "-S"); err == nil && strings.TrimSpace(out) != "" {
 		fw.Type = "iptables"
-		fw.RulesRaw = truncate(out, 8192)
+		// iptables 与 ip6tables 是两套独立规则：只采 v4 会漏掉 v6 放行/暴露。
+		// 合并时保留段标记，便于人工核对（sshExposed 仍按行模式匹配）。
+		raw := out
+		if out6, err6 := runCommand(5*time.Second, "ip6tables", "-S"); err6 == nil && strings.TrimSpace(out6) != "" {
+			raw = "# IPv4 (iptables -S)\n" + out + "\n# IPv6 (ip6tables -S)\n" + out6
+		}
+		fw.RulesRaw = truncate(raw, 16384)
 		switch {
 		case strings.Contains(out, "-P INPUT DROP"), strings.Contains(out, "-P INPUT REJECT"):
 			fw.Enabled = true

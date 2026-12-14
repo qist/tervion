@@ -206,7 +206,7 @@ func NewAgentApp(cfg *AgentConfig) (*AgentApp, error) {
 			return nil
 		}
 		// Try to generate config from local database first
-		data, err := generateConfigFromLocalDB(ctx, agentServerID, coreType)
+		data, err := generateConfigFromLocalDB(ctx, agentServerID, coreType, filepath.Join(dataDir, "rules"))
 		if err == nil && len(data) > 0 {
 			log.Printf("[Agent] generated %s config from local database (%d bytes)", coreType, len(data))
 			return os.WriteFile(configPath, data, 0640)

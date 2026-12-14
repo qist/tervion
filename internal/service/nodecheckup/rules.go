@@ -248,7 +248,17 @@ func Judge(facts *nodecheckup.Facts, th Thresholds) (nodecheckup.Env, nodechecku
 				ID: "FW-04", Category: "firewall", Severity: SeverityWarn, Scope: facts.Env.Kind,
 				Params:   map[string]any{"port": sshPort, "type": facts.Firewall.Type},
 				Evidence: []string{fmt.Sprintf("SSH port %d is allowed from any source in %s rules", sshPort, facts.Firewall.Type)},
-				Commands: sshRestrictCommands(facts.Firewall.Type, sshPort),
+				Commands: sshRestrictCommands(facts.Firewall.Type, sshPort, len(facts.IPv6) > 0),
+			})
+		} else if !known && facts.Firewall.DefaultInbound == "drop" {
+			// 规则里没有找到 SSH 端口的显式放行项。可能是云安全组/上游设备
+			// 兜底，也可能是 v4/v6 规则分离后只写了一侧；加固前先提示确认，
+			// 并给出 v4/v6 对应的放行命令，避免改完防火墙把自己锁在外面。
+			add(nodecheckup.Item{
+				ID: "FW-05", Category: "firewall", Severity: SeverityInfo, Scope: facts.Env.Kind,
+				Params:   map[string]any{"port": sshPort, "type": facts.Firewall.Type},
+				Evidence: []string{fmt.Sprintf("SSH port %d has no explicit allow rule in %s (default inbound: drop); cloud security group may cover it", sshPort, facts.Firewall.Type)},
+				Commands: sshAllowCommands(facts.Firewall.Type, sshPort, len(facts.IPv6) > 0),
 			})
 		}
 	}
@@ -874,29 +884,93 @@ func sshExposed(fw *nodecheckup.Firewall, port int) (exposed bool, known bool) {
 
 // sshRestrictCommands 按节点实际使用的防火墙给出「限制 SSH 来源」示例。
 // 只作为提醒，不自动执行；<YOUR_IP> 由用户替换。
-func sshRestrictCommands(fwType string, port int) []nodecheckup.Command {
+//
+// hasIPv6=false 时不生成任何 v6 命令：iptables 与 ip6tables 是两套独立规则，
+// 在没开 IPv6 的节点上写 ip6tables 规则没有意义，也会误导用户。
+func sshRestrictCommands(fwType string, port int, hasIPv6 bool) []nodecheckup.Command {
 	p := strconv.Itoa(port)
 	switch fwType {
 	case "ufw":
-		return []nodecheckup.Command{{Shell: "sh", Text: "# Restrict SSH to trusted sources (replace <YOUR_IP>)\n" +
-			"ufw delete allow " + p + "/tcp\n" +
+		// ufw 默认一套规则同时管 v4/v6（/etc/default/ufw IPV6=yes）。
+		txt := "# Restrict SSH to trusted sources (replace <YOUR_IP>)\n" +
+			"# ufw applies the same rule to IPv4 and IPv6 when IPV6=yes (default)\n" +
 			"ufw allow from <YOUR_IP> to any port " + p + " proto tcp\n" +
-			"ufw reload"}}
+			"ufw reload"
+		if hasIPv6 {
+			txt += "\n# IPv6 source is covered by the same rule; verify with: ufw status numbered"
+		}
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
 	case "firewalld":
-		return []nodecheckup.Command{{Shell: "sh", Text: "# Restrict SSH to trusted sources (replace <YOUR_IP>)\n" +
+		txt := "# Restrict SSH to trusted sources (replace <YOUR_IP> / <YOUR_IPV6>)\n" +
 			"firewall-cmd --permanent --remove-service=ssh\n" +
-			"firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"<YOUR_IP>\" port port=\"" + p + "\" protocol=\"tcp\" accept'\n" +
-			"firewall-cmd --reload"}}
+			"firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"<YOUR_IP>\" port port=\"" + p + "\" protocol=\"tcp\" accept'\n"
+		if hasIPv6 {
+			txt += "firewall-cmd --permanent --add-rich-rule='rule family=\"ipv6\" source address=\"<YOUR_IPV6>\" port port=\"" + p + "\" protocol=\"tcp\" accept'\n"
+		} else {
+			txt += "# no global IPv6 on this node: IPv6 rich rule omitted\n"
+		}
+		txt += "firewall-cmd --reload"
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
 	case "iptables":
-		return []nodecheckup.Command{{Shell: "sh", Text: "# Restrict SSH to trusted sources (replace <YOUR_IP>)\n" +
-			"iptables -I INPUT -p tcp --dport " + p + " -s <YOUR_IP> -j ACCEPT\n" +
-			"iptables -A INPUT -p tcp --dport " + p + " -j DROP\n" +
-			"# Persist: apt install iptables-persistent && netfilter-persistent save"}}
+		txt := "# Restrict SSH to trusted sources (replace <YOUR_IP>)\n" +
+			"# Keep the current SSH session; test from a new one before closing it.\n" +
+			"# IPv4 ruleset (iptables): trusted source allowed, everyone else dropped\n" +
+			"iptables -I INPUT 1 -p tcp --dport " + p + " -s <YOUR_IP> -j ACCEPT\n" +
+			"iptables -A INPUT -p tcp --dport " + p + " -j DROP\n"
+		if hasIPv6 {
+			txt += "# IPv6 is a separate ruleset (ip6tables)\n" +
+				"ip6tables -I INPUT 1 -p tcp --dport " + p + " -s <YOUR_IPV6> -j ACCEPT\n" +
+				"ip6tables -A INPUT -p tcp --dport " + p + " -j DROP\n"
+		} else {
+			txt += "# no global IPv6 on this node: IPv6 rules omitted\n"
+		}
+		txt += "# Persist: apt install iptables-persistent && netfilter-persistent save"
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
 	case "nftables":
-		return []nodecheckup.Command{{Shell: "sh", Text: "# Restrict SSH to trusted sources (replace <YOUR_IP> and table/chain names)\n" +
+		txt := "# Restrict SSH to trusted sources (replace <YOUR_IP> and table/chain names)\n" +
+			"# inet filter covers IPv4 + IPv6; for separate ip/ip6 tables add the matching rule to each\n" +
 			"nft insert rule inet filter input tcp dport " + p + " ip saddr <YOUR_IP> accept\n" +
-			"nft add rule inet filter input tcp dport " + p + " drop\n" +
-			"# Persist: nft list ruleset > /etc/nftables.conf && systemctl enable nftables"}}
+			"nft add rule inet filter input tcp dport " + p + " drop\n"
+		if hasIPv6 {
+			txt += "nft insert rule inet filter input tcp dport " + p + " ip6 saddr <YOUR_IPV6> accept\n"
+		}
+		txt += "# Persist: nft list ruleset > /etc/nftables.conf && systemctl enable nftables"
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
+	}
+	return nil
+}
+
+// sshAllowCommands 给出「仅放行 SSH 端口」的命令（v4/v6 独立工具分别处理）。
+// 与 sshRestrictCommands 不同：这里不限制来源，只用于确认/恢复 SSH 可达性。
+func sshAllowCommands(fwType string, port int, hasIPv6 bool) []nodecheckup.Command {
+	p := strconv.Itoa(port)
+	switch fwType {
+	case "ufw":
+		txt := "# Allow SSH (ufw applies one rule to IPv4 + IPv6 when IPV6=yes)\n" +
+			"ufw allow " + p + "/tcp\nufw reload"
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
+	case "firewalld":
+		txt := "# Allow SSH on both families (firewalld services are family-independent)\n" +
+			"firewall-cmd --add-service=ssh --permanent\nfirewall-cmd --reload"
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
+	case "iptables":
+		txt := "# Allow SSH; IPv4 and IPv6 are separate rulesets\n" +
+			"iptables -I INPUT 1 -p tcp --dport " + p + " -j ACCEPT\n"
+		if hasIPv6 {
+			txt += "ip6tables -I INPUT 1 -p tcp --dport " + p + " -j ACCEPT\n"
+		} else {
+			txt += "# no global IPv6 on this node: IPv6 rule omitted\n"
+		}
+		txt += "# Persist: apt install iptables-persistent && netfilter-persistent save"
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
+	case "nftables":
+		txt := "# inet filter covers IPv4 + IPv6; for separate ip/ip6 tables add the rule to each\n" +
+			"nft insert rule inet filter input tcp dport " + p + " accept\n"
+		if hasIPv6 {
+			txt += "# IPv6 is already covered by the inet table\n"
+		}
+		txt += "# Persist: nft list ruleset > /etc/nftables.conf && systemctl enable nftables"
+		return []nodecheckup.Command{{Shell: "sh", Text: txt}}
 	}
 	return nil
 }
@@ -1006,14 +1080,20 @@ func RecommendedSysctlFor(kernel string) []SysctlRecommendation {
 
 // BuildGuide 生成一份可直接整段复制的 Markdown 运维文档：
 // 内核参数 + SSH 加固 + SSH 来源限制（按实际防火墙类型）+ 回滚。
-// BuildGuide 保留旧签名（无冲突信息）。
+// BuildGuide 保留旧签名（无冲突信息、默认按有 IPv6 生成）。
 func BuildGuide(env nodecheckup.Env, sshPort int, fwType string) string {
-	return BuildGuideWithConflicts(env, sshPort, fwType, nil)
+	return BuildGuideForNode(env, sshPort, fwType, nil, true)
 }
 
-// BuildGuideWithConflicts 生成整段 Markdown。items 用于把 CFG-01/CFG-02
-// 检测到的「配置覆盖关系」写进第 0 节，避免用户改了自己文件却不生效。
+// BuildGuideWithConflicts 保留旧签名（默认按有 IPv6 生成）。
 func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, items []nodecheckup.Item) string {
+	return BuildGuideForNode(env, sshPort, fwType, items, true)
+}
+
+// BuildGuideForNode 生成整段 Markdown。items 用于把 CFG-01/CFG-02
+// 检测到的「配置覆盖关系」写进第 0 节；hasIPv6=false 时不输出 IPv6 sysctl
+// 段，也不生成 ip6tables / IPv6 rich rule 等 v6 防火墙命令。
+func BuildGuideForNode(env nodecheckup.Env, sshPort int, fwType string, items []nodecheckup.Item, hasIPv6 bool) string {
 	if sshPort <= 0 {
 		sshPort = 22
 	}
@@ -1038,6 +1118,11 @@ func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, it
 	b.WriteString("Write the whole block to `/etc/sysctl.d/99-tervion.conf`:\n\n```ini\n")
 	group := ""
 	for _, r := range RecommendedSysctlFor(env.Kernel) {
+		// 节点没有全局 IPv6 时整段不输出：既避免误导，也避免把
+		// net.ipv6.* 写进没有 IPv6 的内核（部分精简内核会报 unknown key）。
+		if !hasIPv6 && r.Group == "ipv6" {
+			continue
+		}
 		if r.Group != group {
 			if group != "" {
 				b.WriteString("\n")
@@ -1072,28 +1157,17 @@ func BuildGuideWithConflicts(env nodecheckup.Env, sshPort int, fwType string, it
 	b.WriteString("EOF\nsshd -t && systemctl reload sshd\n```\n\n")
 	b.WriteString("Keep at least one working key-based session before closing the current one.\n\n")
 
-	b.WriteString("## 3. Restrict SSH to trusted sources\n\n")
-	b.WriteString("Replace `<YOUR_IP>` with your office/VPN address (CIDR allowed).\n\n```sh\n")
-	switch fwType {
-	case "firewalld":
-		fmt.Fprintf(&b, "firewall-cmd --permanent --remove-service=ssh\n")
-		fmt.Fprintf(&b, "firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"<YOUR_IP>\" port port=\"%d\" protocol=\"tcp\" accept'\n", sshPort)
-		b.WriteString("firewall-cmd --reload\nfirewall-cmd --list-rich-rules\n")
-	case "ufw":
-		fmt.Fprintf(&b, "ufw delete allow %d/tcp\n", sshPort)
-		fmt.Fprintf(&b, "ufw allow from <YOUR_IP> to any port %d proto tcp\n", sshPort)
-		b.WriteString("ufw reload\nufw status numbered\n")
-	case "iptables":
-		fmt.Fprintf(&b, "iptables -I INPUT -p tcp --dport %d -s <YOUR_IP> -j ACCEPT\n", sshPort)
-		fmt.Fprintf(&b, "iptables -A INPUT -p tcp --dport %d -j DROP\n", sshPort)
-		b.WriteString("# Persist: apt install iptables-persistent && netfilter-persistent save\n")
-	default:
-		fmt.Fprintf(&b, "nft insert rule inet filter input tcp dport %d ip saddr <YOUR_IP> accept\n", sshPort)
-		fmt.Fprintf(&b, "nft add rule inet filter input tcp dport %d drop\n", sshPort)
-		b.WriteString("# Adjust table/chain names to your ruleset (nft list ruleset)\n")
-		b.WriteString("# Persist: nft list ruleset > /etc/nftables.conf && systemctl enable nftables\n")
+	b.WriteString("## 3. Keep SSH reachable and restrict it to trusted sources\n\n")
+	if hasIPv6 {
+		b.WriteString("Replace `<YOUR_IP>` / `<YOUR_IPV6>` with your office/VPN addresses (CIDR allowed).\n\n")
+	} else {
+		b.WriteString("Replace `<YOUR_IP>` with your office/VPN address (CIDR allowed). No global IPv6 was detected, so IPv6 commands are omitted.\n\n")
 	}
-	b.WriteString("```\n\n")
+	fmt.Fprintf(&b, "These rules allow SSH from your source and drop the rest. If you only need to open port %d, keep the ACCEPT rule and omit the DROP line.\n\n```sh\n", sshPort)
+	if cmds := sshRestrictCommands(fwType, sshPort, hasIPv6); len(cmds) > 0 {
+		b.WriteString(cmds[0].Text)
+	}
+	b.WriteString("\n```\n\n")
 
 	b.WriteString("## 4. Rollback\n\n```sh\nrm -f /etc/sysctl.d/99-tervion.conf\nsysctl --system\nrm -f /etc/ssh/sshd_config.d/00-tervion-hardening.conf\nsshd -t && systemctl reload sshd\n```\n\n")
 	b.WriteString("Firewall rules must be removed with the matching `-D` / `--remove-rich-rule` / `ufw delete` command.\n")

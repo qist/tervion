@@ -518,7 +518,7 @@ func (a *AgentApp) handleSyncData(ctx context.Context, req *agentpb.SyncDataRequ
 		} else {
 			// Fallback: generate from local DB (offline/older panel).
 			var err error
-			configData, err = generateConfigFromLocalDB(ctx, req.ServerId, coreType)
+			configData, err = generateConfigFromLocalDB(ctx, req.ServerId, coreType, filepath.Join(a.dataDir, "rules"))
 			if err != nil {
 				resp.Error = fmt.Sprintf("generate config: %v", err)
 				log.Printf("[Agent] SyncData: config generation failed: %v", err)
@@ -526,6 +526,10 @@ func (a *AgentApp) handleSyncData(ctx context.Context, req *agentpb.SyncDataRequ
 			}
 			log.Printf("[Agent] SyncData: generated config from local DB (%d bytes)", len(configData))
 		}
+		// 按节点本机实际规则文件降级（面板生成配置用的是面板的 rules 目录，
+		// 无法代表远程节点；geoip.dat/geosite.dat 缺失时核心会整份拒载）。
+		configData = stripMissingGeoDataForLocalConfig(configData, coreType, a.dataDir)
+
 		// 先判断"写下去是否真的会改变配置" —— 用于 reload_strategy=none 时决定要不要重启核心
 		// （见下面 NONE 分支：变更才重启，避免每次同步都白重启一次 ✗）。
 		configChanged := false
@@ -856,7 +860,7 @@ func pruneStaleRecords(database *gorm.DB, req *agentpb.SyncDataRequest) {
 // generateConfigFromLocalDB generates a complete runtime config from the local
 // SQLite database, using the same PrepareFullConfig logic as the panel.
 // This is the fallback path when the panel is unreachable (config_content is empty).
-func generateConfigFromLocalDB(ctx context.Context, serverID int64, coreType string) ([]byte, error) {
+func generateConfigFromLocalDB(ctx context.Context, serverID int64, coreType, rulesDir string) ([]byte, error) {
 	// Read all core config sections and reconstruct full config (same as coreconfig.Service.GetFull)
 	var coreConfigs []entity.CoreConfig
 	if err := db.DB.WithContext(ctx).Where("server_id = ? AND core_type = ?", serverID, coreType).Find(&coreConfigs).Error; err != nil {
@@ -905,6 +909,7 @@ func generateConfigFromLocalDB(ctx context.Context, serverID int64, coreType str
 		OutboundProvider:  &localOutboundProvider{},
 		EndpointProvider:  &localEndpointProvider{},
 		ChainLinkProvider: localChainGen,
+		RulesDir:          rulesDir,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("PrepareFullConfig: %w", err)

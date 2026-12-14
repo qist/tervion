@@ -1194,8 +1194,11 @@ detect_firewall() {
 
 # print_firewall_hints [wizard_port]：打印用户需要手动执行的放行命令。
 print_firewall_hints() {
-	local wizard_port="${1:-}" fam tbl ch
+	local wizard_port="${1:-}" fam tbl ch has_ipv6=0
 	detect_firewall
+	if ip -6 addr show scope global 2>/dev/null | grep -q 'inet6'; then
+		has_ipv6=1
+	fi
 	if [ "$FW_KIND" = "none" ]; then
 		ok "$(t ok_fw_disabled)"
 		return 0
@@ -1225,9 +1228,15 @@ print_firewall_hints() {
 		read -r fam tbl ch <<<"$FW_CHAIN"
 		echo " $(t fw_perm "$AGENT_GRPC_PORT")"
 		echo "   nft insert rule $fam $tbl $ch tcp dport $AGENT_GRPC_PORT accept"
+		if [ "$fam" = "ip" ] && [ "$has_ipv6" = "1" ] && nft list chain ip6 filter input >/dev/null 2>&1; then
+			echo "   nft insert rule ip6 filter input tcp dport $AGENT_GRPC_PORT accept"
+		fi
 		if [ -n "$wizard_port" ]; then
 			echo " $(t fw_temp "$wizard_port")"
 			echo "   nft insert rule $fam $tbl $ch tcp dport $wizard_port accept"
+			if [ "$fam" = "ip" ] && [ "$has_ipv6" = "1" ] && nft list chain ip6 filter input >/dev/null 2>&1; then
+				echo "   nft insert rule ip6 filter input tcp dport $wizard_port accept"
+			fi
 			echo " $(t fw_temp_remove)"
 			echo "   nft -a list chain $fam $tbl $ch"
 			echo " $(t fw_nft_remove "nft delete rule $fam $tbl $ch handle <N>")"
@@ -1237,11 +1246,20 @@ print_firewall_hints() {
 	iptables)
 		echo " $(t fw_perm "$AGENT_GRPC_PORT")"
 		echo "   iptables -I INPUT -p tcp --dport $AGENT_GRPC_PORT -j ACCEPT"
+		if [ "$has_ipv6" = "1" ]; then
+			echo "   ip6tables -I INPUT -p tcp --dport $AGENT_GRPC_PORT -j ACCEPT"
+		fi
 		if [ -n "$wizard_port" ]; then
 			echo " $(t fw_temp "$wizard_port")"
 			echo "   iptables -I INPUT -p tcp --dport $wizard_port -j ACCEPT"
+			if [ "$has_ipv6" = "1" ]; then
+				echo "   ip6tables -I INPUT -p tcp --dport $wizard_port -j ACCEPT"
+			fi
 			echo " $(t fw_temp_remove)"
 			echo "   iptables -D INPUT -p tcp --dport $wizard_port -j ACCEPT"
+			if [ "$has_ipv6" = "1" ]; then
+				echo "   ip6tables -D INPUT -p tcp --dport $wizard_port -j ACCEPT"
+			fi
 		fi
 		echo " $(t fw_persist)"
 		;;

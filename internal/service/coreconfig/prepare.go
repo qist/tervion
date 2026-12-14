@@ -372,6 +372,15 @@ func PrepareFullConfig(opts PrepareFullConfigOptions) ([]byte, error) {
 		}
 	}
 
+	// 9e. xray：geoip.dat / geosite.dat 不存在时，摘掉/降级引用它们的内置
+	// 数据集规则，否则 xray 整份配置拒载（failed to open geoip.dat）。规则
+	// 文件异步下载失败、离线安装核心、或用户删掉规则库时都会遇到。
+	if opts.CoreType == "xray" && opts.RulesDir != "" {
+		if n := DropMissingXrayGeoData(fullConfig, opts.RulesDir); n > 0 {
+			log.Printf("[PrepareFullConfig] server %d: adjusted %d xray rule(s) with missing geoip.dat/geosite.dat", opts.ServerID, n)
+		}
+	}
+
 	// 10. Apply log mode to the config's log section
 	ApplyLogMode(fullConfig, opts.CoreType, opts.LogMode)
 

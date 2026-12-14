@@ -396,6 +396,7 @@ func (s *Service) syncCoreForServer(ctx context.Context, coreType string, server
 		EndpointProvider:  s.endpointProvider,
 		LogMode:           logMode,
 		ChainLinkProvider: s.chainLinkProvider,
+		RulesDir:          filepath.Join(s.dataDir, "rules"),
 	})
 	if err != nil {
 		return err

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -126,6 +127,10 @@ func detectNftables() (Status, bool) {
 func detectIptables() (Status, bool) {
 	out, err := runOut("iptables", "-w", "-S", "INPUT")
 	if err != nil || out == "" {
+		// 只有 ip6tables 规则的环境（IPv6-only / v4 未过滤）也要识别。
+		out, err = runOut("ip6tables", "-w", "-S", "INPUT")
+	}
+	if err != nil || out == "" {
 		return Status{}, false
 	}
 	if strings.Contains(out, "policy DROP") || strings.Contains(out, "policy REJECT") {
@@ -137,6 +142,31 @@ func detectIptables() (Status, bool) {
 		}
 	}
 	return Status{}, false
+}
+
+// ipv6Available 判断内核是否启用了 IPv6（存在非 loopback / 非 link-local 地址）。
+// iptables 与 ip6tables 是两套独立规则：没开 IPv6 时不写 ip6tables 规则，
+// 避免无意义地修改另一套表；有 IPv6 时核心端口必须同时放行 v4/v6。
+func ipv6Available() bool {
+	data, err := os.ReadFile("/proc/net/if_inet6")
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 || len(fields[0]) != 32 {
+			continue
+		}
+		addr := strings.ToLower(fields[0])
+		if addr == "00000000000000000000000000000001" { // ::1
+			continue
+		}
+		if strings.HasPrefix(addr, "fe80") { // link-local
+			continue
+		}
+		return true
+	}
+	return false
 }
 
 // normalizeProtos 把 "tcp,udp" / "tcp" / "" 归一成协议列表；空值默认同时放行 TCP+UDP。
@@ -337,11 +367,16 @@ func allowProto(kind string, port int, proto string) error {
 	case KindNftables:
 		return nftAllow(port, proto)
 	case KindIptables:
-		if iptablesCoversPort(port, proto) {
-			return nil // 已放行（含范围/multiport 规则覆盖）
+		if !iptablesCoversPort(port, proto) {
+			if _, err := runOut("iptables", "-w", "-I", "INPUT", "-p", proto, "--dport", strconv.Itoa(port), "-j", "ACCEPT"); err != nil {
+				return err
+			}
 		}
-		_, err := runOut("iptables", "-w", "-I", "INPUT", "-p", proto, "--dport", strconv.Itoa(port), "-j", "ACCEPT")
-		return err
+		if ipv6Available() && !ip6tablesCoversPort(port, proto) {
+			// v6 是独立表；失败不阻断 v4 放行（部分系统没有 ip6tables 命令）。
+			_, _ = runOut("ip6tables", "-w", "-I", "INPUT", "-p", proto, "--dport", strconv.Itoa(port), "-j", "ACCEPT")
+		}
+		return nil
 	}
 	return nil
 }
@@ -360,12 +395,17 @@ func allowRangeProto(kind string, lo, hi int, proto string) error {
 	case KindNftables:
 		return nftAllowRange(lo, hi, proto)
 	case KindIptables:
-		if iptablesCoversRange(proto, lo, hi) {
-			return nil
+		if !iptablesCoversRange(proto, lo, hi) {
+			if _, err := runOut("iptables", "-w", "-I", "INPUT", "-p", proto,
+				"--dport", fmt.Sprintf("%d:%d", lo, hi), "-j", "ACCEPT"); err != nil {
+				return err
+			}
 		}
-		_, err := runOut("iptables", "-w", "-I", "INPUT", "-p", proto,
-			"--dport", fmt.Sprintf("%d:%d", lo, hi), "-j", "ACCEPT")
-		return err
+		if ipv6Available() && !ip6tablesCoversRange(proto, lo, hi) {
+			_, _ = runOut("ip6tables", "-w", "-I", "INPUT", "-p", proto,
+				"--dport", fmt.Sprintf("%d:%d", lo, hi), "-j", "ACCEPT")
+		}
+		return nil
 	}
 	return nil
 }
@@ -390,17 +430,11 @@ func removeRangeProto(kind string, lo, hi int, proto string) error {
 	case KindNftables:
 		return nftRemoveRange(lo, hi, proto)
 	case KindIptables:
-		for i := 0; i < 16; i++ {
-			out, err := runOut("iptables", "-w", "-D", "INPUT", "-p", proto,
-				"--dport", fmt.Sprintf("%d:%d", lo, hi), "-j", "ACCEPT")
-			if err == nil {
-				continue
-			}
-			lower := strings.ToLower(out)
-			if strings.Contains(lower, "bad rule") || strings.Contains(lower, "matching rule") {
-				return nil
-			}
+		if err := removeIptablesRange("iptables", proto, lo, hi); err != nil {
 			return err
+		}
+		if ipv6Available() {
+			_ = removeIptablesRange("ip6tables", proto, lo, hi)
 		}
 		return nil
 	}
@@ -412,6 +446,57 @@ func removeRangeProto(kind string, lo, hi int, proto string) error {
 // 只做 `-C --dport N` 精确匹配不够：管理员常写成端口段
 // （`--dport 20000:30000`）或多端口（`-m multiport --dports 80,443`），
 // 此时端口其实已经放行，再插一条就是重复规则（每次启动多一条）。
+// ip6tablesCoversPort 与 iptablesCoversPort 逻辑相同，只是查 IPv6 表。
+func ip6tablesCoversPort(port int, proto string) bool {
+	out, err := runOut("ip6tables", "-w", "-S", "INPUT")
+	if err != nil {
+		return false
+	}
+	return iptablesOutputCoversPort(out, proto, port)
+}
+
+func ip6tablesCoversRange(proto string, lo, hi int) bool {
+	out, err := runOut("ip6tables", "-w", "-S", "INPUT")
+	if err != nil {
+		return false
+	}
+	return iptablesOutputCoversRange(out, proto, lo, hi)
+}
+
+// removeIptablesPort 删除 bin（iptables/ip6tables）里我们添加的单端口 ACCEPT 规则。
+func removeIptablesPort(bin string, port int, proto string) error {
+	for i := 0; i < 16; i++ {
+		out, err := runOut(bin, "-w", "-D", "INPUT", "-p", proto, "--dport", strconv.Itoa(port), "-j", "ACCEPT")
+		if err == nil {
+			continue
+		}
+		lower := strings.ToLower(out)
+		if strings.Contains(lower, "bad rule") || strings.Contains(lower, "matching rule") ||
+			strings.Contains(lower, "does a matching rule exist") || strings.Contains(lower, "no chain") {
+			return nil
+		}
+		return err
+	}
+	return nil
+}
+
+func removeIptablesRange(bin string, proto string, lo, hi int) error {
+	for i := 0; i < 16; i++ {
+		out, err := runOut(bin, "-w", "-D", "INPUT", "-p", proto,
+			"--dport", fmt.Sprintf("%d:%d", lo, hi), "-j", "ACCEPT")
+		if err == nil {
+			continue
+		}
+		lower := strings.ToLower(out)
+		if strings.Contains(lower, "bad rule") || strings.Contains(lower, "matching rule") ||
+			strings.Contains(lower, "does a matching rule exist") || strings.Contains(lower, "no chain") {
+			return nil
+		}
+		return err
+	}
+	return nil
+}
+
 func iptablesCoversPort(port int, proto string) bool {
 	out, err := runOut("iptables", "-w", "-S", "INPUT")
 	if err != nil {
@@ -632,16 +717,11 @@ func removeProto(kind string, port int, proto string) error {
 	case KindNftables:
 		return nftRemove(port, proto)
 	case KindIptables:
-		for i := 0; i < 16; i++ {
-			out, err := runOut("iptables", "-w", "-D", "INPUT", "-p", proto, "--dport", strconv.Itoa(port), "-j", "ACCEPT")
-			if err == nil {
-				continue
-			}
-			lower := strings.ToLower(out)
-			if strings.Contains(lower, "bad rule") || strings.Contains(lower, "matching rule") {
-				return nil
-			}
+		if err := removeIptablesPort("iptables", port, proto); err != nil {
 			return err
+		}
+		if ipv6Available() {
+			_ = removeIptablesPort("ip6tables", port, proto)
 		}
 		return nil
 	}
@@ -701,6 +781,19 @@ func firewalldListCovers(output, spec, proto string) bool {
 // drop 链里拒绝的包不会因为我们另建的 accept 链而放行。
 func nftAllow(port int, proto string) error {
 	chain := nftEnsureInputChain()
+	if err := nftAllowOnChain(chain, port, proto); err != nil {
+		return err
+	}
+	// 独立 ip 表的规则不覆盖 IPv6；如果系统另有 ip6 filter input，补一条。
+	if strings.HasPrefix(chain, "ip ") && ipv6Available() {
+		if _, err := runOut("nft", "list", "chain", "ip6", "filter", "input"); err == nil {
+			return nftAllowOnChain("ip6 filter input", port, proto)
+		}
+	}
+	return nil
+}
+
+func nftAllowOnChain(chain string, port int, proto string) error {
 	parts := strings.Split(chain, " ")
 	if out, err := runOut("nft", append([]string{"-a", "list", "chain"}, parts...)...); err == nil {
 		if nftOutputCoversPort(out, proto, port) {
@@ -723,6 +816,18 @@ func nftAllow(port int, proto string) error {
 // nftAllowRange 放行端口段（幂等，支持已有规则覆盖判断）。
 func nftAllowRange(lo, hi int, proto string) error {
 	chain := nftEnsureInputChain()
+	if err := nftAllowRangeOnChain(chain, lo, hi, proto); err != nil {
+		return err
+	}
+	if strings.HasPrefix(chain, "ip ") && ipv6Available() {
+		if _, err := runOut("nft", "list", "chain", "ip6", "filter", "input"); err == nil {
+			return nftAllowRangeOnChain("ip6 filter input", lo, hi, proto)
+		}
+	}
+	return nil
+}
+
+func nftAllowRangeOnChain(chain string, lo, hi int, proto string) error {
 	parts := strings.Split(chain, " ")
 	if out, err := runOut("nft", append([]string{"-a", "list", "chain"}, parts...)...); err == nil {
 		if nftOutputCoversRange(out, proto, lo, hi) {
@@ -920,7 +1025,7 @@ func nftDenyRule(line string) (handle string, deny bool) {
 
 // nftInputChain 返回现成的 input base chain（"inet filter input" / "ip filter input"）。
 func nftInputChain() string {
-	for _, chain := range []string{"inet filter input", "ip filter input"} {
+	for _, chain := range []string{"inet filter input", "ip filter input", "ip6 filter input"} {
 		args := append([]string{"list", "chain"}, strings.Split(chain, " ")...)
 		if _, err := runOut("nft", args...); err == nil {
 			return chain
@@ -930,7 +1035,7 @@ func nftInputChain() string {
 }
 
 func nftRemove(port int, proto string) error {
-	chains := []string{"inet filter input", "ip filter input", "inet corefusion_fw input"}
+	chains := []string{"inet filter input", "ip filter input", "ip6 filter input", "inet corefusion_fw input"}
 	for _, chain := range chains {
 		if err := nftDeleteMatching(chain, port, proto); err != nil {
 			return err
@@ -940,7 +1045,7 @@ func nftRemove(port int, proto string) error {
 }
 
 func nftRemoveRange(lo, hi int, proto string) error {
-	chains := []string{"inet filter input", "ip filter input", "inet corefusion_fw input"}
+	chains := []string{"inet filter input", "ip filter input", "ip6 filter input", "inet corefusion_fw input"}
 	for _, chain := range chains {
 		if err := nftDeleteRangeMatching(chain, lo, hi, proto); err != nil {
 			return err
