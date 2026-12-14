@@ -25,6 +25,7 @@ Designdokumente sind interne Materialien (zentrales geistiges Eigentum) und werd
 
 ## Andere Betriebshandbücher
 
+- [AGENT-UPGRADE.de.md](./AGENT-UPGRADE.de.md) — Agent-Upgrade-Anleitung: Online-Upgrade über das Panel, Selbstbau / andere Plattformen, manueller Austausch
 - `cert-google-eab.md` – Google EAB Zertifikatsausstellung *(Chinesisch)*
 - `oauth-google-verification.md` – Google OAuth-Überprüfung *(Chinesisch)*
 - `notification-templates.md` – Variablen der Benachrichtigungsvorlage *(Chinesisch)*
@@ -35,6 +36,7 @@ Designdokumente sind interne Materialien (zentrales geistiges Eigentum) und werd
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

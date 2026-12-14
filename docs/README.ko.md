@@ -25,6 +25,7 @@
 
 ## 기타 운영 가이드
 
+- [AGENT-UPGRADE.ko.md](./AGENT-UPGRADE.ko.md) — Agent 업그레이드 가이드: 패널 온라인 업그레이드, 직접 빌드 / 기타 플랫폼, 수동 교체
 - `cert-google-eab.md` — Google EAB 인증서 발급 *(중국어)*
 - `oauth-google-verification.md` — Google OAuth 확인 *(중국어)*
 - `notification-templates.md` — 알림 템플릿 변수 *(중국어)*
@@ -35,6 +36,7 @@
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

@@ -25,6 +25,7 @@
 
 ## سایر راهنماهای عملیات
 
+- [AGENT-UPGRADE.fa.md](./AGENT-UPGRADE.fa.md) — راهنمای ارتقای Agent: ارتقای آنلاین از پنل، ساخت شخصی / پلتفرم‌های دیگر، جایگزینی دستی
 - `cert-google-eab.md` — Google EAB صدور گواهی *(چینی)*
 - `oauth-google-verification.md` — Google تأیید OAuth *(چینی)*
 - `notification-templates.md` — متغیرهای الگوی اعلان *(چینی)*
@@ -35,6 +36,7 @@
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |
@@ -67,4 +69,3 @@
 ### [xray-templates/](./xray-templates/README.md) — قالب فرمت اشتراک Xray
 
 زبان‌ها: [简体中文](./xray-templates/README.md) · [English](./xray-templates/README.en.md) · [Русский](./xray-templates/README.ru.md) · [فارسی](./xray-templates/README.fa.md)
-

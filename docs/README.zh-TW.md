@@ -25,6 +25,7 @@
 
 ## 其他（維運手冊）
 
+- [AGENT-UPGRADE.zh-TW.md](./AGENT-UPGRADE.zh-TW.md) — Agent 升級指南：面板線上升級、自編譯 / 其它平台、手動替換
 - [cert-google-eab.zh-TW.md](./cert-google-eab.zh-TW.md) — Google EAB 憑證簽發操作手冊
 - [oauth-google-verification.zh-TW.md](./oauth-google-verification.zh-TW.md) — Google OAuth 驗證
 - [notification-templates.zh-TW.md](./notification-templates.zh-TW.md) — 通知模板說明
@@ -35,6 +36,7 @@
 |------|-------|----|-------|---------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

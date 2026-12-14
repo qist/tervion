@@ -25,6 +25,7 @@
 
 ## أدلة العمليات الأخرى
 
+- [AGENT-UPGRADE.ar.md](./AGENT-UPGRADE.ar.md) — دليل ترقية Agent: الترقية عبر الإنترنت من اللوحة، البناء الذاتي / المنصات الأخرى، الاستبدال اليدوي
 - `cert-google-eab.md` — إصدار شهادة Google EAB *(الصينية)*
 - `oauth-google-verification.md` — Google التحقق من OAuth *(الصينية)*
 - `notification-templates.md` — متغيرات قالب الإشعارات *(الصينية)*
@@ -35,6 +36,7 @@
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

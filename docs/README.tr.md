@@ -25,6 +25,7 @@ Tasarım belgeleri dahili materyallerdir (temel fikri mülkiyet) ve bu depoyla *
 
 ## Diğer işlem kılavuzları
 
+- [AGENT-UPGRADE.tr.md](./AGENT-UPGRADE.tr.md) — Agent yükseltme kılavuzu: panel üzerinden çevrimiçi yükseltme, kendi derlemeniz / diğer platformlar, manuel değiştirme
 - `cert-google-eab.md` — Google EAB sertifika verilmesi *(Çince)*
 - `oauth-google-verification.md` — Google OAuth doğrulaması *(Çince)*
 - `notification-templates.md` — bildirim şablonu değişkenleri *(Çince)*
@@ -35,6 +36,7 @@ Tasarım belgeleri dahili materyallerdir (temel fikri mülkiyet) ve bu depoyla *
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

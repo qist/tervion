@@ -25,6 +25,7 @@
 
 ## Другие руководства по эксплуатации
 
+- [AGENT-UPGRADE.ru.md](./AGENT-UPGRADE.ru.md) — Руководство по обновлению Agent: онлайн-обновление через панель, самостоятельная сборка / другие платформы, ручная замена
 - `cert-google-eab.md` — Google EAB Выдача сертификата *(китайский)*
 - `oauth-google-verification.md` — Google Проверка OAuth *(китайский)*
 - `notification-templates.md` — переменные шаблона уведомления *(китайский)*
@@ -35,6 +36,7 @@
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |
@@ -67,4 +69,3 @@
 ### [xray-templates/](./xray-templates/README.md) — формат подписки Xray
 
 Языки: [简体中文](./xray-templates/README.md) · [English](./xray-templates/README.en.md) · [Русский](./xray-templates/README.ru.md) · [فارسی](./xray-templates/README.fa.md)
-

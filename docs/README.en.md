@@ -25,6 +25,7 @@ Design documents are internal materials (core intellectual property) and are **n
 
 ## Other operations guides
 
+- [AGENT-UPGRADE.en.md](./AGENT-UPGRADE.en.md) — Agent upgrade guide: panel online upgrade, self-built / other platforms, manual replacement
 - `cert-google-eab.md` — Google EAB certificate issuance *(Chinese)*
 - `oauth-google-verification.md` — Google OAuth verification *(Chinese)*
 - `notification-templates.md` — notification template variables *(Chinese)*
@@ -35,6 +36,7 @@ Design documents are internal materials (core intellectual property) and are **n
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |
@@ -67,4 +69,3 @@ Language: [简体中文](./singbox-templates/README.md) · [English](./singbox-t
 ### [xray-templates/](./xray-templates/README.md) — Xray subscription format
 
 Language: [简体中文](./xray-templates/README.md) · [English](./xray-templates/README.en.md) · [Русский](./xray-templates/README.ru.md) · [فارسی](./xray-templates/README.fa.md)
-

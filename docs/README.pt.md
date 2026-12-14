@@ -25,6 +25,7 @@ Os documentos de design são materiais internos (propriedade intelectual princip
 
 ## Outros guias de operações
 
+- [AGENT-UPGRADE.pt.md](./AGENT-UPGRADE.pt.md) — Guia de atualização do Agent: atualização online pelo painel, compilação própria / outras plataformas, substituição manual
 - `cert-google-eab.md` — Google Emissão de certificado EAB *(chinês)*
 - `oauth-google-verification.md` — Google Verificação OAuth *(chinês)*
 - `notification-templates.md` — variáveis do modelo de notificação *(chinês)*
@@ -35,6 +36,7 @@ Os documentos de design são materiais internos (propriedade intelectual princip
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

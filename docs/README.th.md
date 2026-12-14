@@ -25,6 +25,7 @@
 
 ## คู่มือการใช้งานอื่นๆ
 
+- [AGENT-UPGRADE.th.md](./AGENT-UPGRADE.th.md) — คู่มืออัปเกรด Agent: อัปเกรดออนไลน์ผ่านแผงควบคุม, สร้างเอง / แพลตฟอร์มอื่น, แทนที่ด้วยตนเอง
 - `cert-google-eab.md` — Google การออกใบรับรอง EAB *(ภาษาจีน)*
 - `oauth-google-verification.md` — การตรวจสอบ OAuth Google *(ภาษาจีน)*
 - `notification-templates.md` — ตัวแปรเทมเพลตการแจ้งเตือน *(ภาษาจีน)*
@@ -35,6 +36,7 @@
 |----------|-------|----|-------|---------------|
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
+| AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |
