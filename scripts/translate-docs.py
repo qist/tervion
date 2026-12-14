@@ -381,6 +381,7 @@ def main():
         'docs/cert-google-eab',
         'docs/oauth-google-verification',
         'docs/notification-templates',
+        'docs/AGENT-UPGRADE',
     ]
     if args.only:
         files = [f for f in files if args.only in f]
