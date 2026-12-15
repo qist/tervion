@@ -76,6 +76,45 @@ func TestListAuditEventsByEmail(t *testing.T) {
 	}
 }
 
+// 管理端 /api/v1/clients 写操作记为 category=client、event_type=client_create/client_update，
+// 操作主体是管理员（users.id）；客户自助登录/注册记为 category=auth、client_*，主体才是 clients.id。
+// 两张表 id 相同（常见：管理员 id=1、老客户 id=1）时不能只凭 client_ 前缀错配到客户。
+func TestListAuditEventsActorTableByCategory(t *testing.T) {
+	h := newSecurityTestHandler(t)
+	db := h.db
+
+	if err := db.Create(&entity.User{ID: 1, Username: "cfxp11g0", PasswordHash: "x"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Create(&entity.Client{ID: 1, Email: "1455328192@qq.com", Nickname: "杨文"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	events := []entity.SecurityAuditEvent{
+		{Category: "client", EventType: "client_create", UserID: ptrInt64(1), Result: "success"},
+		{Category: "auth", EventType: "client_login", UserID: ptrInt64(1), Result: "success"},
+	}
+	if err := db.Create(&events).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	got := requestAuditEvents(t, h, "limit=10")
+	if len(got.Items) != 2 {
+		t.Fatalf("应返回 2 条审计事件，得到 %d: %s", len(got.Items), got.Body)
+	}
+	byID := map[int64]auditItem{}
+	for _, it := range got.Items {
+		byID[it.ID] = it
+	}
+	adminEv := byID[events[0].ID]
+	if adminEv.UserName != "cfxp11g0" || adminEv.UserEmail != "" {
+		t.Errorf("管理端 client_create 应解析为管理员，得到 %+v", adminEv)
+	}
+	clientEv := byID[events[1].ID]
+	if clientEv.UserName != "杨文" || clientEv.UserEmail != "1455328192@qq.com" {
+		t.Errorf("客户自助 client_login 应解析为客户，得到 %+v", clientEv)
+	}
+}
+
 type auditResp struct {
 	Items []auditItem
 	Total int64

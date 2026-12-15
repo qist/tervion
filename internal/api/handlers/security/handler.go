@@ -73,13 +73,14 @@ func (h *Handler) ListAuditEvents(c *gin.Context) {
 		return
 	}
 	// 审计只存 user_id：列表补用户名/邮箱，前端「用户」列才有内容（原先直接透传 entity，前端取
-	// row.user 永远为空）。客户端事件（client_*）的 user_id 是 clients.id，管理端事件是 users.id。
+	// row.user 永远为空）。客户自助事件（category=auth 且 client_*）的 user_id 是 clients.id，
+	// 管理端事件（包括 /api/v1/clients 产生的 client_create/client_update 等）是 users.id。
 	users, clients := h.auditAccounts(c.Request.Context(), events)
 	items := make([]gin.H, 0, len(events))
 	for _, e := range events {
 		actorName, actorEmail := "", ""
 		uid := keyOfPtr(e.UserID)
-		if isClientAuditEvent(e.EventType) {
+		if isClientAuditEvent(e.Category, e.EventType) {
 			if cl, ok := clients[uid]; ok {
 				actorName, actorEmail = cl.Nickname, cl.Email
 			}
@@ -126,8 +127,12 @@ func keyOfPtr(p *int64) int64 {
 }
 
 // isClientAuditEvent 判断审计事件的操作主体是否为订阅客户（clients 表）。
-func isClientAuditEvent(eventType string) bool {
-	return strings.HasPrefix(eventType, "client_")
+// 只有客户自助事件（/api/v1/client-auth 写入的 auth + client_*，如 client_login/client_register）
+// 的 user_id 才是 clients.id；管理端在 /api/v1/clients 上的写操作由 AuditWrites 中间件记为
+// category=client、event_type=client_create/client_update 等，操作主体是管理员（users.id），
+// 不能只凭 client_ 前缀判成客户，否则会错配到同 id 的客户。
+func isClientAuditEvent(category, eventType string) bool {
+	return category == "auth" && strings.HasPrefix(eventType, "client_")
 }
 
 // auditMetadataEmail 取出 metadata_json 里的 email（登录失败等事件只记在这里）。
