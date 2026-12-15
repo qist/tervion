@@ -217,10 +217,11 @@ import {
 } from '../api/trafficQuota'
 import MobileCards from '../components/MobileCards.vue'
 import { useIsMobile } from '../composables/useIsMobile'
+import { useQueryState } from '../composables/useQueryState'
 
 const { t } = useI18n()
 const { isMobile } = useIsMobile()
-const activeTab = ref('quotas')
+const activeTab = useQueryState('tab', 'quotas')
 
 // ── quotas ──
 const quotas = ref([])

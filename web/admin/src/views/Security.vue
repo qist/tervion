@@ -226,7 +226,32 @@ import MobileCards from '../components/MobileCards.vue'
 
 const { t } = useI18n()
 const { isMobile } = useIsMobile()
-const activeTab = ref('audit')
+
+// 页面状态（当前 tab、各 tab 的筛选与分页）持久化到 localStorage，刷新后保持原位。
+const STORAGE_KEY = 'tervion_security_page_state'
+const savedState = (() => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
+    return raw && typeof raw === 'object' ? raw : {}
+  } catch {
+    return {}
+  }
+})()
+const VALID_TABS = ['audit', 'nodeAudit', 'subAccess']
+const activeTab = ref(VALID_TABS.includes(savedState.activeTab) ? savedState.activeTab : 'audit')
+
+function restoreQuery(target, saved) {
+  if (!saved || typeof saved !== 'object') return
+  for (const k of Object.keys(target)) {
+    if (saved[k] === undefined || saved[k] === null) continue
+    if (typeof target[k] === 'number') {
+      const n = Number(saved[k])
+      if (Number.isFinite(n) && n > 0) target[k] = n
+    } else {
+      target[k] = String(saved[k])
+    }
+  }
+}
 
 // 后端实际写入的分类：auth（登录/2FA）+ 中间件产出的管理写操作分类
 const auditCategories = ['auth', 'admin', 'client', 'plan', 'subscription', 'system']
@@ -236,6 +261,7 @@ const auditList = ref([])
 const auditTotal = ref(0)
 const auditLoading = ref(false)
 const auditQuery = reactive({ page: 1, limit: 20, category: '', event_type: '', result: '', remote_ip: '', email: '' })
+restoreQuery(auditQuery, savedState.audit)
 
 function loadAudit(p) {
   if (p) auditQuery.page = p
@@ -282,6 +308,7 @@ const nodeAuditList = ref([])
 const nodeAuditTotal = ref(0)
 const nodeAuditLoading = ref(false)
 const nodeAuditQuery = reactive({ page: 1, limit: 20, server_id: '', action: '' })
+restoreQuery(nodeAuditQuery, savedState.nodeAudit)
 const serverOptions = ref([])
 const actionOptions = [
   { value: 'create', label: 'create' },
@@ -387,6 +414,7 @@ const subAccessList = ref([])
 const subAccessTotal = ref(0)
 const subAccessLoading = ref(false)
 const subAccessQuery = reactive({ page: 1, limit: 20, subscription_id: '', ip: '', email: '' })
+restoreQuery(subAccessQuery, savedState.subAccess)
 function loadSubAccess(p) {
   if (p) subAccessQuery.page = p
   subAccessLoading.value = true
@@ -436,16 +464,42 @@ const subAccessCardFields = computed(() => [
   { label: t('security.riskLevel'), text: (row) => row.risk_level || '-' },
 ])
 
-onMounted(() => { loadAudit(1) })
+function persistState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      activeTab: activeTab.value,
+      audit: { ...auditQuery },
+      nodeAudit: { ...nodeAuditQuery },
+      subAccess: { ...subAccessQuery },
+    }))
+  } catch {
+    // 隐私模式/配额满时忽略，不影响页面使用
+  }
+}
 
-// Lazy-load node audit logs when the tab is first activated
+onMounted(() => {
+  if (activeTab.value === 'nodeAudit') {
+    loadServerOptions()
+    loadNodeAudit()
+  } else if (activeTab.value === 'subAccess') {
+    loadSubAccess()
+  } else {
+    loadAudit()
+  }
+})
+
+// Lazy-load other tabs when first activated. 不重置 page：刷新后恢复的页码应继续生效。
 watch(activeTab, (val) => {
+  persistState()
+  if (val === 'audit' && auditList.value.length === 0) loadAudit()
   if (val === 'nodeAudit') {
-    if (nodeAuditList.value.length === 0) loadNodeAudit(1)
+    if (nodeAuditList.value.length === 0) loadNodeAudit()
     if (serverOptions.value.length === 0) loadServerOptions()
   }
-  if (val === 'subAccess' && subAccessList.value.length === 0) loadSubAccess(1)
+  if (val === 'subAccess' && subAccessList.value.length === 0) loadSubAccess()
 })
+
+watch([auditQuery, nodeAuditQuery, subAccessQuery], persistState, { deep: true })
 </script>
 
 <style scoped>

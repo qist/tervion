@@ -89,6 +89,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 import { getActivePortal, updateActivePortal } from '../api/portal'
+import { useQueryState } from '../composables/useQueryState'
 import CodeEditor from '../components/common/CodeEditor.vue'
 
 const { t } = useI18n()
@@ -97,7 +98,7 @@ const loading = ref(false)
 const saving = ref(false)
 const dirty = ref(false)
 
-const activeDoc = ref('privacy')
+const activeDoc = useQueryState('doc', 'privacy')
 const editLocale = ref('zh-CN')
 const locales = ref(['zh-CN'])
 // 门户对外地址（只读，来自后端）：门户配置了域名用门户域名，否则回退当前 origin

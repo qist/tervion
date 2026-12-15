@@ -911,6 +911,7 @@ import { Loading } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import client from '../api/client'
 import { useClientPagination } from '../composables/useClientPagination'
+import { useQueryState } from '../composables/useQueryState'
 import { useIsMobile } from '../composables/useIsMobile'
 import PaginationBar from '../components/PaginationBar.vue'
 import MobileCards from '../components/MobileCards.vue'
@@ -2044,7 +2045,7 @@ async function saveSNIRule() {
 }
 
 // --- WAF Management (CaddyGuard) ---
-const wafTab = ref('config-form')
+const wafTab = useQueryState('wafTab', 'config-form')
 const wafConfigContent = ref('')
 const wafRules = ref([])
 const wafRuleVisible = ref(false)

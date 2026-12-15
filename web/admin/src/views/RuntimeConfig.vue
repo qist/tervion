@@ -368,11 +368,12 @@ import {
   listJobs, getJob, retryJob, cancelJob, listRuntimeNodes, verifyRuntimeNodes,
 } from '../api/runtime'
 import { useIsMobile } from '../composables/useIsMobile'
+import { useQueryState } from '../composables/useQueryState'
 import MobileCards from '../components/MobileCards.vue'
 
 const { t } = useI18n()
 const { isMobile } = useIsMobile()
-const activeTab = ref('actions')
+const activeTab = useQueryState('tab', 'actions')
 
 // ---------------- 标签/状态辅助 ----------------
 function statusTagType(s) {

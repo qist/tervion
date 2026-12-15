@@ -1804,7 +1804,7 @@ const downloading = ref(false)
 const downloadProgress = ref('')
 
 // WAF Management
-const wafTab = ref('config-form')
+const wafTab = useQueryState('wafTab', 'config-form')
 const wafConfigContent = ref('')
 const wafRules = ref([])
 const wafDomainContent = ref('')

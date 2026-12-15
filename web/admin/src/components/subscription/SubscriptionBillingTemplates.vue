@@ -122,6 +122,7 @@ import { ElMessage } from 'element-plus'
 import { ArrowDown, ArrowUp } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import i18n from '../../locales'
+import { useQueryState } from '../../composables/useQueryState'
 import client from '../../api/client'
 import * as planApi from '../../api/plan'
 
@@ -129,7 +130,7 @@ const emit = defineEmits(['saved'])
 
 const { t, locale } = useI18n()
 
-const activeScope = ref('default')
+const activeScope = useQueryState('bscope', 'default')
 const loading = ref(false)
 const savingDefault = ref(false)
 const savingPlan = ref(false)
