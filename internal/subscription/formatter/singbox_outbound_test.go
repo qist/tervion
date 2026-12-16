@@ -85,7 +85,8 @@ func TestSingBoxFormatterReality(t *testing.T) {
 		Name: "r", Protocol: "vless", Host: "1.2.3.4", Port: 443,
 		UUID: "11111111-1111-1111-1111-111111111111", ServerName: "nuvexo.com",
 		Extra: map[string]interface{}{
-			"reality-opts": map[string]interface{}{"public-key": "PBK", "short-id": "SID"},
+			"reality-opts":           map[string]interface{}{"public-key": "PBK", "short-id": "SID", "support-x25519mlkem768": true},
+			"support-x25519mlkem768": true,
 		},
 	})
 	tls, _ := ob["tls"].(map[string]interface{})
@@ -99,6 +100,14 @@ func TestSingBoxFormatterReality(t *testing.T) {
 	utls, _ := tls["utls"].(map[string]interface{})
 	if utls == nil || utls["enabled"] != true {
 		t.Fatalf("reality 必须强制 uTLS（sing-box 会报 uTLS is required by reality client）: %v", tls["utls"])
+	}
+	// support-x25519mlkem768 只在 mihomo YAML 有意义，sing-box 出站必须剔除。
+	raw, err := json.Marshal(ob)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "support-x25519mlkem768") {
+		t.Fatalf("sing-box 出站不应包含 support-x25519mlkem768: %s", raw)
 	}
 }
 
