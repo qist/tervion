@@ -1296,6 +1296,7 @@ export default {
     },
     outbounds: {
       title: '出站列表',
+      orderHint: '提示：出站顺序即优先级，未命中路由规则时默认走第一个出站。生产环境一般以直连为主，请把可用直连出站（如 direct）放在最前、blocked 放在最后；只有代理客户端流量会按此顺序转发，路由规则引用的标签也必须存在。',
       savedToDb: '出口已保存到数据库',
       deletedFromDb: '出口已从数据库删除',
       add: '+ 添加出站',

@@ -1288,6 +1288,7 @@ export default {
     },
     "outbounds": {
       "title": "Daftar outbound",
+      "orderHint": "Tips: urutan outbound adalah urutan prioritas; lalu lintas yang tidak cocok aturan mana pun memakai outbound pertama secara default. Di produksi biasanya default langsung: letakkan outbound langsung yang valid (mis. direct) di awal dan blocked di akhir; hanya lalu lintas klien proxy yang mengikuti urutan ini, dan tag aturan routing harus ada di daftar ini.",
       "savedToDb": "Outbound telah disimpan ke database",
       "deletedFromDb": "Outbound telah dihapus dari database",
       "add": "+ Tambah outbound",

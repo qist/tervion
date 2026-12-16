@@ -1288,6 +1288,7 @@ export default {
     },
     "outbounds": {
       "title": "Ausgangsliste",
+      "orderHint": "Hinweis: Die Ausgangsreihenfolge ist die Prioritätsreihenfolge; Verkehr ohne Treffer nutzt standardmäßig den ersten Ausgang. In der Produktion ist direkter Ausgang üblich, daher einen nutzbaren direkten Ausgang (z. B. direct) zuerst und blocked zuletzt platzieren; nur Proxy-Client-Verkehr folgt dieser Reihenfolge, und Regel-Tags müssen in dieser Liste existieren.",
       "savedToDb": "Ausgang in der Datenbank gespeichert",
       "deletedFromDb": "Ausgang aus der Datenbank gelöscht",
       "add": "+ Ausgang hinzufügen",

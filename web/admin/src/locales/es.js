@@ -1288,6 +1288,7 @@ export default {
     },
     "outbounds": {
       "title": "Lista de salidas",
+      "orderHint": "Consejo: el orden de salidas es el de prioridad; el tráfico sin regla usa la primera salida por defecto. En producción suele usarse salida directa: pon una salida directa válida (p. ej. direct) primero y blocked al final; solo el tráfico de clientes por proxy sigue este orden, y las etiquetas de las reglas deben existir en esta lista.",
       "savedToDb": "Salida guardada en la base de datos",
       "deletedFromDb": "Salida eliminada de la base de datos",
       "add": "+ Añadir salida",

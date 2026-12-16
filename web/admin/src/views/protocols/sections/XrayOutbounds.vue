@@ -5,6 +5,10 @@
       <el-button size="small" type="primary" @click="showAdd">{{ t('protoCenter.outbounds.add') }}</el-button>
     </div>
 
+    <div style="font-size:12px;color:#909399;line-height:1.5;margin:-8px 0 12px">
+      {{ t('protoCenter.outbounds.orderHint') }}
+    </div>
+
     <!-- List -->
     <div v-for="(ob, i) in obPaged" :key="i" class="outbound-item">
       <div style="display:flex;justify-content:space-between;align-items:center">

@@ -1288,6 +1288,7 @@ export default {
     },
     "outbounds": {
       "title": "Danh sách kết nối ra",
+      "orderHint": "Gợi ý: thứ tự outbound là thứ tự ưu tiên; lưu lượng không khớp quy tắc nào mặc định dùng outbound đầu tiên. Sản xuất thường mặc định đi trực tiếp: đặt outbound trực tiếp khả dụng (như direct) lên đầu và blocked ở cuối; thứ tự này chỉ áp dụng cho lưu lượng client qua proxy, và các tag được quy tắc định tuyến tham chiếu phải có trong danh sách này.",
       "savedToDb": "Kết nối ra đã được lưu vào cơ sở dữ liệu",
       "deletedFromDb": "Kết nối ra đã được xóa khỏi cơ sở dữ liệu",
       "add": "+ Thêm kết nối ra",

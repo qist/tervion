@@ -9,6 +9,10 @@
       </div>
     </div>
 
+    <div style="font-size:12px;color:#909399;line-height:1.5;margin:-8px 0 12px">
+      {{ t('protoCenter.outbounds.orderHint') }}
+    </div>
+
     <!-- 列表样式与 xray 出站一致（浅色卡片行，不再用表格）。
          direct/block 是保底出站：不显示启用开关 / 编辑 / 删除 —— 删了后端也会补回来，
          留着按钮只会造成「删了又出现」。 -->

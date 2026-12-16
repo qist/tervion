@@ -1296,6 +1296,7 @@ export default {
     },
     outbounds: {
       title: 'Outbound List',
+      orderHint: 'Tip: outbound order is priority order; traffic that matches no rule uses the first outbound by default. Production usually defaults to direct, so keep a usable direct outbound (e.g. direct) first and blocked last; only proxy client traffic follows this order, and routing rule tags must exist in this list.',
       savedToDb: 'Outbound has been saved to the database',
       deletedFromDb: 'Outbound has been deleted from the database',
       add: '+ Add Outbound',

@@ -1288,6 +1288,7 @@ export default {
     },
     "outbounds": {
       "title": "Giden listesi",
+      "orderHint": "İpucu: giden sırası öncelik sırasıdır; hiçbir kurala uymayan trafik varsayılan olarak ilk gideni kullanır. Üretimde genellikle doğrudan çıkış varsayılandır: kullanılabilir doğrudan gideni (ör. direct) ilk, blocked değerini son sıraya koyun; bu sıra yalnızca proxy istemci trafiği için geçerlidir ve kurallarda referans verilen etiketler bu listede bulunmalıdır.",
       "savedToDb": "Giden bağlantı veritabanına kaydedildi",
       "deletedFromDb": "Giden bağlantı veritabanından silindi",
       "add": "+ Giden ekle",
