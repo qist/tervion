@@ -54,3 +54,50 @@ func TestBuildXrayOutboundFromMihomoProxyRejectsIncomplete(t *testing.T) {
 		t.Fatal("missing server must error")
 	}
 }
+
+// mihomo 的 network:http + http-opts 是裸 TCP 的 HTTP 头部伪装；
+// 不能原样输出 network:"http"（Xray 26 已移除，会让探测临时核心直接启动失败），
+// 必须转成 raw + rawSettings.header.type=http，并保留 method/path/Host。
+func TestBuildXrayOutboundFromMihomoProxyHTTPHeaderObfuscation(t *testing.T) {
+	pm := map[string]interface{}{
+		"type":    "vless",
+		"server":  "1.2.3.4",
+		"port":    float64(20296),
+		"uuid":    "11111111-2222-3333-4444-555555555555",
+		"network": "http",
+		"http-opts": map[string]interface{}{
+			"method": "GET",
+			"path":   []interface{}{"/"},
+			"headers": map[string]interface{}{
+				"Host":       []interface{}{"www.baidu.com"},
+				"User-Agent": []interface{}{"Mozilla/5.0"},
+			},
+		},
+	}
+	ob, err := BuildXrayOutboundFromMihomoProxy(pm)
+	if err != nil {
+		t.Fatalf("convert: %v", err)
+	}
+	ss, _ := ob["streamSettings"].(map[string]interface{})
+	if ss["network"] != "raw" {
+		t.Fatalf("network = %v, want raw（不能是 Xray 26 已移除的 http）", ss["network"])
+	}
+	raw, _ := ss["rawSettings"].(map[string]interface{})
+	header, _ := raw["header"].(map[string]interface{})
+	if header == nil || header["type"] != "http" {
+		t.Fatalf("rawSettings.header 缺失或类型不对: %#v", ss)
+	}
+	req, _ := header["request"].(map[string]interface{})
+	if req == nil || req["method"] != "GET" {
+		t.Fatalf("request 缺失或 method 不对: %#v", header)
+	}
+	paths, _ := req["path"].([]interface{})
+	if len(paths) != 1 || paths[0] != "/" {
+		t.Fatalf("request.path = %#v, want [\"/\"]", req["path"])
+	}
+	headers, _ := req["headers"].(map[string]interface{})
+	host, _ := headers["Host"].([]interface{})
+	if len(host) != 1 || host[0] != "www.baidu.com" {
+		t.Fatalf("request.headers.Host = %#v, want [www.baidu.com]", headers["Host"])
+	}
+}

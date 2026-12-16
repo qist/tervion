@@ -1227,8 +1227,15 @@ func clampInt(v, min, max int) int {
 func truncateErr(s string) string {
 	s = strings.TrimSpace(s)
 	s = strings.Join(strings.Fields(s), " ")
-	if len(s) > 900 {
-		return s[:900] + "…"
+	const maxRunes = 900
+	runes := []rune(s)
+	if len(runes) <= maxRunes {
+		return s
 	}
-	return s
+	// 核心（尤其 xray）会在真正的致命错误前打一整屏弃用警告；只留开头会把
+	// "Failed to start: ..." 截掉。保留开头少量上下文 + 末尾主体，确保根因可见。
+	const headRunes = 220
+	const tailRunes = 660
+	const sep = " … "
+	return string(runes[:headRunes]) + sep + string(runes[len(runes)-tailRunes:])
 }

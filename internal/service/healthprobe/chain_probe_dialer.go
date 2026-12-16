@@ -554,14 +554,21 @@ func (p *Prober) startChainDialer(
 		cleanupDir()
 		return nil, noop, "", fmt.Errorf("启动 %s 失败：%w", dialerDisplayName(dialer), err)
 	}
+	// 核心提前退出（配置非法等）时立刻报错，别白等满 8 秒；Wait 统一由
+	// 这个 goroutine 负责，cleanup 里不能再调 cmd.Wait。
+	exitCh := make(chan struct{})
+	go func() {
+		_ = cmd.Wait()
+		close(exitCh)
+	}()
 
 	addrs := make([]string, len(valid))
 	for j := range valid {
 		addrs[j] = net.JoinHostPort("127.0.0.1", strconv.Itoa(ports[j]))
 	}
-	if !waitPorts(addrs, 8*time.Second) {
+	if !waitPortsOrExit(addrs, 8*time.Second, exitCh) {
 		_ = cmd.Process.Kill()
-		_, _ = cmd.Process.Wait()
+		<-exitCh
 		msg := strings.TrimSpace(coreOut.String())
 		cleanupDir()
 		if msg == "" {
@@ -587,7 +594,7 @@ func (p *Prober) startChainDialer(
 
 	cleanup := func() {
 		_ = cmd.Process.Kill()
-		_, _ = cmd.Process.Wait()
+		<-exitCh
 		cleanupDir()
 	}
 	return dials, cleanup, dialer, nil
@@ -612,12 +619,12 @@ func uniqueFreePorts(n int) ([]int, error) {
 	return out, nil
 }
 
-// waitPorts 等待全部本地端口可用；任何一个没起来都算失败（配置/核心报错）。
-func waitPorts(addrs []string, timeout time.Duration) bool {
+// waitPortsOrExit 等待全部本地端口可用；任何一个没起来或核心已退出都算失败。
+func waitPortsOrExit(addrs []string, timeout time.Duration, exited <-chan struct{}) bool {
 	deadline := time.Now().Add(timeout)
 	for _, addr := range addrs {
 		left := time.Until(deadline)
-		if left <= 0 || !waitPort(addr, left) {
+		if left <= 0 || !waitPortOrExit(addr, left, exited) {
 			return false
 		}
 	}

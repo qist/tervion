@@ -981,10 +981,15 @@ func (p *Prober) startDialerWithProxy(ctx context.Context, dialer string, proxy 
 		cleanupDir()
 		return nil, noop, "", fmt.Errorf("启动 %s 失败：%w", dialerDisplayName(dialer), err)
 	}
+	exitCh := make(chan struct{})
+	go func() {
+		_ = cmd.Wait()
+		close(exitCh)
+	}()
 	proxyAddr := net.JoinHostPort("127.0.0.1", strconv.Itoa(port))
-	if !waitPort(proxyAddr, 6*time.Second) {
+	if !waitPortOrExit(proxyAddr, 6*time.Second, exitCh) {
 		_ = cmd.Process.Kill()
-		_, _ = cmd.Process.Wait()
+		<-exitCh
 		msg := strings.TrimSpace(coreOut.String())
 		cleanupDir()
 		if msg == "" {
@@ -994,7 +999,7 @@ func (p *Prober) startDialerWithProxy(ctx context.Context, dialer string, proxy 
 	}
 	cleanup := func() {
 		_ = cmd.Process.Kill()
-		_, _ = cmd.Process.Wait()
+		<-exitCh
 		cleanupDir()
 	}
 	return func(ctx context.Context, network, addr string) (net.Conn, error) {
@@ -1031,15 +1036,24 @@ func freePort() (int, error) {
 	return l.Addr().(*net.TCPAddr).Port, nil
 }
 
-func waitPort(addr string, timeout time.Duration) bool {
+func waitPortOrExit(addr string, timeout time.Duration, exited <-chan struct{}) bool {
 	deadline := time.Now().Add(timeout)
 	for time.Now().Before(deadline) {
+		select {
+		case <-exited:
+			return false
+		default:
+		}
 		conn, err := net.DialTimeout("tcp", addr, 300*time.Millisecond)
 		if err == nil {
 			_ = conn.Close()
 			return true
 		}
-		time.Sleep(100 * time.Millisecond)
+		select {
+		case <-exited:
+			return false
+		case <-time.After(100 * time.Millisecond):
+		}
 	}
 	return false
 }

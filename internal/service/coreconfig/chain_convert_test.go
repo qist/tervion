@@ -263,3 +263,55 @@ func TestConvertChainOutboundsToSingbox_VlessFlow(t *testing.T) {
 		t.Fatalf("vless flow 未带进 sing-box 出站（出口按 vision 握手会连不上）: %#v", m)
 	}
 }
+
+// raw/tcp + rawSettings.header.type=http 不能因为 network=raw 就当成裸 TCP：
+// sing-box 侧必须生成 transport.type=http，并保留 path/method/Host，
+// 否则 HTTP 头部伪装丢失、与入站配置对不上而连不上。
+func TestConvertChainOutboundsToSingbox_RawHTTPHeaderObfuscation(t *testing.T) {
+	in := []interface{}{
+		map[string]interface{}{
+			"tag": "raw-http", "protocol": "vless",
+			"settings": map[string]interface{}{"vnext": []interface{}{
+				map[string]interface{}{"address": "127.0.0.1", "port": float64(20296),
+					"users": []interface{}{map[string]interface{}{"id": "11111111-1111-1111-1111-111111111111", "encryption": "none"}}},
+			}},
+			"streamSettings": map[string]interface{}{
+				"network": "raw", "security": "none",
+				"rawSettings": map[string]interface{}{
+					"header": map[string]interface{}{
+						"type": "http",
+						"request": map[string]interface{}{
+							"method": "GET",
+							"path":   []interface{}{"/"},
+							"headers": map[string]interface{}{
+								"Host":       []interface{}{"www.baidu.com"},
+								"User-Agent": []interface{}{"Mozilla/5.0"},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	out := convertChainOutboundsToSingbox(in)
+	if len(out) != 1 {
+		t.Fatalf("期望 1 条出站，得到 %d", len(out))
+	}
+	m, _ := out[0].(map[string]interface{})
+	tr, _ := m["transport"].(map[string]interface{})
+	if tr == nil || tr["type"] != "http" {
+		t.Fatalf("raw+HTTP 伪装应转成 sing-box http transport: %#v", m)
+	}
+	if tr["path"] != "/" || tr["method"] != "GET" {
+		t.Errorf("path/method 丢失: %#v", tr)
+	}
+	hosts, _ := tr["host"].([]string)
+	if len(hosts) != 1 || hosts[0] != "www.baidu.com" {
+		t.Errorf("host 丢失: %#v", tr["host"])
+	}
+	headers, _ := tr["headers"].(map[string]interface{})
+	ua, _ := headers["User-Agent"].([]string)
+	if len(ua) != 1 || ua[0] != "Mozilla/5.0" {
+		t.Errorf("非 Host 请求头丢失: %#v", tr["headers"])
+	}
+}

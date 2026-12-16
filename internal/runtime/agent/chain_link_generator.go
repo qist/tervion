@@ -1172,14 +1172,119 @@ func extractUsersFromProxyMap(pm map[string]interface{}, protocol string) []map[
 	}
 }
 
+// buildRawHTTPSettingsFromProxy 把 mihomo 的「裸 TCP + HTTP 头部伪装」
+// （network:http + http-opts）还原成 Xray 26 的 rawSettings。
+//
+// Xray 26 已移除 network:"http"（HTTP transport），继续写会让临时核心启动失败：
+//
+//	The feature HTTP transport ... has been removed and migrated to XHTTP stream-one H2 & H3
+//
+// 这个 http 与 Xray 老版本的 h2 不同，语义就是裸 TCP 里套 HTTP 请求，对应
+// raw + rawSettings.header.type=http；method/path/Host 必须一起带过去，
+// 否则伪装请求与入站配置对不上、握手失败。
+func buildRawHTTPSettingsFromProxy(pm map[string]interface{}) map[string]interface{} {
+	req := map[string]interface{}{
+		"version": "1.1",
+		"method":  "GET",
+		"path":    []interface{}{"/"},
+	}
+	if opts, ok := pm["http-opts"].(map[string]interface{}); ok {
+		if method := firstString(opts, "method"); method != "" {
+			req["method"] = strings.ToUpper(method)
+		}
+		if path := httpOptFirstPath(opts["path"]); path != "" {
+			req["path"] = []interface{}{path}
+		}
+		if headers := httpOptHeaders(opts["headers"]); len(headers) > 0 {
+			req["headers"] = headers
+		}
+	}
+	return map[string]interface{}{
+		"header": map[string]interface{}{
+			"type":    "http",
+			"request": req,
+		},
+	}
+}
+
+func httpOptFirstPath(v interface{}) string {
+	switch p := v.(type) {
+	case string:
+		return strings.TrimSpace(p)
+	case []string:
+		for _, s := range p {
+			if s = strings.TrimSpace(s); s != "" {
+				return s
+			}
+		}
+	case []interface{}:
+		for _, item := range p {
+			if s, ok := item.(string); ok && strings.TrimSpace(s) != "" {
+				return strings.TrimSpace(s)
+			}
+		}
+	}
+	return ""
+}
+
+func httpOptHeaders(v interface{}) map[string]interface{} {
+	out := map[string]interface{}{}
+	add := func(key string, val interface{}) {
+		key = strings.TrimSpace(key)
+		if key == "" {
+			return
+		}
+		var list []interface{}
+		switch x := val.(type) {
+		case string:
+			if strings.TrimSpace(x) != "" {
+				list = []interface{}{x}
+			}
+		case []string:
+			for _, s := range x {
+				if strings.TrimSpace(s) != "" {
+					list = append(list, s)
+				}
+			}
+		case []interface{}:
+			for _, item := range x {
+				if s, ok := item.(string); ok && strings.TrimSpace(s) != "" {
+					list = append(list, s)
+				}
+			}
+		}
+		if len(list) > 0 {
+			out[key] = list
+		}
+	}
+	switch h := v.(type) {
+	case map[string]interface{}:
+		for k, val := range h {
+			add(k, val)
+		}
+	case map[string][]string:
+		for k, val := range h {
+			add(k, val)
+		}
+	}
+	return out
+}
+
 // buildStreamFromProxyMap builds xray streamSettings from a mihomo proxy map.
 func buildStreamFromProxyMap(pm map[string]interface{}, protocol string) map[string]interface{} {
 	transport, _ := pm["network"].(string)
+	transport = strings.ToLower(strings.TrimSpace(transport))
 	if transport == "" {
 		transport = "tcp"
 	}
 	ss := map[string]interface{}{
 		"network": transport,
+	}
+	// mihomo 的 http 传输（network:http + http-opts）是裸 TCP 的 HTTP 头部伪装，
+	// 不是 Xray 的 HTTP 传输：必须转成 raw + rawSettings，不能原样写 network:"http"。
+	if transport == "http" || ((transport == "tcp" || transport == "raw") && pm["http-opts"] != nil) {
+		ss["network"] = "raw"
+		ss["rawSettings"] = buildRawHTTPSettingsFromProxy(pm)
 	}
 
 	// TLS 判定：**不能只看 `pm["tls"]`** ✗ —— mihomo 的映射里 hysteria2（以及 hysteria/tuic）

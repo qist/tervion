@@ -2556,6 +2556,102 @@ func isZeroPort(v interface{}) bool {
 	return false
 }
 
+// rawHTTPHeaderFromStreamSettings 取出 xray raw/tcp + HTTP 头部伪装配置
+// （rawSettings/tcpSettings.header.type=http）。没有伪装时返回 nil。
+//
+// 这类传输在 sing-box 里是 transport.type=http；转换时不能因为 network=raw
+// 就当成裸 TCP 跳过，否则伪装请求丢失、握手必然失败。
+func rawHTTPHeaderFromStreamSettings(ss map[string]interface{}) map[string]interface{} {
+	for _, key := range []string{"rawSettings", "tcpSettings"} {
+		raw, _ := ss[key].(map[string]interface{})
+		if raw == nil {
+			continue
+		}
+		header, _ := raw["header"].(map[string]interface{})
+		if header == nil {
+			continue
+		}
+		if typ, _ := header["type"].(string); strings.EqualFold(strings.TrimSpace(typ), "http") {
+			return header
+		}
+	}
+	return nil
+}
+
+// rawHTTPHeaderToSingboxTransport 把 xray 的 HTTP 伪装 header 对象映射成
+// sing-box 的 http transport（type/path/method/host/headers）。
+func rawHTTPHeaderToSingboxTransport(header map[string]interface{}) map[string]interface{} {
+	tr := map[string]interface{}{"type": "http"}
+	req, _ := header["request"].(map[string]interface{})
+	if req == nil {
+		return tr
+	}
+	if path := firstStringValue(req["path"]); path != "" {
+		tr["path"] = path
+	}
+	if method, _ := req["method"].(string); strings.TrimSpace(method) != "" {
+		tr["method"] = strings.TrimSpace(method)
+	}
+	if headers, _ := req["headers"].(map[string]interface{}); len(headers) > 0 {
+		if hosts := headerValuesToStrings(headers["Host"]); len(hosts) > 0 {
+			tr["host"] = hosts
+		}
+		rest := map[string]interface{}{}
+		for k, v := range headers {
+			if strings.EqualFold(k, "Host") {
+				continue
+			}
+			if vals := headerValuesToStrings(v); len(vals) > 0 {
+				rest[k] = vals
+			}
+		}
+		if len(rest) > 0 {
+			tr["headers"] = rest
+		}
+	}
+	return tr
+}
+
+func firstStringValue(v interface{}) string {
+	switch x := v.(type) {
+	case string:
+		return strings.TrimSpace(x)
+	case []string:
+		for _, s := range x {
+			if s = strings.TrimSpace(s); s != "" {
+				return s
+			}
+		}
+	case []interface{}:
+		for _, item := range x {
+			if s, ok := item.(string); ok && strings.TrimSpace(s) != "" {
+				return strings.TrimSpace(s)
+			}
+		}
+	}
+	return ""
+}
+
+func headerValuesToStrings(v interface{}) []string {
+	switch x := v.(type) {
+	case string:
+		if strings.TrimSpace(x) != "" {
+			return []string{x}
+		}
+	case []string:
+		return x
+	case []interface{}:
+		out := make([]string, 0, len(x))
+		for _, item := range x {
+			if s, ok := item.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return nil
+}
+
 func convertChainOutboundsToSingbox(outbounds []interface{}) []interface{} {
 	result := make([]interface{}, 0, len(outbounds))
 	for _, ob := range outbounds {
@@ -2674,7 +2770,10 @@ func convertChainOutboundsToSingbox(outbounds []interface{}) []interface{} {
 			// → TCP 在 sing-box 里就是"没有 transport"，不写这个字段；其余按 sing-box 的类型名映射。
 			switch network {
 			case "", "tcp", "raw":
-				// 不写 transport（即 TCP）
+				// 裸 TCP 不写 transport；但 raw/tcp + HTTP 头部伪装要保留成 http transport。
+				if header := rawHTTPHeaderFromStreamSettings(ss); header != nil {
+					sb["transport"] = rawHTTPHeaderToSingboxTransport(header)
+				}
 			case "splithttp", "xhttp":
 				// xray 的 xhttp 在 sing-box 里没有对应传输 ✗ —— 不生成非法字段，交由上层核心能力矩阵拦截
 			default:
