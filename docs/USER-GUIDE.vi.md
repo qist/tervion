@@ -165,7 +165,7 @@ Các giá trị được hỗ trợ: `zh` / `en` / `fa` / `ru`; `--lang=ru` cũn
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.1.4
+sudo bash install.sh --version v1.1.5
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 Xây dựng từ nguồn
 
 ```bash
-sudo bash install.sh --source --version v1.1.4
+sudo bash install.sh --source --version v1.1.5
 ```
 
 `--source` sao chép kho lưu trữ (hoặc sử dụng thanh toán hiện có khi tập lệnh nằm trong đó) và chạy `make panel`. Các phiên bản chuỗi công cụ được chọn cho mỗi môi trường:
@@ -229,7 +229,7 @@ make panel-linux-arm64
 | Cờ | Mô tả |
 |------|-------------|
 | `-d, --dir <PATH>` | Thư mục cài đặt, mặc định `/opt/tervion` |
-| `-v, --version <TAG>` | Phiên bản bảng điều khiển, ví dụ: `v1.1.4`; mặc định `latest` |
+| `-v, --version <TAG>` | Phiên bản bảng điều khiển, ví dụ: `v1.1.5`; mặc định `latest` |
 | `--binary` | Sử dụng mã nhị phân phát hành GitHub (mặc định) |
 | `--source` | Xây dựng từ nguồn và chuẩn bị Go/Node phù hợp |
 | `--local <FILE>` | Sử dụng tệp nhị phân cục bộ (cài đặt ngoại tuyến) |
@@ -1945,4 +1945,4 @@ Bảng nhị phân hỗ trợ các lệnh con này (không có đối số nào 
 
 > **Phiên bản tài liệu**: v1.4
 > **Cập nhật lần cuối**: 2026-11-27
-> **Áp dụng cho**: TERVION v1.1.4
+> **Áp dụng cho**: TERVION v1.1.5
