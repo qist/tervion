@@ -2,18 +2,22 @@ package subscriptions
 
 import (
 	"context"
-	"log"
+	"encoding/json"
+	"math/rand"
 	"strings"
 
 	"github.com/qist/tervion/internal/model/entity"
 )
 
-// 订阅线路路由（批次 B）：
+// 订阅线路路由（批次 B，2026-12-17 按用户要求调整）：
 //   - 全局开关 system_settings["subscription.line_routing_enabled"] 默认关闭；
 //   - 线路名为自由文本（可手动添加任意名称，如 telecom/电信/HK-CN2；匹配大小写不敏感），
 //     开启后订阅 URL 可带 ?line=<线路名>；telecom/unicom/mobile 仅作前端建议项；
-//   - 过滤规则：节点标签包含目标线路 或 节点未打标签（通用）→ 保留；
-//     标签非空且不含目标线路 → 排除；过滤后为空则回退未过滤全集；
+//   - 线路标签挂在「分享域名 → 直连访问」条目（share_domain_configs.line_tags）上，
+//     不再挂在节点主机（node_servers / external_nodes）上，也不按主机过滤节点；
+//   - 选择规则：请求带有效 line 时，在绑定到当前节点的 direct 入口里优先选
+//     标签包含该线路的条目作为客户端连接地址；没有匹配条目时保持原显式直连域名不变；
+//     未打标签的条目视为通用入口，不抢占显式直连域名；
 //   - subscription.line_names 仅用于前端生成「按线路复制」按钮列表；
 //   - 不做来源 IP/ASN 识别（见私有设计 SUBSCRIPTION_LINE_ROUTING_DESIGN.md）。
 
@@ -31,95 +35,63 @@ func (h *PublicHandler) lineRoutingEnabled(ctx context.Context) bool {
 	return strings.EqualFold(v, "true") || v == "1"
 }
 
-// filterMembersByLineWithTags 按线路过滤成员（纯函数，便于单测）。
-// inboundServer：入站配置 ID → 所属节点服务器 ID；serverTags：节点服务器 ID → 线路标签；
-// extTags：外部节点 ID → 线路标签。未知成员（找不到映射）保守保留。
-func filterMembersByLineWithTags(
-	members []entity.NodeGroupMember,
-	inboundServer map[int64]int64,
-	serverTags map[int64]string,
-	extTags map[int64]string,
-	line string,
-) []entity.NodeGroupMember {
-	if line == "" || len(members) == 0 {
-		return members
-	}
-	kept := make([]entity.NodeGroupMember, 0, len(members))
-	for _, m := range members {
-		tags := ""
-		known := false
-		if m.InboundConfigID > 0 {
-			if sid, ok := inboundServer[m.InboundConfigID]; ok {
-				if t, ok2 := serverTags[sid]; ok2 {
-					known = true
-					tags = t
-				}
-			}
-		} else if m.ExternalNodeID > 0 {
-			if t, ok := extTags[m.ExternalNodeID]; ok {
-				known = true
-				tags = t
-			}
-		}
-		if !known || entity.NodeMatchesLine(tags, line) {
-			kept = append(kept, m)
-		}
-	}
-	return kept
-}
-
-// filterMembersByLine 从仓储加载线路标签后过滤成员。
-func (h *PublicHandler) filterMembersByLine(ctx context.Context, members []entity.NodeGroupMember, line string) []entity.NodeGroupMember {
-	if line == "" || len(members) == 0 {
-		return members
-	}
-	serverTags := make(map[int64]string)
-	if h.nodeServerRepo != nil {
-		if servers, err := h.nodeServerRepo.ListAll(ctx); err == nil {
-			for i := range servers {
-				serverTags[servers[i].ID] = servers[i].LineTags
-			}
-		}
-	}
-	inboundServer := make(map[int64]int64)
-	if h.inboundRepo != nil {
-		for _, coreType := range []string{"xray", "singbox"} {
-			if cfgs, err := h.inboundRepo.ListAll(ctx, coreType); err == nil {
-				for i := range cfgs {
-					inboundServer[cfgs[i].ID] = cfgs[i].ServerID
-				}
-			}
-		}
-	}
-	extTags := make(map[int64]string)
-	if h.extNodeRepo != nil {
-		if nodes, err := h.extNodeRepo.ListAll(ctx); err == nil {
-			for i := range nodes {
-				extTags[nodes[i].ID] = nodes[i].LineTags
-			}
-		}
-	}
-	return filterMembersByLineWithTags(members, inboundServer, serverTags, extTags, line)
-}
-
-// applySubscriptionLineFilter 在渲染前半段应用线路过滤；返回过滤后的成员与是否启用线路变体。
-// 开关关闭 / 未传 line / line 非法 → 原样返回、不视为线路变体。
-// 过滤后为空 → 回退全集并记录日志（避免错误标签配置导致空订阅）。
-func (h *PublicHandler) applySubscriptionLineFilter(ctx context.Context, members []entity.NodeGroupMember, rawLine string) ([]entity.NodeGroupMember, string, bool) {
+// effectiveLine 归一线路参数：仅在总开关开启时生效，否则返回空串。
+func (h *PublicHandler) effectiveLine(ctx context.Context, rawLine string) string {
 	line := entity.NormalizeLineParam(rawLine)
 	if line == "" || !h.lineRoutingEnabled(ctx) {
-		return members, "", false
+		return ""
 	}
-	if len(members) == 0 {
-		return members, line, true
+	return line
+}
+
+// matchesServer 判断分享域名条目是否对指定节点服务器生效。
+// serverID=0 时仅全局条目（server_id=0 且未绑定多节点）匹配。
+func (e shareDomainEntry) matchesServer(serverID int64) bool {
+	if e.ServerID == 0 && e.ServerIDs == "" {
+		return true
 	}
-	filtered := h.filterMembersByLine(ctx, members, line)
-	if len(filtered) == 0 {
-		log.Printf("[subscription] line=%s filtered all %d members, falling back to unfiltered", line, len(members))
-		return members, line, true
+	if serverID <= 0 {
+		return false
 	}
-	if len(filtered) != len(members) {
-		log.Printf("[subscription] line=%s filtered members: %d -> %d", line, len(members), len(filtered))
+	if e.ServerID == serverID {
+		return true
 	}
-	return filtered, line, true
+	if e.ServerIDs != "" {
+		var ids []int64
+		if json.Unmarshal([]byte(e.ServerIDs), &ids) == nil {
+			for _, id := range ids {
+				if id == serverID {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// pickDirectAccessDomainByLine 从分享域名池里挑一个与线路匹配的直连访问入口。
+// 仅考虑 type=direct、启用且健康（loadShareDomains 已过滤）、明确打了目标线路标签、
+// 且绑定到当前节点服务器的条目；没有匹配项返回 nil。
+func pickDirectAccessDomainByLine(shareDomains []shareDomainEntry, line string, serverID int64) *shareDomainEntry {
+	if line == "" {
+		return nil
+	}
+	candidates := make([]*shareDomainEntry, 0, 4)
+	for i := range shareDomains {
+		e := &shareDomains[i]
+		if e.Type != "direct" || e.Host == "" {
+			continue
+		}
+		if !e.matchesServer(serverID) {
+			continue
+		}
+		if !entity.LineTagsContain(e.LineTags, line) {
+			continue
+		}
+		candidates = append(candidates, e)
+	}
+	if len(candidates) == 0 {
+		return nil
+	}
+	return candidates[rand.Intn(len(candidates))]
 }

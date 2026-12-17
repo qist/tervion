@@ -1,8 +1,8 @@
 // vi
 export default {
   lines: {
-    "tags": "Tuyến tối ưu",
-    "tagsHint": "Chọn nhiều; để trống = nút chung trả về cho mọi tuyến. Chỉ có hiệu lực sau khi bật định tuyến tuyến gói đăng ký trong Cài đặt.",
+    "tags": "Thẻ tuyến",
+    "tagsHint": "Chọn nhiều; để trống = mục chung không bị tự động chọn bởi ?line=. Chỉ có hiệu lực sau khi bật định tuyến tuyến gói đăng ký trong Cài đặt.",
     "tagsPlaceholder": "Chọn hoặc nhập tuyến tùy chỉnh, nhấn Enter để thêm",
     "general": "Chung",
     "telecom": "Tối ưu Telecom",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "Định tuyến tuyến gói đăng ký",
       "enabled": "Bật định tuyến tuyến",
-      "enabledHint": "Mặc định tắt. Khi bật, URL đăng ký chấp nhận ?line=telecom|unicom|mobile (bí danh ct/cu/cm) để lọc nút theo thẻ tuyến; bỏ qua khi tắt.",
+      "enabledHint": "Mặc định tắt. Khi bật, URL đăng ký chấp nhận ?line=telecom|unicom|mobile (hoặc tên tuyến tùy chỉnh) để chọn địa chỉ truy cập của khách theo thẻ tuyến tại «Tên miền chia sẻ → Truy cập trực tiếp»; nếu không khớp sẽ dùng tên miền truy cập đã cấu hình, bỏ qua khi tắt.",
       "lineLinksHint": "Sao chép theo tuyến (thêm tham số line vào liên kết đã chọn):",
       "lines": "Danh sách tuyến cho nút sao chép",
       "linesHint": "Danh sách tuyến dùng cho nút sao chép theo tuyến ở trang khách hàng/gói đăng ký; nhập tên tuyến tùy chỉnh và nhấn Enter."

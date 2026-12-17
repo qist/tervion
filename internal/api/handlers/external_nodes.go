@@ -297,8 +297,6 @@ func (h *ExternalNodeHandler) UpdateNode(c *gin.Context) {
 		Enabled   *bool   `json:"enabled"`
 		SortOrder *int    `json:"sort_order"`
 		ProxyJSON *string `json:"proxy_json"`
-		// 优化线路标签：telecom/unicom/mobile 逗号分隔；"" 清空为通用
-		LineTags *string `json:"line_tags"`
 		// AccessDomain 传 null / 空对象 = 清除；不传该字段 = 保持不变。
 		AccessDomain json.RawMessage `json:"access_domain"`
 	}
@@ -314,9 +312,6 @@ func (h *ExternalNodeHandler) UpdateNode(c *gin.Context) {
 	}
 	if req.SortOrder != nil {
 		existing.SortOrder = *req.SortOrder
-	}
-	if req.LineTags != nil {
-		existing.LineTags = entity.NormalizeLineTags(*req.LineTags)
 	}
 	if req.ProxyJSON != nil {
 		existing.ProxyJSON = *req.ProxyJSON

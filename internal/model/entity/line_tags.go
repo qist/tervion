@@ -8,7 +8,8 @@ import (
 
 // 订阅线路标签：自由文本（可手动添加任意线路名），逗号分隔存储。
 // 常见三网名称（telecom/unicom/mobile）仅作为前端建议项，不是硬限制。
-// 驱动订阅按 ?line= 过滤节点，与展示用 server_tags 无关。
+// 用于「分享域名 → 直连访问」入口（share_domain_configs.line_tags），
+// 驱动订阅按 ?line= 选择对应的直连访问入口，与展示用 server_tags 无关。
 const (
 	LineTagTelecom  = "telecom"
 	LineTagUnicom   = "unicom"
@@ -37,7 +38,7 @@ func NormalizeLineParam(raw string) string {
 	return NormalizeLineTag(raw)
 }
 
-// NormalizeLineTags 归一节点线路标签（逗号/分号/中文逗号分隔）：
+// NormalizeLineTags 归一线路标签（逗号/分号/中文逗号分隔）：
 // 修剪空白、丢弃非法值、按大小写不敏感去重（保留首次出现的写法与顺序）。
 func NormalizeLineTags(raw string) string {
 	if strings.TrimSpace(raw) == "" {
@@ -74,13 +75,4 @@ func LineTagsContain(tags, line string) bool {
 		}
 	}
 	return false
-}
-
-// NodeMatchesLine 判断节点是否适用于请求线路：
-// 未指定线路 / 节点未打标签（通用节点） / 标签包含目标线路 → true。
-func NodeMatchesLine(tags, line string) bool {
-	if strings.TrimSpace(line) == "" || strings.TrimSpace(tags) == "" {
-		return true
-	}
-	return LineTagsContain(tags, line)
 }

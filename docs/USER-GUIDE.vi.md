@@ -1276,10 +1276,10 @@ Ghi chú bổ sung:
 
 ### 9.6 Định tuyến tuyến gói đăng ký (tùy chọn, mặc định tắt)
 
-- Trong sửa nút / nút ngoài, «Tuyến tối ưu» nhận văn bản tự do (vd. `电信`, `HK-CN2`), Enter để thêm; trống = nút chung
-- Cài đặt → Bảng điều khiển → Định tuyến tuyến gói đăng ký: bật công tắc và quản lý «Danh sách tuyến cho nút sao chép» (mặc định `telecom,unicom,mobile`)
-- Khi bật, thêm `line=<tên>` vào URL: trả nút khớp + chung, loại khác, rỗng → tất cả; liên kết ngắn tương tự
-- Có thể lưu thẻ bất cứ lúc nào; khi công tắc tắt thì bỏ qua `line`
+- Mục «Tên miền chia sẻ → Truy cập trực tiếp» có thể gắn thẻ tuyến (văn bản tự do, vd. `电信`, `HK-CN2`, Enter để thêm); trống = mục chung
+- Cài đặt → Bảng điều khiển → Định tuyến tuyến gói đăng ký: bật công tắc (mặc định tắt) và quản lý «Danh sách tuyến cho nút sao chép» (`telecom,unicom,mobile`)
+- Khi bật, thêm `line=<tên>` vào URL: nếu nút dùng Truy cập trực tiếp và có mục gắn với nút hiện tại mang thẻ đó, mục đó được chọn làm địa chỉ truy cập của khách; nếu không khớp giữ nguyên tên miền truy cập
+- Thẻ tuyến chỉ ảnh hưởng việc chọn mục Truy cập trực tiếp (lọc theo liên kết nút), không lọc nút theo máy chủ; khi tắt công tắc bỏ qua `line`; liên kết ngắn tương tự
 
 ---
 

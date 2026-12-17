@@ -1281,10 +1281,10 @@ Notas adicionales:
 
 ### 9.6 Enrutamiento de líneas de suscripción (opcional, desactivado por defecto)
 
-- En la edición de nodo / nodo externo, «Líneas optimizadas» admite texto libre (p. ej. `电信`, `HK-CN2`), Enter para añadir; vacío = nodo genérico
-- Ajustes → Panel → Enrutamiento de líneas de suscripción: active el interruptor y gestione «Líneas para botones de copia» (por defecto `telecom,unicom,mobile`)
-- Al activarlo, añada `line=<nombre>` a la URL: nodos coincidentes + genéricos, otros excluidos, vacío → todo; enlaces cortos igual
-- Las etiquetas se pueden guardar siempre; con el interruptor apagado se ignora `line`
+- Las entradas «Dominios compartidos → Acceso directo» admiten etiquetas de línea (texto libre, p. ej. `电信`, `HK-CN2`, Enter para añadir); vacío = entrada genérica
+- Ajustes → Panel → Enrutamiento de líneas de suscripción: active el interruptor (desactivado por defecto) y gestione «Líneas para botones de copia» (`telecom,unicom,mobile`)
+- Al activarlo, añada `line=<nombre>` a la URL: si un nodo usa Acceso directo y existe una entrada vinculada al nodo actual con esa etiqueta, se elige como dirección de acceso del cliente; si no hay coincidencia se mantiene el dominio de acceso actual
+- Las etiquetas solo afectan la elección de la entrada de Acceso directo (filtrada por vínculo al nodo), no filtran nodos por host; con el interruptor apagado se ignora `line`; enlaces cortos igual
 
 ---
 

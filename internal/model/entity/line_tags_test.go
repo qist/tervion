@@ -36,23 +36,23 @@ func TestNormalizeLineTags(t *testing.T) {
 	}
 }
 
-func TestNodeMatchesLine(t *testing.T) {
-	if !NodeMatchesLine("", "telecom") {
-		t.Error("empty tags = generic node must match any line")
-	}
-	if !NodeMatchesLine("telecom,unicom", "telecom") {
+func TestLineTagsContain(t *testing.T) {
+	if !LineTagsContain("telecom,unicom", "telecom") {
 		t.Error("tag set containing line must match")
 	}
-	if !NodeMatchesLine("HK-CN2", "hk-cn2") {
+	if !LineTagsContain("HK-CN2", "hk-cn2") {
 		t.Error("line match must be case-insensitive")
 	}
-	if !NodeMatchesLine("电信", "电信") {
+	if !LineTagsContain("电信", "电信") {
 		t.Error("chinese custom line must match")
 	}
-	if NodeMatchesLine("telecom", "unicom") {
-		t.Error("other-line-only node must not match")
+	if LineTagsContain("telecom", "unicom") {
+		t.Error("other-line-only tags must not match")
 	}
-	if !NodeMatchesLine("telecom", "") {
-		t.Error("empty line request must match everything")
+	if LineTagsContain("telecom", "") {
+		t.Error("empty line must not match")
+	}
+	if LineTagsContain("", "telecom") {
+		t.Error("empty tags must not match")
 	}
 }

@@ -160,8 +160,8 @@ Les proxys inverses doivent transmettre les `X-Forwarded-Proto` et `X-Forwarded-
 
 Si « Routage de lignes d’abonnement » est activé dans les paramètres (`subscription.line_routing_enabled`, désactivé par défaut), ajoutez `line=<nom de ligne>` à l’URL d’abonnement :
 
-- Les noms de ligne sont du texte libre ajouté sur les nœuds/nœuds externes (ex. `telecom`, `电信`, `HK-CN2`) ; comparaison insensible à la casse ; ≤64 caractères par tag, sans virgule, point-virgule ni caractère de contrôle
-- Filtrage : les nœuds portant la ligne demandée et les nœuds génériques sans tag sont renvoyés ; les nœuds taggés uniquement pour une autre ligne sont exclus ; résultat vide → retour à l’ensemble complet
+- Les tags de ligne sont stockés sur les entrées « Domaines de partage → Accès direct » sous forme de texte libre saisi par l’admin (ex. `telecom`, `电信`, `HK-CN2`) ; comparaison insensible à la casse ; ≤64 caractères par tag, sans virgule, point-virgule ni caractère de contrôle
+- Sélection : si un nœud utilise l’Accès direct (`_accessDomain.type = direct`) et qu’une entrée liée au nœud courant porte le tag demandé, elle remplace l’adresse et le port d’accès du client (choix aléatoire si plusieurs) ; les entrées génériques sans tag ne sont jamais auto-sélectionnées par `line` ; sans correspondance, le domaine d’accès configuré est conservé
 - Les liens courts acceptent aussi `line`, même avec `format/config/platform/providers` verrouillés
 - Les URL des fournisseurs héritent automatiquement de `line`
 - Interrupteur désactivé : `line` est ignoré, sortie inchangée

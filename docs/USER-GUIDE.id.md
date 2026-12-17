@@ -1280,10 +1280,10 @@ Catatan tambahan:
 
 ### 9.6 Perutean jalur langganan (opsional, nonaktif default)
 
-- Di edit node / node eksternal, «Jalur optimal» menerima teks bebas (mis. `电信`, `HK-CN2`), Enter untuk menambah; kosong = node umum
-- Pengaturan → Panel → Perutean jalur langganan: aktifkan sakelar dan kelola «Jalur tombol salin» (default `telecom,unicom,mobile`)
-- Saat aktif, tambahkan `line=<nama>` ke URL: node cocok + umum dikembalikan, lainnya dikecualikan, kosong → semua; tautan pendek sama
-- Tag dapat disimpan kapan saja; saat sakelar nonaktif, `line` diabaikan
+- Entri «Domain berbagi → Akses langsung» dapat diberi tag jalur (teks bebas, mis. `电信`, `HK-CN2`, Enter untuk menambah); kosong = entri umum
+- Pengaturan → Panel → Perutean jalur langganan: aktifkan sakelar (nonaktif default) dan kelola «Jalur tombol salin» (default `telecom,unicom,mobile`)
+- Saat aktif, tambahkan `line=<nama>` ke URL: jika node memakai Akses langsung dan ada entri terikat ke node saat ini dengan tag tersebut, entri itu dipakai sebagai alamat akses klien; tanpa kecocokan domain akses lama dipertahankan
+- Tag jalur hanya memengaruhi pemilihan entri Akses langsung (difilter oleh ikatan node), tidak memfilter node berdasarkan host; sakelar nonaktif = `line` diabaikan; tautan pendek sama
 
 ---
 

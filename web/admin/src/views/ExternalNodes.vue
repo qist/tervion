@@ -43,9 +43,6 @@
         </el-table-column>
         <el-table-column prop="host" :label="t('externalNodes.address')" width="180" />
         <el-table-column prop="port" :label="t('externalNodes.port')" width="70" />
-        <el-table-column :label="t('lines.tags')" width="120">
-          <template #default="{row}">{{ lineTagsLabel(row.line_tags) }}</template>
-        </el-table-column>
         <el-table-column :label="t('protoCenter.inbounds.accessDomain')" width="180">
           <template #default="{row}">
             <el-tag v-if="accessAddress(row) !== '-'" size="small" type="success">{{ accessAddress(row) }}</el-tag>
@@ -127,12 +124,6 @@
       <el-form label-width="100px" size="small">
         <el-form-item :label="t('common.name')">
           <el-input v-model="editForm.name" />
-        </el-form-item>
-        <el-form-item :label="t('lines.tags')">
-          <el-select v-model="editForm.line_tags_arr" multiple filterable allow-create default-first-option style="width:100%" :placeholder="t('lines.tagsPlaceholder')">
-            <el-option v-for="ln in lineOptions" :key="ln.value" :label="ln.label" :value="ln.value" />
-          </el-select>
-          <div class="hint">{{ t('lines.tagsHint') }}</div>
         </el-form-item>
         <!-- Access Domain（与 xray/sing-box 入站同一套逻辑） -->
         <el-divider content-position="left">{{ t('protoCenter.inbounds.accessDomain') }}</el-divider>
@@ -251,20 +242,7 @@ const { paged: nodesPagedList, page: nodesPage, pageSize: nodesSize, total: node
 const importDlg = ref(false)
 const form = ref({ name: '', source_type: 'uri', source_data: '', source_url: '' })
 const editDlg = ref(false)
-const editForm = ref({ id: 0, name: '', proxy_json: '', port: 0, line_tags_arr: [], access_domain: defaultAccessDomain() })
-const lineOptions = computed(() => [
-  { value: 'telecom', label: t('lines.telecom') },
-  { value: 'unicom', label: t('lines.unicom') },
-  { value: 'mobile', label: t('lines.mobile') },
-])
-function parseLineTags(raw) {
-  return String(raw || '').split(/[,;，；]/).map(s => s.trim()).filter(Boolean)
-}
-function lineTagsLabel(raw) {
-  const arr = parseLineTags(raw)
-  if (!arr.length) return t('lines.general')
-  return arr.map(v => lineOptions.value.find(o => o.value.toLowerCase() === v.toLowerCase())?.label || v).join(' / ')
-}
+const editForm = ref({ id: 0, name: '', proxy_json: '', port: 0, access_domain: defaultAccessDomain() })
 
 // ── Access Domain（与 xray/sing-box 入站同一套语义）──
 const directDomains = ref([])
@@ -372,7 +350,6 @@ const extNodeCardFields = computed(() => [
   { label: t('externalNodes.protocol'), text: (row) => row.protocol || '-' },
   { label: t('externalNodes.address'), text: (row) => row.host || '-' },
   { label: t('externalNodes.port'), text: (row) => row.port ?? '-' },
-  { label: t('lines.tags'), text: (row) => lineTagsLabel(row.line_tags) },
   { label: t('protoCenter.inbounds.accessDomain'), text: (row) => accessAddress(row) },
   { label: t('externalNodes.transport'), text: (row) => row.transport || '-' },
   { label: 'TLS', text: () => 'TLS', hide: (row) => !row.tls },
@@ -430,7 +407,6 @@ function editNode(row) {
     name: row.name,
     proxy_json: row.proxy_json,
     port: row.port || 0,
-    line_tags_arr: parseLineTags(row.line_tags),
     access_domain: normalizeAccessDomain(row.access_domain),
   }
   editDlg.value = true
@@ -440,7 +416,6 @@ async function saveNode() {
     await client.put(`/external-nodes/${editForm.value.id}`, {
       name: editForm.value.name,
       proxy_json: editForm.value.proxy_json,
-      line_tags: (editForm.value.line_tags_arr || []).map(s => String(s).trim()).filter(Boolean).join(','),
       access_domain: editForm.value.access_domain,
     })
     editDlg.value = false

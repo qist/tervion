@@ -1,8 +1,8 @@
 // es
 export default {
   lines: {
-    "tags": "Líneas optimizadas",
-    "tagsHint": "Selección múltiple; vacío = nodo genérico devuelto para todas las líneas. Solo surte efecto tras activar el enrutamiento de líneas de suscripción en Ajustes.",
+    "tags": "Etiquetas de línea",
+    "tagsHint": "Selección múltiple; vacío = entrada genérica que nunca se elige automáticamente por ?line=. Solo surte efecto tras activar el enrutamiento de líneas de suscripción en Ajustes.",
     "tagsPlaceholder": "Seleccione o escriba una línea personalizada y pulse Enter para añadir",
     "general": "Genérico",
     "telecom": "Telecom optimizado",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "Enrutamiento de líneas de suscripción",
       "enabled": "Activar enrutamiento de líneas",
-      "enabledHint": "Desactivado por defecto. Al activarse, las URLs de suscripción aceptan ?line=telecom|unicom|mobile (alias ct/cu/cm) para filtrar nodos por etiquetas de línea; se ignora si está desactivado.",
+      "enabledHint": "Desactivado por defecto. Al activarse, las URLs de suscripción aceptan ?line=telecom|unicom|mobile (o cualquier nombre personalizado) para elegir la entrada de acceso del cliente según las etiquetas de línea en «Dominios compartidos → Acceso directo»; si no coincide, se usa el dominio de acceso configurado; se ignora si está desactivado.",
       "lineLinksHint": "Copiar por línea (añade el parámetro line al enlace de suscripción seleccionado):",
       "lines": "Líneas para botones de copia",
       "linesHint": "Líneas usadas para generar los botones de copia por línea en cliente/suscripción; escriba un nombre personalizado y pulse Enter."

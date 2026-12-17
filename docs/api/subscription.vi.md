@@ -160,8 +160,8 @@ Proxy ngược phải chuyển tiếp `X-Forwarded-Proto` và `X-Forwarded-Host`
 
 Khi bật «Định tuyến tuyến gói đăng ký» trong Cài đặt (`subscription.line_routing_enabled`, mặc định tắt), thêm `line=<tên tuyến>` vào URL đăng ký:
 
-- Tên tuyến là văn bản tự do thêm thủ công trên nút/nút ngoài (vd. `telecom`, `电信`, `HK-CN2`); so khớp không phân biệt hoa thường; mỗi thẻ ≤64 ký tự, không chứa dấu phẩy, chấm phẩy hoặc ký tự điều khiển
-- Lọc: trả về nút có tuyến yêu cầu + nút chung không thẻ; loại nút chỉ gắn tuyến khác; nếu rỗng trả về toàn bộ
+- Thẻ tuyến được lưu trên mục «Tên miền chia sẻ → Truy cập trực tiếp» dưới dạng văn bản tự do của quản trị viên (vd. `telecom`, `电信`, `HK-CN2`); so khớp không phân biệt hoa thường; mỗi thẻ ≤64 ký tự, không chứa dấu phẩy, chấm phẩy hoặc ký tự điều khiển
+- Quy tắc chọn: nếu nút dùng Truy cập trực tiếp (`_accessDomain.type = direct`) và có mục gắn với nút hiện tại mang thẻ được yêu cầu, mục đó thay thế địa chỉ và cổng truy cập của khách (chọn ngẫu nhiên nếu có nhiều); mục chung không thẻ không bao giờ bị tự động chọn bởi `line`; không khớp thì giữ tên miền truy cập đã cấu hình
 - Liên kết ngắn cũng nhận `line`, kể cả khi `format/config/platform/providers` bị khóa
 - URL nhà cung cấp tự động kế thừa `line`
 - Khi tắt công tắc, `line` bị bỏ qua và kết quả không đổi

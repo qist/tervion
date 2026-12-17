@@ -32,6 +32,9 @@ type ShareDomainConfig struct {
 	ServerIDs string `json:"server_ids" gorm:"type:longtext"`
 	// 区域过滤：为空=所有区域，指定区域=仅该区域节点使用
 	Region string `json:"region" gorm:"size:64;index;not null;default:''"`
+	// 线路标签（自由文本，逗号分隔；空=通用入口）：开启订阅线路路由后，
+	// 订阅带 ?line=<线路名> 时优先选用标签匹配的「直连访问」入口。
+	LineTags string `json:"line_tags" gorm:"size:512;not null;default:''"`
 
 	// ── 前置 TLS 终结（CF 优选 / nginx / caddy 挡在前面）──
 	// 入站核心本身没配 TLS，TLS 在 CDN 或反代上终结；分享出去必须按 TLS 下发，

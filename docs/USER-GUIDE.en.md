@@ -1359,10 +1359,10 @@ Additional notes:
 
 ### 9.6 Subscription line routing (optional, off by default)
 
-- In the node / external node edit dialog, “Optimized lines” accepts free-text line names (e.g. `电信`, `HK-CN2`); press Enter to add. Empty = generic node
+- Share Domains → Direct Access entries can carry line tags (free text such as `电信` or `HK-CN2`; press Enter to add). Empty = generic entry
 - Settings → Panel → Subscription line routing: turn on the switch (off by default) and maintain the “Copy-button lines” list used for copy buttons
-- When enabled, append `line=<line name>` to a subscription URL to filter nodes: matching-line + generic nodes are returned, other-line-only nodes are excluded, empty result falls back to all nodes; short links behave the same
-- The switch only affects subscription output; node line tags can be saved while it is off
+- When enabled, append `line=<line name>` to a subscription URL: if a node uses Direct Access and a matching entry bound to the current node carries that line tag, it is chosen as the client access address; with no match the configured access domain is kept
+- Line tags only affect Direct Access entry selection (filtered by node binding); nodes are not filtered by host. The switch only affects subscription output; tags can be saved while it is off; short links behave the same
 
 ---
 

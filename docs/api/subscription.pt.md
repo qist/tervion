@@ -160,8 +160,8 @@ Os proxies reversos devem encaminhar `X-Forwarded-Proto` e `X-Forwarded-Host`; c
 
 Quando «Roteamento de linhas de assinatura» estiver ativo em Configurações (`subscription.line_routing_enabled`, desativado por padrão), acrescente `line=<nome da linha>` à URL de assinatura:
 
-- Nomes de linha são texto livre adicionado em nós/nós externos (ex. `telecom`, `电信`, `HK-CN2`); comparação sem diferenciar maiúsculas; ≤64 caracteres por tag, sem vírgulas, ponto e vírgula ou caracteres de controle
-- Filtro: retorna nós com a linha solicitada + nós genéricos sem tag; exclui nós marcados só com outra linha; se ficar vazio, retorna o conjunto completo
+- As tags de linha ficam nas entradas «Domínios de compartilhamento → Acesso direto» como texto livre do administrador (ex. `telecom`, `电信`, `HK-CN2`); comparação sem diferenciar maiúsculas; ≤64 caracteres por tag, sem vírgulas, ponto e vírgula ou caracteres de controle
+- Seleção: se o nó usa Acesso direto (`_accessDomain.type = direct`) e existe uma entrada vinculada ao nó atual com a tag solicitada, ela substitui o endereço e a porta de acesso do cliente (aleatório se houver várias); entradas genéricas sem tag nunca são auto-selecionadas por `line`; sem correspondência mantém o domínio de acesso configurado
 - Links curtos também aceitam `line`, mesmo com `format/config/platform/providers` bloqueados
 - URLs de provedor herdam `line` automaticamente
 - Com o switch desligado, `line` é ignorado e a saída não muda

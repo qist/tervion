@@ -341,7 +341,6 @@ func (s *Service) Create(ctx context.Context, req *dto.NodeServerCreate) (*vo.Cr
 		BillingEnabled:   billingEnabled,
 		CertificateID:    req.CertificateID,
 		Metadata:         req.Metadata,
-		LineTags:         entity.NormalizeLineTags(req.LineTags),
 		SortOrder:        req.SortOrder,
 		Enabled:          enabled,
 		CreatedAt:        now,
@@ -504,9 +503,6 @@ func (s *Service) Update(ctx context.Context, id int64, req *dto.NodeServerUpdat
 	if req.Enabled != nil {
 		server.Enabled = *req.Enabled
 	}
-	if req.LineTags != nil {
-		server.LineTags = entity.NormalizeLineTags(*req.LineTags)
-	}
 
 	// 出口网卡流量配额
 	if req.EgressInterface != nil {
@@ -645,7 +641,6 @@ func (s *Service) ToResponse(server *entity.NodeServer, resourceUsage ...*vo.Res
 		BandwidthMbps:          server.BandwidthMbps,
 		BillingEnabled:         server.BillingEnabled,
 		Metadata:               server.Metadata,
-		LineTags:               server.LineTags,
 		SortOrder:              server.SortOrder,
 		Enabled:                server.Enabled,
 		CreatedAt:              server.CreatedAt,

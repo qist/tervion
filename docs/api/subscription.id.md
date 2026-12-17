@@ -160,8 +160,8 @@ Proksi terbalik harus meneruskan `X-Forwarded-Proto` dan `X-Forwarded-Host`; jik
 
 Saat «Perutean jalur langganan» aktif di Pengaturan (`subscription.line_routing_enabled`, nonaktif default), tambahkan `line=<nama jalur>` ke URL langganan:
 
-- Nama jalur adalah teks bebas yang ditambahkan pada node/node eksternal (mis. `telecom`, `电信`, `HK-CN2`); pencocokan tidak peka huruf besar/kecil; per tag ≤64 karakter, tanpa koma, titik koma atau karakter kontrol
-- Filter: node dengan tag jalur diminta + node umum tanpa tag dikembalikan; node yang hanya bertag jalur lain dikecualikan; jika kosong, kembali ke semua node
+- Tag jalur disimpan pada entri «Domain berbagi → Akses langsung» sebagai teks bebas dari admin (mis. `telecom`, `电信`, `HK-CN2`); pencocokan tidak peka huruf besar/kecil; per tag ≤64 karakter, tanpa koma, titik koma atau karakter kontrol
+- Pemilihan: jika node memakai Akses langsung (`_accessDomain.type = direct`) dan ada entri terikat ke node saat ini dengan tag yang diminta, entri itu menggantikan alamat dan port akses klien (acak jika lebih dari satu); entri umum tanpa tag tidak pernah dipilih otomatis oleh `line`; tanpa kecocokan domain akses yang dikonfigurasi dipertahankan
 - Tautan pendek juga menerima `line`, meski `format/config/platform/providers` dikunci
 - URL penyedia mewarisi `line` secara otomatis
 - Saat sakelar nonaktif, `line` diabaikan dan keluaran tidak berubah

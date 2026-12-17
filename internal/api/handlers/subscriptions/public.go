@@ -327,6 +327,10 @@ type shareDomainEntry struct {
 	SNI         string
 	ALPN        string
 	Fingerprint string
+	// 直连访问入口的线路标签与节点绑定（订阅 ?line= 选择入口用）。
+	LineTags  string
+	ServerID  int64
+	ServerIDs string
 }
 
 type renderedSubscriptionNode struct {
@@ -632,33 +636,25 @@ func (h *PublicHandler) serveResolvedSubscription(c *gin.Context, sub *entity.Su
 	if len(billingTemplates.BillingNodeIDs) == 0 && tmpl != nil {
 		billingTemplates.BillingNodeIDs = []int64(tmpl.BillingNodeIDs)
 	}
-	// 线路路由（默认关闭）：?line= 过滤节点；不按来源 IP 识别运营商。
-	members, lineSalt, lineRouting := h.applySubscriptionLineFilter(ctx, members, opts.line)
+	// 线路路由（默认关闭）：?line= 选择标签匹配的直连访问入口；不按主机过滤节点，
+	// 也不按来源 IP 识别运营商。
+	line := h.effectiveLine(ctx, opts.line)
 	// 套餐「订阅限量 N 个节点」：按订阅稳定挑选（同一订阅反复拉取结果一致，
 	// 轮换周期见 plan_templates.sub_rotate_hours）。详见订阅节点选择设计文档。
 	{
 		nowSel := time.Now()
 		excluded := h.subscriptionCapacityExclusions(ctx, members, nowSel)
-		if lineRouting {
-			// 线路变体不读写订阅级共享快照，按 salt=line 独立稳定计算，避免不同线路串快照。
-			subForSelect := *sub
-			subForSelect.NodeSelectionIDs = nil
-			subForSelect.NodeSelectionAt = nil
-			picked, _ := selectMembersForSubscriptionSalt(&subForSelect, tmpl, members, excluded, nowSel, lineSalt)
-			members = picked
-		} else {
-			picked, selIDs := selectMembersForSubscription(sub, tmpl, members, excluded, nowSel)
-			members = picked
-			if selIDs != nil && !sameInt64List(sub.NodeSelectionIDs, selIDs) {
-				sub.NodeSelectionIDs = entity.Int64List(selIDs)
-				sub.NodeSelectionAt = &nowSel
-				if err := h.subRepo.UpdateNodeSelection(ctx, sub.ID, entity.Int64List(selIDs), nowSel); err != nil {
-					log.Printf("[subscription] persist node selection failed: sub=%d err=%v", sub.ID, err)
-				}
+		picked, selIDs := selectMembersForSubscription(sub, tmpl, members, excluded, nowSel)
+		members = picked
+		if selIDs != nil && !sameInt64List(sub.NodeSelectionIDs, selIDs) {
+			sub.NodeSelectionIDs = entity.Int64List(selIDs)
+			sub.NodeSelectionAt = &nowSel
+			if err := h.subRepo.UpdateNodeSelection(ctx, sub.ID, entity.Int64List(selIDs), nowSel); err != nil {
+				log.Printf("[subscription] persist node selection failed: sub=%d err=%v", sub.ID, err)
 			}
 		}
 	}
-	renderedNodes := h.collectRenderedNodes(ctx, shareDomains, members, clientEmail, billingTemplates)
+	renderedNodes := h.collectRenderedNodes(ctx, shareDomains, members, clientEmail, billingTemplates, line)
 	// 各订阅格式支持的协议不同：不支持的协议不要写进订阅（客户端会解析失败/忽略）
 	renderedNodes = filterRenderedNodesForFormat(renderedNodes, formatStr)
 	links := renderedNodeLinks(renderedNodes)
@@ -1028,7 +1024,7 @@ func isXrayRealityConfig(cfg *entity.InboundConfig, config map[string]interface{
 	return strings.EqualFold(getString(ss, "security", ""), "reality")
 }
 
-func (h *PublicHandler) collectRenderedNodes(ctx context.Context, shareDomains []shareDomainEntry, members []entity.NodeGroupMember, clientEmail string, templates billingTemplateConfig) []renderedSubscriptionNode {
+func (h *PublicHandler) collectRenderedNodes(ctx context.Context, shareDomains []shareDomainEntry, members []entity.NodeGroupMember, clientEmail string, templates billingTemplateConfig, line string) []renderedSubscriptionNode {
 	var items []renderedSubscriptionNode
 	// 节点名/tag 去重表：重名会让 sing-box/xray 整份拒载，mihomo 报 duplicate。
 	// 预占 proxy/direct/block，保证注入的 proxy 组不被节点名占用。
@@ -1133,7 +1129,7 @@ func (h *PublicHandler) collectRenderedNodes(ctx context.Context, shareDomains [
 			config = merged
 			// 上下行分离：按 _downloadInboundId 引用解析目标入站，失效则回退单入口。
 			h.resolveDownloadSettings(ctx, cfg, config, configs, shareDomains)
-			host, port := h.shareAddress(ctx, shareCfg, config, proxyCfg, shareDomains)
+			host, port := h.shareAddressWithLine(ctx, shareCfg, config, proxyCfg, shareDomains, line)
 			// 前置 TLS（核心明文、TLS 在 CDN/nginx/caddy 上终结）：订阅里的链接必须与
 			// 分享链接接口同口径，否则 raw_uri / base64 订阅里的节点会是 security=none
 			// （客户端按明文连 443，直接失败）。必须在取 streamSettings / 构造 Node 之前调用。
@@ -1261,7 +1257,7 @@ func (h *PublicHandler) collectRenderedNodes(ctx context.Context, shareDomains [
 					mirrorConfig := deepCopyMap(config)
 					replaceAccessDomainForMirror(mirrorConfig, mirror)
 					frontPort := h.sharePort(ctx, cfg, config)
-					mirrorHostResolved, mirrorPort, resolved := resolveAccessDomain(mirrorConfig, frontPort, shareDomains)
+					mirrorHostResolved, mirrorPort, resolved := resolveAccessDomainWithLine(mirrorConfig, frontPort, shareDomains, line, mirror.ID)
 					if !resolved {
 						// 镜像的 _accessDomain 没被改写成功（类型不认识等）→ 直接用镜像自己的地址
 						mirrorHostResolved, mirrorPort = mirrorHost, frontPort
@@ -1343,7 +1339,7 @@ func (h *PublicHandler) collectRenderedNodes(ctx context.Context, shareDomains [
 		if json.Unmarshal([]byte(extNode.ProxyJSON), &pm) != nil {
 			continue
 		}
-		applyExternalNodeAccessDomain(pm, &extNode, shareDomains)
+		applyExternalNodeAccessDomainWithLine(pm, &extNode, shareDomains, line)
 		// 外部节点「保留原状」：proxy_json 是用户导入的完整配置（worker 类链接自带
 		// sni/servername/指纹/path/early-data），这里不做任何前置 TLS 改写，只在
 		// 访问域名里替换 server/port（CDN 优选）。改写 SNI 会让 CDN 回源直接 403。
@@ -1409,7 +1405,7 @@ func (h *PublicHandler) collectRenderedNodes(ctx context.Context, shareDomains [
 				if json.Unmarshal([]byte(extNode.ProxyJSON), &pm) != nil {
 					continue
 				}
-				applyExternalNodeAccessDomain(pm, extNode, shareDomains)
+				applyExternalNodeAccessDomainWithLine(pm, extNode, shareDomains, line)
 
 				node := mihomoProxyMapToNode(pm)
 				esName := es.Name
@@ -3066,6 +3062,7 @@ func (h *PublicHandler) loadShareDomains(ctx context.Context) []shareDomainEntry
 				entry := shareDomainEntry{
 					Type: d.Type, Host: d.Value, Port: d.Port, LatencyMs: d.LatencyMs,
 					TLSMode: d.TLSMode, SNI: d.SNI, ALPN: d.ALPN, Fingerprint: d.Fingerprint,
+					LineTags: d.LineTags, ServerID: d.ServerID, ServerIDs: d.ServerIDs,
 				}
 				if d.Ports != "" {
 					json.Unmarshal([]byte(d.Ports), &entry.Ports)
@@ -3152,6 +3149,14 @@ func resolveHostPort(config map[string]interface{}, listenHost string, listenPor
 }
 
 // resolveAccessDomain 解析「接入域名」最终下发给客户端的地址与端口。
+// 兼容旧调用方（不带线路路由参数），等价于 line=""、serverID=0。
+func resolveAccessDomain(config map[string]interface{}, listenPort int, shareDomains []shareDomainEntry) (string, int, bool) {
+	return resolveAccessDomainWithLine(config, listenPort, shareDomains, "", 0)
+}
+
+// resolveAccessDomainWithLine 解析访问域名，并支持订阅线路路由：
+// 在 direct 类型下，若请求带有效 line 且存在绑定当前节点、标签匹配的直连访问入口，
+// 优先返回该入口（含其端口）；否则回退到入站显式选择的 directDomain。
 //
 // 设计语义（与分享域名池一致）：
 //   - cf_domain / cf_ip：池是全局的，**指定了就返回指定的**；没指定具体值则从
@@ -3159,9 +3164,10 @@ func resolveHostPort(config map[string]interface{}, listenHost string, listenPor
 //   - direct：直连域名是**节点级**列表，必须明确选择；没选 → ok=false 回退节点自身地址。
 //     不能从全局池随机取 —— 池里可能包含别的节点的直连域名，随机取会得到
 //     "界面对应下拉里根本没有" 的域名（2026-09-21 用户报的 server 不对）。
+//     线路路由只挑打了目标线路标签且绑定当前节点的 direct 条目，不会随机到无关域名。
 //   - custom：必须填写域名/IP；没填 → 回退。
 //   - 未启用 / 类型未知 → ok=false，调用方按 公网IP → 主机名 → 内网IP → 监听地址 回退。
-func resolveAccessDomain(config map[string]interface{}, listenPort int, shareDomains []shareDomainEntry) (string, int, bool) {
+func resolveAccessDomainWithLine(config map[string]interface{}, listenPort int, shareDomains []shareDomainEntry, line string, serverID int64) (string, int, bool) {
 	ad, ok := config["_accessDomain"].(map[string]interface{})
 	if !ok {
 		return "", 0, false
@@ -3175,6 +3181,9 @@ func resolveAccessDomain(config map[string]interface{}, listenPort int, shareDom
 
 	switch adType {
 	case "direct":
+		if d := pickDirectAccessDomainByLine(shareDomains, line, serverID); d != nil {
+			return d.Host, resolvePortFromEntry(d, portMode, listenPort), true
+		}
 		domain, _ := ad["directDomain"].(string)
 		if domain == "" {
 			return "", 0, false
@@ -3230,6 +3239,12 @@ func resolveAccessDomain(config map[string]interface{}, listenPort int, shareDom
 //
 // 端口为 0（如 hy2 端口跳跃 ports: "40000-50000"）时只换地址、不换端口。
 func applyExternalNodeAccessDomain(pm map[string]interface{}, n *entity.ExternalNode, shareDomains []shareDomainEntry) {
+	applyExternalNodeAccessDomainWithLine(pm, n, shareDomains, "")
+}
+
+// applyExternalNodeAccessDomainWithLine 与 applyExternalNodeAccessDomain 相同，
+// 但支持按订阅线路选择直连访问入口（外部节点不属于节点服务器，只用全局条目）。
+func applyExternalNodeAccessDomainWithLine(pm map[string]interface{}, n *entity.ExternalNode, shareDomains []shareDomainEntry, line string) {
 	if pm == nil || n == nil || n.AccessDomainJSON == "" {
 		return
 	}
@@ -3246,7 +3261,7 @@ func applyExternalNodeAccessDomain(pm map[string]interface{}, n *entity.External
 			listenPort = p
 		}
 	}
-	host, port, ok := resolveAccessDomain(map[string]interface{}{"_accessDomain": ad}, listenPort, shareDomains)
+	host, port, ok := resolveAccessDomainWithLine(map[string]interface{}{"_accessDomain": ad}, listenPort, shareDomains, line, 0)
 	if !ok || host == "" {
 		return
 	}
@@ -3283,6 +3298,10 @@ func preferNodeAddress(node entity.NodeServer) string {
 // 随机抓一个（server 与界面选择无关、每次渲染还不同）；现在统一退到节点地址，
 // 结果稳定且至少是能连的地址。
 func (h *PublicHandler) shareAddress(ctx context.Context, cfg entity.InboundConfig, config, proxyConfig map[string]interface{}, shareDomains []shareDomainEntry) (string, int) {
+	return h.shareAddressWithLine(ctx, cfg, config, proxyConfig, shareDomains, "")
+}
+
+func (h *PublicHandler) shareAddressWithLine(ctx context.Context, cfg entity.InboundConfig, config, proxyConfig map[string]interface{}, shareDomains []shareDomainEntry, line string) (string, int) {
 	// 端口由「承载方式」决定，不由访问域名条目决定：
 	//   - SNI 前置代理承载（unix/abstract socket、acceptProxyProtocol）→ 前置端口（默认 443）；
 	//   - UDP 协议（hysteria/hysteria2/tuic）：nginx 的 ssl_preread 只分流 TCP，
@@ -3304,7 +3323,7 @@ func (h *PublicHandler) shareAddress(ctx context.Context, cfg entity.InboundConf
 		}
 	}
 
-	host, entryPort, ok := resolveAccessDomain(config, port, shareDomains)
+	host, entryPort, ok := resolveAccessDomainWithLine(config, port, shareDomains, line, cfg.ServerID)
 	if !ok {
 		// 没配置访问域名：节点自身地址 + 上面的端口。
 		if h.nodeServerRepo != nil {
@@ -5500,7 +5519,7 @@ func (h *PublicHandler) ListClientVisibleNodes(ctx context.Context, clientID int
 
 	billingTemplates := h.loadBillingTemplateConfig(ctx, tmpl)
 
-	rendered := h.collectRenderedNodes(ctx, shareDomains, members, clientEmail, billingTemplates)
+	rendered := h.collectRenderedNodes(ctx, shareDomains, members, clientEmail, billingTemplates, "")
 
 	nodes := make([]ClientVisibleNode, 0, len(rendered))
 	for _, r := range rendered {

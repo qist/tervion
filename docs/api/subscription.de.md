@@ -160,8 +160,8 @@ Reverse-Proxys müssen `X-Forwarded-Proto` und `X-Forwarded-Host` weiterleiten; 
 
 Wenn in den Einstellungen „Abonnement-Leitungsweiterleitung“ (`subscription.line_routing_enabled`, standardmäßig aus) aktiviert ist, kann an die Abonnement-URL `line=<Leitungsname>` angehängt werden:
 
-- Leitungsnamen sind freier Text, manuell an Knoten/externen Knoten gepflegt (z. B. `telecom`, `电信`, `HK-CN2`); Vergleich ohne Groß-/Kleinschreibung; je Tag ≤64 Zeichen, keine Kommas, Semikolons oder Steuerzeichen
-- Filter: Knoten mit passendem Tag plus ungetaggte generische Knoten werden geliefert; nur anders getaggte Knoten werden ausgeschlossen; leeres Ergebnis fällt auf alle Knoten zurück
+- Leitungstags liegen an Einträgen unter „Freigabedomains → Direktzugriff“ als frei eingegebener Text (z. B. `telecom`, `电信`, `HK-CN2`); Vergleich ohne Groß-/Kleinschreibung; je Tag ≤64 Zeichen, keine Kommas, Semikolons oder Steuerzeichen
+- Auswahl: Nutzt ein Knoten Direktzugriff (`_accessDomain.type = direct`) und existiert ein an den aktuellen Knoten gebundener Eintrag mit dem Tag, ersetzt er Adresse und Port des Client-Zugangs (bei mehreren zufällig); ungetaggte generische Einträge werden nie per `line` automatisch gewählt; ohne Treffer bleibt die konfigurierte Zugangsdomain
 - Kurzlinks akzeptieren `line` ebenfalls, auch bei gesperrten `format/config/platform/providers`
 - Provider-URLs erben den `line`-Parameter automatisch
 - Bei deaktiviertem Schalter wird `line` ignoriert und die Ausgabe bleibt unverändert

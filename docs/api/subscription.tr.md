@@ -160,8 +160,8 @@ Ters proxy'ler `X-Forwarded-Proto` ve `X-Forwarded-Host`'yi iletmelidir; aksi ha
 
 Ayarlar'da «Abonelik hat yönlendirmesi» etkinse (`subscription.line_routing_enabled`, varsayılan kapalı), abonelik URL'sine `line=<hat adı>` ekleyin:
 
-- Hat adları düğümlerde/dış düğümlerde elle eklenen serbest metindir (ör. `telecom`, `电信`, `HK-CN2`); karşılaştırma büyük/küçük harfe duyarsızdır; etiket ≤64 karakter, virgül, noktalı virgül ve kontrol karakteri içeremez
-- Filtre: istenen hattı içeren düğümler + etiketsiz genel düğümler döner; yalnızca başka hattı işaretli düğümler çıkarılır; sonuç boşsa tüm düğümlere geri dönülür
+- Hat etiketleri «Paylaşım alan adları → Doğrudan erişim» girişlerinde yöneticinin serbest metni olarak saklanır (ör. `telecom`, `电信`, `HK-CN2`); karşılaştırma büyük/küçük harfe duyarsızdır; etiket ≤64 karakter, virgül, noktalı virgül ve kontrol karakteri içeremez
+- Seçim: düğüm Doğrudan erişim (`_accessDomain.type = direct`) kullanıyor ve mevcut düğüme bağlı istenen etiketli giriş varsa istemci erişim adresi ve portu olarak o kullanılır (birden fazlaysa rastgele); etiketsiz genel girişler `line` ile otomatik seçilmez; eşleşme yoksa yapılandırılmış erişim alan adı korunur
 - Kısa bağlantılar da `line` kabul eder; `format/config/platform/providers` kilitli olsa bile
 - Sağlayıcı URL'leri `line` parametresini otomatik miras alır
 - Anahtar kapalıysa `line` yok sayılır ve çıktı değişmez

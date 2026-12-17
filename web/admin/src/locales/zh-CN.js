@@ -1,7 +1,7 @@
 export default {
   lines: {
-    "tags": "优化线路",
-    "tagsHint": "可多选；不选表示通用节点，任意线路请求都会返回。需在设置中开启「订阅线路路由」后生效。",
+    "tags": "线路标签",
+    "tagsHint": "可多选；不选表示通用入口，不会因 ?line= 被自动选中。需在设置中开启「订阅线路路由」后生效。",
     "tagsPlaceholder": "选择或输入自定义线路，回车添加",
     "general": "通用",
     "telecom": "电信优化",
@@ -2687,7 +2687,7 @@ trustedProxies: '可信代理',
     lineRouting: {
       title: "订阅线路路由",
       enabled: "启用线路路由",
-      enabledHint: "默认关闭。开启后订阅链接可追加 ?line=telecom|unicom|mobile（或 ct/cu/cm 别名）按节点线路标签过滤节点；关闭时忽略该参数。",
+      enabledHint: "默认关闭。开启后订阅链接可追加 ?line=telecom|unicom|mobile（或自定义线路名），按「分享域名 → 直连访问」条目的线路标签选择客户端连接入口；未匹配时使用原访问域名，关闭时忽略该参数。",
       lineLinksHint: "按线路复制（在所选订阅链接后追加 line 参数）：",
       lines: "复制按钮线路列表",
       linesHint: "用于在客户端/订阅页生成「按线路复制」按钮；可输入任意自定义线路名后回车添加。"

@@ -1,8 +1,8 @@
 // fr
 export default {
   lines: {
-    "tags": "Lignes optimisées",
-    "tagsHint": "Sélection multiple ; vide = nœud générique renvoyé pour toutes les lignes. Ne s'applique qu'après activation du routage de lignes d'abonnement dans les paramètres.",
+    "tags": "Tags de ligne",
+    "tagsHint": "Sélection multiple ; vide = entrée générique, jamais choisie automatiquement par ?line=. Ne s'applique qu'après activation du routage de lignes d'abonnement dans les paramètres.",
     "tagsPlaceholder": "Sélectionnez ou saisissez une ligne personnalisée, appuyez sur Entrée pour ajouter",
     "general": "Générique",
     "telecom": "Télécom optimisé",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "Routage de lignes d'abonnement",
       "enabled": "Activer le routage de lignes",
-      "enabledHint": "Désactivé par défaut. Une fois activé, les URLs d'abonnement acceptent ?line=telecom|unicom|mobile (alias ct/cu/cm) pour filtrer les nœuds par tags de ligne ; ignoré sinon.",
+      "enabledHint": "Désactivé par défaut. Une fois activé, les URLs d'abonnement acceptent ?line=telecom|unicom|mobile (ou tout nom personnalisé) pour choisir l'entrée d'accès client selon les tags de ligne des « Domaines de partage → Accès direct » ; en l'absence de correspondance, le domaine d'accès configuré est utilisé, sinon le paramètre est ignoré.",
       "lineLinksHint": "Copier par ligne (ajoute le paramètre line au lien d'abonnement sélectionné) :",
       "lines": "Lignes des boutons de copie",
       "linesHint": "Lignes utilisées pour les boutons « Copier par ligne » sur les pages client/abonnement ; saisissez un nom personnalisé et appuyez sur Entrée."

@@ -73,12 +73,14 @@ func (h *Handler) ListByServer(c *gin.Context) {
 // POST /api/v1/node-servers/:id/share-domains.
 func (h *Handler) Create(c *gin.Context) {
 	var req struct {
-		Type        string  `json:"type" binding:"required"`
-		Value       string  `json:"value"`
-		Port        int     `json:"port"`
-		Ports       string  `json:"ports"`
-		ServerID    int64   `json:"server_id"`
-		ServerIDs   []int64 `json:"server_ids"` // 多节点绑定；空 = 全局
+		Type      string  `json:"type" binding:"required"`
+		Value     string  `json:"value"`
+		Port      int     `json:"port"`
+		Ports     string  `json:"ports"`
+		ServerID  int64   `json:"server_id"`
+		ServerIDs []int64 `json:"server_ids"` // 多节点绑定；空 = 全局
+		// 线路标签（逗号分隔自由文本；"" 清空为通用入口）
+		LineTags    *string `json:"line_tags"`
 		TLSMode     *string `json:"tls_mode"`
 		SNI         *string `json:"sni"`
 		ALPN        *string `json:"alpn"`
@@ -121,6 +123,13 @@ func (h *Handler) Create(c *gin.Context) {
 		}
 	}
 	if applyDNSFields(config, req.DNSChannelID, req.DNSRecordName, req.DNSProxied) {
+		config.UpdatedAt = time.Now()
+		if err := h.svc.Save(c.Request.Context(), config); err != nil {
+			response.InternalError(c, "CREATE_FAILED", err.Error())
+			return
+		}
+	}
+	if applyLineTags(config, req.LineTags) {
 		config.UpdatedAt = time.Now()
 		if err := h.svc.Save(c.Request.Context(), config); err != nil {
 			response.InternalError(c, "CREATE_FAILED", err.Error())
@@ -179,6 +188,20 @@ func applyDNSFields(config *entity.ShareDomainConfig, channelID *int64, recordNa
 	return changed
 }
 
+// applyLineTags 保存线路标签（直连访问入口按线路选择用）。
+// 只有显式传了字段（非 nil）才修改，避免普通编辑把已有标签清空。
+func applyLineTags(config *entity.ShareDomainConfig, lineTags *string) bool {
+	if config == nil || lineTags == nil {
+		return false
+	}
+	normalized := entity.NormalizeLineTags(*lineTags)
+	if config.LineTags == normalized {
+		return false
+	}
+	config.LineTags = normalized
+	return true
+}
+
 // applyServerIDs 把多节点绑定列表写入实体（JSON 文本）；同时把 ServerID 同步为
 // 第一个节点（旧语义字段兼容：单节点时非 0，多节点/全局时为 0）。
 func applyServerIDs(config *entity.ShareDomainConfig, ids []int64) {
@@ -215,6 +238,7 @@ func (h *Handler) Update(c *gin.Context) {
 		Enabled     *bool   `json:"enabled"`
 		ServerID    *int64  `json:"server_id"`
 		ServerIDs   []int64 `json:"server_ids"` // 多节点绑定；空数组 = 清除多选（回退 server_id 语义）
+		LineTags    *string `json:"line_tags"`  // 线路标签；"" 清空为通用入口
 		TLSMode     *string `json:"tls_mode"`
 		SNI         *string `json:"sni"`
 		ALPN        *string `json:"alpn"`
@@ -256,6 +280,10 @@ func (h *Handler) Update(c *gin.Context) {
 	}
 	// 主备入口漂移配置（只有 direct 域名会用到）
 	if applyDNSFields(config, req.DNSChannelID, req.DNSRecordName, req.DNSProxied) {
+		config.UpdatedAt = time.Now()
+		_ = h.svc.Save(c.Request.Context(), config)
+	}
+	if applyLineTags(config, req.LineTags) {
 		config.UpdatedAt = time.Now()
 		_ = h.svc.Save(c.Request.Context(), config)
 	}

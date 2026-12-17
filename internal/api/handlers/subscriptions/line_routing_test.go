@@ -7,56 +7,102 @@ import (
 	"github.com/qist/tervion/internal/model/entity"
 )
 
-func TestFilterMembersByLineWithTags(t *testing.T) {
-	members := []entity.NodeGroupMember{
-		{ID: 1, InboundConfigID: 11},  // server 101: telecom
-		{ID: 2, InboundConfigID: 12},  // server 102: unicom
-		{ID: 3, InboundConfigID: 13},  // server 103: generic (empty tags)
-		{ID: 4, ExternalNodeID: 21},   // external 21: mobile + hk-cn2
-		{ID: 5, ExternalNodeID: 22},   // external 22: unknown to map → fail-open keep
-		{ID: 6, InboundConfigID: 999}, // inbound unknown → fail-open keep
-		{ID: 7, ExternalNodeID: 23},   // external 23: telecom+unicom
+func TestPickDirectAccessDomainByLine(t *testing.T) {
+	domains := []shareDomainEntry{
+		{Type: "direct", Host: "telecom.example.com", Port: 443, LineTags: "telecom", ServerID: 2},
+		{Type: "direct", Host: "unicom.example.com", Port: 8443, LineTags: "unicom,telecom", ServerIDs: "[2,11]"},
+		{Type: "direct", Host: "other-server.example.com", Port: 443, LineTags: "telecom", ServerID: 3},
+		{Type: "direct", Host: "generic.example.com", Port: 443},
+		{Type: "direct", Host: "hk-cn2.example.com", Port: 9443, LineTags: "HK-CN2", ServerID: 2},
+		{Type: "cf_domain", Host: "cf.example.com", Port: 443, LineTags: "telecom", ServerID: 2},
 	}
-	inboundServer := map[int64]int64{11: 101, 12: 102, 13: 103}
-	serverTags := map[int64]string{101: "telecom", 102: "unicom", 103: ""}
-	extTags := map[int64]string{21: "mobile,hk-cn2", 23: "telecom,unicom", 22: ""}
 
-	ids := func(ms []entity.NodeGroupMember) []int64 {
-		out := make([]int64, 0, len(ms))
-		for _, m := range ms {
-			out = append(out, m.ID)
+	// 同一线路可能命中多个条目（随机取其一），验证每次都落在这两个之内的 server 2 条目上。
+	seen := map[string]bool{}
+	for i := 0; i < 20; i++ {
+		got := pickDirectAccessDomainByLine(domains, "telecom", 2)
+		if got == nil {
+			t.Fatal("expected telecom match for server 2")
 		}
-		return out
+		if got.Host != "telecom.example.com" && got.Host != "unicom.example.com" {
+			t.Fatalf("unexpected host %q", got.Host)
+		}
+		seen[got.Host] = true
 	}
-	cases := []struct {
-		line string
-		want []int64
-	}{
-		{"telecom", []int64{1, 3, 5, 6, 7}},
-		{"unicom", []int64{2, 3, 5, 6, 7}},
-		{"mobile", []int64{3, 4, 5, 6}},
-		{"TELECOM", []int64{1, 3, 5, 6, 7}},
-		{"hk-cn2", []int64{3, 4, 5, 6}},
-		{"", []int64{1, 2, 3, 4, 5, 6, 7}},
+	if len(seen) == 0 {
+		t.Fatal("no candidate picked")
 	}
-	for _, c := range cases {
-		got := ids(filterMembersByLineWithTags(members, inboundServer, serverTags, extTags, c.line))
-		if len(got) != len(c.want) {
-			t.Fatalf("line=%q got %v want %v", c.line, got, c.want)
-		}
-		for i := range got {
-			if got[i] != c.want[i] {
-				t.Fatalf("line=%q got %v want %v", c.line, got, c.want)
-			}
-		}
+
+	if got := pickDirectAccessDomainByLine(domains, "hk-cn2", 2); got == nil || got.Host != "hk-cn2.example.com" {
+		t.Fatalf("case-insensitive custom line failed: %#v", got)
+	}
+	if got := pickDirectAccessDomainByLine(domains, "mobile", 2); got != nil {
+		t.Fatalf("no mobile entry should match, got %q", got.Host)
+	}
+	if got := pickDirectAccessDomainByLine(domains, "telecom", 0); got != nil {
+		t.Fatalf("global scope must not pick server-bound entries, got %q", got.Host)
+	}
+	if got := pickDirectAccessDomainByLine(domains, "", 2); got != nil {
+		t.Fatalf("empty line must not pick, got %q", got.Host)
+	}
+	// 未打标签的通用入口不参与线路抢占。
+	onlyGeneric := []shareDomainEntry{{Type: "direct", Host: "generic.example.com", Port: 443, ServerID: 2}}
+	if got := pickDirectAccessDomainByLine(onlyGeneric, "telecom", 2); got != nil {
+		t.Fatalf("untagged direct entry must not be picked by line, got %q", got.Host)
 	}
 }
 
-func TestFilterMembersByLineFallbackToEmptyMeansAllOtherLine(t *testing.T) {
-	members := []entity.NodeGroupMember{{ID: 1, InboundConfigID: 1}}
-	got := filterMembersByLineWithTags(members, map[int64]int64{1: 10}, map[int64]string{10: "telecom"}, nil, "mobile")
-	if len(got) != 0 {
-		t.Fatalf("expected zero matches for other-line node, got %d", len(got))
+func TestResolveAccessDomainWithLinePicksDirectEntry(t *testing.T) {
+	domains := []shareDomainEntry{
+		{Type: "direct", Host: "telecom.example.com", Port: 1443, Ports: []int{1443}, LineTags: "telecom", ServerID: 2},
+		{Type: "direct", Host: "default.example.com", Port: 443, Ports: []int{443}, ServerID: 2},
+	}
+	cfg := map[string]interface{}{"_accessDomain": map[string]interface{}{
+		"enabled": true, "type": "direct", "directDomain": "default.example.com",
+	}}
+
+	host, port, ok := resolveAccessDomainWithLine(cfg, 443, domains, "telecom", 2)
+	if !ok || host != "telecom.example.com" || port != 1443 {
+		t.Fatalf("got host=%q port=%d ok=%v", host, port, ok)
+	}
+	// 没有匹配线路 → 保持显式 directDomain。
+	host, port, ok = resolveAccessDomainWithLine(cfg, 443, domains, "mobile", 2)
+	if !ok || host != "default.example.com" || port != 443 {
+		t.Fatalf("fallback got host=%q port=%d ok=%v", host, port, ok)
+	}
+	// 开关关闭 / 未传 line（line=""）→ 保持显式 directDomain。
+	host, port, ok = resolveAccessDomainWithLine(cfg, 443, domains, "", 2)
+	if !ok || host != "default.example.com" || port != 443 {
+		t.Fatalf("no-line got host=%q port=%d ok=%v", host, port, ok)
+	}
+	// 显式入站端口模式仍然生效。
+	cfgInbound := map[string]interface{}{"_accessDomain": map[string]interface{}{
+		"enabled": true, "type": "direct", "directDomain": "default.example.com", "directPortMode": "inbound",
+	}}
+	_, port, ok = resolveAccessDomainWithLine(cfgInbound, 8443, domains, "telecom", 2)
+	if !ok || port != 8443 {
+		t.Fatalf("inbound port mode got port=%d ok=%v", port, ok)
+	}
+}
+
+func TestApplyExternalNodeAccessDomainWithLineUsesGlobalTaggedEntry(t *testing.T) {
+	domains := []shareDomainEntry{
+		{Type: "direct", Host: "global-telecom.example.com", Port: 1443, Ports: []int{1443}, LineTags: "telecom"},
+		{Type: "direct", Host: "server-bound.example.com", Port: 443, Ports: []int{443}, LineTags: "telecom", ServerID: 2},
+	}
+	n := &entity.ExternalNode{AccessDomainJSON: `{"enabled":true,"type":"direct","directDomain":"plain.example.com"}`}
+	pm := map[string]interface{}{"server": "old.example.com", "port": float64(80)}
+
+	applyExternalNodeAccessDomainWithLine(pm, n, domains, "telecom")
+	if pm["server"] != "global-telecom.example.com" || pm["port"] != float64(1443) {
+		t.Fatalf("line selection got server=%v port=%v", pm["server"], pm["port"])
+	}
+
+	// 无匹配线路 → 保持显式 directDomain 与其端口。
+	pm2 := map[string]interface{}{"server": "old.example.com", "port": float64(80)}
+	applyExternalNodeAccessDomainWithLine(pm2, n, domains, "mobile")
+	if pm2["server"] != "plain.example.com" {
+		t.Fatalf("fallback got server=%v", pm2["server"])
 	}
 }
 

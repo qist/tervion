@@ -1282,10 +1282,10 @@ Notas adicionais:
 
 ### 9.6 Roteamento de linhas de assinatura (opcional, desativado por padrão)
 
-- Na edição de nó / nó externo, «Linhas otimizadas» aceita texto livre (ex. `电信`, `HK-CN2`), Enter para adicionar; vazio = nó genérico
-- Configurações → Painel → Roteamento de linhas de assinatura: ative o switch e mantenha «Linhas dos botões de cópia» (padrão `telecom,unicom,mobile`)
-- Ativado, adicione `line=<nome>` à URL: nós correspondentes + genéricos, outros excluídos, vazio → todos; links curtos iguais
-- As tags podem ser salvas sempre; com o switch desligado, `line` é ignorado
+- As entradas «Domínios de compartilhamento → Acesso direto» aceitam tags de linha (texto livre, ex. `电信`, `HK-CN2`, Enter para adicionar); vazio = entrada genérica
+- Configurações → Painel → Roteamento de linhas de assinatura: ative o switch (desativado por padrão) e mantenha «Linhas dos botões de cópia» (`telecom,unicom,mobile`)
+- Ativado, adicione `line=<nome>` à URL: se o nó usa Acesso direto e existe uma entrada vinculada ao nó atual com essa tag, ela vira o endereço de acesso do cliente; sem correspondência, mantém o domínio de acesso atual
+- As tags só afetam a escolha da entrada de Acesso direto (filtrada pelo vínculo ao nó), não filtram nós por host; switch desligado = `line` ignorado; links curtos iguais
 
 ---
 

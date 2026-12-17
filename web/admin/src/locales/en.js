@@ -1,7 +1,7 @@
 export default {
   lines: {
-    "tags": "Optimized lines",
-    "tagsHint": "Multi-select; leave empty for a generic node returned for every line. Takes effect only after enabling Subscription line routing in Settings.",
+    "tags": "Line tags",
+    "tagsHint": "Multi-select; leave empty for a generic entry, which is never auto-selected by ?line=. Takes effect only after enabling Subscription line routing in Settings.",
     "tagsPlaceholder": "Select or type a custom line, press Enter to add",
     "general": "Generic",
     "telecom": "Telecom optimized",
@@ -2682,7 +2682,7 @@ trustedProxies: 'Trusted Proxies',
     lineRouting: {
       title: "Subscription line routing",
       enabled: "Enable line routing",
-      enabledHint: "Off by default. When enabled, subscription URLs accept ?line=telecom|unicom|mobile (aliases ct/cu/cm) to filter nodes by line tags; ignored when off.",
+      enabledHint: "Off by default. When enabled, subscription URLs accept ?line=telecom|unicom|mobile (or any custom line name) to pick the client access entry by the line tags on Share Domains → Direct Access entries; falls back to the configured access domain when unmatched, ignored when off.",
       lineLinksHint: "Copy by line (appends the line parameter to the selected subscription link):",
       lines: "Copy-button lines",
       linesHint: "Lines used to generate copy-by-line buttons on client/subscription pages; type any custom line name and press Enter to add."

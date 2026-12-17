@@ -1282,10 +1282,10 @@ Zusätzliche Hinweise:
 
 ### 9.6 Abonnement-Leitungsweiterleitung (optional, standardmäßig aus)
 
-- Im Knoten-/externen Knoten-Dialog akzeptiert „Optimierte Leitungen“ freien Text (z. B. `电信`, `HK-CN2`), Enter zum Hinzufügen; leer = generischer Knoten
-- Einstellungen → Panel → Abonnement-Leitungsweiterleitung: Schalter aktivieren und „Leitungen für Kopier-Schaltflächen“ (Standard `telecom,unicom,mobile`) pflegen
-- Nach Aktivierung filtert `line=<Leitungsname>` in der URL: passende + generische Knoten, andere nur ausgeschlossen, leeres Ergebnis fällt auf alle zurück; Kurzlinks gleich
-- Tags können jederzeit gespeichert werden; bei ausgeschaltetem Schalter wird `line` ignoriert
+- Einträge unter „Freigabedomains → Direktzugriff“ können Leitungstags tragen (freier Text, z. B. `电信`, `HK-CN2`, Enter zum Hinzufügen); leer = generischer Eintrag
+- Einstellungen → Panel → Abonnement-Leitungsweiterleitung: Schalter aktivieren (Standard aus) und „Leitungen für Kopier-Schaltflächen“ (Standard `telecom,unicom,mobile`) pflegen
+- Bei aktiviertem `line=<Leitungsname>` in der URL: Nutzt ein Knoten Direktzugriff und existiert ein an den aktuellen Knoten gebundener Eintrag mit diesem Tag, wird er als Client-Zugangsadresse gewählt; ohne Treffer bleibt die bisherige Zugangsdomain
+- Leitungstags beeinflussen nur die Wahl des Direktzugriffseintrags (nach Knotenbindung) und filtern keine Knoten nach Host; bei ausgeschaltetem Schalter wird `line` ignoriert; Kurzlinks gleich
 
 ---
 

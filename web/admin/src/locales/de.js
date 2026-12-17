@@ -1,8 +1,8 @@
 // de
 export default {
   lines: {
-    "tags": "Optimierte Leitungen",
-    "tagsHint": "Mehrfachauswahl; leer = generischer Knoten, der bei jeder Leitung geliefert wird. Wirkt erst nach Aktivierung der „Abonnement-Leitungsweiterleitung“ in den Einstellungen.",
+    "tags": "Leitungstags",
+    "tagsHint": "Mehrfachauswahl; leer = generischer Eintrag, der nicht automatisch per ?line= gewählt wird. Wirkt erst nach Aktivierung der „Abonnement-Leitungsweiterleitung“ in den Einstellungen.",
     "tagsPlaceholder": "Leitung auswählen oder eigene Leitung eingeben und mit Enter hinzufügen",
     "general": "Allgemein",
     "telecom": "Telekom optimiert",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "Abonnement-Leitungsweiterleitung",
       "enabled": "Leitungsweiterleitung aktivieren",
-      "enabledHint": "Standardmäßig deaktiviert. Bei Aktivierung akzeptieren Abonnement-URLs ?line=telecom|unicom|mobile (Aliase ct/cu/cm), um Knoten nach Leitungstags zu filtern; sonst wird der Parameter ignoriert.",
+      "enabledHint": "Standardmäßig deaktiviert. Bei Aktivierung akzeptieren Abonnement-URLs ?line=telecom|unicom|mobile (oder eigene Leitungsnamen), um den Client-Zugangseintrag anhand der Leitungstags unter „Freigabedomains → Direktzugriff“ zu wählen; ohne Treffer wird die konfigurierte Zugangsdomain verwendet, sonst wird der Parameter ignoriert.",
       "lineLinksHint": "Nach Leitung kopieren (hängt den line-Parameter an den ausgewählten Link an):",
       "lines": "Leitungen für Kopier-Schaltflächen",
       "linesHint": "Leitungen für die Schaltflächen „Nach Leitung kopieren“ auf Kunden-/Abonnementseiten; eigene Leitung eingeben und mit Enter hinzufügen."

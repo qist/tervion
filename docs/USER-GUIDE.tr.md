@@ -1281,10 +1281,10 @@ Ek notlar:
 
 ### 9.6 Abonelik hat yönlendirmesi (isteğe bağlı, varsayılan kapalı)
 
-- Düğüm / dış düğüm düzenlemede «Optimize hatlar» serbest metin kabul eder (ör. `电信`, `HK-CN2`), eklemek için Enter; boş = genel düğüm
-- Ayarlar → Panel → Abonelik hat yönlendirmesi: anahtarı açın ve «Kopyalama düğmesi hatları» listesini (varsayılan `telecom,unicom,mobile`) yönetin
-- Etkinleştirince URL'ye `line=<ad>` ekleyin: eşleşen + genel düğümler döner, diğerleri çıkarılır, boş → tümü; kısa bağlantılar aynı
-- Etiketler her zaman kaydedilebilir; anahtar kapalıyken `line` yok sayılır
+- «Paylaşım alan adları → Doğrudan erişim» girişlerine hat etiketi eklenebilir (serbest metin, ör. `电信`, `HK-CN2`, Enter ile ekleyin); boş = genel giriş
+- Ayarlar → Panel → Abonelik hat yönlendirmesi: anahtarı açın (varsayılan kapalı) ve «Kopyalama düğmesi hatları» listesini (varsayılan `telecom,unicom,mobile`) yönetin
+- Etkinleştirince URL'ye `line=<ad>` ekleyin: düğüm Doğrudan erişim kullanıyorsa ve mevcut düğüme bağlı bu etiketli giriş varsa istemci erişim adresi olarak o kullanılır; eşleşme yoksa mevcut erişim alan adı kalır
+- Hat etiketleri yalnızca Doğrudan erişim girişi seçimini (düğüm bağlantısına göre filtrelenir) etkiler, düğümleri hosta göre filtrelemez; anahtar kapalıyken `line` yok sayılır; kısa bağlantılar aynı
 
 ---
 

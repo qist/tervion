@@ -1282,10 +1282,10 @@ Notes complémentaires :
 
 ### 9.6 Routage de lignes d’abonnement (facultatif, désactivé par défaut)
 
-- Dans l’édition de nœud / nœud externe, « Lignes optimisées » accepte un texte libre (ex. `电信`, `HK-CN2`), Entrée pour ajouter ; vide = nœud générique
-- Paramètres → Panneau → Routage de lignes d’abonnement : activez l’interrupteur et gérez « Lignes des boutons de copie » (défaut `telecom,unicom,mobile`)
-- Une fois activé, ajoutez `line=<nom>` à l’URL : nœuds correspondants + génériques renvoyés, autres exclues, vide → tout ; liens courts identiques
-- Les tags peuvent être enregistrés à tout moment ; interrupteur off = `line` ignoré
+- Les entrées « Domaines de partage → Accès direct » peuvent porter des tags de ligne (texte libre, ex. `电信`, `HK-CN2`, Entrée pour ajouter) ; vide = entrée générique
+- Paramètres → Panneau → Routage de lignes d’abonnement : activez l’interrupteur (désactivé par défaut) et gérez « Lignes des boutons de copie » (défaut `telecom,unicom,mobile`)
+- Une fois activé, ajoutez `line=<nom>` à l’URL : si un nœud utilise l’Accès direct et qu’une entrée liée au nœud courant porte ce tag, elle devient l’adresse d’accès du client ; sans correspondance, le domaine d’accès actuel est conservé
+- Les tags n’affectent que le choix de l’entrée d’Accès direct (filtré par liaison au nœud), pas les nœuds par hôte ; interrupteur off = `line` ignoré ; liens courts identiques
 
 ---
 

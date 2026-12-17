@@ -29,6 +29,15 @@
           </el-tag>
           <el-button size="small" type="danger" text @click="deleteItem(item)">X</el-button>
         </div>
+        <!-- 线路标签：开启订阅线路路由后，订阅 ?line=<线路名> 优先选标签匹配的直连入口 -->
+        <div v-if="item.type === 'direct'" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;padding-left:40px">
+          <span class="hint">{{ t('lines.tags') }}</span>
+          <el-select v-model="item.line_tags_arr" multiple filterable allow-create default-first-option
+            style="width:320px" :placeholder="t('lines.tagsPlaceholder')" @change="updateItem(item)">
+            <el-option v-for="ln in lineOptions" :key="ln.value" :label="ln.label" :value="ln.value" />
+          </el-select>
+          <span class="hint">{{ t('lines.tagsHint') }}</span>
+        </div>
         <!-- 主备入口漂移：切换/回切后自动把该域名的 A 记录指向当前 primary。
              DNS 通道下拉列出全部服务商，但只有已实现解析写入的才可选（当前
              Cloudflare 已验证、阿里云已实现未实测）。 -->
@@ -106,6 +115,15 @@ const loading = ref(false)
 const nodeServers = ref([])
 
 const isNodeMode = computed(() => props.serverId > 0)
+
+const lineOptions = computed(() => [
+  { value: 'telecom', label: t('lines.telecom') },
+  { value: 'unicom', label: t('lines.unicom') },
+  { value: 'mobile', label: t('lines.mobile') },
+])
+function parseLineTags(raw) {
+  return String(raw || '').split(/[,;，；]/).map(s => s.trim()).filter(Boolean)
+}
 
 const cfHttpPorts = [80, 8080, 8880, 2052, 2082, 2086, 2095]
 const cfHttpsPorts = [443, 8443, 2053, 2083, 2087, 2096]
@@ -201,7 +219,8 @@ async function fetchItems(opts = {}) {
       tls_mode: item.tls_mode || 'auto',
       ports: item.ports ? JSON.parse(item.ports) : [item.port || 443],
       // 多节点绑定：server_ids JSON → 数组；旧单节点数据回填为 [server_id]
-      server_ids_arr: parseServerIds(item)
+      server_ids_arr: parseServerIds(item),
+      line_tags_arr: parseLineTags(item.line_tags)
     }))
   } catch {
     items.value = []
@@ -230,7 +249,7 @@ async function addItem(type) {
       ports: JSON.stringify(defaultPorts),
       tls_mode: 'auto'
     })
-    items.value.push({ ...newItem, ports: defaultPorts })
+    items.value.push({ ...newItem, ports: defaultPorts, line_tags_arr: parseLineTags(newItem.line_tags) })
   } catch (e) {
     ElMessage.error(t('common.failed'))
   }
@@ -245,6 +264,7 @@ async function updateItem(item) {
       enabled: item.enabled,
       server_id: item.server_id ?? 0,
       server_ids: (item.server_ids_arr || []).filter(id => id > 0),
+      line_tags: (item.line_tags_arr || []).map(s => String(s).trim()).filter(Boolean).join(','),
       // 主备入口漂移（只有 direct + Cloudflare 通道生效）
       dns_channel_id: item.dns_channel_id || 0,
       dns_record_name: item.dns_record_name || '',

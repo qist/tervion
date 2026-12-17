@@ -1,8 +1,8 @@
 // pt
 export default {
   lines: {
-    "tags": "Linhas otimizadas",
-    "tagsHint": "Seleção múltipla; vazio = nó genérico retornado para todas as linhas. Só entra em vigor após ativar o roteamento de linhas de assinatura nas Configurações.",
+    "tags": "Tags de linha",
+    "tagsHint": "Seleção múltipla; vazio = entrada genérica, nunca selecionada automaticamente por ?line=. Só entra em vigor após ativar o roteamento de linhas de assinatura nas Configurações.",
     "tagsPlaceholder": "Selecione ou digite uma linha personalizada e pressione Enter para adicionar",
     "general": "Genérico",
     "telecom": "Telecom otimizado",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "Roteamento de linhas de assinatura",
       "enabled": "Ativar roteamento de linhas",
-      "enabledHint": "Desativado por padrão. Quando ativado, URLs de assinatura aceitam ?line=telecom|unicom|mobile (aliases ct/cu/cm) para filtrar nós por tags de linha; ignorado quando desativado.",
+      "enabledHint": "Desativado por padrão. Quando ativado, URLs de assinatura aceitam ?line=telecom|unicom|mobile (ou qualquer nome personalizado) para escolher a entrada de acesso do cliente pelas tags de linha em «Domínios de compartilhamento → Acesso direto»; sem correspondência usa o domínio de acesso configurado; ignorado quando desativado.",
       "lineLinksHint": "Copiar por linha (adiciona o parâmetro line ao link de assinatura selecionado):",
       "lines": "Linhas dos botões de cópia",
       "linesHint": "Linhas usadas para gerar os botões de copiar por linha em cliente/assinatura; digite um nome personalizado e pressione Enter."

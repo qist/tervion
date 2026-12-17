@@ -160,8 +160,8 @@ Los servidores proxy inversos deben reenviar `X-Forwarded-Proto` y `X-Forwarded-
 
 Si «Enrutamiento de líneas de suscripción» está activado en Ajustes (`subscription.line_routing_enabled`, desactivado por defecto), añada `line=<nombre de línea>` a la URL de suscripción:
 
-- Los nombres de línea son texto libre añadido en nodos/nodos externos (p. ej. `telecom`, `电信`, `HK-CN2`); comparación sin distinguir mayúsculas; ≤64 caracteres por etiqueta, sin comas, punto y coma ni caracteres de control
-- Filtro: se devuelven nodos con la línea solicitada + nodos genéricos sin etiqueta; se excluyen nodos etiquetados solo con otra línea; si queda vacío se devuelve el conjunto completo
+- Las etiquetas de línea se guardan en las entradas «Dominios compartidos → Acceso directo» como texto libre del administrador (p. ej. `telecom`, `电信`, `HK-CN2`); comparación sin distinguir mayúsculas; ≤64 caracteres por etiqueta, sin comas, punto y coma ni caracteres de control
+- Selección: si un nodo usa Acceso directo (`_accessDomain.type = direct`) y existe una entrada vinculada al nodo actual con la etiqueta solicitada, sustituye la dirección y el puerto de acceso del cliente (aleatorio si hay varias); las entradas genéricas sin etiqueta nunca se seleccionan automáticamente por `line`; sin coincidencia se mantiene el dominio de acceso configurado
 - Los enlaces cortos también aceptan `line`, incluso con `format/config/platform/providers` bloqueados
 - Las URL de proveedor heredan `line` automáticamente
 - Con el interruptor apagado, `line` se ignora y la salida no cambia

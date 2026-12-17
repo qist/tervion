@@ -1,8 +1,8 @@
 // id
 export default {
   lines: {
-    "tags": "Jalur optimal",
-    "tagsHint": "Pilih banyak; kosong = node umum yang dikembalikan untuk semua jalur. Efektif setelah mengaktifkan perutean jalur langganan di Pengaturan.",
+    "tags": "Tag jalur",
+    "tagsHint": "Pilih banyak; kosong = entri umum yang tidak dipilih otomatis oleh ?line=. Efektif setelah mengaktifkan perutean jalur langganan di Pengaturan.",
     "tagsPlaceholder": "Pilih atau ketik jalur khusus, tekan Enter untuk menambah",
     "general": "Umum",
     "telecom": "Telecom optimal",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "Perutean jalur langganan",
       "enabled": "Aktifkan perutean jalur",
-      "enabledHint": "Nonaktif secara default. Jika aktif, URL langganan menerima ?line=telecom|unicom|mobile (alias ct/cu/cm) untuk memfilter node berdasarkan tag jalur; diabaikan saat nonaktif.",
+      "enabledHint": "Nonaktif secara default. Jika aktif, URL langganan menerima ?line=telecom|unicom|mobile (atau nama jalur khusus) untuk memilih entri akses klien berdasarkan tag jalur pada «Domain berbagi → Akses langsung»; jika tidak cocok memakai domain akses yang dikonfigurasi, diabaikan saat nonaktif.",
       "lineLinksHint": "Salin per jalur (menambahkan parameter line ke tautan langganan yang dipilih):",
       "lines": "Jalur tombol salin",
       "linesHint": "Jalur untuk tombol salin per jalur di halaman klien/langganan; ketik nama jalur khusus lalu tekan Enter."

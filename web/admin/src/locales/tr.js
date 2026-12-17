@@ -1,8 +1,8 @@
 // tr
 export default {
   lines: {
-    "tags": "Optimize hatlar",
-    "tagsHint": "Çoklu seçim; boş = tüm hat isteklerinde dönen genel düğüm. Ayarlar'da abonelik hat yönlendirmesini etkinleştirdikten sonra geçerli olur.",
+    "tags": "Hat etiketleri",
+    "tagsHint": "Çoklu seçim; boş = ?line= ile otomatik seçilmeyen genel giriş. Ayarlar'da abonelik hat yönlendirmesini etkinleştirdikten sonra geçerli olur.",
     "tagsPlaceholder": "Bir hat seçin veya özel hat adını yazıp Enter ile ekleyin",
     "general": "Genel",
     "telecom": "Telekom optimize",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "Abonelik hat yönlendirmesi",
       "enabled": "Hat yönlendirmesini etkinleştir",
-      "enabledHint": "Varsayılan olarak kapalı. Etkinleştirildiğinde abonelik URL'leri düğümleri hat etiketine göre filtrelemek için ?line=telecom|unicom|mobile (ct/cu/cm takma adları) kabul eder; kapalıyken yok sayılır.",
+      "enabledHint": "Varsayılan olarak kapalı. Etkinleştirildiğinde abonelik URL'leri, «Paylaşım alan adları → Doğrudan erişim» girişlerindeki hat etiketlerine göre istemci erişim girişini seçmek için ?line=telecom|unicom|mobile (veya özel bir hat adı) kabul eder; eşleşme yoksa yapılandırılmış erişim alan adı kullanılır, kapalıyken yok sayılır.",
       "lineLinksHint": "Hatta göre kopyala (seçili abonelik bağlantısına line parametresi ekler):",
       "lines": "Kopyalama düğmesi hatları",
       "linesHint": "İstemci/abonelik sayfalarındaki hatta göre kopyala düğmeleri için hatlar; özel bir ad yazıp Enter ile ekleyin."

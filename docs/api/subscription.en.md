@@ -161,8 +161,9 @@ Reverse proxies must forward `X-Forwarded-Proto` and `X-Forwarded-Host`; otherwi
 
 When “Subscription line routing” is enabled in Settings (`subscription.line_routing_enabled`, off by default), append `line=<line name>` to the subscription URL:
 
-- Line names are free text manually added on nodes/external nodes (e.g. `telecom`, `电信`, `HK-CN2`); matching is case-insensitive; each tag is ≤64 characters and must not contain commas, semicolons or control characters
-- Filtering: nodes tagged with the requested line plus untagged generic nodes are returned; nodes tagged only with other lines are excluded; if nothing remains, the unfiltered set is returned
+- Line tags live on Share Domains → Direct Access entries as free text added by admins (e.g. `telecom`, `电信`, `HK-CN2`); matching is case-insensitive; each tag is ≤64 characters and must not contain commas, semicolons or control characters
+- Selection: when a node uses Direct Access (`_accessDomain.type = direct`) and an entry bound to the current node carries the requested line tag, that entry replaces the client access address and port (random pick if several match); untagged generic entries are never auto-selected by `line`; with no match the configured access domain is kept
+- Nodes are not filtered by host tags, so the node set is identical to a request without `line`
 - Short links also accept `line` even when `format/config/platform/providers` are locked
 - Provider back-source URLs inherit the `line` parameter automatically
 - When the switch is off, `line` is ignored and the output is unchanged

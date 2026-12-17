@@ -1,8 +1,8 @@
 // zh-TW
 export default {
   lines: {
-    "tags": "最佳化線路",
-    "tagsHint": "可多選；不選表示通用節點，任何線路請求都會回傳。需在設定中開啟「訂閱線路路由」後生效。",
+    "tags": "線路標籤",
+    "tagsHint": "可多選；不選表示通用入口，不會因 ?line= 被自動選取。需在設定中開啟「訂閱線路路由」後生效。",
     "tagsPlaceholder": "選擇或輸入自訂線路，Enter 新增",
     "general": "通用",
     "telecom": "電信最佳化",
@@ -2664,7 +2664,7 @@ export default {
     "lineRouting": {
       "title": "訂閱線路路由",
       "enabled": "啟用線路路由",
-      "enabledHint": "預設關閉。開啟後訂閱連結可追加 ?line=telecom|unicom|mobile（或 ct/cu/cm 別名）依節點線路標籤過濾節點；關閉時忽略該參數。",
+      "enabledHint": "預設關閉。開啟後訂閱連結可追加 ?line=telecom|unicom|mobile（或自訂線路名），依「分享域名 → 直連訪問」條目的線路標籤選擇用戶端連線入口；未匹配時使用原訪問域名，關閉時忽略該參數。",
       "lineLinksHint": "依線路複製（在所選訂閱連結後追加 line 參數）：",
       "lines": "複製按鈕線路清單",
       "linesHint": "用於在用戶端/訂閱頁產生「依線路複製」按鈕；可輸入任意自訂線路名後 Enter 新增。"
