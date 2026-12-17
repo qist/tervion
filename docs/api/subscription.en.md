@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: en | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: en | updated: 2026-12-17 -->
 # Subscription API (public)
 
 > Languages: [简体中文](subscription.md) · English · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -156,3 +156,13 @@ Reverse proxies must forward `X-Forwarded-Proto` and `X-Forwarded-Host`; otherwi
 - **Access log**: every fetch records IP / UA / CDN information, visible under “Subscription access log” in the admin UI.
 - Without a domain configured on a dedicated subscription port, the request's `X-Forwarded-Proto` / `X-Forwarded-Host` are used; make sure your reverse proxy forwards both headers.
 - In multi-domain deployments keep the endpoints list aligned with the domains clients actually use; see §6.2.
+
+## 8. Line routing parameter (optional)
+
+When “Subscription line routing” is enabled in Settings (`subscription.line_routing_enabled`, off by default), append `line=<line name>` to the subscription URL:
+
+- Line names are free text manually added on nodes/external nodes (e.g. `telecom`, `电信`, `HK-CN2`); matching is case-insensitive; each tag is ≤64 characters and must not contain commas, semicolons or control characters
+- Filtering: nodes tagged with the requested line plus untagged generic nodes are returned; nodes tagged only with other lines are excluded; if nothing remains, the unfiltered set is returned
+- Short links also accept `line` even when `format/config/platform/providers` are locked
+- Provider back-source URLs inherit the `line` parameter automatically
+- When the switch is off, `line` is ignored and the output is unchanged

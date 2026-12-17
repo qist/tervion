@@ -1,5 +1,14 @@
 // es
 export default {
+  lines: {
+    "tags": "Líneas optimizadas",
+    "tagsHint": "Selección múltiple; vacío = nodo genérico devuelto para todas las líneas. Solo surte efecto tras activar el enrutamiento de líneas de suscripción en Ajustes.",
+    "tagsPlaceholder": "Seleccione o escriba una línea personalizada y pulse Enter para añadir",
+    "general": "Genérico",
+    "telecom": "Telecom optimizado",
+    "unicom": "Unicom optimizado",
+    "mobile": "Móvil optimizado"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "Configuración de notificaciones",
       "enabled": "Activar"
     },
+    "lineRouting": {
+      "title": "Enrutamiento de líneas de suscripción",
+      "enabled": "Activar enrutamiento de líneas",
+      "enabledHint": "Desactivado por defecto. Al activarse, las URLs de suscripción aceptan ?line=telecom|unicom|mobile (alias ct/cu/cm) para filtrar nodos por etiquetas de línea; se ignora si está desactivado.",
+      "lineLinksHint": "Copiar por línea (añade el parámetro line al enlace de suscripción seleccionado):",
+      "lines": "Líneas para botones de copia",
+      "linesHint": "Líneas usadas para generar los botones de copia por línea en cliente/suscripción; escriba un nombre personalizado y pulse Enter."
+    },
+    "webhook": {
+      "title": "Notificaciones Webhook",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "Las notificaciones se envían mediante POST JSON a esta URL (http/https).",
+      "secret": "Secreto de firma",
+      "secretHint": "Opcional. Si se define, cada solicitud incluye X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      "test": "Enviar prueba",
+      "testSuccess": "Webhook de prueba enviado correctamente",
+    },
     "smtp": {
       "title": "Notificaciones por correo",
       "host": "Servidor SMTP",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "Mensaje de prueba enviado correctamente"
     },
     "monitor": {
+      "resourceAlert": "Alertas de recursos de nodos",
+      "resourceAlertHint": "Desactivado por defecto. Supervisa CPU/memoria/disco del nodo; alerta tras varias muestras consecutivas por encima del umbral y envía aviso de recuperación al bajar del umbral. Requiere las plantillas «Alerta de recursos del nodo»/«Recursos del nodo recuperados».",
+      "cpuThreshold": "Umbral de alerta de CPU (%)",
+      "memThreshold": "Umbral de alerta de memoria (%)",
+      "diskThreshold": "Umbral de alerta de disco (%)",
+      "consecutive": "Muestras consecutivas",
+      "consecutiveHint": "Número de muestras consecutivas por encima/debajo del umbral necesarias para alertar o recuperar.",
       "title": "Configuración de monitorización",
       "nodeInterval": "Intervalo de monitorización de nodos",
       "nodeIntervalHint": "Frecuencia de comprobación de la salud de los nodos; solo se envían alertas cuando cambia el estado, sin notificaciones si todo está bien. Se aplica al guardar.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "Añadir plantilla",
       "varsDoc": "Descripción de las variables",
       "doc": {
+        "resourceTitle": "Alerta/recuperación de recursos del nodo (automático)",
+        "resourceDesc": "Se envía cuando CPU/memoria/disco del nodo supera de forma continua el umbral; al bajar del umbral se envía un aviso de recuperación (desactivado por defecto, actívelo en Ajustes de supervisión):",
+        "resourceNode": "Nombre del nodo",
+        "resourceMetric": "Nombre de la métrica (CPU / Memory / Disk)",
+        "resourceValue": "Valor actual (%)",
+        "resourceThreshold": "Umbral (%)",
         "colVar": "Variable",
         "colDesc": "Descripción",
         "colExample": "Valor de ejemplo",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "Saldo bajo (balance_low)",
       "eventSubscriptionExpire": "Vencimiento de la suscripción (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "Alerta de recursos del nodo",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 Alerta de recursos del nodo\n\nNodo: {node}\nMétrica: {metric}\nValor actual: {value}%\nUmbral: {threshold}%\nHora: {time}\n\nLos recursos del nodo siguen por encima del umbral. Revíselo."
+        },
+        "node_resource_recovered": {
+          "label": "Recursos del nodo recuperados",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ Recursos del nodo recuperados\n\nNodo: {node}\nMétrica: {metric}\nValor actual: {value}%\nUmbral: {threshold}%\nHora: {time}\n\nLos recursos del nodo han vuelto por debajo del umbral."
+        },
         "node_down": {
           "label": "Alerta de nodo desconectado",
           "name": "Alerta de nodo desconectado",

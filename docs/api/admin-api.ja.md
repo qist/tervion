@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: ja | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: ja | updated: 2026-12-17 -->
 # 管理者 API
 
 > 言語： [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · 日本語 · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ geoip/geosite データ ソースとファイルの同期と配信。
 | POST | `/api/v1/system/telegram-chat-id` | 管理者 | Telegram チャット ID を取得する |
 | POST | `/api/v1/system/test-smtp` | 管理者 | SMTPをテストする |
 | POST | `/api/v1/system/test-telegram` | 管理者 | Telegramをテストする |
+| POST | `/api/v1/system/test-webhook` | 管理者 | Webhook をテスト |
 | POST | `/api/v1/system/update` | スーパー管理者 | システムアップグレード |
 | GET | `/api/v1/system/update-jobs` | 管理者 | アップグレードジョブリスト |
 | POST | `/api/v1/system/upload-mtls-ca` | 管理者 | mTLS CA 証明書をアップロードする |

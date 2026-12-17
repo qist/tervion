@@ -1,5 +1,14 @@
 // vi
 export default {
+  lines: {
+    "tags": "Tuyến tối ưu",
+    "tagsHint": "Chọn nhiều; để trống = nút chung trả về cho mọi tuyến. Chỉ có hiệu lực sau khi bật định tuyến tuyến gói đăng ký trong Cài đặt.",
+    "tagsPlaceholder": "Chọn hoặc nhập tuyến tùy chỉnh, nhấn Enter để thêm",
+    "general": "Chung",
+    "telecom": "Tối ưu Telecom",
+    "unicom": "Tối ưu Unicom",
+    "mobile": "Tối ưu Mobile"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "Cài đặt thông báo",
       "enabled": "Bật"
     },
+    "lineRouting": {
+      "title": "Định tuyến tuyến gói đăng ký",
+      "enabled": "Bật định tuyến tuyến",
+      "enabledHint": "Mặc định tắt. Khi bật, URL đăng ký chấp nhận ?line=telecom|unicom|mobile (bí danh ct/cu/cm) để lọc nút theo thẻ tuyến; bỏ qua khi tắt.",
+      "lineLinksHint": "Sao chép theo tuyến (thêm tham số line vào liên kết đã chọn):",
+      "lines": "Danh sách tuyến cho nút sao chép",
+      "linesHint": "Danh sách tuyến dùng cho nút sao chép theo tuyến ở trang khách hàng/gói đăng ký; nhập tên tuyến tùy chỉnh và nhấn Enter."
+    },
+    "webhook": {
+      "title": "Thông báo Webhook",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "Thông báo được gửi dưới dạng JSON POST tới URL này (http/https).",
+      "secret": "Khóa ký",
+      "secretHint": "Tùy chọn. Khi đặt, mỗi yêu cầu đính kèm X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      "test": "Gửi thử",
+      "testSuccess": "Đã gửi webhook thử thành công",
+    },
     "smtp": {
       "title": "Thông báo email",
       "host": "Máy chủ SMTP",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "Gửi tin nhắn thử thành công"
     },
     "monitor": {
+      "resourceAlert": "Cảnh báo tài nguyên nút",
+      "resourceAlertHint": "Mặc định tắt. Theo dõi CPU/bộ nhớ/đĩa của nút; cảnh báo sau nhiều mẫu liên tiếp vượt ngưỡng và gửi thông báo khôi phục khi giảm xuống dưới ngưỡng. Cần bật mẫu «Cảnh báo tài nguyên nút»/«Tài nguyên nút khôi phục».",
+      "cpuThreshold": "Ngưỡng cảnh báo CPU (%)",
+      "memThreshold": "Ngưỡng cảnh báo bộ nhớ (%)",
+      "diskThreshold": "Ngưỡng cảnh báo đĩa (%)",
+      "consecutive": "Số mẫu liên tiếp",
+      "consecutiveHint": "Số mẫu liên tiếp trên/dưới ngưỡng để kích hoạt cảnh báo hoặc khôi phục.",
       "title": "Cài đặt giám sát",
       "nodeInterval": "Chu kỳ giám sát nút mạng",
       "nodeIntervalHint": "Tần suất kiểm tra tình trạng nút mạng; chỉ gửi cảnh báo khi trạng thái thay đổi, bình thường không thông báo. Lưu là có hiệu lực ngay.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "Thêm mẫu",
       "varsDoc": "Mô tả biến",
       "doc": {
+        "resourceTitle": "Cảnh báo/Khôi phục tài nguyên nút (tự động)",
+        "resourceDesc": "Gửi khi CPU/bộ nhớ/đĩa của nút liên tục vượt ngưỡng; gửi thông báo khôi phục sau khi giảm xuống dưới ngưỡng (mặc định tắt, bật trong Cài đặt giám sát):",
+        "resourceNode": "Tên nút",
+        "resourceMetric": "Tên chỉ số (CPU / Memory / Disk)",
+        "resourceValue": "Giá trị hiện tại (%)",
+        "resourceThreshold": "Ngưỡng (%)",
         "colVar": "Biến",
         "colDesc": "Mô tả",
         "colExample": "Giá trị ví dụ",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "Số dư thấp (balance_low)",
       "eventSubscriptionExpire": "Nhắc hết hạn đăng ký (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "Cảnh báo tài nguyên nút",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 Cảnh báo tài nguyên nút\n\nNút: {node}\nChỉ số: {metric}\nGiá trị hiện tại: {value}%\nNgưỡng: {threshold}%\nThời gian: {time}\n\nTài nguyên nút liên tục vượt ngưỡng. Vui lòng kiểm tra."
+        },
+        "node_resource_recovered": {
+          "label": "Tài nguyên nút khôi phục",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ Tài nguyên nút khôi phục\n\nNút: {node}\nChỉ số: {metric}\nGiá trị hiện tại: {value}%\nNgưỡng: {threshold}%\nThời gian: {time}\n\nTài nguyên nút đã giảm xuống dưới ngưỡng."
+        },
         "node_down": {
           "label": "Cảnh báo node ngoại tuyến",
           "name": "Cảnh báo node ngoại tuyến",

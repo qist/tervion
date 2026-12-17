@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: zh-TW | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: zh-TW | updated: 2026-12-17 -->
 # 管理員 API
 
 > 語言： [简体中文](admin-api.md) · [English](admin-api.en.md) · 繁體中文 · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ ACME 通道（CA）配置。
 | POST | `/api/v1/system/telegram-chat-id` | 管理員 | 取得 Telegram 聊天 ID |
 | POST | `/api/v1/system/test-smtp` | 管理員 | 測試SMTP |
 | POST | `/api/v1/system/test-telegram` | 管理員 | 測試Telegram |
+| POST | `/api/v1/system/test-webhook` | 管理員 | 測試 Webhook |
 | POST | `/api/v1/system/update` | 超管理員 | 系統升級 |
 | GET | `/api/v1/system/update-jobs` | 管理員 | 升級工作清單 |
 | POST | `/api/v1/system/upload-mtls-ca` | 管理員 | 上傳 mTLS CA 憑證 |

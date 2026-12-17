@@ -1,5 +1,14 @@
 // ar
 export default {
+  lines: {
+    "tags": "مسارات محسّنة",
+    "tagsHint": "اختيار متعدد؛ فارغ = عقدة عامة تُرجع لكل المسارات. يعمل بعد تفعيل توجيه مسارات الاشتراك في الإعدادات.",
+    "tagsPlaceholder": "اختر مسارًا أو اكتب مسارًا مخصصًا واضغط Enter للإضافة",
+    "general": "عام",
+    "telecom": "محسّن لـ Telecom",
+    "unicom": "محسّن لـ Unicom",
+    "mobile": "محسّن لـ Mobile"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "إعدادات الإشعارات",
       "enabled": "تفعيل"
     },
+    "lineRouting": {
+      "title": "توجيه مسارات الاشتراك",
+      "enabled": "تفعيل توجيه المسارات",
+      "enabledHint": "معطّل افتراضيًا. عند التفعيل تقبل روابط الاشتراك ?line=telecom|unicom|mobile (أوامر مختصرة ct/cu/cm) لتصفية العقد حسب وسوم المسار؛ يُتجاهل عند التعطيل.",
+      "lineLinksHint": "نسخ حسب المسار (يضيف معامل line إلى رابط الاشتراك المحدد):",
+      "lines": "مسارات أزرار النسخ",
+      "linesHint": "المسارات المستخدمة لأزرار النسخ حسب المسار في صفحات العميل/الاشتراك؛ اكتب اسم مسار مخصص واضغط Enter."
+    },
+    "webhook": {
+      "title": "إشعارات Webhook",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "تُرسل الإشعارات عبر POST بصيغة JSON إلى هذا العنوان (http/https).",
+      "secret": "مفتاح التوقيع",
+      "secretHint": "اختياري. عند تعيينه، يتضمن كل طلب الترويسة X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      "test": "إرسال اختبار",
+      "testSuccess": "تم إرسال Webhook الاختباري بنجاح",
+    },
     "smtp": {
       "title": "إشعارات البريد الإلكتروني",
       "host": "خادم SMTP",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "تم إرسال الرسالة التجريبية بنجاح"
     },
     "monitor": {
+      "resourceAlert": "تنبيهات موارد العقدة",
+      "resourceAlertHint": "معطّل افتراضيًا. يراقب CPU/الذاكرة/القرص للعقدة؛ ينبّه بعد عدة قياسات متتالية فوق الحد، ويرسل إشعار استعادة بعد انخفاضها دون الحد. يتطلب تفعيل القالبين «تنبيه موارد العقدة»/«استعادة موارد العقدة».",
+      "cpuThreshold": "حد تنبيه CPU (%)",
+      "memThreshold": "حد تنبيه الذاكرة (%)",
+      "diskThreshold": "حد تنبيه القرص (%)",
+      "consecutive": "قياسات متتالية",
+      "consecutiveHint": "عدد القياسات المتتالية فوق/دون الحد المطلوبة لتفعيل التنبيه أو الاستعادة.",
       "title": "إعدادات المراقبة",
       "nodeInterval": "فاصل مراقبة العقد",
       "nodeIntervalHint": "معدل تكرار فحص صحة العقد؛ لا تُرسل التنبيهات إلا عند تغيّر الحالة، وتبقى صامتة في الحالة الطبيعية. يسري الحفظ فورًا.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "إضافة قالب",
       "varsDoc": "شرح المتغيرات",
       "doc": {
+        "resourceTitle": "تنبيه/استعادة موارد العقدة (تلقائي)",
+        "resourceDesc": "يُرسل عندما يتجاوز CPU/الذاكرة/القرص للعقدة الحد بشكل متتالٍ، ويُرسل إشعار استعادة بعد انخفاضها دون الحد (معطّل افتراضيًا، يمكن تفعيله من إعدادات المراقبة):",
+        "resourceNode": "اسم العقدة",
+        "resourceMetric": "اسم المؤشر (CPU / Memory / Disk)",
+        "resourceValue": "القيمة الحالية (%)",
+        "resourceThreshold": "الحد (%)",
         "colVar": "المتغير",
         "colDesc": "الوصف",
         "colExample": "قيمة المثال",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "رصيد منخفض (balance_low)",
       "eventSubscriptionExpire": "تذكير بانتهاء الاشتراك (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "تنبيه موارد العقدة",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 تنبيه موارد العقدة\n\nالعقدة: {node}\nالمؤشر: {metric}\nالقيمة الحالية: {value}%\nالحد: {threshold}%\nالوقت: {time}\n\nموارد العقدة مستمرة فوق الحد. يرجى الفحص."
+        },
+        "node_resource_recovered": {
+          "label": "استعادة موارد العقدة",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ استعادة موارد العقدة\n\nالعقدة: {node}\nالمؤشر: {metric}\nالقيمة الحالية: {value}%\nالحد: {threshold}%\nالوقت: {time}\n\nانخفضت موارد العقدة دون الحد."
+        },
         "node_down": {
           "label": "تنبيه انقطاع العقدة",
           "name": "تنبيه انقطاع العقدة",

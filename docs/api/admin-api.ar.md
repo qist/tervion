@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: ar | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: ar | updated: 2026-12-17 -->
 # المشرف API
 
 > اللغات: [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · العربية · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ CRUD لمقالات البوابة.
 | POST | `/api/v1/system/telegram-chat-id` | المشرف | احصل على معرف الدردشة Telegram |
 | POST | `/api/v1/system/test-smtp` | المشرف | اختبار SMTP |
 | POST | `/api/v1/system/test-telegram` | المشرف | اختبار Telegram |
+| POST | `/api/v1/system/test-webhook` | المشرف | اختبار Webhook |
 | POST | `/api/v1/system/update` | المشرف الفائق | ترقية النظام |
 | GET | `/api/v1/system/update-jobs` | المشرف | ترقية قائمة الوظائف |
 | POST | `/api/v1/system/upload-mtls-ca` | المشرف | تحميل شهادة mTLS CA |

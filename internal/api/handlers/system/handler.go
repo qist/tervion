@@ -215,6 +215,9 @@ func (h *Handler) GetNotificationConfig(c *gin.Context) {
 	if config.TelegramBotToken != "" {
 		config.TelegramBotToken = "********"
 	}
+	if config.WebhookSecret != "" {
+		config.WebhookSecret = "********"
+	}
 	response.OK(c, config)
 }
 
@@ -235,6 +238,12 @@ func (h *Handler) UpdateNotificationConfig(c *gin.Context) {
 		existing, _ := h.settingSvc.GetNotificationConfig(c.Request.Context())
 		if existing != nil {
 			config.TelegramBotToken = existing.TelegramBotToken
+		}
+	}
+	if config.WebhookSecret == "********" {
+		existing, _ := h.settingSvc.GetNotificationConfig(c.Request.Context())
+		if existing != nil {
+			config.WebhookSecret = existing.WebhookSecret
 		}
 	}
 	if err := h.settingSvc.UpdateNotificationConfig(c.Request.Context(), &config); err != nil {
@@ -282,6 +291,26 @@ func (h *Handler) TestTelegram(c *gin.Context) {
 		return
 	}
 	response.OK(c, gin.H{"message": "test message sent"})
+}
+
+// TestWebhook handles POST /api/v1/system/test-webhook.
+func (h *Handler) TestWebhook(c *gin.Context) {
+	var config system.NotificationConfig
+	if err := c.ShouldBindJSON(&config); err != nil {
+		response.BadRequest(c, "INVALID_REQUEST", err.Error())
+		return
+	}
+	if config.WebhookSecret == "********" {
+		existing, _ := h.settingSvc.GetNotificationConfig(c.Request.Context())
+		if existing != nil {
+			config.WebhookSecret = existing.WebhookSecret
+		}
+	}
+	if err := h.settingSvc.TestWebhook(c.Request.Context(), &config); err != nil {
+		response.InternalError(c, "WEBHOOK_TEST_FAILED", err.Error())
+		return
+	}
+	response.OK(c, gin.H{"message": "test webhook sent"})
 }
 
 // GetTelegramChatID handles POST /api/v1/system/telegram-chat-id.

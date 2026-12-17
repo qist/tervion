@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: de | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: de | updated: 2026-12-17 -->
 # Abonnement API (öffentlich)
 
 > Sprachen: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · Deutsch · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Reverse-Proxys müssen `X-Forwarded-Proto` und `X-Forwarded-Host` weiterleiten; 
 - **Zugriffsprotokoll**: Bei jedem Abruf werden IP-/UA-/CDN-Informationen aufgezeichnet, sichtbar unter „Abonnement-Zugriffsprotokoll“ in der Admin-Benutzeroberfläche.
 - Ohne eine auf einem dedizierten Abonnement-Port konfigurierte Domäne werden die `X-Forwarded-Proto`/`X-Forwarded-Host` der Anfrage verwendet; Stellen Sie sicher, dass Ihr Reverse-Proxy beide Header weiterleitet.
 - Achten Sie bei Bereitstellungen mit mehreren Domänen darauf, dass die Endpunktliste an den Domänen ausgerichtet ist, die Clients tatsächlich verwenden. siehe §6.2.
+
+## 8. Leitungsweiterleitungsparameter (optional)
+
+Wenn in den Einstellungen „Abonnement-Leitungsweiterleitung“ (`subscription.line_routing_enabled`, standardmäßig aus) aktiviert ist, kann an die Abonnement-URL `line=<Leitungsname>` angehängt werden:
+
+- Leitungsnamen sind freier Text, manuell an Knoten/externen Knoten gepflegt (z. B. `telecom`, `电信`, `HK-CN2`); Vergleich ohne Groß-/Kleinschreibung; je Tag ≤64 Zeichen, keine Kommas, Semikolons oder Steuerzeichen
+- Filter: Knoten mit passendem Tag plus ungetaggte generische Knoten werden geliefert; nur anders getaggte Knoten werden ausgeschlossen; leeres Ergebnis fällt auf alle Knoten zurück
+- Kurzlinks akzeptieren `line` ebenfalls, auch bei gesperrten `format/config/platform/providers`
+- Provider-URLs erben den `line`-Parameter automatisch
+- Bei deaktiviertem Schalter wird `line` ignoriert und die Ausgabe bleibt unverändert

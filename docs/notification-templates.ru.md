@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: ru | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: ru | updated: 2026-12-17 -->
 # Переменные шаблона уведомлений
 
 > Языки: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · Русский · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@
 2. **Включить**: отметьте «Включено» и сохраните; автоматические триггеры обрабатывают только включенные шаблоны
 3. **Тест**: нажмите «Отправить» в списке, чтобы отправить реальное сообщение с примерами переменных (тестовые электронные письма шаблона подписчика отправляются на адрес отправителя администратора).
 4. **Немедленные уведомления** (бизнес-код): позвоните по `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` на месте мероприятия (пополнение счета, списание, продление), чтобы немедленно уведомить одного клиента за пределами дневного лимита сканирования.
+
+## 13. Канал уведомлений Webhook
+
+- Настройки → Уведомления → Webhook: включите, укажите URL (http/https) и необязательный секрет подписи; секрет шифруется при хранении и возвращается только как `********`
+- Тип шаблона `webhook`: отправляет JSON POST с полями `source` (tervion), `event` (имя шаблона), `title` (subject или имя), `message` (отрендеренный текст), `time` (RFC3339)
+- При заданном секрете добавляется заголовок `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- Таймаут 15 секунд; HTTP 2xx считается успехом. Проверьте кнопкой «Отправить тест» или «Отправить» в списке шаблонов
+
+## 14. Оповещения о ресурсах узлов (авто)
+
+- **Триггер**: CPU/память/диск узла выше порога N замеров подряд → admin-шаблон «**Оповещение о ресурсах узла**»; N замеров подряд на пороге или ниже → «**Ресурсы узла восстановились**». По умолчанию выключено; включите в Настройки → Уведомления → Настройки мониторинга
+- **Настройки**: `monitor.resource_alert_enabled` (по умолчанию `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (по умолчанию `90`), `monitor.resource_consecutive` (по умолчанию `3`)
+- Использует `monitor.node_interval_seconds`; пропускает офлайн-узлы, устаревшие метрики и локальный узел панели; без повторов при постоянном превышении; после перезапуска счётчик сбрасывается
+- Переменные: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Имена шаблонов ищутся внутри на китайском (`节点资源告警` / `节点资源恢复`); создайте из пресетов и включите

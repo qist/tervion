@@ -1,5 +1,14 @@
 // tr
 export default {
+  lines: {
+    "tags": "Optimize hatlar",
+    "tagsHint": "Çoklu seçim; boş = tüm hat isteklerinde dönen genel düğüm. Ayarlar'da abonelik hat yönlendirmesini etkinleştirdikten sonra geçerli olur.",
+    "tagsPlaceholder": "Bir hat seçin veya özel hat adını yazıp Enter ile ekleyin",
+    "general": "Genel",
+    "telecom": "Telekom optimize",
+    "unicom": "Unicom optimize",
+    "mobile": "Mobil optimize"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "Bildirim ayarları",
       "enabled": "Etkinleştir"
     },
+    "lineRouting": {
+      "title": "Abonelik hat yönlendirmesi",
+      "enabled": "Hat yönlendirmesini etkinleştir",
+      "enabledHint": "Varsayılan olarak kapalı. Etkinleştirildiğinde abonelik URL'leri düğümleri hat etiketine göre filtrelemek için ?line=telecom|unicom|mobile (ct/cu/cm takma adları) kabul eder; kapalıyken yok sayılır.",
+      "lineLinksHint": "Hatta göre kopyala (seçili abonelik bağlantısına line parametresi ekler):",
+      "lines": "Kopyalama düğmesi hatları",
+      "linesHint": "İstemci/abonelik sayfalarındaki hatta göre kopyala düğmeleri için hatlar; özel bir ad yazıp Enter ile ekleyin."
+    },
+    "webhook": {
+      "title": "Webhook Bildirimleri",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "Bildirimler bu URL'ye JSON POST ile gönderilir (http/https).",
+      "secret": "İmza anahtarı",
+      "secretHint": "İsteğe bağlı. Ayarlanırsa her istekte X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)> başlığı bulunur.",
+      "test": "Test gönder",
+      "testSuccess": "Test webhook başarıyla gönderildi",
+    },
     "smtp": {
       "title": "E-posta bildirimleri",
       "host": "SMTP sunucusu",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "Test mesajı başarıyla gönderildi"
     },
     "monitor": {
+      "resourceAlert": "Düğüm kaynak uyarıları",
+      "resourceAlertHint": "Varsayılan olarak kapalı. Düğümün CPU/bellek/diskini izler; art arda eşiği aşarsa uyarır, eşiğin altına düşünce kurtarma bildirimi gönderir. «Düğüm Kaynak Uyarısı»/«Düğüm Kaynağı Kurtarıldı» şablonlarının etkin olması gerekir.",
+      "cpuThreshold": "CPU uyarı eşiği (%)",
+      "memThreshold": "Bellek uyarı eşiği (%)",
+      "diskThreshold": "Disk uyarı eşiği (%)",
+      "consecutive": "Art arda örnek",
+      "consecutiveHint": "Uyarı veya kurtarma için eşiğin üstünde/altında gereken art arda örnek sayısı.",
       "title": "İzleme ayarları",
       "nodeInterval": "Düğüm izleme aralığı",
       "nodeIntervalHint": "Düğüm sağlık izlemesinin denetim sıklığı; uyarı yalnızca durum değiştiğinde gönderilir, normalde sessizdir. Kaydedince hemen geçerli olur.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "Şablon ekle",
       "varsDoc": "Değişken açıklamaları",
       "doc": {
+        "resourceTitle": "Düğüm Kaynak Uyarısı/Kurtarma (otomatik)",
+        "resourceDesc": "Düğümün CPU/bellek/diski art arda eşiği aştığında gönderilir; eşiğin altına düştüğünde kurtarma bildirimi gönderilir (varsayılan kapalı, İzleme Ayarları'ndan etkinleştirin):",
+        "resourceNode": "Düğüm adı",
+        "resourceMetric": "Metrik adı (CPU / Memory / Disk)",
+        "resourceValue": "Geçerli değer (%)",
+        "resourceThreshold": "Eşik (%)",
         "colVar": "Değişken",
         "colDesc": "Açıklama",
         "colExample": "Örnek değer",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "Düşük bakiye (balance_low)",
       "eventSubscriptionExpire": "Abonelik bitiş uyarısı (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "Düğüm Kaynak Uyarısı",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 Düğüm Kaynak Uyarısı\n\nDüğüm: {node}\nMetrik: {metric}\nGeçerli değer: {value}%\nEşik: {threshold}%\nZaman: {time}\n\nDüğüm kaynakları sürekli eşiğin üzerinde. Lütfen kontrol edin."
+        },
+        "node_resource_recovered": {
+          "label": "Düğüm Kaynağı Kurtarıldı",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ Düğüm Kaynağı Kurtarıldı\n\nDüğüm: {node}\nMetrik: {metric}\nGeçerli değer: {value}%\nEşik: {threshold}%\nZaman: {time}\n\nDüğüm kaynakları eşiğin altına düştü."
+        },
         "node_down": {
           "label": "Düğüm çevrimdışı uyarısı",
           "name": "Düğüm çevrimdışı uyarısı",

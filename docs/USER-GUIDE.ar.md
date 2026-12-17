@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ar | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: ar | updated: 2026-12-17 -->
 # دليل عمليات TERVION
 
 > اللغات: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · العربية · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | التبعية | التحديد |
 |------------|-----------|
 | اذهب | القراءة من `toolchain` / `go` في `go.mod` (حاليًا **Go 1.27+**)؛ إذا كان إصدار النظام قديمًا جدًا، فسيتم تنزيل سلسلة الأدوات المطابقة إلى `<install-dir>/.toolchain` |
-| عقدة | **العقدة 22 LTS** افتراضيًا (يتطلب Vite ≥ 18)؛ يتم تنزيل الإصدار الرسمي المطابق عند الحاجة |
+| عقدة | **العقدة 24 LTS** افتراضيًا (يتطلب Vite ≥ 18)؛ يتم تنزيل الإصدار الرسمي المطابق عند الحاجة |
 | العقدة (glibc <2.28) | يستخدم الإصدار `unofficial-builds` glibc-217 (على سبيل المثال CentOS 7) |
 | العقدة (جبال الألب / musl) | يستخدم التوزيع `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ make panel-linux-arm64
 | متغير | الغرض |
 |----------|---------|
 | `TERVION_GO_VERSION` | تجاوز إصدار Go المطلوب للبنيات المصدر |
-| `TERVION_NODE_MAJOR` | تجاوز إصدار Node الرئيسي (الافتراضي 22) |
+| `TERVION_NODE_MAJOR` | تجاوز إصدار Node الرئيسي (الافتراضي 24) |
 | `TERVION_GO_MIRROR` | اذهب إلى مرآة تنزيل سلسلة الأدوات |
 | `TERVION_SKIP_DEPS` | اضبط على `1` في البرنامج النصي لتثبيت Agent لتخطي تثبيت التبعية |
 | `TERVION_LANG` | تجاوز لغة إخراج المثبت (مثل `--lang`) |
@@ -1261,6 +1261,13 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - يتم دائمًا اشتقاق مسارات ذاكرة التخزين المؤقت للموفر الداخلي والخارجي من "الإعدادات الافتراضية للموفر الداخلي ← قالب مسار ذاكرة التخزين المؤقت" (الافتراضي `./providers/{key}.yaml`)؛ لا يمكن للمصادر الخارجية أن تحدد مصادرها الخاصة؛
 - لم يعد الموفر المحجوز القديم `subscription-nodes` ينبعث: تتوسع المجموعات التي تستخدم "جميع العقد" لتشمل موفري الخدمات الملموسين، أو العقد المضمنة عندما لا تحتوي الخطة على أي منها.
 
+### 9.6 توجيه مسارات الاشتراك (اختياري، معطّل افتراضيًا)
+
+- في تعديل العقدة/العقدة الخارجية، «المسارات المحسّنة» تقبل نصًا حرًا (مثل `电信` و`HK-CN2`)، اضغط Enter للإضافة؛ فارغ = عقدة عامة
+- الإعدادات → اللوحة → توجيه مسارات الاشتراك: فعّل المفتاح وأدر «مسارات أزرار النسخ» (افتراضي `telecom,unicom,mobile`)
+- بعد التفعيل أضف `line=<الاسم>` إلى الرابط: تُرجع المطابقة + العامة وتُستبعد الأخرى، وفارغ → الكل؛ الروابط القصيرة كذلك
+- يمكن حفظ الوسوم دائمًا؛ عند إيقاف المفتاح يُتجاهل `line`
+
 ---
 
 ## 10. إدارة العملاء
@@ -1680,6 +1687,12 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - تمكين إلغاء الحظر التلقائي
 - فترة التهدئة
 - الحالات المطبقة
+
+### 20.7 قنوات الإشعار وتنبيهات موارد العقدة
+
+- **Webhook**: الإعدادات → الإشعارات → Webhook؛ URL (http/https)، مفتاح اختياري (`X-Tervion-Signature-256`)، مهلة 15 ثانية، إرسال اختبار
+- **تنبيهات الموارد**: معطّلة افتراضيًا؛ في إعدادات المراقبة فعّلها واضبط حدود CPU/الذاكرة/القرص (افتراضي 90%) والقياسات المتتالية (افتراضي 3). أنشئ وفعّل `节点资源告警` / `节点资源恢复` (Telegram/بريد/Webhook)
+- تستخدم فترة مراقبة العقد وتفحص القياسات الحديثة للعقد المتصلة فقط؛ تُرسل الاستعادة بعد N قياسات عند الحد أو دونه
 
 ---
 

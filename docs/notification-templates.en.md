@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: en | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: en | updated: 2026-12-17 -->
 # Notification Template Variables
 
 > Languages: [简体中文](notification-templates.md) · English · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ Node heartbeats are checked continuously; **notifications are sent only when the
 2. **Enable**: tick Enabled and save; automatic triggers only process enabled templates
 3. **Test**: click “Send” in the list to send a real message with example variables (subscriber template test emails go to the administrator's sender address)
 4. **Immediate notifications** (business code): call `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` at the event site (recharge, deduction, renewal) to notify a single customer immediately, outside the daily scan limit
+
+## 13. Webhook notification channel
+
+- Settings → Notifications → Webhook notifications: enable, fill the URL (http/https) and optional signing secret; the secret is encrypted at rest and only returned masked as `********`
+- Choose template type `webhook`: sends a JSON POST with fields `source` (`tervion`), `event` (template name), `title` (subject or template name), `message` (rendered content), `time` (RFC3339)
+- When a signing secret is set, the request includes `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- Request timeout is 15 seconds; HTTP 2xx is success. Test via “Send test” in Webhook settings or “Send” in the template list
+
+## 14. Node resource alerts (automatic)
+
+- **Trigger**: when node CPU/memory/disk stays above the threshold for N consecutive samples, sends the admin template “**Node Resource Alert**”; after N consecutive samples at or below the threshold, sends “**Node Resource Recovery**”. Disabled by default; enable in Settings → Notifications → Monitor Settings
+- **Settings**: `monitor.resource_alert_enabled` (default `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (default `90`), `monitor.resource_consecutive` (default `3`)
+- Uses `monitor.node_interval_seconds` as scan interval; skips offline nodes, stale metrics and the local panel node; no repeated alerts while staying over threshold; state resets on panel restart
+- Variables: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Template names are looked up in Chinese internally (`节点资源告警` / `节点资源恢复`); create them from presets in Notification Templates and enable

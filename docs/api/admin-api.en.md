@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: en | updated: 2026-11-26 -->
+<!-- source: admin-api.md | locale: en | updated: 2026-12-17 -->
 # Admin API
 
 > Languages: [简体中文](admin-api.md) · English · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1062,6 +1062,7 @@ Database config and migration, panel settings, JWT keys, SMTP/Telegram tests, no
 | POST | `/api/v1/system/telegram-chat-id` | Admin | Get Telegram Chat ID |
 | POST | `/api/v1/system/test-smtp` | Admin | Test SMTP |
 | POST | `/api/v1/system/test-telegram` | Admin | Test Telegram |
+| POST | `/api/v1/system/test-webhook` | Admin | Test Webhook |
 | POST | `/api/v1/system/update` | Super admin | System upgrade |
 | GET | `/api/v1/system/update-jobs` | Admin | Upgrade job list |
 | POST | `/api/v1/system/upload-mtls-ca` | Admin | Upload mTLS CA certificate |

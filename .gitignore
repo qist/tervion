@@ -46,3 +46,9 @@ shots/116-login.png
 # Python 缓存
 __pycache__/
 *.pyc
+
+# Playwright 冒烟测试产物
+web/admin/test-results/
+web/admin/playwright-report/
+web/admin/blob-report/
+web/admin/playwright/.cache/

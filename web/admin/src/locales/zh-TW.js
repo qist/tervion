@@ -1,5 +1,14 @@
 // zh-TW
 export default {
+  lines: {
+    "tags": "最佳化線路",
+    "tagsHint": "可多選；不選表示通用節點，任何線路請求都會回傳。需在設定中開啟「訂閱線路路由」後生效。",
+    "tagsPlaceholder": "選擇或輸入自訂線路，Enter 新增",
+    "general": "通用",
+    "telecom": "電信最佳化",
+    "unicom": "聯通最佳化",
+    "mobile": "移動最佳化"
+  },
   shortLink: {
     "title": "訂閱短連結",
     "enabled": "啟用短連結",
@@ -2652,6 +2661,25 @@ export default {
       "title": "通知設定",
       "enabled": "啟用"
     },
+    "lineRouting": {
+      "title": "訂閱線路路由",
+      "enabled": "啟用線路路由",
+      "enabledHint": "預設關閉。開啟後訂閱連結可追加 ?line=telecom|unicom|mobile（或 ct/cu/cm 別名）依節點線路標籤過濾節點；關閉時忽略該參數。",
+      "lineLinksHint": "依線路複製（在所選訂閱連結後追加 line 參數）：",
+      "lines": "複製按鈕線路清單",
+      "linesHint": "用於在用戶端/訂閱頁產生「依線路複製」按鈕；可輸入任意自訂線路名後 Enter 新增。"
+    },
+    "webhook": {
+      "title": "Webhook 通知",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "通知會以 JSON POST 傳送到此網址（支援 http/https）。",
+      "secret": "簽章密鑰",
+      "secretHint": "可選。填寫後每個請求會附帶 X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>。",
+      "test": "測試傳送",
+      "testSuccess": "測試 Webhook 傳送成功",
+    },
     "smtp": {
       "title": "郵件通知",
       "host": "SMTP 伺服器",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "測試訊息傳送成功"
     },
     "monitor": {
+      "resourceAlert": "節點資源告警",
+      "resourceAlertHint": "預設關閉。開啟後持續檢查節點 CPU/記憶體/磁碟，連續超過閾值才告警，恢復到閾值以下後發送恢復通知；需啟用「節點資源告警」/「節點資源恢復」範本。",
+      "cpuThreshold": "CPU 告警閾值 (%)",
+      "memThreshold": "記憶體告警閾值 (%)",
+      "diskThreshold": "磁碟告警閾值 (%)",
+      "consecutive": "連續超限輪數",
+      "consecutiveHint": "連續 N 輪採樣超過閾值才觸發告警，連續 N 輪回落到閾值及以下才發送恢復通知（避免抖動誤報）。",
       "title": "監控設定",
       "nodeInterval": "節點監控間隔",
       "nodeIntervalHint": "節點健康監控的檢查頻率；僅在狀態變化時發送警報，正常時保持靜默。儲存後立即生效",
@@ -2704,6 +2739,12 @@ export default {
       "add": "新增範本",
       "varsDoc": "變數說明",
       "doc": {
+        "resourceTitle": "節點資源告警/恢復（自動）",
+        "resourceDesc": "節點 CPU/記憶體/磁碟連續超過閾值時發送告警，恢復到閾值以下後發送恢復通知（預設關閉，可在「監控設定」開啟）：",
+        "resourceNode": "節點名稱",
+        "resourceMetric": "指標名稱（CPU / Memory / Disk）",
+        "resourceValue": "目前值（%）",
+        "resourceThreshold": "閾值（%）",
         "colVar": "變數",
         "colDesc": "說明",
         "colExample": "範例值",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "餘額不足提醒（balance_low）",
       "eventSubscriptionExpire": "訂閱到期提醒（subscription_expire）",
       "presets": {
+        "node_resource_alert": {
+          "label": "節點資源告警",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 節點資源告警\n\n節點：{node}\n指標：{metric}\n目前值：{value}%\n閾值：{threshold}%\n時間：{time}\n\n節點資源持續超過閾值，請及時檢查！"
+        },
+        "node_resource_recovered": {
+          "label": "節點資源恢復",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ 節點資源恢復\n\n節點：{node}\n指標：{metric}\n目前值：{value}%\n閾值：{threshold}%\n時間：{time}\n\n節點資源已回落到閾值以下。"
+        },
         "node_down": {
           "label": "節點離線告警",
           "name": "節點離線告警",

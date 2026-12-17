@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: ar | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: ar | updated: 2026-12-17 -->
 # متغيرات قالب الإخطار
 
 > اللغات: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · العربية · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@
 2. **تمكين**: حدد تمكين ثم حفظ؛ تقوم المشغلات التلقائية بمعالجة القوالب الممكّنة فقط
 3. **اختبار**: انقر على "إرسال" في القائمة لإرسال رسالة حقيقية تحتوي على أمثلة للمتغيرات (تنتقل رسائل البريد الإلكتروني الخاصة باختبار قالب المشترك إلى عنوان مرسل المسؤول)
 4. **إخطارات فورية** (رمز العمل): اتصل بـ `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` في موقع الحدث (إعادة الشحن، الخصم، التجديد) لإخطار عميل واحد على الفور، خارج حد الفحص اليومي
+
+## 13. قناة إشعار Webhook
+
+- الإعدادات → الإشعارات → Webhook: فعّل وأدخل URL (http/https) ومفتاح التوقيع الاختياري؛ يُشفّر المفتاح ولا يُعاد إلا كـ `********`
+- نوع القالب `webhook`: يرسل JSON POST بالحقول `source` (tervion)، `event` (اسم القالب)، `title` (subject أو الاسم)، `message` (المحتوى المُنشأ)، `time` (RFC3339)
+- عند تعيين مفتاح التوقيع يضاف الترويسة `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- مهلة الطلب 15 ثانية؛ HTTP 2xx يعني النجاح. اختبر عبر «إرسال اختبار» أو «إرسال» في قائمة القوالب
+
+## 14. تنبيهات موارد العقدة (تلقائي)
+
+- **التشغيل**: CPU/الذاكرة/القرص للعقدة فوق الحد لـ N قياسات متتالية → قالب المدير «**تنبيه موارد العقدة**»؛ N قياسات متتالية عند الحد أو دونه → «**استعادة موارد العقدة**». معطّل افتراضيًا؛ فعّله من الإعدادات → الإشعارات → إعدادات المراقبة
+- **الإعدادات**: `monitor.resource_alert_enabled` (افتراضي `false`)، `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (افتراضي `90`)، `monitor.resource_consecutive` (افتراضي `3`)
+- يستخدم `monitor.node_interval_seconds`؛ يتخطى العقد غير المتصلة والقياسات القديمة وعقدة اللوحة المحلية؛ لا يكرر التنبيه أثناء البقاء فوق الحد؛ تُصفّر الحالة عند إعادة التشغيل
+- المتغيرات: `{node}`، `{metric}` (`CPU` / `Memory` / `Disk`)، `{value}`، `{threshold}`، `{time}`
+- تُبحث أسماء القوالب بالصينية داخليًا (`节点资源告警` / `节点资源恢复`)؛ أنشئها من القوالب الجاهزة وفعّلها

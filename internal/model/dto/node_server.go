@@ -23,6 +23,8 @@ type NodeServerCreate struct {
 	Metadata         string `json:"metadata"`
 	SortOrder        int    `json:"sort_order"`
 	Enabled          *bool  `json:"enabled"`
+	// 优化线路标签：telecom/unicom/mobile 逗号分隔；空 = 通用
+	LineTags string `json:"line_tags"`
 
 	// 出口网卡流量配额
 	EgressInterface      string `json:"egress_interface"`
@@ -52,6 +54,8 @@ type NodeServerUpdate struct {
 	Metadata         *string `json:"metadata"`
 	SortOrder        *int    `json:"sort_order"`
 	Enabled          *bool   `json:"enabled"`
+	// 优化线路标签（指针：nil 保持不变，"" 清空为通用）
+	LineTags *string `json:"line_tags"`
 
 	// 订阅容量阈值（P2）：0=不限
 	SubMaxConnections   *int `json:"sub_max_connections"`

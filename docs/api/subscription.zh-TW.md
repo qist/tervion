@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: zh-TW | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: zh-TW | updated: 2026-12-17 -->
 # 訂閱API（公開）
 
 > 語言： [简体中文](subscription.md) · [English](subscription.en.md) · 繁體中文 · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ proxy-groups:
 - **存取日誌**：每次抓取都會記錄 IP / UA / CDN 訊息，在管理介面的「訂閱存取日誌」下可見。
 - 如果專用訂閱埠上沒有設定網域，則使用要求的 `X-Forwarded-Proto` / `X-Forwarded-Host`；請確保您的反向代理轉送兩個標頭。
 - 在多域部署中，使端點清單與用戶端實際使用的網域保持一致；請參閱第 6.2 節。
+
+## 8. 線路路由參數（可選）
+
+面板設定開啟「訂閱線路路由」（`subscription.line_routing_enabled`，預設關閉）後，訂閱 URL 可追加 `line=<線路名>`：
+
+- 線路名為管理員在節點/外部節點上手動加入的自由文字（如 `telecom`、`電信`、`HK-CN2`）；比對大小寫不敏感；單標籤 ≤64 字元，不含逗號、分號或控制字元
+- 過濾規則：標籤包含目標線路的節點 + 未標籤的通用節點會回傳；僅標註其他線路的節點被排除；過濾後為空時回退為未過濾全集
+- 短鏈同樣支援追加 `line`，即使該短鏈鎖定了 `format` / `config` / `platform` / `providers`
+- Provider 回源 URL 會自動繼承 `line` 參數
+- 開關關閉時該參數被忽略，輸出與未傳時完全一致

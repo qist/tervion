@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: de | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: de | updated: 2026-12-17 -->
 # TERVION Betriebshandbuch
 
 > Sprachen: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · Deutsch · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | Abhängigkeit | Auswahl |
 |------------|-----------|
 | Geh | Lesen von `toolchain` / `go` in `go.mod` (derzeit **Go 1.27+**); Wenn die Systemversion zu alt ist, wird die passende Toolchain nach `<install-dir>/.toolchain` heruntergeladen |
-| Knoten | **Knoten 22 LTS** standardmäßig (Vite erfordert ≥ 18); Bei Bedarf wird ein passender offizieller Build heruntergeladen |
+| Knoten | **Knoten 24 LTS** standardmäßig (Vite erfordert ≥ 18); Bei Bedarf wird ein passender offizieller Build heruntergeladen |
 | Knoten (glibc < 2,28) | Verwendet den Build `unofficial-builds` glibc-217 (z. B. CentOS 7) |
 | Knoten (Alpin / Mussel) | Verwendet die Distribution `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ Verwandte Umgebungsvariablen:
 | Variabel | Zweck |
 |----------|---------|
 | `TERVION_GO_VERSION` | Überschreiben Sie die für Quell-Builds erforderliche Go-Version |
-| `TERVION_NODE_MAJOR` | Überschreiben Sie die Hauptversion des Knotens (Standard 22). |
+| `TERVION_NODE_MAJOR` | Überschreiben Sie die Hauptversion des Knotens (Standard 24). |
 | `TERVION_GO_MIRROR` | Gehen Sie zum Toolchain-Download-Spiegel |
 | `TERVION_SKIP_DEPS` | Legen Sie im Agent-Installationsskript `1` fest, um die Abhängigkeitsinstallation zu überspringen |
 | `TERVION_LANG` | Ausgabesprache des Installationsprogramms überschreiben (wie `--lang`) |
@@ -1280,6 +1280,13 @@ Zusätzliche Hinweise:
 - Interne und externe Anbieter-Cache-Pfade werden immer von „internen Anbieter-Standardeinstellungen → Cache-Pfad-Vorlage“ abgeleitet (Standard `./providers/{key}.yaml`); externe Quellen können ihre eigenen nicht festlegen;
 - Der alte reservierte Anbieter `subscription-nodes` wird nicht mehr ausgegeben: Gruppen, die „alle Knoten“ verwenden, werden zu konkreten Anbietern oder Inline-Knoten erweitert, wenn der Plan keine enthält.
 
+### 9.6 Abonnement-Leitungsweiterleitung (optional, standardmäßig aus)
+
+- Im Knoten-/externen Knoten-Dialog akzeptiert „Optimierte Leitungen“ freien Text (z. B. `电信`, `HK-CN2`), Enter zum Hinzufügen; leer = generischer Knoten
+- Einstellungen → Panel → Abonnement-Leitungsweiterleitung: Schalter aktivieren und „Leitungen für Kopier-Schaltflächen“ (Standard `telecom,unicom,mobile`) pflegen
+- Nach Aktivierung filtert `line=<Leitungsname>` in der URL: passende + generische Knoten, andere nur ausgeschlossen, leeres Ergebnis fällt auf alle zurück; Kurzlinks gleich
+- Tags können jederzeit gespeichert werden; bei ausgeschaltetem Schalter wird `line` ignoriert
+
 ---
 
 ## 10. Kundenmanagement
@@ -1699,6 +1706,12 @@ Systemeinstellungen konfigurieren Panel-Parameter.
 - Aktivieren Sie die automatische Entsperrung
 - Abklingzeit
 - Anwendbare Status
+
+### 20.7 Benachrichtigungskanäle und Knoten-Ressourcenwarnungen
+
+- **Webhook**: Einstellungen → Benachrichtigungen → Webhook; URL (http/https), optionales Geheimnis (`X-Tervion-Signature-256`), 15 s Timeout, Test senden
+- **Knoten-Ressourcenwarnungen**: standardmäßig aus; in den Überwachungseinstellungen aktivieren und CPU-/RAM-/Festplattenschwellen (Standard 90 %) sowie Messungen in Folge (Standard 3) setzen. Vorlagen `节点资源告警` / `节点资源恢复` erstellen und aktivieren (Telegram/E-Mail/Webhook)
+- Nutzt das Knoten-Überwachungsintervall und nur frische Werte online befindlicher Knoten; Entwarnung nach N Messungen auf/unter Schwelle
 
 ---
 

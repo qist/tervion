@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: vi | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: vi | updated: 2026-12-17 -->
 # Đăng ký API (công khai)
 
 > Ngôn ngữ: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · Tiếng Việt · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Proxy ngược phải chuyển tiếp `X-Forwarded-Proto` và `X-Forwarded-Host`
 - **Nhật ký truy cập**: mọi lần tìm nạp đều ghi lại thông tin IP / UA / CDN, hiển thị trong “Nhật ký truy cập đăng ký” trong giao diện người dùng quản trị viên.
 - Nếu không có miền được định cấu hình trên cổng đăng ký chuyên dụng, `X-Forwarded-Proto` / `X-Forwarded-Host` của yêu cầu sẽ được sử dụng; đảm bảo proxy ngược của bạn chuyển tiếp cả hai tiêu đề.
 - Trong triển khai đa miền, hãy giữ danh sách điểm cuối được căn chỉnh với các miền mà khách hàng thực sự sử dụng; xem §6.2.
+
+## 8. Tham số định tuyến tuyến (tùy chọn)
+
+Khi bật «Định tuyến tuyến gói đăng ký» trong Cài đặt (`subscription.line_routing_enabled`, mặc định tắt), thêm `line=<tên tuyến>` vào URL đăng ký:
+
+- Tên tuyến là văn bản tự do thêm thủ công trên nút/nút ngoài (vd. `telecom`, `电信`, `HK-CN2`); so khớp không phân biệt hoa thường; mỗi thẻ ≤64 ký tự, không chứa dấu phẩy, chấm phẩy hoặc ký tự điều khiển
+- Lọc: trả về nút có tuyến yêu cầu + nút chung không thẻ; loại nút chỉ gắn tuyến khác; nếu rỗng trả về toàn bộ
+- Liên kết ngắn cũng nhận `line`, kể cả khi `format/config/platform/providers` bị khóa
+- URL nhà cung cấp tự động kế thừa `line`
+- Khi tắt công tắc, `line` bị bỏ qua và kết quả không đổi

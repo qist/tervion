@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: vi | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: vi | updated: 2026-12-17 -->
 # Biến mẫu thông báo
 
 > Ngôn ngữ: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · Tiếng Việt · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ Nhịp tim của nút được kiểm tra liên tục; **thông báo chỉ đư�
 2. **Bật**: đánh dấu vào Đã bật và lưu; trình kích hoạt tự động chỉ xử lý các mẫu đã bật
 3. **Kiểm tra**: nhấp vào “Gửi” trong danh sách để gửi tin nhắn thực với các biến mẫu (email kiểm tra mẫu người đăng ký sẽ đến địa chỉ người gửi của quản trị viên)
 4. **Thông báo ngay lập tức** (mã doanh nghiệp): gọi `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` tại địa điểm sự kiện (nạp tiền, khấu trừ, gia hạn) để thông báo ngay cho một khách hàng, ngoài giới hạn quét hàng ngày
+
+## 13. Kênh thông báo Webhook
+
+- Cài đặt → Thông báo → Webhook: bật, nhập URL (http/https) và khóa ký tùy chọn; khóa được mã hóa và API chỉ trả về `********`
+- Loại mẫu `webhook`: gửi POST JSON với `source` (tervion), `event` (tên mẫu), `title` (subject hoặc tên), `message` (nội dung đã render), `time` (RFC3339)
+- Khi có khóa ký sẽ thêm `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- Hết thời gian 15 giây; HTTP 2xx là thành công. Kiểm tra bằng «Gửi thử» hoặc «Gửi» trong danh sách mẫu
+
+## 14. Cảnh báo tài nguyên nút (tự động)
+
+- **Kích hoạt**: CPU/bộ nhớ/đĩa của nút vượt ngưỡng N mẫu liên tiếp → mẫu admin «**Cảnh báo tài nguyên nút**»; N mẫu liên tiếp bằng hoặc dưới ngưỡng → «**Tài nguyên nút khôi phục**». Mặc định tắt; bật trong Cài đặt → Thông báo → Cài đặt giám sát
+- **Cài đặt**: `monitor.resource_alert_enabled` (mặc định `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (mặc định `90`), `monitor.resource_consecutive` (mặc định `3`)
+- Dùng `monitor.node_interval_seconds`; bỏ qua nút ngoại tuyến, chỉ số cũ và nút cục bộ; không lặp cảnh báo khi vẫn vượt ngưỡng; trạng thái đặt lại khi khởi động lại
+- Biến: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Tên mẫu được tra cứu nội bộ bằng tiếng Trung (`节点资源告警` / `节点资源恢复`); tạo từ mẫu có sẵn và bật

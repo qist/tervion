@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: ko | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: ko | updated: 2026-12-17 -->
 # 관리자 API
 
 > 언어: [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · 한국어 · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ geoip/geosite 데이터 소스 및 파일의 동기화 및 전달.
 | POST | `/api/v1/system/telegram-chat-id` | 관리자 | Telegram 채팅 ID 받기 |
 | POST | `/api/v1/system/test-smtp` | 관리자 | SMTP 테스트 |
 | POST | `/api/v1/system/test-telegram` | 관리자 | Telegram 테스트 |
+| POST | `/api/v1/system/test-webhook` | 관리자 | Webhook 테스트 |
 | POST | `/api/v1/system/update` | 최고 관리자 | 시스템 업그레이드 |
 | GET | `/api/v1/system/update-jobs` | 관리자 | 업그레이드 작업 목록 |
 | POST | `/api/v1/system/upload-mtls-ca` | 관리자 | mTLS CA 인증서 업로드 |

@@ -1,17 +1,38 @@
 package system
 
 import (
+	"bytes"
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/smtp"
+	"net/url"
 	"strings"
 	"time"
 
 	"github.com/qist/tervion/internal/model/entity"
 )
 
-// Notifier handles sending notifications via Telegram and Email.
+const (
+	webhookTimeout     = 15 * time.Second
+	webhookMaxRespBody = 512
+)
+
+// webhookPayload 是通用 Webhook 通知的 JSON 请求体。
+type webhookPayload struct {
+	Source  string `json:"source"`
+	Event   string `json:"event"`
+	Title   string `json:"title"`
+	Message string `json:"message"`
+	Time    string `json:"time"`
+}
+
+// Notifier handles sending notifications via Telegram, Email and Webhook.
 type Notifier struct {
 	settingSvc *SettingService
 }
@@ -95,6 +116,13 @@ func (n *Notifier) SendTemplateNotification(ctx context.Context, tmpl *entity.No
 		subject = strings.ReplaceAll(subject, "{"+k+"}", v) // 标题同样渲染变量
 	}
 
+	if tmpl.Type == "webhook" {
+		title := subject
+		if title == "" {
+			title = tmpl.Name
+		}
+		return n.SendWebhook(ctx, tmpl.Name, title, content)
+	}
 	if tmpl.Type == "telegram" {
 		// Send to configured chat ID
 		return n.SendTelegram(ctx, content)
@@ -131,6 +159,93 @@ func (n *Notifier) SendTemplateNotification(ctx context.Context, tmpl *entity.No
 	}
 
 	return fmt.Errorf("unknown template type: %s", tmpl.Type)
+}
+
+// validateWebhookURL 只接受带 host 的 http/https 地址；内网/回环地址允许（自建 Webhook 常见）。
+func validateWebhookURL(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+		return "", fmt.Errorf("invalid webhook url: must be http(s) with a host")
+	}
+	return u.String(), nil
+}
+
+// signWebhookBody 计算 HMAC-SHA256 签名（十六进制，前缀 sha256=）。
+func signWebhookBody(secret string, body []byte) string {
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write(body)
+	return "sha256=" + hex.EncodeToString(mac.Sum(nil))
+}
+
+// postWebhook 执行一次 Webhook POST；secret 非空时附带 X-Tervion-Signature-256 头。
+func postWebhook(ctx context.Context, targetURL, secret string, payload webhookPayload) error {
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, targetURL, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("User-Agent", "TERVION-Notifier/1")
+	if secret != "" {
+		req.Header.Set("X-Tervion-Signature-256", signWebhookBody(secret, body))
+	}
+	client := &http.Client{Timeout: webhookTimeout}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		msg, _ := io.ReadAll(io.LimitReader(resp.Body, webhookMaxRespBody))
+		hint := strings.TrimSpace(string(msg))
+		if hint != "" {
+			return fmt.Errorf("webhook returned HTTP %d: %s", resp.StatusCode, hint)
+		}
+		return fmt.Errorf("webhook returned HTTP %d", resp.StatusCode)
+	}
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+	return nil
+}
+
+// SendWebhook 按设置里的 Webhook 渠道发送一条通知（需 notify.webhook_enabled=true）。
+func (n *Notifier) SendWebhook(ctx context.Context, event, title, message string) error {
+	config, err := n.settingSvc.GetNotificationConfig(ctx)
+	if err != nil {
+		return fmt.Errorf("get config: %w", err)
+	}
+	if !config.WebhookEnabled {
+		return fmt.Errorf("webhook not enabled")
+	}
+	targetURL, err := validateWebhookURL(config.WebhookURL)
+	if err != nil {
+		return err
+	}
+	return postWebhook(ctx, targetURL, config.WebhookSecret, webhookPayload{
+		Source:  "tervion",
+		Event:   event,
+		Title:   title,
+		Message: message,
+		Time:    time.Now().Format(time.RFC3339),
+	})
+}
+
+// TestWebhook 用给定配置发送一条测试 Webhook（不依赖已保存的启停开关）。
+func (s *SettingService) TestWebhook(ctx context.Context, config *NotificationConfig) error {
+	targetURL, err := validateWebhookURL(config.WebhookURL)
+	if err != nil {
+		return err
+	}
+	return postWebhook(ctx, targetURL, config.WebhookSecret, webhookPayload{
+		Source:  "tervion",
+		Event:   "test",
+		Title:   "TERVION Webhook Test",
+		Message: "This is a test message from TERVION.",
+		Time:    time.Now().Format(time.RFC3339),
+	})
 }
 
 // parseRecipients splits comma-separated recipients.

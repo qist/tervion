@@ -1534,7 +1534,6 @@ export function parseEndpoint(ep) {
         _pushRoutesStr: (ep.push?.routes || []).join(', '),
         push_dns: ep.push?.dns || [],
         _pushDnsStr: (ep.push?.dns || []).join(', '),
-        push_dns_servers: ep.push?.dns_servers || [],
         push_dns_servers: (ep.push?.dns_servers || []).map(d => ({
           priority: d.priority || 0,
           addresses: d.addresses || [],

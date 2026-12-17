@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: en | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: en | updated: 2026-12-17 -->
 # TERVION Operations Guide
 
 > Languages: [简体中文](USER-GUIDE.md) · English · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | Dependency | Selection |
 |------------|-----------|
 | Go | Read from `toolchain` / `go` in `go.mod` (currently **Go 1.27+**); if the system version is too old, the matching toolchain is downloaded to `<install-dir>/.toolchain` |
-| Node | **Node 22 LTS** by default (Vite requires ≥ 18); a matching official build is downloaded when needed |
+| Node | **Node 24 LTS** by default (Vite requires ≥ 18); a matching official build is downloaded when needed |
 | Node (glibc < 2.28) | Uses the `unofficial-builds` glibc-217 build (e.g. CentOS 7) |
 | Node (Alpine / musl) | Uses the distribution `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ Overrides:
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ Related environment variables:
 | Variable | Purpose |
 |----------|---------|
 | `TERVION_GO_VERSION` | Override the Go version required for source builds |
-| `TERVION_NODE_MAJOR` | Override the Node major version (default 22) |
+| `TERVION_NODE_MAJOR` | Override the Node major version (default 24) |
 | `TERVION_GO_MIRROR` | Go toolchain download mirror |
 | `TERVION_SKIP_DEPS` | Set to `1` in the Agent install script to skip dependency installation |
 | `TERVION_LANG` | Override installer output language (same as `--lang`) |
@@ -1357,6 +1357,13 @@ Additional notes:
 - Internal and external provider cache paths are always derived from “internal provider defaults → cache path template” (default `./providers/{key}.yaml`); external sources cannot set their own;
 - The legacy reserved provider `subscription-nodes` is no longer emitted: groups using "all nodes" expand to concrete providers, or inline nodes when the plan has none.
 
+### 9.6 Subscription line routing (optional, off by default)
+
+- In the node / external node edit dialog, “Optimized lines” accepts free-text line names (e.g. `电信`, `HK-CN2`); press Enter to add. Empty = generic node
+- Settings → Panel → Subscription line routing: turn on the switch (off by default) and maintain the “Copy-button lines” list used for copy buttons
+- When enabled, append `line=<line name>` to a subscription URL to filter nodes: matching-line + generic nodes are returned, other-line-only nodes are excluded, empty result falls back to all nodes; short links behave the same
+- The switch only affects subscription output; node line tags can be saved while it is off
+
 ---
 
 ## 10. Customer management
@@ -1806,6 +1813,12 @@ System settings configure panel parameters.
 - Enable auto-unblock
 - Cooldown
 - Applicable statuses
+
+### 20.7 Notification channels and node resource alerts
+
+- **Webhook notifications**: Settings → Notifications → Webhook; URL (http/https), optional signing secret (`X-Tervion-Signature-256`), 15s timeout, test send
+- **Node resource alerts**: off by default; in Monitor Settings enable it and set CPU/memory/disk thresholds (default 90%) and consecutive samples (default 3). Create and enable templates `节点资源告警` / `节点资源恢复` (webhook/Telegram/email supported)
+- Resource alerts reuse the node monitor interval and require fresh metrics from online nodes; recovery is sent after N consecutive samples at or below the threshold
 
 ---
 

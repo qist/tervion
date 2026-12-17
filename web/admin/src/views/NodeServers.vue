@@ -477,6 +477,12 @@
         <el-form-item :label="t('nodeServer.regionLabel')">
           <el-input v-model="form.region_label" :placeholder="t('nodeServer.regionLabelPlaceholder')" />
         </el-form-item>
+        <el-form-item :label="t('lines.tags')">
+          <el-select v-model="form.line_tags_arr" multiple filterable allow-create default-first-option style="width:100%" :placeholder="t('lines.tagsPlaceholder')">
+            <el-option v-for="ln in lineOptions" :key="ln.value" :label="ln.label" :value="ln.value" />
+          </el-select>
+          <div style="color:#909399;font-size:11px;margin-top:4px;width:100%">{{ t('lines.tagsHint') }}</div>
+        </el-form-item>
 
         <el-divider content-position="left">{{ t('nodeServer.nodeTypeSection') }}</el-divider>
         <el-form-item :label="t('nodeServer.nodeType')">
@@ -608,6 +614,7 @@
         <el-descriptions-item :label="t('common.name')">{{ detailData.name }}</el-descriptions-item>
         <el-descriptions-item :label="t('nodeServer.hostname')">{{ detailData.hostname }}</el-descriptions-item>
         <el-descriptions-item :label="t('nodeServer.region')">{{ detailData.region || '-' }} ({{ detailData.region_label || '-' }})</el-descriptions-item>
+        <el-descriptions-item :label="t('lines.tags')">{{ lineTagsLabel(detailData.line_tags) }}</el-descriptions-item>
         <el-descriptions-item :label="t('nodeServer.nodeType')">{{ nodeTypeLabel(detailData.node_type) }}</el-descriptions-item>
         <el-descriptions-item :label="t('nodeServer.agentStatus')">
           <el-tag size="small" :type="statusTag(detailData.agent_status)">{{ statusLabel(detailData.agent_status) }}</el-tag>
@@ -1040,11 +1047,25 @@ const form = reactive({
   max_inbounds: 0, public_ip: '', internal_ip: '', bandwidth_mbps: 0,
   sub_max_connections: 0, sub_max_bandwidth_mbps: 0,
   billing_enabled: true, enabled: true, sort_order: 0, metadata: '',
+  line_tags_arr: [],
   // 流量配额
   egress_interface: '', traffic_quota_gb: 0, traffic_quota_reset_day: 1,
   // 关系配置
   auto_set_reverse: true,
 })
+const lineOptions = computed(() => [
+  { value: 'telecom', label: t('lines.telecom') },
+  { value: 'unicom', label: t('lines.unicom') },
+  { value: 'mobile', label: t('lines.mobile') },
+])
+function parseLineTags(raw) {
+  return String(raw || '').split(/[,;，；]/).map(s => s.trim()).filter(Boolean)
+}
+function lineTagsLabel(raw) {
+  const arr = parseLineTags(raw)
+  if (!arr.length) return t('lines.general')
+  return arr.map(v => lineOptions.value.find(o => o.value.toLowerCase() === v.toLowerCase())?.label || v).join(' / ')
+}
 
 // ─── All servers list for partner dropdown ───
 const allServersList = ref([])
@@ -1381,6 +1402,7 @@ function showEditDialog(row) {
     internal_ip: row.internal_ip, bandwidth_mbps: row.bandwidth_mbps,
     billing_enabled: row.billing_enabled, enabled: row.enabled,
     sort_order: row.sort_order, metadata: row.metadata || '',
+    line_tags_arr: parseLineTags(row.line_tags),
     // 流量配额
     egress_interface: row.egress_interface || '',
     traffic_quota_gb: row.traffic_quota_bytes ? Math.round(row.traffic_quota_bytes / (1024 * 1024 * 1024)) : 0,
@@ -1425,6 +1447,7 @@ async function saveForm() {
       enabled: form.enabled,
       sort_order: form.sort_order,
       metadata: form.metadata,
+      line_tags: (form.line_tags_arr || []).map(s => String(s).trim()).filter(Boolean).join(','),
       // 流量配额
       egress_interface: form.egress_interface,
       traffic_quota_bytes: form.traffic_quota_gb * 1024 * 1024 * 1024,

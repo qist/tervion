@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: fa | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: fa | updated: 2026-12-17 -->
 # راهنمای عملیات TERVION
 
 > زبان‌ها: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · فارسی
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | وابستگی | انتخاب |
 |------------|-----------|
 | برو | خواندن از `toolchain` / `go` در `go.mod` (در حال حاضر **برو 1.27+**)؛ اگر نسخه سیستم خیلی قدیمی باشد، زنجیره ابزار منطبق در `<install-dir>/.toolchain` دانلود می شود |
-| گره | ** Node 22 LTS ** به طور پیش فرض (Vite به ≥ 18 نیاز دارد). یک بیلد رسمی منطبق در صورت نیاز دانلود می شود |
+| گره | ** Node 24 LTS ** به طور پیش فرض (Vite به ≥ 18 نیاز دارد). یک بیلد رسمی منطبق در صورت نیاز دانلود می شود |
 | گره (glibc < 2.28) | از ساخت `unofficial-builds` glibc-217 استفاده می کند (به عنوان مثال CentOS 7) |
 | گره (آلپ / musl) | از توزیع `nodejs` / `npm` استفاده می کند |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ make panel-linux-arm64
 | متغیر | هدف |
 |----------|---------|
 | `TERVION_GO_VERSION` | نسخه Go مورد نیاز برای ساخت منبع را لغو کنید |
-| `TERVION_NODE_MAJOR` | لغو نسخه اصلی Node (پیش‌فرض 22) |
+| `TERVION_NODE_MAJOR` | لغو نسخه اصلی Node (پیش‌فرض 24) |
 | `TERVION_GO_MIRROR` | Go toolchain دانلود آینه |
 | `TERVION_SKIP_DEPS` | در اسکریپت نصب Agent روی `1` تنظیم کنید تا از نصب وابستگی رد شود |
 | `TERVION_LANG` | لغو زبان خروجی نصب کننده (همان `--lang`) |
@@ -1260,6 +1260,13 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - مسیرهای کش ارائه‌دهنده داخلی و خارجی همیشه از «پیش‌فرض‌های ارائه‌دهنده داخلی → الگوی مسیر کش» (پیش‌فرض `./providers/{key}.yaml`) مشتق می‌شوند. منابع خارجی نمی توانند منابع خود را تنظیم کنند.
 - ارائه‌دهنده ذخیره‌شده قدیمی `subscription-nodes` دیگر منتشر نمی‌شود: گروه‌هایی که از «همه گره‌ها» استفاده می‌کنند به ارائه‌دهندگان بتن گسترش می‌یابند، یا گره‌های درون خطی زمانی که طرح هیچ‌کدام را ندارد گسترش می‌یابد.
 
+### 9.6 مسیریابی خطوط اشتراک (اختیاری، پیش‌فرض خاموش)
+
+- در ویرایش گره / گره خارجی، «خطوط بهینه‌شده» متن آزاد می‌پذیرد (مثل `电信`، `HK-CN2`)، Enter برای افزودن؛ خالی = گره عمومی
+- تنظیمات → پنل → مسیریابی خطوط اشتراک: کلید را روشن کنید و «خطوط دکمه‌های کپی» (پیش‌فرض `telecom,unicom,mobile`) را مدیریت کنید
+- پس از فعال‌سازی، `line=<نام>` را به نشانی اضافه کنید: گره‌های منطبق + عمومی، حذف سایرین، خالی → همه؛ لینک کوتاه نیز همین‌طور
+- برچسب‌ها همیشه قابل ذخیره‌اند؛ با خاموش بودن کلید، `line` نادیده گرفته می‌شود
+
 ---
 
 ## 10. مدیریت مشتری
@@ -1679,6 +1686,12 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - رفع انسداد خودکار را فعال کنید
 - خنک شدن
 - وضعیت های قابل اجرا
+
+### 20.7 کانال‌های اعلان و هشدارهای منابع گره
+
+- **Webhook**: تنظیمات → اعلان‌ها → Webhook؛ URL (http/https)، کلید اختیاری (`X-Tervion-Signature-256`)، مهلت ۱۵ ثانیه، ارسال آزمایشی
+- **هشدارهای منابع**: پیش‌فرض خاموش؛ در تنظیمات پایش فعال کرده و آستانه CPU/حافظه/دیسک (پیش‌فرض ۹۰٪) و نمونه‌های پیاپی (پیش‌فرض ۳) را تنظیم کنید. قالب‌های `节点资源告警` / `节点资源恢复` را بسازید و فعال کنید (Telegram/ایمیل/Webhook)
+- از بازه پایش گره استفاده کرده و فقط معیارهای تازه گره‌های آنلاین را می‌سنجد؛ اعلان بازیابی پس از N نمونه روی/زیر آستانه ارسال می‌شود
 
 ---
 

@@ -3663,6 +3663,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 				systemGroup.POST("/telegram-chat-id", systemH.GetTelegramChatID)
 				systemGroup.POST("/test-smtp", systemH.TestSMTP)
 				systemGroup.POST("/test-telegram", systemH.TestTelegram)
+				systemGroup.POST("/test-webhook", systemH.TestWebhook)
 				systemGroup.POST("/upload-mtls-ca", systemH.UploadMTLSCA)
 				systemGroup.GET("/github-config", systemH.GetGitHubConfig)
 				systemGroup.PUT("/github-config", systemH.UpdateGitHubConfig)
@@ -4167,6 +4168,9 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 
 	// 节点健康监控（按频率检查心跳，状态变化才发告警，正常静默跳过）
 	go systemSvc.StartNodeHealthMonitor(context.Background(), database, systemSettingSvc)
+
+	// 节点资源告警（CPU/内存/磁盘持续超限；默认关闭，开关 monitor.resource_alert_enabled）
+	go systemSvc.StartResourceMonitor(context.Background(), database, systemSettingSvc)
 
 	// Start traffic sync service (periodically syncs local traffic stats to DB)
 	trafficSyncSvc.Start()

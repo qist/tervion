@@ -33,8 +33,10 @@ type ExternalNode struct {
 	TLS        bool   `json:"tls"`
 	ServerName string `json:"server_name"`
 	ProxyJSON  string `json:"proxy_json" gorm:"type:longtext;not null"` // full mihomo proxy map JSON
-	Enabled    bool   `json:"enabled" gorm:"not null;default:true"`
-	SortOrder  int    `json:"sort_order" gorm:"not null;default:0"`
+	// 优化线路标签：逗号分隔的自定义线路名（可手动添加任意名称）；空 = 通用节点。
+	LineTags  string `json:"line_tags" gorm:"size:512;not null;default:''"`
+	Enabled   bool   `json:"enabled" gorm:"not null;default:true"`
+	SortOrder int    `json:"sort_order" gorm:"not null;default:0"`
 	// AccessDomainJSON 保存「访问域名」配置（与入站 _accessDomain 同构的 JSON 对象）。
 	// 用于 CDN 加速 / 优选 IP：订阅渲染时把 server/port 换成这里选择的域名/IP，
 	// SNI/Host 保持导入时的值。为空 = 未启用，直接使用导入的地址。

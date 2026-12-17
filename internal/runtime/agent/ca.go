@@ -374,7 +374,7 @@ func loadEntryFromDB(row *entity.CARoot) (*caEntry, error) {
 		return nil, fmt.Errorf("CA key type %T does not implement crypto.Signer", key)
 	}
 
-	algorithm := row.Algorithm
+	var algorithm string
 	switch caCert.PublicKey.(type) {
 	case *ecdsa.PublicKey:
 		algorithm = CAAlgorithmECDSA

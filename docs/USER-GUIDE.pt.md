@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: pt | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: pt | updated: 2026-12-17 -->
 # Guia de operações TERVION
 
 > Idiomas: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · Português · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | Dependência | Seleção |
 |------------|-----------|
 | Vá | Leia de `toolchain`/`go` em `go.mod` (atualmente **Go 1.27+**); se a versão do sistema for muito antiga, o conjunto de ferramentas correspondente será baixado em `<install-dir>/.toolchain` |
-| Nó | **Nó 22 LTS** por padrão (Vite requer ≥ 18); uma versão oficial correspondente é baixada quando necessário |
+| Nó | **Nó 24 LTS** por padrão (Vite requer ≥ 18); uma versão oficial correspondente é baixada quando necessário |
 | Nó (glibc <2,28) | Usa a compilação `unofficial-builds` glibc-217 (por exemplo, CentOS 7) |
 | Nó (Alpino / Musl) | Usa a distribuição `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ Substituições:
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ Variáveis de ambiente relacionadas:
 | Variável | Objetivo |
 |----------|---------|
 | `TERVION_GO_VERSION` | Substitua a versão Go necessária para compilações de origem |
-| `TERVION_NODE_MAJOR` | Substituir a versão principal do Node (padrão 22) |
+| `TERVION_NODE_MAJOR` | Substituir a versão principal do Node (padrão 24) |
 | `TERVION_GO_MIRROR` | Espelho de download do conjunto de ferramentas Go |
 | `TERVION_SKIP_DEPS` | Defina como `1` no script de instalação do agente para ignorar a instalação de dependência |
 | `TERVION_LANG` | Substituir o idioma de saída do instalador (igual ao `--lang`) |
@@ -1280,6 +1280,13 @@ Notas adicionais:
 - Os caminhos de cache do provedor interno e externo são sempre derivados de “padrões do provedor interno → modelo de caminho de cache” (padrão `./providers/{key}.yaml`); fontes externas não podem definir as suas próprias;
 - O provedor reservado herdado `subscription-nodes` não é mais emitido: grupos que usam "todos os nós" se expandem para provedores concretos ou nós embutidos quando o plano não tem nenhum.
 
+### 9.6 Roteamento de linhas de assinatura (opcional, desativado por padrão)
+
+- Na edição de nó / nó externo, «Linhas otimizadas» aceita texto livre (ex. `电信`, `HK-CN2`), Enter para adicionar; vazio = nó genérico
+- Configurações → Painel → Roteamento de linhas de assinatura: ative o switch e mantenha «Linhas dos botões de cópia» (padrão `telecom,unicom,mobile`)
+- Ativado, adicione `line=<nome>` à URL: nós correspondentes + genéricos, outros excluídos, vazio → todos; links curtos iguais
+- As tags podem ser salvas sempre; com o switch desligado, `line` é ignorado
+
 ---
 
 ## 10. Gestão de clientes
@@ -1699,6 +1706,12 @@ As configurações do sistema configuram os parâmetros do painel.
 - Ativar desbloqueio automático
 - Recarga
 - Status aplicáveis
+
+### 20.7 Canais de notificação e alertas de recursos
+
+- **Webhook**: Configurações → Notificações → Webhook; URL (http/https), segredo opcional (`X-Tervion-Signature-256`), timeout 15 s, envio de teste
+- **Alertas de recursos**: desativados por padrão; nas configurações de monitoramento ative e defina limites de CPU/memória/disco (padrão 90 %) e amostras consecutivas (padrão 3). Crie e ative `节点资源告警` / `节点资源恢复` (Telegram/e-mail/Webhook)
+- Reutiliza o intervalo de monitoramento e só usa métricas recentes de nós online; recuperação após N amostras no/abaixo do limite
 
 ---
 

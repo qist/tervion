@@ -64,7 +64,7 @@
         </template>
       </el-table-column>
       <el-table-column :label="t('common.enabled')" width="60" align="center">
-        <template #default="{row, $index}">
+        <template #default="{row}">
           <el-switch v-model="row._enabled" size="small" @change="toggleEnabled(row)" />
         </template>
       </el-table-column>

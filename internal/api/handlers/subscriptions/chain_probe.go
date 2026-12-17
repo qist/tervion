@@ -805,12 +805,23 @@ func chainProbeProxyMap(config map[string]interface{}, cfg *entity.InboundConfig
 	applyClientCredentials(cfg.Protocol, client, config, &password, credExtra)
 	_ = ss2022ClientPassword(config, cfg.Protocol, password) // 保持与订阅渲染同口径（长度校正已在生成链接时处理）
 
+	linkSettings := linkSettingsForUser(config, settings, cfg.Protocol, password)
+	if cfg.Protocol == "vless" && flow != "" {
+		// 与订阅渲染一致：把收敛后的 flow 带进单用户 settings，避免探测
+		// 出站缺少 vision 流控而被服务端拒绝。
+		copied := make(map[string]interface{}, len(linkSettings)+1)
+		for k, v := range linkSettings {
+			copied[k] = v
+		}
+		copied["flow"] = flow
+		linkSettings = copied
+	}
 	shareNode := sharelink.Node{
 		Tag:            nodeDisplayName(cfg.Remark, cfg.Tag),
 		Protocol:       cfg.Protocol,
 		Host:           host,
 		Port:           port,
-		Settings:       linkSettingsForUser(config, settings, cfg.Protocol, password),
+		Settings:       linkSettings,
 		StreamSettings: getMap(config, "streamSettings"),
 		FinalMask:      finalMaskWithPortHop(config),
 	}

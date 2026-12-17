@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: ko | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: ko | updated: 2026-12-17 -->
 # 구독 API(공개)
 
 > 언어: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · 한국어 · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ proxy-groups:
 - **액세스 로그**: ​​가져올 때마다 관리자 UI의 '구독 액세스 로그'에 표시되는 IP / UA / CDN 정보를 기록합니다.
 - 전용 구독 포트에 도메인이 구성되어 있지 않으면 요청의 `X-Forwarded-Proto` / `X-Forwarded-Host`가 사용됩니다. 역방향 프록시가 두 헤더를 모두 전달하는지 확인하세요.
 - 다중 도메인 배포에서는 클라이언트가 실제로 사용하는 도메인에 맞게 끝점 목록을 유지합니다. §6.2를 참조하세요.
+
+## 8. 회선 라우팅 파라미터(선택)
+
+설정에서 「구독 회선 라우팅」(`subscription.line_routing_enabled`, 기본 꺼짐)을 활성화하면 구독 URL에 `line=<회선명>`을 추가할 수 있습니다:
+
+- 회선명은 노드/외부 노드에서 수동 추가하는 자유 텍스트(예 `telecom`, `电信`, `HK-CN2`); 대소문자 구분 없이 비교; 태그당 ≤64자, 쉼표/세미콜론/제어문자 불가
+- 필터: 해당 회선 태그 노드 + 태그 없는 범용 노드 반환; 다른 회선 전용 노드는 제외; 결과가 비면 전체 노드로 폴백
+- 짧은 링크도 `format/config/platform/providers`가 잠겨 있어도 `line` 추가 가능
+- Provider URL은 `line` 파라미터를 자동 상속
+- 스위치가 꺼져 있으면 `line`은 무시되며 출력은 동일

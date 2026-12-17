@@ -84,6 +84,10 @@ type NodeServer struct {
 	// 计费标记：chain_exit/mirror 默认 0
 	BillingEnabled bool `json:"billing_enabled" gorm:"not null;default:true"`
 
+	// 优化线路标签：逗号分隔的自定义线路名（可手动添加任意名称）；空 = 通用节点。
+	// 仅在开启 subscription.line_routing_enabled 时参与订阅按 ?line= 过滤。
+	LineTags string `json:"line_tags" gorm:"size:512;not null;default:''"`
+
 	// 订阅容量阈值（P2）：0 = 不限。
 	// 超限节点不再参与订阅节点选择，并在 SubCooldownUntil 之前保持冷却，
 	// 只替换受影响的那一个槽位（详见设计文档 SUBSCRIPTION_NODE_SELECTION.md）。

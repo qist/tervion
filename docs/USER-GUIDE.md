@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | 依赖 | 选择策略 |
 |------|----------|
 | Go | 读取 `go.mod` 的 `toolchain` / `go` 指令（当前要求 **Go 1.27+**）；系统版本不足时下载对应工具链到 `<安装目录>/.toolchain` |
-| Node | 默认 **Node 22 LTS**（Vite 构建要求 ≥ 18）；系统版本不足时下载官方构建 |
+| Node | 默认 **Node 24 LTS**（Vite 构建要求 ≥ 18）；系统版本不足时下载官方构建 |
 | Node（glibc < 2.28） | 自动改用 `unofficial-builds` 的 `glibc-217` 构建（如 CentOS 7） |
 | Node（Alpine / musl） | 使用发行版 `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # 指定 Go / Node 版本
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go 工具链镜像（默认 https://go.dev/dl）
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -251,7 +251,7 @@ make panel-linux-arm64
 | 变量 | 作用 |
 |------|------|
 | `TERVION_GO_VERSION` | 覆盖源码模式要求的 Go 版本 |
-| `TERVION_NODE_MAJOR` | 覆盖源码模式的 Node 主版本（默认 22） |
+| `TERVION_NODE_MAJOR` | 覆盖源码模式的 Node 主版本（默认 24） |
 | `TERVION_GO_MIRROR` | Go 工具链下载镜像 |
 | `TERVION_SKIP_DEPS` | Agent 安装脚本中设为 `1` 可跳过依赖安装 |
 | `TERVION_LANG` | 覆盖安装脚本输出语言（等同 `--lang`） |
@@ -1320,6 +1320,13 @@ https://<面板域名>/<短码>              # 共用面板端口时（前缀按
 - 内部 / 外部 provider 的缓存路径统一由「内部 Provider 默认参数 → 缓存路径模板」生成（默认 `./providers/{key}.yaml`），外部来源也不能单独指定；
 - 旧版的保留 provider `subscription-nodes` 已不再下发：引用“全部节点”的组会展开为具体 provider，套餐没有具体 provider 时直接内联节点。
 
+### 9.6 订阅线路路由（可选，默认关闭）
+
+- 节点 / 外部节点编辑弹窗的「优化线路」可手动输入任意线路名（如 `电信`、`HK-CN2`），回车添加；不填表示通用节点
+- 「设置 → 面板 → 订阅线路路由」开启总开关（默认关闭），并维护「复制按钮线路列表」（默认 `telecom,unicom,mobile`）
+- 开启后在订阅链接后追加 `line=<线路名>` 即可按线路过滤：返回标签含该线路的节点 + 通用节点，仅标注其他线路的节点被排除，过滤为空回退全集；短链行为一致
+- 线路标签可随时保存，但总开关关闭时订阅忽略 `line` 参数，输出与不传一致
+
 ---
 
 ## 10. 客户管理
@@ -1762,6 +1769,12 @@ https://<面板域名>/<短码>              # 共用面板端口时（前缀按
 - 启用自解封
 - 冷却时间
 - 适用状态
+
+### 20.7 通知渠道与节点资源告警
+
+- **Webhook 通知**：「设置 → 通知 → Webhook 通知」填写 URL（http/https）与可选签名密钥（`X-Tervion-Signature-256`），超时 15 秒，可测试发送
+- **节点资源告警**：默认关闭；在「监控设置」中开启并设置 CPU/内存/磁盘阈值（默认 90%）与连续轮数（默认 3）。需创建并启用「节点资源告警」「节点资源恢复」模板（支持 Telegram / 邮件 / Webhook）
+- 资源告警复用节点监控间隔，只检查在线节点的新鲜指标；连续 N 轮回落到阈值及以下才发送恢复通知
 
 ---
 

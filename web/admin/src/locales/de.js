@@ -1,5 +1,14 @@
 // de
 export default {
+  lines: {
+    "tags": "Optimierte Leitungen",
+    "tagsHint": "Mehrfachauswahl; leer = generischer Knoten, der bei jeder Leitung geliefert wird. Wirkt erst nach Aktivierung der „Abonnement-Leitungsweiterleitung“ in den Einstellungen.",
+    "tagsPlaceholder": "Leitung auswählen oder eigene Leitung eingeben und mit Enter hinzufügen",
+    "general": "Allgemein",
+    "telecom": "Telekom optimiert",
+    "unicom": "Unicom optimiert",
+    "mobile": "Mobilfunk optimiert"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "Benachrichtigungseinstellungen",
       "enabled": "Aktivieren"
     },
+    "lineRouting": {
+      "title": "Abonnement-Leitungsweiterleitung",
+      "enabled": "Leitungsweiterleitung aktivieren",
+      "enabledHint": "Standardmäßig deaktiviert. Bei Aktivierung akzeptieren Abonnement-URLs ?line=telecom|unicom|mobile (Aliase ct/cu/cm), um Knoten nach Leitungstags zu filtern; sonst wird der Parameter ignoriert.",
+      "lineLinksHint": "Nach Leitung kopieren (hängt den line-Parameter an den ausgewählten Link an):",
+      "lines": "Leitungen für Kopier-Schaltflächen",
+      "linesHint": "Leitungen für die Schaltflächen „Nach Leitung kopieren“ auf Kunden-/Abonnementseiten; eigene Leitung eingeben und mit Enter hinzufügen."
+    },
+    "webhook": {
+      "title": "Webhook-Benachrichtigungen",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "Benachrichtigungen werden per JSON-POST an diese URL gesendet (http/https).",
+      "secret": "Signaturschlüssel",
+      "secretHint": "Optional. Wenn gesetzt, enthält jede Anfrage X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      "test": "Test senden",
+      "testSuccess": "Test-Webhook erfolgreich gesendet",
+    },
     "smtp": {
       "title": "E-Mail-Benachrichtigung",
       "host": "SMTP-Server",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "Testnachricht erfolgreich gesendet"
     },
     "monitor": {
+      "resourceAlert": "Knoten-Ressourcenwarnungen",
+      "resourceAlertHint": "Standardmäßig deaktiviert. Überwacht CPU/Arbeitsspeicher/Festplatte des Knotens; alarmiert nach mehreren aufeinanderfolgenden Überschreitungen und sendet nach Rückgang unter den Schwellenwert eine Entwarnung. Benötigt die Vorlagen „Knoten-Ressourcenwarnung“/„Knoten-Ressource wiederhergestellt“.",
+      "cpuThreshold": "CPU-Warnschwelle (%)",
+      "memThreshold": "Arbeitsspeicher-Warnschwelle (%)",
+      "diskThreshold": "Festplatten-Warnschwelle (%)",
+      "consecutive": "Aufeinanderfolgende Messungen",
+      "consecutiveHint": "Anzahl aufeinanderfolgender Messungen über/unter der Schwelle für Warnung bzw. Entwarnung.",
       "title": "Überwachungseinstellungen",
       "nodeInterval": "Knoten-Überwachungsintervall",
       "nodeIntervalHint": "Prüfhäufigkeit der Knoten-Zustandsüberwachung; Warnungen nur bei Statusänderungen, im Normalzustand keine Benachrichtigungen. Speichern wirkt sofort.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "Vorlage hinzufügen",
       "varsDoc": "Variablenbeschreibung",
       "doc": {
+        "resourceTitle": "Knoten-Ressourcenwarnung/-wiederherstellung (automatisch)",
+        "resourceDesc": "Wird gesendet, wenn CPU/Arbeitsspeicher/Festplatte des Knotens dauerhaft über der Schwelle liegen; nach Rückgang unter die Schwelle folgt eine Entwarnung (standardmäßig deaktiviert, in den Überwachungseinstellungen aktivierbar):",
+        "resourceNode": "Knotenname",
+        "resourceMetric": "Metrikname (CPU / Memory / Disk)",
+        "resourceValue": "Aktueller Wert (%)",
+        "resourceThreshold": "Schwelle (%)",
         "colVar": "Variable",
         "colDesc": "Beschreibung",
         "colExample": "Beispielwert",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "Geringes Guthaben (balance_low)",
       "eventSubscriptionExpire": "Ablauf des Abonnements (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "Knoten-Ressourcenwarnung",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 Knoten-Ressourcenwarnung\n\nKnoten: {node}\nMetrik: {metric}\nAktueller Wert: {value}%\nSchwelle: {threshold}%\nZeit: {time}\n\nDie Ressourcen des Knotens liegen dauerhaft über der Schwelle. Bitte prüfen."
+        },
+        "node_resource_recovered": {
+          "label": "Knoten-Ressource wiederhergestellt",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ Knoten-Ressource wiederhergestellt\n\nKnoten: {node}\nMetrik: {metric}\nAktueller Wert: {value}%\nSchwelle: {threshold}%\nZeit: {time}\n\nDie Ressourcen des Knotens liegen wieder unter der Schwelle."
+        },
         "node_down": {
           "label": "Knoten-Offline-Warnung",
           "name": "Knoten-Offline-Warnung",

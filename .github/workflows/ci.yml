@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: '22'
+  NODE_VERSION: '24'
 
 jobs:
   # ── 静态检查 + 单元测试（不需要前端产物，用占位 index.html 满足 go:embed）──
@@ -80,6 +80,14 @@ jobs:
         working-directory: web/admin
         run: npm run i18n:audit
 
+      - name: npm run lint
+        working-directory: web/admin
+        run: npm run lint
+
+      - name: npm run test:unit
+        working-directory: web/admin
+        run: npm run test:unit
+
       - name: npm run build
         working-directory: web/admin
         run: npm run build
@@ -89,6 +97,71 @@ jobs:
           name: admin-dist
           path: web/admin/dist
           retention-days: 7
+
+  # ── 前端 Playwright 冒烟（Vite dev server + 拦截 mock API，无需后端）──
+  e2e:
+    name: frontend e2e
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/admin/package-lock.json
+
+      - name: npm ci
+        working-directory: web/admin
+        run: npm ci
+
+      - name: 安装 Playwright Chromium
+        working-directory: web/admin
+        run: npx playwright install --with-deps chromium
+
+      - name: npm run test:e2e
+        working-directory: web/admin
+        run: npm run test:e2e
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            web/admin/playwright-report
+            web/admin/test-results
+          retention-days: 7
+
+  # ── Go 静态分析（SA 检查子集 + 已知漏洞扫描）──
+  static-analysis:
+    name: staticcheck & govulncheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          # govulncheck 需要包含最新标准库安全补丁的 Go 1.27.x（go.mod 为 go 1.27）
+          go-version: '1.27.x'
+          check-latest: true
+          cache: true
+
+      - name: 准备 embed 占位
+        run: |
+          mkdir -p internal/app/embed/dist
+          printf '<!doctype html><title>ci placeholder</title>\n' > internal/app/embed/dist/index.html
+
+      # SA1012（nil Context 风格）、SA1019（存量弃用 API，待迁移）、SA9003（存量空分支）
+      # 属既有技术债，暂不作为门禁；其余 SA 检查阻断。
+      - name: staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@latest
+          "$(go env GOPATH)/bin/staticcheck" -checks "SA*,-SA1012,-SA1019,-SA9003" ./...
+
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...
 
   # ── 面板 + Agent 交叉编译（linux/amd64、linux/arm64）──
   build:

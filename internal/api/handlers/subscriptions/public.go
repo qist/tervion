@@ -359,6 +359,7 @@ type serveOptions struct {
 	configName  string
 	platform    string
 	providers   *bool
+	line        string // 线路路由参数 ?line=<任意线路名>（需开启 subscription.line_routing_enabled）
 	lockParams  bool
 	shortLinkID int64
 	via         string // token / short_link
@@ -398,6 +399,7 @@ func (h *PublicHandler) ServeSubscription(c *gin.Context) {
 		format:     c.Query("format"),
 		configName: c.Query("config"),
 		platform:   c.Query("platform"),
+		line:       c.Query("line"),
 		via:        "token",
 		credential: token,
 	}
@@ -444,9 +446,11 @@ func (h *PublicHandler) serveShortLink(c *gin.Context, code string) bool {
 	}
 
 	opts := serveOptions{
-		format:      link.Format,
-		configName:  link.ConfigName,
-		platform:    link.Platform,
+		format:     link.Format,
+		configName: link.ConfigName,
+		platform:   link.Platform,
+		// 线路参数属于节点选择而非格式/配置参数：即使短链锁定参数也允许追加。
+		line:        c.Query("line"),
 		lockParams:  link.LockParams,
 		shortLinkID: link.ID,
 		via:         "short_link",
@@ -628,18 +632,29 @@ func (h *PublicHandler) serveResolvedSubscription(c *gin.Context, sub *entity.Su
 	if len(billingTemplates.BillingNodeIDs) == 0 && tmpl != nil {
 		billingTemplates.BillingNodeIDs = []int64(tmpl.BillingNodeIDs)
 	}
+	// 线路路由（默认关闭）：?line= 过滤节点；不按来源 IP 识别运营商。
+	members, lineSalt, lineRouting := h.applySubscriptionLineFilter(ctx, members, opts.line)
 	// 套餐「订阅限量 N 个节点」：按订阅稳定挑选（同一订阅反复拉取结果一致，
 	// 轮换周期见 plan_templates.sub_rotate_hours）。详见订阅节点选择设计文档。
 	{
 		nowSel := time.Now()
 		excluded := h.subscriptionCapacityExclusions(ctx, members, nowSel)
-		picked, selIDs := selectMembersForSubscription(sub, tmpl, members, excluded, nowSel)
-		members = picked
-		if selIDs != nil && !sameInt64List(sub.NodeSelectionIDs, selIDs) {
-			sub.NodeSelectionIDs = entity.Int64List(selIDs)
-			sub.NodeSelectionAt = &nowSel
-			if err := h.subRepo.UpdateNodeSelection(ctx, sub.ID, entity.Int64List(selIDs), nowSel); err != nil {
-				log.Printf("[subscription] persist node selection failed: sub=%d err=%v", sub.ID, err)
+		if lineRouting {
+			// 线路变体不读写订阅级共享快照，按 salt=line 独立稳定计算，避免不同线路串快照。
+			subForSelect := *sub
+			subForSelect.NodeSelectionIDs = nil
+			subForSelect.NodeSelectionAt = nil
+			picked, _ := selectMembersForSubscriptionSalt(&subForSelect, tmpl, members, excluded, nowSel, lineSalt)
+			members = picked
+		} else {
+			picked, selIDs := selectMembersForSubscription(sub, tmpl, members, excluded, nowSel)
+			members = picked
+			if selIDs != nil && !sameInt64List(sub.NodeSelectionIDs, selIDs) {
+				sub.NodeSelectionIDs = entity.Int64List(selIDs)
+				sub.NodeSelectionAt = &nowSel
+				if err := h.subRepo.UpdateNodeSelection(ctx, sub.ID, entity.Int64List(selIDs), nowSel); err != nil {
+					log.Printf("[subscription] persist node selection failed: sub=%d err=%v", sub.ID, err)
+				}
 			}
 		}
 	}

@@ -1237,7 +1237,7 @@ function getDefaultOutbound() {
     _xhttpDownloadPath: '',
     _xhttpDownloadXmuxMaxConcurrency: '16-32', _xhttpDownloadXmuxMaxConnections: '0', _xhttpDownloadXmuxCMaxReuseTimes: '0',
     _xhttpDownloadXmuxHMaxRequestTimes: '600-900', _xhttpDownloadXmuxHMaxReusableSecs: '1800-3000', _xhttpDownloadXmuxHKeepAlivePeriod: 0,
-    _hysteriaAuth: '', _hysteriaUdpIdleTimeout: 60, _hysteriaMasqType: '', _hysteriaMasqDir: '', _hysteriaMasqUrl: '', _hysteriaMasqRewriteHost: false, _hysteriaMasqInsecure: false, _hysteriaMasqContent: '', _hysteriaMasqStatusCode: 0, _hysteriaMasqHeaders: [],
+    _hysteriaUdpIdleTimeout: 60, _hysteriaMasqType: '', _hysteriaMasqDir: '', _hysteriaMasqUrl: '', _hysteriaMasqRewriteHost: false, _hysteriaMasqInsecure: false, _hysteriaMasqContent: '', _hysteriaMasqStatusCode: 0, _hysteriaMasqHeaders: [],
     _sockoptEnabled: false, _sockoptMark: 0, _sockoptTcpFastOpen: false, _sockoptTproxy: 'off',
     _sockoptDomainStrategy: '', _sockoptInterface: '', _sockoptV6only: false,
     _sockoptTcpKeepAliveIdle: 0, _sockoptTcpKeepAliveInterval: 0, _sockoptTcpUserTimeout: 10000,

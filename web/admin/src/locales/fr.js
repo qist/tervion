@@ -1,5 +1,14 @@
 // fr
 export default {
+  lines: {
+    "tags": "Lignes optimisées",
+    "tagsHint": "Sélection multiple ; vide = nœud générique renvoyé pour toutes les lignes. Ne s'applique qu'après activation du routage de lignes d'abonnement dans les paramètres.",
+    "tagsPlaceholder": "Sélectionnez ou saisissez une ligne personnalisée, appuyez sur Entrée pour ajouter",
+    "general": "Générique",
+    "telecom": "Télécom optimisé",
+    "unicom": "Unicom optimisé",
+    "mobile": "Mobile optimisé"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "Paramètres de notification",
       "enabled": "Activer"
     },
+    "lineRouting": {
+      "title": "Routage de lignes d'abonnement",
+      "enabled": "Activer le routage de lignes",
+      "enabledHint": "Désactivé par défaut. Une fois activé, les URLs d'abonnement acceptent ?line=telecom|unicom|mobile (alias ct/cu/cm) pour filtrer les nœuds par tags de ligne ; ignoré sinon.",
+      "lineLinksHint": "Copier par ligne (ajoute le paramètre line au lien d'abonnement sélectionné) :",
+      "lines": "Lignes des boutons de copie",
+      "linesHint": "Lignes utilisées pour les boutons « Copier par ligne » sur les pages client/abonnement ; saisissez un nom personnalisé et appuyez sur Entrée."
+    },
+    "webhook": {
+      "title": "Notifications Webhook",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "Les notifications sont envoyées en POST JSON vers cette URL (http/https).",
+      "secret": "Clé de signature",
+      "secretHint": "Facultatif. Si définie, chaque requête inclut X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      "test": "Envoyer un test",
+      "testSuccess": "Webhook de test envoyé avec succès",
+    },
     "smtp": {
       "title": "Notifications par e-mail",
       "host": "Serveur SMTP",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "Message de test envoyé avec succès"
     },
     "monitor": {
+      "resourceAlert": "Alertes de ressources des nœuds",
+      "resourceAlertHint": "Désactivé par défaut. Surveille CPU/mémoire/disque du nœud ; alerte après plusieurs dépassements consécutifs du seuil et envoie un avis de rétablissement après retour sous le seuil. Nécessite les modèles « Alerte de ressources du nœud »/« Ressources du nœud rétablies ».",
+      "cpuThreshold": "Seuil d'alerte CPU (%)",
+      "memThreshold": "Seuil d'alerte mémoire (%)",
+      "diskThreshold": "Seuil d'alerte disque (%)",
+      "consecutive": "Échantillons consécutifs",
+      "consecutiveHint": "Nombre d'échantillons consécutifs au-dessus/en dessous du seuil requis pour déclencher une alerte ou un rétablissement.",
       "title": "Paramètres de surveillance",
       "nodeInterval": "Intervalle de surveillance des nœuds",
       "nodeIntervalHint": "Fréquence de vérification de l'état des nœuds ; les alertes ne sont envoyées qu'en cas de changement d'état, aucune notification en fonctionnement normal. Prise d'effet immédiate après l'enregistrement.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "Ajouter un modèle",
       "varsDoc": "Description des variables",
       "doc": {
+        "resourceTitle": "Alerte/rétablissement des ressources du nœud (auto)",
+        "resourceDesc": "Envoyé lorsque CPU/mémoire/disque du nœud dépasse durablement le seuil ; un avis de rétablissement est envoyé après retour sous le seuil (désactivé par défaut, activable dans les paramètres de surveillance) :",
+        "resourceNode": "Nom du nœud",
+        "resourceMetric": "Nom de la métrique (CPU / Memory / Disk)",
+        "resourceValue": "Valeur actuelle (%)",
+        "resourceThreshold": "Seuil (%)",
         "colVar": "Variable",
         "colDesc": "Description",
         "colExample": "Exemple de valeur",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "Solde faible (balance_low)",
       "eventSubscriptionExpire": "Expiration de l'abonnement (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "Alerte de ressources du nœud",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 Alerte de ressources du nœud\n\nNœud : {node}\nMétrique : {metric}\nValeur actuelle : {value}%\nSeuil : {threshold}%\nHeure : {time}\n\nLes ressources du nœud restent au-dessus du seuil. Veuillez vérifier."
+        },
+        "node_resource_recovered": {
+          "label": "Ressources du nœud rétablies",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ Ressources du nœud rétablies\n\nNœud : {node}\nMétrique : {metric}\nValeur actuelle : {value}%\nSeuil : {threshold}%\nHeure : {time}\n\nLes ressources du nœud sont repassées sous le seuil."
+        },
         "node_down": {
           "label": "Alerte de nœud hors ligne",
           "name": "Alerte de nœud hors ligne",

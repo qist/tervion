@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: es | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: es | updated: 2026-12-17 -->
 # Administrador API
 
 > Idiomas: [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · Español · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ Configuración y migración de bases de datos, configuraciones del panel, claves
 | POST | `/api/v1/system/telegram-chat-id` | administrador | Obtener ID de chat Telegram |
 | POST | `/api/v1/system/test-smtp` | administrador | Prueba SMTP |
 | POST | `/api/v1/system/test-telegram` | administrador | Prueba Telegram |
+| POST | `/api/v1/system/test-webhook` | administrador | Probar Webhook |
 | POST | `/api/v1/system/update` | superadministrador | Actualización del sistema |
 | GET | `/api/v1/system/update-jobs` | administrador | Actualizar lista de trabajos |
 | POST | `/api/v1/system/upload-mtls-ca` | administrador | Cargar certificado mTLS CA |

@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: fr | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: fr | updated: 2026-12-17 -->
 # Administrateur API
 
 > Langues : [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · Français · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ Configuration et migration de la base de données, paramètres du panneau, clés
 | POST | `/api/v1/system/telegram-chat-id` | Administrateur | Obtenir l'identifiant de discussion Telegram |
 | POST | `/api/v1/system/test-smtp` | Administrateur | Test SMTP |
 | POST | `/api/v1/system/test-telegram` | Administrateur | Test Telegram |
+| POST | `/api/v1/system/test-webhook` | Administrateur | Tester Webhook |
 | POST | `/api/v1/system/update` | Super administrateur | Mise à niveau du système |
 | GET | `/api/v1/system/update-jobs` | Administrateur | Liste des tâches de mise à niveau |
 | POST | `/api/v1/system/upload-mtls-ca` | Administrateur | Télécharger le certificat mTLS CA |

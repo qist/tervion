@@ -1,6 +1,6 @@
 # TERVION 交接文档
 
-> 面向在 `/opt/tervion` 继续工作的 AI 或维护者。最后更新：2026-12-12。
+> 面向在 `/opt/corefusion`（当前工作区；历史兼容旧安装目录 `/opt/tervion`）继续工作的 AI 或维护者。最后更新：2026-12-17。
 > 涉及发布、在线升级、`.env.secret`、改名时，先读完本文件。
 > 阶段计划与验收清单见 `docs/TERVION-REBRAND-PLAN.md`。
 
@@ -8,12 +8,12 @@
 
 | 项 | 值 |
 |---|---|
-| 仓库 | `/opt/tervion` → `https://github.com/qist/tervion.git` |
+| 仓库 | `/opt/corefusion`（当前工作区，兼容旧安装目录） → `https://github.com/qist/tervion.git` |
 | 当前分支 | `main`（`rebrand/tervion` 同步） |
-| 当前提交 | 以 `git log -1` 为准（本文件随发布状态更新） |
-| 版本 | `v1.1.0`（`internal/constants/version`） |
-| 构建 | 面板与 Agent 已按当前源码重建，`./tervion --version` 输出 `tervion v1.1.0` |
-| 远端 | `qist/tervion` 已创建（Public）；`main` 已推送；tag `v1.1.0` 与 Release 已发布 |
+| 当前提交 | `f3b22c195`（tag `v1.1.4`，以 `git log -1` 为准） |
+| 版本 | `v1.1.4`（2026-12-16 发布；`internal/constants/version`） |
+| 构建 | 发布版本 `v1.1.4`；本轮改进（Webhook/资源告警/订阅线路路由/文档同步）尚未提交、未推送、未打 tag |
+| 远端 | `qist/tervion` 已创建（Public）；`main` 已推送；tag `v1.0.0`–`v1.1.4` 与 Release 已发布 |
 | 线上验证 | v1.0.0 → v1.1.0 面板在线自更新通过；v0.17.1 旧面板数据/密钥原地切换通过；v0.17.1 Agent 在线升级到 v1.1.0 通过 |
 | 旧仓库桥接 | `qist/corefusion` 的 `v0.17.2` 桥接 Release 已发布；旧 v0.17.1 面板实测更新到 `tervion v1.1.0` 通过（§5.5） |
 | 旧仓库状态 | `qist/corefusion` 已归档为只读；远端仅保留 `v0.17.1`（回滚）与 `v0.17.2`（桥接），旧 Release/Artifacts 已清理 |

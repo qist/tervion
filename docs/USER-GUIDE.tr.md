@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: tr | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: tr | updated: 2026-12-17 -->
 # TERVION Operasyon Kılavuzu
 
 > Diller: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · Türkçe · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | Bağımlılık | Seçim |
 |------------|-----------|
 | Git | `go.mod`'deki `toolchain` / `go`'den okuyun (şu anda **Go 1.27+**); sistem sürümü çok eskiyse eşleşen araç zinciri `<install-dir>/.toolchain`'ye indirilir |
-| Düğüm | **Düğüm 22 LTS** varsayılan olarak (Vite ≥ 18 gerektirir); gerektiğinde eşleşen bir resmi yapı indirilir |
+| Düğüm | **Düğüm 24 LTS** varsayılan olarak (Vite ≥ 18 gerektirir); gerektiğinde eşleşen bir resmi yapı indirilir |
 | Düğüm (glibc < 2,28) | `unofficial-builds` glibc-217 yapısını kullanır (örn. CentOS 7) |
 | Düğüm (Alp / müsl) | `nodejs` / `npm` dağıtımını kullanır |
 
@@ -201,7 +201,7 @@ Geçersiz kılmalar:
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ make panel-linux-arm64
 | Değişken | Amaç |
 |----------|---------|
 | `TERVION_GO_VERSION` | Kaynak derlemeler için gereken Go sürümünü geçersiz kılın |
-| `TERVION_NODE_MAJOR` | Düğümün ana sürümünü geçersiz kıl (varsayılan 22) |
+| `TERVION_NODE_MAJOR` | Düğümün ana sürümünü geçersiz kıl (varsayılan 24) |
 | `TERVION_GO_MIRROR` | Araç zinciri indirme aynasına git |
 | `TERVION_SKIP_DEPS` | Bağımlılık kurulumunu atlamak için Agent yükleme komut dosyasında `1` olarak ayarlayın |
 | `TERVION_LANG` | Yükleyici çıkış dilini geçersiz kıl (`--lang` ile aynı) |
@@ -1279,6 +1279,13 @@ Ek notlar:
 - Dahili ve harici sağlayıcı önbellek yolları her zaman "dahili sağlayıcı varsayılanları → önbellek yolu şablonundan" (varsayılan `./providers/{key}.yaml`) türetilir; dış kaynaklar kendilerininkini belirleyemez;
 - Eski ayrılmış sağlayıcı `subscription-nodes` artık yayınlanmamaktadır: "tüm düğümleri" kullanan gruplar, somut sağlayıcılara veya planda hiçbiri bulunmadığında satır içi düğümlere genişler.
 
+### 9.6 Abonelik hat yönlendirmesi (isteğe bağlı, varsayılan kapalı)
+
+- Düğüm / dış düğüm düzenlemede «Optimize hatlar» serbest metin kabul eder (ör. `电信`, `HK-CN2`), eklemek için Enter; boş = genel düğüm
+- Ayarlar → Panel → Abonelik hat yönlendirmesi: anahtarı açın ve «Kopyalama düğmesi hatları» listesini (varsayılan `telecom,unicom,mobile`) yönetin
+- Etkinleştirince URL'ye `line=<ad>` ekleyin: eşleşen + genel düğümler döner, diğerleri çıkarılır, boş → tümü; kısa bağlantılar aynı
+- Etiketler her zaman kaydedilebilir; anahtar kapalıyken `line` yok sayılır
+
 ---
 
 ## 10. Müşteri yönetimi
@@ -1698,6 +1705,12 @@ Sistem ayarları panel parametrelerini yapılandırır.
 - Otomatik engellemeyi kaldırmayı etkinleştir
 - Bekleme süresi
 - Geçerli durumlar
+
+### 20.7 Bildirim kanalları ve düğüm kaynak uyarıları
+
+- **Webhook**: Ayarlar → Bildirimler → Webhook; URL (http/https), isteğe bağlı anahtar (`X-Tervion-Signature-256`), 15 sn zaman aşımı, test gönderimi
+- **Kaynak uyarıları**: varsayılan kapalı; İzleme Ayarları'nda etkinleştirip CPU/bellek/disk eşiklerini (varsayılan %90) ve art arda örnek sayısını (varsayılan 3) ayarlayın. `节点资源告警` / `节点资源恢复` şablonlarını oluşturup etkinleştirin (Telegram/e-posta/Webhook)
+- Düğüm izleme aralığını kullanır ve yalnızca çevrimiçi düğümlerin güncel metriklerini kontrol eder; N örneklemede eşik altına düşünce kurtarma bildirimi
 
 ---
 

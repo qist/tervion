@@ -163,7 +163,7 @@
     "     Missing nft/tc only limits rate limiting and firewall features; the panel still starts.",
     "  3. Source mode selects dependency versions based on the system:",
     "       - Go: reads the toolchain/go directive in go.mod; downloads a matching toolchain if the installed version is too old;",
-    "       - Node: prefers official Node 22; uses the unofficial glibc-217 build when glibc < 2.28;",
+    "       - Node: prefers official Node 24; uses the unofficial glibc-217 build when glibc < 2.28;",
     "         Alpine (musl) uses the distribution's nodejs/npm.",
     "  4. The .env written on first install contains only SAFE_PATHS, ensuring the setup wizard starts;",
     "     database and other settings are written by the wizard. An existing .env is never overwritten.",

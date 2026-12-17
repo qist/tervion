@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: es | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: es | updated: 2026-12-17 -->
 # Guía de operaciones TERVION
 
 > Idiomas: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · Español · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | dependencia | Selección |
 |------------|-----------|
 | ir | Leer desde `toolchain` / `go` en `go.mod` (actualmente **Go 1.27+**); si la versión del sistema es demasiado antigua, la cadena de herramientas correspondiente se descarga en `<install-dir>/.toolchain` |
-| Nodo | **Nodo 22 LTS** de forma predeterminada (Vite requiere ≥ 18); se descarga una versión oficial coincidente cuando es necesario |
+| Nodo | **Nodo 24 LTS** de forma predeterminada (Vite requiere ≥ 18); se descarga una versión oficial coincidente cuando es necesario |
 | Nodo (glibc < 2,28) | Utiliza la compilación `unofficial-builds` glibc-217 (por ejemplo, CentOS 7) |
 | Nodo (alpino / musl) | Utiliza la distribución `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ Anulaciones:
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ Variables de entorno relacionadas:
 | variable | Propósito |
 |----------|---------|
 | `TERVION_GO_VERSION` | Anular la versión de Go requerida para las compilaciones de código fuente |
-| `TERVION_NODE_MAJOR` | Anular la versión principal del nodo (predeterminada 22) |
+| `TERVION_NODE_MAJOR` | Anular la versión principal del nodo (predeterminada 24) |
 | `TERVION_GO_MIRROR` | Ir al espejo de descarga de la cadena de herramientas |
 | `TERVION_SKIP_DEPS` | Establezca en `1` en el script de instalación del agente para omitir la instalación de dependencia. |
 | `TERVION_LANG` | Anular el idioma de salida del instalador (igual que `--lang`) |
@@ -1279,6 +1279,13 @@ Notas adicionales:
 - Las rutas de caché del proveedor interno y externo siempre se derivan de “valores predeterminados del proveedor interno → plantilla de ruta de caché” (predeterminado `./providers/{key}.yaml`); las fuentes externas no pueden fijar las suyas propias;
 - El proveedor reservado heredado `subscription-nodes` ya no se emite: los grupos que utilizan "todos los nodos" se expanden a proveedores concretos o nodos en línea cuando el plan no tiene ninguno.
 
+### 9.6 Enrutamiento de líneas de suscripción (opcional, desactivado por defecto)
+
+- En la edición de nodo / nodo externo, «Líneas optimizadas» admite texto libre (p. ej. `电信`, `HK-CN2`), Enter para añadir; vacío = nodo genérico
+- Ajustes → Panel → Enrutamiento de líneas de suscripción: active el interruptor y gestione «Líneas para botones de copia» (por defecto `telecom,unicom,mobile`)
+- Al activarlo, añada `line=<nombre>` a la URL: nodos coincidentes + genéricos, otros excluidos, vacío → todo; enlaces cortos igual
+- Las etiquetas se pueden guardar siempre; con el interruptor apagado se ignora `line`
+
 ---
 
 ## 10. Gestión de clientes
@@ -1698,6 +1705,12 @@ La configuración del sistema configura los parámetros del panel.
 - Habilitar el desbloqueo automático
 - Enfriamiento
 - Estados aplicables
+
+### 20.7 Canales de notificación y alertas de recursos
+
+- **Webhook**: Ajustes → Notificaciones → Webhook; URL (http/https), secreto opcional (`X-Tervion-Signature-256`), tiempo de espera 15 s, prueba de envío
+- **Alertas de recursos**: desactivadas por defecto; en Ajustes de supervisión actívelas y fije umbrales CPU/memoria/disco (por defecto 90 %) y muestras consecutivas (por defecto 3). Cree y active `节点资源告警` / `节点资源恢复` (Telegram/correo/Webhook)
+- Reutiliza el intervalo de supervisión y solo usa métricas recientes de nodos en línea; recuperación tras N muestras en o bajo el umbral
 
 ---
 

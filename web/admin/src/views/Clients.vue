@@ -311,6 +311,12 @@
           <el-button size="small" text @click.stop="copyText(item.url)">{{ t('common.copy') }}</el-button>
         </div>
       </div>
+      <div v-if="lineRoutingEnabled" style="margin-bottom:10px">
+        <div style="font-size:12px;color:#909399;margin-bottom:6px">{{ t('settings.lineRouting.lineLinksHint') }}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <el-button v-for="ln in lineOptions" :key="ln.value" size="small" @click="copyLineVariant(ln.value)">{{ ln.label }}</el-button>
+        </div>
+      </div>
       <div style="text-align:center">
         <div v-if="subDetailQr" style="margin:8px 0">
           <img :src="subDetailQr" style="max-width:200px;border:1px solid #eee;border-radius:8px" />
@@ -399,6 +405,39 @@ const subDetailSelected = ref(0)
 const subDetailUrl = computed(() => subDetailLinks.value[subDetailSelected.value]?.url || '')
 const subDetailQr = ref('')
 const subDetailQrLoading = ref(false)
+const lineRoutingEnabled = ref(false)
+const lineNames = ref(['telecom', 'unicom', 'mobile'])
+const lineOptions = computed(() => {
+  const builtin = { telecom: t('lines.telecom'), unicom: t('lines.unicom'), mobile: t('lines.mobile') }
+  return lineNames.value.map(name => ({ value: name, label: builtin[String(name).toLowerCase()] || name }))
+})
+async function fetchLineRoutingFlag() {
+  try {
+    const d = await client.get('/system/settings', { params: { prefix: 'subscription' }, suppressErrorMessage: true })
+    if (d?.items) {
+      for (const item of d.items) {
+        if (item.key === 'subscription.line_routing_enabled') lineRoutingEnabled.value = item.value === 'true' || item.value === '1'
+        if (item.key === 'subscription.line_names') {
+          lineNames.value = String(item.value || '').split(/[,;，；]/).map(s => s.trim()).filter(Boolean)
+        }
+      }
+    }
+  } catch { /* 非 Admin 时隐藏线路复制按钮 */ }
+}
+function withLineParam(url, line) {
+  try {
+    const u = new URL(url)
+    u.searchParams.set('line', line)
+    return u.toString()
+  } catch {
+    return url + (url.includes('?') ? '&' : '?') + 'line=' + encodeURIComponent(line)
+  }
+}
+function copyLineVariant(line) {
+  const base = subDetailLinks.value[subDetailSelected.value]?.url
+  if (!base) return
+  copyText(withLineParam(base, line))
+}
 
 // Get subscription token for a client
 const getClientToken = (row) => {
@@ -825,7 +864,7 @@ function copyText(text) {
   }
 }
 
-onMounted(() => { fetchPlanTemplates(); fetchClients(); fetchPanelSettings() })
+onMounted(() => { fetchPlanTemplates(); fetchClients(); fetchPanelSettings(); fetchLineRoutingFlag() })
 
 async function fetchPanelSettings() {
   try {

@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: es | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: es | updated: 2026-12-17 -->
 # Suscripción API (pública)
 
 > Idiomas: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · Español · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Los servidores proxy inversos deben reenviar `X-Forwarded-Proto` y `X-Forwarded-
 - **Registro de acceso**: cada recuperación registra información de IP/UA/CDN, visible en "Registro de acceso de suscripción" en la interfaz de usuario del administrador.
 - Sin un dominio configurado en un puerto de suscripción dedicado, se utilizan los `X-Forwarded-Proto` / `X-Forwarded-Host` de la solicitud; asegúrese de que su proxy inverso reenvíe ambos encabezados.
 - En implementaciones de múltiples dominios, mantenga la lista de puntos finales alineada con los dominios que los clientes realmente usan; ver §6.2.
+
+## 8. Parámetro de enrutamiento de líneas (opcional)
+
+Si «Enrutamiento de líneas de suscripción» está activado en Ajustes (`subscription.line_routing_enabled`, desactivado por defecto), añada `line=<nombre de línea>` a la URL de suscripción:
+
+- Los nombres de línea son texto libre añadido en nodos/nodos externos (p. ej. `telecom`, `电信`, `HK-CN2`); comparación sin distinguir mayúsculas; ≤64 caracteres por etiqueta, sin comas, punto y coma ni caracteres de control
+- Filtro: se devuelven nodos con la línea solicitada + nodos genéricos sin etiqueta; se excluyen nodos etiquetados solo con otra línea; si queda vacío se devuelve el conjunto completo
+- Los enlaces cortos también aceptan `line`, incluso con `format/config/platform/providers` bloqueados
+- Las URL de proveedor heredan `line` automáticamente
+- Con el interruptor apagado, `line` se ignora y la salida no cambia

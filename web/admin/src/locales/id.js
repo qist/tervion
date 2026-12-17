@@ -1,5 +1,14 @@
 // id
 export default {
+  lines: {
+    "tags": "Jalur optimal",
+    "tagsHint": "Pilih banyak; kosong = node umum yang dikembalikan untuk semua jalur. Efektif setelah mengaktifkan perutean jalur langganan di Pengaturan.",
+    "tagsPlaceholder": "Pilih atau ketik jalur khusus, tekan Enter untuk menambah",
+    "general": "Umum",
+    "telecom": "Telecom optimal",
+    "unicom": "Unicom optimal",
+    "mobile": "Mobile optimal"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "Pengaturan notifikasi",
       "enabled": "Aktifkan"
     },
+    "lineRouting": {
+      "title": "Perutean jalur langganan",
+      "enabled": "Aktifkan perutean jalur",
+      "enabledHint": "Nonaktif secara default. Jika aktif, URL langganan menerima ?line=telecom|unicom|mobile (alias ct/cu/cm) untuk memfilter node berdasarkan tag jalur; diabaikan saat nonaktif.",
+      "lineLinksHint": "Salin per jalur (menambahkan parameter line ke tautan langganan yang dipilih):",
+      "lines": "Jalur tombol salin",
+      "linesHint": "Jalur untuk tombol salin per jalur di halaman klien/langganan; ketik nama jalur khusus lalu tekan Enter."
+    },
+    "webhook": {
+      "title": "Notifikasi Webhook",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "Notifikasi dikirim sebagai JSON POST ke URL ini (http/https).",
+      "secret": "Rahasia tanda tangan",
+      "secretHint": "Opsional. Jika diisi, setiap permintaan menyertakan X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      "test": "Kirim tes",
+      "testSuccess": "Webhook tes berhasil dikirim",
+    },
     "smtp": {
       "title": "Notifikasi email",
       "host": "Server SMTP",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "Pesan uji berhasil dikirim"
     },
     "monitor": {
+      "resourceAlert": "Peringatan sumber daya node",
+      "resourceAlertHint": "Nonaktif secara default. Memantau CPU/memori/disk node; memberi peringatan setelah beberapa sampel berturut-turut melebihi ambang dan mengirim pemberitahuan pemulihan setelah turun di bawah ambang. Memerlukan templat «Peringatan Sumber Daya Node»/«Sumber Daya Node Pulih».",
+      "cpuThreshold": "Ambang peringatan CPU (%)",
+      "memThreshold": "Ambang peringatan memori (%)",
+      "diskThreshold": "Ambang peringatan disk (%)",
+      "consecutive": "Sampel berturut-turut",
+      "consecutiveHint": "Jumlah sampel berturut-turut di atas/di bawah ambang untuk memicu peringatan atau pemulihan.",
       "title": "Pengaturan Pemantauan",
       "nodeInterval": "Interval Pemantauan Node",
       "nodeIntervalHint": "Frekuensi pemeriksaan kesehatan node; peringatan hanya dikirim saat status berubah, tanpa notifikasi saat normal. Berlaku segera setelah disimpan.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "Tambahkan templat",
       "varsDoc": "Keterangan variabel",
       "doc": {
+        "resourceTitle": "Peringatan/Pemulihan Sumber Daya Node (otomatis)",
+        "resourceDesc": "Dikirim saat CPU/memori/disk node terus melebihi ambang; pemberitahuan pemulihan dikirim setelah turun di bawah ambang (nonaktif secara default, aktifkan di Pengaturan Pemantauan):",
+        "resourceNode": "Nama node",
+        "resourceMetric": "Nama metrik (CPU / Memory / Disk)",
+        "resourceValue": "Nilai saat ini (%)",
+        "resourceThreshold": "Ambang (%)",
         "colVar": "Variabel",
         "colDesc": "Keterangan",
         "colExample": "Contoh nilai",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "Saldo rendah (balance_low)",
       "eventSubscriptionExpire": "Pengingat kedaluwarsa langganan (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "Peringatan Sumber Daya Node",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 Peringatan Sumber Daya Node\n\nNode: {node}\nMetrik: {metric}\nNilai saat ini: {value}%\nAmbang: {threshold}%\nWaktu: {time}\n\nSumber daya node terus melebihi ambang. Mohon periksa."
+        },
+        "node_resource_recovered": {
+          "label": "Sumber Daya Node Pulih",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ Sumber Daya Node Pulih\n\nNode: {node}\nMetrik: {metric}\nNilai saat ini: {value}%\nAmbang: {threshold}%\nWaktu: {time}\n\nSumber daya node telah turun di bawah ambang."
+        },
         "node_down": {
           "label": "Peringatan node offline",
           "name": "Peringatan node offline",

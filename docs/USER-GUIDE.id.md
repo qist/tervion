@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: id | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: id | updated: 2026-12-17 -->
 # Panduan Pengoperasian TERVION
 
 > Bahasa: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · Bahasa Indonesia · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | Ketergantungan | Seleksi |
 |------------|-----------|
 | Pergi | Baca dari `toolchain` / `go` di `go.mod` (saat ini **Go 1.27+**); jika versi sistem terlalu lama, rantai alat yang cocok diunduh ke `<install-dir>/.toolchain` |
-| simpul | **Node 22 LTS** secara default (Vite memerlukan ≥ 18); versi resmi yang cocok diunduh bila diperlukan |
+| simpul | **Node 24 LTS** secara default (Vite memerlukan ≥ 18); versi resmi yang cocok diunduh bila diperlukan |
 | Simpul (glibc <2.28) | Menggunakan build `unofficial-builds` glibc-217 (mis. CentOS 7) |
 | Node (Alpine / musl) | Menggunakan distribusi `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ Penggantian:
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ Variabel lingkungan terkait:
 | Variabel | Tujuan |
 |----------|---------|
 | `TERVION_GO_VERSION` | Ganti versi Go yang diperlukan untuk build sumber |
-| `TERVION_NODE_MAJOR` | Ganti versi utama Node (default 22) |
+| `TERVION_NODE_MAJOR` | Ganti versi utama Node (default 24) |
 | `TERVION_GO_MIRROR` | Buka cermin unduhan toolchain |
 | `TERVION_SKIP_DEPS` | Atur ke `1` dalam skrip pemasangan Agen untuk melewati pemasangan ketergantungan |
 | `TERVION_LANG` | Ganti bahasa keluaran penginstal (sama seperti `--lang`) |
@@ -1278,6 +1278,13 @@ Catatan tambahan:
 - Jalur cache penyedia internal dan eksternal selalu berasal dari “default penyedia internal → templat jalur cache” (default `./providers/{key}.yaml`); sumber eksternal tidak dapat menentukan sendiri;
 - Penyedia cadangan lama `subscription-nodes` tidak lagi dikeluarkan: grup yang menggunakan "semua node" diperluas ke penyedia konkret, atau node inline ketika paket tidak memilikinya.
 
+### 9.6 Perutean jalur langganan (opsional, nonaktif default)
+
+- Di edit node / node eksternal, «Jalur optimal» menerima teks bebas (mis. `电信`, `HK-CN2`), Enter untuk menambah; kosong = node umum
+- Pengaturan → Panel → Perutean jalur langganan: aktifkan sakelar dan kelola «Jalur tombol salin» (default `telecom,unicom,mobile`)
+- Saat aktif, tambahkan `line=<nama>` ke URL: node cocok + umum dikembalikan, lainnya dikecualikan, kosong → semua; tautan pendek sama
+- Tag dapat disimpan kapan saja; saat sakelar nonaktif, `line` diabaikan
+
 ---
 
 ## 10. Manajemen pelanggan
@@ -1697,6 +1704,12 @@ Pengaturan sistem mengonfigurasi parameter panel.
 - Aktifkan buka blokir otomatis
 - Pendinginan
 - Status yang berlaku
+
+### 20.7 Kanal notifikasi dan peringatan sumber daya node
+
+- **Webhook**: Pengaturan → Notifikasi → Webhook; URL (http/https), rahasia opsional (`X-Tervion-Signature-256`), batas waktu 15 dtk, kirim tes
+- **Peringatan sumber daya**: nonaktif default; di Pengaturan Pemantauan aktifkan dan atur ambang CPU/memori/disk (default 90%) serta sampel berturut-turut (default 3). Buat dan aktifkan templat `节点资源告警` / `节点资源恢复` (Telegram/email/Webhook)
+- Memakai interval pemantauan node dan hanya metrik segar dari node online; pemulihan setelah N sampel pada/di bawah ambang
 
 ---
 

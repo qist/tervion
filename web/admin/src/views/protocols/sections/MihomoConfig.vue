@@ -811,7 +811,6 @@ function onGroupTypeChange(g) {
   emitProxyGroups()
 }
 function emitRuleProviders() { emit('update:ruleProviders', { ...props.ruleProviders }) }
-function emitProxyProviders() { emit('update:proxyProviders', { ...props.proxyProviders }) }
 function emitDns() { emit('update:dns', { ...props.dns }) }
 
 function onNsPolicyChange() {
@@ -837,12 +836,5 @@ function onNsPolicyChange() {
   emitDns()
 }
 
-function addProxyProvider() {
-  if (!newPPName.value) return
-  props.proxyProviders[newPPName.value] = { type: 'http', url: '', interval: 3600 }
-  emitProxyProviders()
-  newPPName.value = ''
-}
-function deleteProxyProvider(name) { delete props.proxyProviders[name]; emitProxyProviders() }
 </script>
 <style scoped>.hint { font-size:12px; color:#909399; margin-top:4px }</style>

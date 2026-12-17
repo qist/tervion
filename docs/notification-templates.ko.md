@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: ko | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: ko | updated: 2026-12-17 -->
 # 알림 템플릿 변수
 
 > 언어: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · 한국어 · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@
 2. **활성화**: 활성화를 선택하고 저장합니다. 자동 트리거는 활성화된 템플릿만 처리합니다.
 3. **테스트**: 목록에서 "보내기"를 클릭하면 예제 변수가 포함된 실제 메시지를 보낼 수 있습니다. (구독자 템플릿 테스트 이메일은 관리자의 보낸 사람 주소로 이동합니다.)
 4. **즉시 알림**(비즈니스 코드): 이벤트 현장에서 `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)`로 전화(충전, 차감, 갱신)하여 일일 스캔 한도를 초과하면 단일 고객에게 즉시 알림
+
+## 13. Webhook 알림 채널
+
+- 설정 → 알림 → Webhook 알림: URL(http/https)과 선택적 서명 비밀키를 입력하고启用; 비밀키는 암호화 저장되며 API에서는 `********`만 반환
+- 템플릿 유형 `webhook` 선택: JSON POST로 `source`(tervion), `event`(템플릿명), `title`(subject 또는 템플릿명), `message`(렌더링 본문), `time`(RFC3339) 전송
+- 서명 비밀키 설정 시 `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>` 헤더 포함
+- 타임아웃 15초, HTTP 2xx를 성공으로 간주. Webhook 설정의 테스트 전송 또는 템플릿 목록의 전송으로 확인
+
+## 14. 노드 리소스 경고(자동)
+
+- **트리거**: 노드 CPU/메모리/디스크가 연속 N회 임계값을 초과하면 admin 템플릿 「**노드 리소스 경고**」, 연속 N회 임계값 이하로 내려가면 「**노드 리소스 복구**」 전송. 기본 비활성, 설정 → 알림 → 모니터링 설정에서 활성화
+- **설정**: `monitor.resource_alert_enabled`(기본 `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent`(기본 `90`), `monitor.resource_consecutive`(기본 `3`)
+- `monitor.node_interval_seconds` 주기 재사용; 오프라인 노드, 오래된 지표, 패널 로컬 노드는 건너뜀; 초과 지속 중 재알림 없음; 패널 재시작 시 연속 횟수 초기화
+- 변수: `{node}`, `{metric}`(`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- 템플릿명은 내부적으로 중국어 고정(`节点资源告警` / `节点资源恢复`); 알림 템플릿의 프리셋으로 생성 후 활성화

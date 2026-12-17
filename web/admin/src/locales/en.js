@@ -1,4 +1,13 @@
 export default {
+  lines: {
+    "tags": "Optimized lines",
+    "tagsHint": "Multi-select; leave empty for a generic node returned for every line. Takes effect only after enabling Subscription line routing in Settings.",
+    "tagsPlaceholder": "Select or type a custom line, press Enter to add",
+    "general": "Generic",
+    "telecom": "Telecom optimized",
+    "unicom": "Unicom optimized",
+    "mobile": "Mobile optimized"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2670,6 +2679,25 @@ trustedProxies: 'Trusted Proxies',
       title: 'Notification Settings',
       enabled: 'Enabled',
     },
+    lineRouting: {
+      title: "Subscription line routing",
+      enabled: "Enable line routing",
+      enabledHint: "Off by default. When enabled, subscription URLs accept ?line=telecom|unicom|mobile (aliases ct/cu/cm) to filter nodes by line tags; ignored when off.",
+      lineLinksHint: "Copy by line (appends the line parameter to the selected subscription link):",
+      lines: "Copy-button lines",
+      linesHint: "Lines used to generate copy-by-line buttons on client/subscription pages; type any custom line name and press Enter to add."
+    },
+    webhook: {
+      title: "Webhook Notifications",
+      typeLabel: "Webhook",
+      url: "Webhook URL",
+      urlPlaceholder: "https://example.com/webhook",
+      urlHint: "Notifications are sent as a JSON POST to this URL (http/https).",
+      secret: "Signing secret",
+      secretHint: "Optional. When set, each request includes X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      test: "Send test",
+      testSuccess: "Test webhook sent successfully",
+    },
     smtp: {
       title: 'Email Notification',
       host: 'SMTP Server',
@@ -2707,6 +2735,13 @@ trustedProxies: 'Trusted Proxies',
       testSuccess: 'Test message sent successfully',
     },
     monitor: {
+      resourceAlert: "Node resource alerts",
+      resourceAlertHint: "Off by default. Monitors node CPU/memory/disk; alerts after consecutive samples exceed the threshold and sends a recovery notice after falling back below it. Requires the \"Node Resource Alert\"/\"Node Resource Recovery\" templates.",
+      cpuThreshold: "CPU alert threshold (%)",
+      memThreshold: "Memory alert threshold (%)",
+      diskThreshold: "Disk alert threshold (%)",
+      consecutive: "Consecutive samples",
+      consecutiveHint: "Number of consecutive samples above/below the threshold required to trigger an alert or recovery.",
       title: 'Monitor Settings',
       nodeInterval: 'Node Monitor Interval',
       nodeIntervalHint: 'How often node health is checked; alerts only on state change, silent when healthy. Takes effect immediately after save',
@@ -2722,6 +2757,12 @@ trustedProxies: 'Trusted Proxies',
       add: 'Add Template',
       varsDoc: 'Variables Guide',
       doc: {
+        resourceTitle: "Node Resource Alert/Recovery (automatic)",
+        resourceDesc: "Sent when node CPU/memory/disk stays above the threshold; a recovery notice is sent after it falls back below the threshold (off by default, enable in Monitor Settings):",
+        resourceNode: "Node name",
+        resourceMetric: "Metric name (CPU / Memory / Disk)",
+        resourceValue: "Current value (%)",
+        resourceThreshold: "Threshold (%)",
         colVar: 'Variable',
         colDesc: 'Description',
         colExample: 'Example',
@@ -2807,6 +2848,18 @@ trustedProxies: 'Trusted Proxies',
       "eventBalanceLow": "Low balance (balance_low)",
       "eventSubscriptionExpire": "Subscription expiry (subscription_expire)",
       presets: {
+        node_resource_alert: {
+          label: "Node Resource Alert",
+          name: "节点资源告警",
+          subject: "",
+          content: "🚨 Node Resource Alert\n\nNode: {'{'}node{'}'}\nMetric: {'{'}metric{'}'}\nCurrent: {'{'}value{'}'}%\nThreshold: {'{'}threshold{'}'}%\nTime: {'{'}time{'}'}\n\nThe node resource has stayed above the threshold. Please check it."
+        },
+        node_resource_recovered: {
+          label: "Node Resource Recovered",
+          name: "节点资源恢复",
+          subject: "",
+          content: "✅ Node Resource Recovered\n\nNode: {'{'}node{'}'}\nMetric: {'{'}metric{'}'}\nCurrent: {'{'}value{'}'}%\nThreshold: {'{'}threshold{'}'}%\nTime: {'{'}time{'}'}\n\nThe node resource has fallen back below the threshold."
+        },
         // ⚠ {xxx} in content/subject are template placeholders — escape with {'{'}xxx{'}'} for vue-i18n;
         // name is the backend lookup key (referenced by node_monitor.go / traffic_quota.go), not translated.
         node_down: {

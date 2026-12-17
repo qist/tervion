@@ -1,5 +1,14 @@
 // fa
 export default {
+  lines: {
+    "tags": "خطوط بهینه‌شده",
+    "tagsHint": "چندانتخابی؛ خالی = گره عمومی که برای همه خطوط برگردانده می‌شود. تنها پس از فعال‌سازی مسیریابی خطوط اشتراک در تنظیمات اعمال می‌شود.",
+    "tagsPlaceholder": "خط را انتخاب یا نام خط دلخواه را وارد کرده و Enter بزنید",
+    "general": "عمومی",
+    "telecom": "بهینه Telecom",
+    "unicom": "بهینه Unicom",
+    "mobile": "بهینه Mobile"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "تنظیمات اعلان",
       "enabled": "فعال‌سازی"
     },
+    "lineRouting": {
+      "title": "مسیریابی خطوط اشتراک",
+      "enabled": "فعال‌سازی مسیریابی خطوط",
+      "enabledHint": "به صورت پیش‌فرض خاموش است. پس از فعال‌سازی، نشانی‌های اشتراک پارامتر ?line=telecom|unicom|mobile (نام‌های مستعار ct/cu/cm) را می‌پذیرند تا گره‌ها بر اساس برچسب خط فیلتر شوند؛ در حالت خاموش نادیده گرفته می‌شود.",
+      "lineLinksHint": "کپی بر اساس خط (پارامتر line به پیوند انتخابی اضافه می‌شود):",
+      "lines": "خطوط دکمه‌های کپی",
+      "linesHint": "خطوط مورد استفاده برای دکمه‌های کپی بر اساس خط در صفحات مشتری/اشتراک؛ نام خط دلخواه را وارد کرده و Enter بزنید."
+    },
+    "webhook": {
+      "title": "اعلان‌های Webhook",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "اعلان‌ها به صورت JSON POST به این نشانی ارسال می‌شوند (پشتیبانی از http/https).",
+      "secret": "کلید امضا",
+      "secretHint": "اختیاری. در صورت تنظیم، هر درخواست شامل هدر X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)> خواهد بود.",
+      "test": "ارسال آزمایشی",
+      "testSuccess": "Webhook آزمایشی با موفقیت ارسال شد",
+    },
     "smtp": {
       "title": "اعلان‌های ایمیلی",
       "host": "سرور SMTP",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "پیام آزمایشی با موفقیت ارسال شد"
     },
     "monitor": {
+      "resourceAlert": "هشدارهای منابع گره",
+      "resourceAlertHint": "به صورت پیش‌فرض خاموش است. CPU/حافظه/دیسک گره را پایش می‌کند؛ پس از چند نمونه پیاپی بالاتر از آستانه هشدار می‌دهد و پس از کاهش به زیر آستانه اعلان بازیابی می‌فرستد. فعال بودن قالب‌های «هشدار منابع گره»/«بازیابی منابع گره» لازم است.",
+      "cpuThreshold": "آستانه هشدار CPU (%)",
+      "memThreshold": "آستانه هشدار حافظه (%)",
+      "diskThreshold": "آستانه هشدار دیسک (%)",
+      "consecutive": "نمونه‌های پیاپی",
+      "consecutiveHint": "تعداد نمونه‌های پیاپی بالاتر/پایین‌تر از آستانه برای هشدار یا بازیابی.",
       "title": "تنظیمات پایش",
       "nodeInterval": "بازه پایش نود",
       "nodeIntervalHint": "تناوب بررسی سلامت نود؛ اعلان فقط هنگام تغییر وضعیت ارسال می‌شود و در حالت عادی سکوت است. ذخیره‌سازی فوراً اعمال می‌شود",
@@ -2704,6 +2739,12 @@ export default {
       "add": "افزودن قالب",
       "varsDoc": "راهنمای متغیرها",
       "doc": {
+        "resourceTitle": "هشدار/بازیابی منابع گره (خودکار)",
+        "resourceDesc": "هنگامی که CPU/حافظه/دیسک گره به طور پیاپی از آستانه فراتر رود ارسال می‌شود و پس از کاهش به زیر آستانه اعلان بازیابی ارسال می‌گردد (پیش‌فرض خاموش، در تنظیمات پایش فعال کنید):",
+        "resourceNode": "نام گره",
+        "resourceMetric": "نام معیار (CPU / Memory / Disk)",
+        "resourceValue": "مقدار فعلی (%)",
+        "resourceThreshold": "آستانه (%)",
         "colVar": "متغیر",
         "colDesc": "توضیح",
         "colExample": "مقدار نمونه",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "موجودی کم (balance_low)",
       "eventSubscriptionExpire": "یادآوری انقضای اشتراک (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "هشدار منابع گره",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 هشدار منابع گره\n\nگره: {node}\nمعیار: {metric}\nمقدار فعلی: {value}%\nآستانه: {threshold}%\nزمان: {time}\n\nمنابع گره به طور مستمر از آستانه فراتر رفته است. لطفاً بررسی کنید."
+        },
+        "node_resource_recovered": {
+          "label": "بازیابی منابع گره",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ بازیابی منابع گره\n\nگره: {node}\nمعیار: {metric}\nمقدار فعلی: {value}%\nآستانه: {threshold}%\nزمان: {time}\n\nمنابع گره به زیر آستانه کاهش یافت."
+        },
         "node_down": {
           "label": "هشدار آفلاین شدن نود",
           "name": "هشدار آفلاین شدن نود",

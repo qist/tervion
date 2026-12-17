@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: tr | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: tr | updated: 2026-12-17 -->
 # Abonelik API (genel)
 
 > Diller: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · Türkçe · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Ters proxy'ler `X-Forwarded-Proto` ve `X-Forwarded-Host`'yi iletmelidir; aksi ha
 - **Erişim günlüğü**: Her getirme işleminde IP / UA / CDN bilgileri kaydedilir ve yönetici arayüzünde "Abonelik erişim günlüğü" altında görünür.
 - Özel bir abonelik bağlantı noktasında yapılandırılan bir etki alanı olmadan, isteğin `X-Forwarded-Proto` / `X-Forwarded-Host`'si kullanılır; ters proxy'nizin her iki başlığı da ilettiğinden emin olun.
 - Çok alanlı dağıtımlarda, uç nokta listesini istemcilerin gerçekte kullandığı alan adlarıyla uyumlu tutun; bkz. §6.2.
+
+## 8. Hat yönlendirme parametresi (isteğe bağlı)
+
+Ayarlar'da «Abonelik hat yönlendirmesi» etkinse (`subscription.line_routing_enabled`, varsayılan kapalı), abonelik URL'sine `line=<hat adı>` ekleyin:
+
+- Hat adları düğümlerde/dış düğümlerde elle eklenen serbest metindir (ör. `telecom`, `电信`, `HK-CN2`); karşılaştırma büyük/küçük harfe duyarsızdır; etiket ≤64 karakter, virgül, noktalı virgül ve kontrol karakteri içeremez
+- Filtre: istenen hattı içeren düğümler + etiketsiz genel düğümler döner; yalnızca başka hattı işaretli düğümler çıkarılır; sonuç boşsa tüm düğümlere geri dönülür
+- Kısa bağlantılar da `line` kabul eder; `format/config/platform/providers` kilitli olsa bile
+- Sağlayıcı URL'leri `line` parametresini otomatik miras alır
+- Anahtar kapalıysa `line` yok sayılır ve çıktı değişmez

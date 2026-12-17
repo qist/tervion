@@ -36,18 +36,20 @@ type NodeServerResponse struct {
 	// Certificate association
 	CertificateID int64 `json:"certificate_id"`
 
-	IsLocal        bool      `json:"is_local"`
-	SupportedCores string    `json:"supported_cores"`
-	MaxInbounds    int       `json:"max_inbounds"`
-	PublicIP       string    `json:"public_ip"`
-	InternalIP     string    `json:"internal_ip"`
-	BandwidthMbps  int       `json:"bandwidth_mbps"`
-	BillingEnabled bool      `json:"billing_enabled"`
-	Metadata       string    `json:"metadata,omitempty"`
-	SortOrder      int       `json:"sort_order"`
-	Enabled        bool      `json:"enabled"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	IsLocal        bool   `json:"is_local"`
+	SupportedCores string `json:"supported_cores"`
+	MaxInbounds    int    `json:"max_inbounds"`
+	PublicIP       string `json:"public_ip"`
+	InternalIP     string `json:"internal_ip"`
+	BandwidthMbps  int    `json:"bandwidth_mbps"`
+	BillingEnabled bool   `json:"billing_enabled"`
+	Metadata       string `json:"metadata,omitempty"`
+	// 优化线路标签：telecom/unicom/mobile 逗号分隔；空 = 通用节点
+	LineTags  string    `json:"line_tags"`
+	SortOrder int       `json:"sort_order"`
+	Enabled   bool      `json:"enabled"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 
 	// ── 出口网卡流量配额 ──
 	EgressInterface      string     `json:"egress_interface"`

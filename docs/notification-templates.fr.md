@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: fr | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: fr | updated: 2026-12-17 -->
 # Variables du modèle de notification
 
 > Langues : [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · Français · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ Les battements de cœur des nœuds sont vérifiés en permanence ; **les notifi
 2. **Activer** : cochez Activé et enregistrez ; les déclencheurs automatiques traitent uniquement les modèles activés
 3. **Test** : cliquez sur "Envoyer" dans la liste pour envoyer un vrai message avec des exemples de variables (les e-mails de test du modèle d'abonné vont à l'adresse de l'expéditeur de l'administrateur)
 4. **Notifications immédiates** (code entreprise) : appelez `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` sur le site de l'événement (recharge, déduction, renouvellement) pour avertir immédiatement un seul client, en dehors de la limite d'analyse quotidienne
+
+## 13. Canal de notification Webhook
+
+- Paramètres → Notifications → Webhook : activez, renseignez l’URL (http/https) et le secret de signature facultatif ; le secret est chiffré et n’est renvoyé que masqué `********`
+- Type de modèle `webhook` : envoie un POST JSON avec `source` (tervion), `event` (nom du modèle), `title` (subject ou nom), `message` (contenu rendu), `time` (RFC3339)
+- Si un secret est défini, en-tête `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>` ajouté
+- Délai 15 secondes ; HTTP 2xx = succès. Testez via « Envoyer un test » ou « Envoyer » dans la liste des modèles
+
+## 14. Alertes de ressources des nœuds (automatique)
+
+- **Déclenchement** : CPU/mémoire/disque d’un nœud au-dessus du seuil pendant N échantillons consécutifs → modèle admin « **Alerte de ressources du nœud** » ; N échantillons consécutifs au/ sous le seuil → « **Ressources du nœud rétablies** ». Désactivé par défaut ; activez dans Paramètres → Notifications → Paramètres de surveillance
+- **Réglages** : `monitor.resource_alert_enabled` (défaut `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (défaut `90`), `monitor.resource_consecutive` (défaut `3`)
+- Utilise `monitor.node_interval_seconds` ; ignore les nœuds hors ligne, mesures périmées et le nœud local du panneau ; pas de rappel tant que le seuil reste dépassé ; état réinitialisé au redémarrage
+- Variables : `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Les noms de modèles sont recherchés en chinois en interne (`节点资源告警` / `节点资源恢复`) ; créez-les depuis les préréglages et activez-les

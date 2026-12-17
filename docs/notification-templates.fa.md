@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: fa | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: fa | updated: 2026-12-17 -->
 # متغیرهای الگوی اعلان
 
 > زبان‌ها: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · فارسی
@@ -116,3 +116,18 @@
 2. **فعال**: تیک Enabled را بزنید و ذخیره کنید. راه‌اندازهای خودکار فقط الگوهای فعال را پردازش می‌کنند
 3. **تست**: روی "ارسال" در لیست کلیک کنید تا یک پیام واقعی با متغیرهای نمونه ارسال شود (ایمیل های آزمایشی الگوی مشترک به آدرس فرستنده مدیر می روند)
 4. **اطلاعات فوری** (کد کسب و کار): با `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` در محل رویداد (شارژ، کسر، تمدید) تماس بگیرید تا بلافاصله خارج از محدودیت اسکن روزانه به یک مشتری اطلاع دهید.
+
+## 13. کانال اعلان Webhook
+
+- تنظیمات → اعلان‌ها → Webhook: فعال کنید، URL (http/https) و کلید امضای اختیاری را وارد کنید؛ کلید رمزنگاری می‌شود و فقط به‌صورت `********` بازگردانده می‌شود
+- نوع قالب `webhook`: JSON POST با فیلدهای `source` (tervion)، `event` (نام قالب)، `title` (subject یا نام)، `message` (متن رندر‌شده)، `time` (RFC3339) ارسال می‌کند
+- در صورت تنظیم کلید امضا، هدر `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>` افزوده می‌شود
+- مهلت ۱۵ ثانیه؛ HTTP 2xx موفق است. با «ارسال آزمایشی» یا «ارسال» در فهرست قالب‌ها بررسی کنید
+
+## 14. هشدارهای منابع گره (خودکار)
+
+- **محرک**: CPU/حافظه/دیسک گره برای N نمونه پیاپی بالاتر از آستانه → قالب مدیر «**هشدار منابع گره**»؛ N نمونه پیاپی روی/زیر آستانه → «**بازیابی منابع گره**». پیش‌فرض خاموش؛ در تنظیمات → اعلان‌ها → تنظیمات پایش فعال کنید
+- **تنظیمات**: `monitor.resource_alert_enabled` (پیش‌فرض `false`)، `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (پیش‌فرض `90`)، `monitor.resource_consecutive` (پیش‌فرض `3`)
+- از `monitor.node_interval_seconds` استفاده می‌کند؛ گره‌های آفلاین، معیارهای کهنه و گره محلی پنل را رد می‌کند؛ در ادامهٔ عبور، هشدار تکرار نمی‌شود؛ با راه‌اندازی مجدد شمارنده صفر می‌شود
+- متغیرها: `{node}`، `{metric}` (`CPU` / `Memory` / `Disk`)، `{value}`، `{threshold}`، `{time}`
+- نام قالب‌ها داخلاً به چینی جستجو می‌شود (`节点资源告警` / `节点资源恢复`)؛ از پیش‌قالب‌ها بسازید و فعال کنید

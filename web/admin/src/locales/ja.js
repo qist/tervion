@@ -1,5 +1,14 @@
 // ja
 export default {
+  lines: {
+    "tags": "最適化回線",
+    "tagsHint": "複数選択可。未選択は汎用ノードとなり、すべての回線リクエストで返されます。「設定」で購読回線ルーティングを有効にすると反映されます。",
+    "tagsPlaceholder": "回線を選択、またはカスタム回線を入力して Enter で追加",
+    "general": "汎用",
+    "telecom": "テレコム最適化",
+    "unicom": "ユニコム最適化",
+    "mobile": "モバイル最適化"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "通知設定",
       "enabled": "有効化"
     },
+    "lineRouting": {
+      "title": "購読回線ルーティング",
+      "enabled": "回線ルーティングを有効にする",
+      "enabledHint": "デフォルト無効。有効にすると購読 URL に ?line=telecom|unicom|mobile（別名 ct/cu/cm）を付けてノードの回線タグで絞り込めます。無効時はパラメータを無視します。",
+      "lineLinksHint": "回線別にコピー（選択中の購読 URL に line パラメータを付与）：",
+      "lines": "コピーボタンの回線リスト",
+      "linesHint": "クライアント/購読ページの「回線別コピー」ボタンに使用します。任意のカスタム回線名を入力して Enter で追加できます。"
+    },
+    "webhook": {
+      "title": "Webhook 通知",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "通知はこの URL に JSON POST で送信されます（http/https 対応）。",
+      "secret": "署名シークレット",
+      "secretHint": "任意。設定すると各リクエストに X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)> ヘッダーを付与します。",
+      "test": "テスト送信",
+      "testSuccess": "テスト Webhook を送信しました",
+    },
     "smtp": {
       "title": "メール通知",
       "host": "SMTP サーバー",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "テストメッセージを送信しました"
     },
     "monitor": {
+      "resourceAlert": "ノードリソースアラート",
+      "resourceAlertHint": "デフォルトでは無効です。有効にするとノードの CPU/メモリ/ディスクを継続監視し、連続してしきい値を超えた場合にアラート、しきい値以下に戻った場合に復旧通知を送信します。「ノードリソースアラート」「ノードリソース復旧」テンプレートの有効化が必要です。",
+      "cpuThreshold": "CPU アラートしきい値 (%)",
+      "memThreshold": "メモリアラートしきい値 (%)",
+      "diskThreshold": "ディスクアラートしきい値 (%)",
+      "consecutive": "連続超過回数",
+      "consecutiveHint": "アラート/復旧をトリガーするために必要な、しきい値を超える/下回る連続サンプル数。",
       "title": "監視設定",
       "nodeInterval": "ノード監視間隔",
       "nodeIntervalHint": "ノードヘルス監視のチェック頻度。状態変化時のみアラートを送信し、正常時は通知しません。保存すると即時反映されます",
@@ -2704,6 +2739,12 @@ export default {
       "add": "テンプレートを追加",
       "varsDoc": "変数の説明",
       "doc": {
+        "resourceTitle": "ノードリソースアラート/復旧（自動）",
+        "resourceDesc": "ノードの CPU/メモリ/ディスクが連続してしきい値を超えるとアラートを送信し、しきい値以下に戻ると復旧通知を送信します（デフォルト無効、「監視設定」で有効化）：",
+        "resourceNode": "ノード名",
+        "resourceMetric": "メトリクス名（CPU / Memory / Disk）",
+        "resourceValue": "現在値（%）",
+        "resourceThreshold": "しきい値（%）",
         "colVar": "変数",
         "colDesc": "説明",
         "colExample": "値の例",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "残高不足 (balance_low)",
       "eventSubscriptionExpire": "サブスクリプション期限切れ (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "ノードリソースアラート",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 ノードリソースアラート\n\nノード：{node}\n指標：{metric}\n現在値：{value}%\nしきい値：{threshold}%\n時刻：{time}\n\nノードのリソースが継続的にしきい値を超えています。確認してください。"
+        },
+        "node_resource_recovered": {
+          "label": "ノードリソース復旧",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ ノードリソース復旧\n\nノード：{node}\n指標：{metric}\n現在値：{value}%\nしきい値：{threshold}%\n時刻：{time}\n\nノードのリソースがしきい値以下に戻りました。"
+        },
         "node_down": {
           "label": "ノードオフラインアラート",
           "name": "ノードオフラインアラート",

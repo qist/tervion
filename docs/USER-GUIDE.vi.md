@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: vi | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: vi | updated: 2026-12-17 -->
 # Hướng dẫn vận hành TERVION
 
 > Ngôn ngữ: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · Tiếng Việt · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | phụ thuộc | Lựa chọn |
 |------------|-----------|
 | Đi | Đọc từ `toolchain` / `go` trong `go.mod` (hiện **Go 1.27+**); nếu phiên bản hệ thống quá cũ, chuỗi công cụ phù hợp sẽ được tải xuống `<install-dir>/.toolchain` |
-| nút | **Node 22 LTS** theo mặc định (Vite yêu cầu ≥ 18); bản dựng chính thức phù hợp sẽ được tải xuống khi cần |
+| nút | **Node 24 LTS** theo mặc định (Vite yêu cầu ≥ 18); bản dựng chính thức phù hợp sẽ được tải xuống khi cần |
 | Nút (glibc < 2,28) | Sử dụng bản dựng `unofficial-builds` glibc-217 (ví dụ: CentOS 7) |
 | Nút (Alpine / Musl) | Sử dụng bản phân phối `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ Ghi đè:
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ Các biến môi trường liên quan:
 | Biến | Mục đích |
 |----------|---------|
 | `TERVION_GO_VERSION` | Ghi đè phiên bản Go cần thiết cho các bản dựng nguồn |
-| `TERVION_NODE_MAJOR` | Ghi đè phiên bản chính của Node (mặc định 22) |
+| `TERVION_NODE_MAJOR` | Ghi đè phiên bản chính của Node (mặc định 24) |
 | `TERVION_GO_MIRROR` | Đi nhân bản tải xuống chuỗi công cụ |
 | `TERVION_SKIP_DEPS` | Đặt thành `1` trong tập lệnh cài đặt Tác nhân để bỏ qua cài đặt phụ thuộc |
 | `TERVION_LANG` | Ghi đè ngôn ngữ đầu ra của trình cài đặt (giống như `--lang`) |
@@ -1274,6 +1274,13 @@ Ghi chú bổ sung:
 - Đường dẫn bộ đệm của nhà cung cấp nội bộ và bên ngoài luôn được lấy từ “mặc định của nhà cung cấp nội bộ → mẫu đường dẫn bộ đệm” (`./providers/{key}.yaml` mặc định); các nguồn bên ngoài không thể tự thiết lập;
 - Nhà cung cấp dành riêng cũ `subscription-nodes` không còn được phát hành nữa: các nhóm sử dụng "tất cả các nút" sẽ mở rộng sang các nhà cung cấp cụ thể hoặc các nút nội tuyến khi không có gói nào.
 
+### 9.6 Định tuyến tuyến gói đăng ký (tùy chọn, mặc định tắt)
+
+- Trong sửa nút / nút ngoài, «Tuyến tối ưu» nhận văn bản tự do (vd. `电信`, `HK-CN2`), Enter để thêm; trống = nút chung
+- Cài đặt → Bảng điều khiển → Định tuyến tuyến gói đăng ký: bật công tắc và quản lý «Danh sách tuyến cho nút sao chép» (mặc định `telecom,unicom,mobile`)
+- Khi bật, thêm `line=<tên>` vào URL: trả nút khớp + chung, loại khác, rỗng → tất cả; liên kết ngắn tương tự
+- Có thể lưu thẻ bất cứ lúc nào; khi công tắc tắt thì bỏ qua `line`
+
 ---
 
 ## 10. Quản lý khách hàng
@@ -1693,6 +1700,12 @@ Cài đặt hệ thống cấu hình các thông số bảng điều khiển.
 - Bật tự động bỏ chặn
 - Thời gian hồi chiêu
 - Trạng thái áp dụng
+
+### 20.7 Kênh thông báo và cảnh báo tài nguyên nút
+
+- **Webhook**: Cài đặt → Thông báo → Webhook; URL (http/https), khóa tùy chọn (`X-Tervion-Signature-256`), hết thời gian 15 giây, gửi thử
+- **Cảnh báo tài nguyên**: mặc định tắt; trong Cài đặt giám sát bật và đặt ngưỡng CPU/bộ nhớ/đĩa (mặc định 90%) và số mẫu liên tiếp (mặc định 3). Tạo và bật mẫu `节点资源告警` / `节点资源恢复` (Telegram/email/Webhook)
+- Dùng chu kỳ giám sát nút và chỉ dùng chỉ số mới của nút trực tuyến; gửi khôi phục sau N mẫu bằng hoặc dưới ngưỡng
 
 ---
 

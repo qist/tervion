@@ -62,16 +62,7 @@ func StartNodeHealthMonitor(ctx context.Context, db *gorm.DB, settingSvc *Settin
 
 // currentInterval 读取监控频率设置（每轮重读，改设置无需重启；下限 30s 防误配打爆）。
 func (m *NodeHealthMonitor) currentInterval() time.Duration {
-	interval := defaultMonitorInterval
-	if v, err := m.settingSvc.GetByKey(context.Background(), MonitorIntervalSetting); err == nil && v != "" {
-		if n, perr := strconv.Atoi(v); perr == nil && n > 0 {
-			interval = time.Duration(n) * time.Second
-		}
-	}
-	if interval < minMonitorInterval {
-		interval = minMonitorInterval
-	}
-	return interval
+	return monitorInterval(m.settingSvc)
 }
 
 func (m *NodeHealthMonitor) offlineTimeout() time.Duration {

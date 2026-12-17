@@ -115,3 +115,18 @@
 2. **启用**：模板需勾选 Enabled 并保存；自动触发只处理启用的模板
 3. **测试**：列表中点「发送」用示例变量实际发送一条（订阅者模板的演示邮件发到管理员发件人邮箱）
 4. **即时通知**（业务代码）：调用 `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` 可在事件发生点（充值、扣费、续费）即时发给单个客户，不受每日扫描限制
+
+## 十三、Webhook 通知渠道
+
+- 设置 → 通知 → Webhook 通知：启用并填写 URL（http/https）与可选的签名密钥；密钥加密落库，接口只以 `********` 回显
+- 模板类型选择 `webhook`：以 JSON POST 发送，字段 `source`（tervion）、`event`（模板名）、`title`（subject 或模板名）、`message`（渲染后的正文）、`time`（RFC3339）
+- 配置签名密钥时附带请求头 `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- 请求超时 15 秒，HTTP 2xx 视为成功；可在 Webhook 设置中「测试发送」或在模板列表中点「发送」验证
+
+## 十四、节点资源告警（自动）
+
+- **触发**：节点 CPU/内存/磁盘连续 N 轮超过阈值时发送 admin 模板「**节点资源告警**」；连续 N 轮回落到阈值及以下时发送「**节点资源恢复**」。默认关闭，需在「设置 → 通知 → 监控设置」开启
+- **设置**：`monitor.resource_alert_enabled`（默认 `false`）、`monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent`（默认 `90`）、`monitor.resource_consecutive`（默认 `3`）
+- 扫描频率复用 `monitor.node_interval_seconds`；跳过离线节点、过期指标与面板本机节点；持续超限不重复告警；面板重启后需重新累计连续轮数
+- 可用变量：`{node}`（节点名）、`{metric}`（`CPU` / `Memory` / `Disk`）、`{value}`（当前值，保留一位小数）、`{threshold}`（阈值）、`{time}`
+- 模板名固定按中文查找：「节点资源告警」「节点资源恢复」；可在通知模板中「从预设填充」创建并启用

@@ -349,7 +349,7 @@ function resetForm() {
     _domain: [], _ip: [], _port: '', _sourcePort: '', _localPort: '',
     _network: '', _protocol: [], _sourceIP: [], _localIP: [],
     _inboundTag: [],
-    _process: [], _user: [], _localOS: [], _localOS: [],
+    _process: [], _user: [], _localOS: [],
     _attrs: [], _vlessRoute: '',
     _webhookUrl: '', _webhookDedup: 0, _webhookHeaders: [],
     outboundTag: 'direct', _actionInboundTag: [], balancerTag: '',

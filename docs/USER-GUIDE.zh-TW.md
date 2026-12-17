@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: zh-TW | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: zh-TW | updated: 2026-12-17 -->
 # TERVION操作指南
 
 > 語言： [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · 繁體中文 · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | 依賴性 | 選擇 |
 |------------|-----------|
 | 去 | 從 `go.mod` 中的 `toolchain` / `go` 讀取（目前 **Go 1.27+**）；如果系統版本太舊，則下載相符的工具鏈到`<install-dir>/.toolchain` |
-| 節點 | **預設節點22 LTS**（Vite要求≥18）；需要時下載符合的官方版本 |
+| 節點 | **預設節點24 LTS**（Vite要求≥18）；需要時下載符合的官方版本 |
 | 節點（glibc < 2.28） | 使用 `unofficial-builds` glibc-217 版本（例如 CentOS 7） |
 | 節點（高山/穆斯林） | 使用分佈 `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ make panel-linux-arm64
 | 變數 | 目的 |
 |----------|---------|
 | `TERVION_GO_VERSION` | 覆蓋來源建置所需的 Go 版本 |
-| `TERVION_NODE_MAJOR` | 覆蓋 Node 主要版本（預設 22） |
+| `TERVION_NODE_MAJOR` | 覆蓋 Node 主要版本（預設 24） |
 | `TERVION_GO_MIRROR` | Go工具鏈下載鏡像 |
 | `TERVION_SKIP_DEPS` | 在代理安裝腳本中設定為 `1` 以跳過相依性安裝 |
 | `TERVION_LANG` | 覆蓋安裝程式輸出語言（與 `--lang` 相同） |
@@ -1307,6 +1307,13 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - 內部和外部提供者快取路徑始終源自「內部提供者預設值 → 快取路徑範本」（預設 `./providers/{key}.yaml`）；外部來源無法自行設定；
 - 不再發出舊的保留提供者 `subscription-nodes`：使用「所有節點」的群組擴展到特定提供程序，或當計劃沒有時，擴展到內聯節點。
 
+### 9.6 訂閱線路路由（可選，預設關閉）
+
+- 節點 / 外部節點編輯彈窗的「最佳化線路」可手動輸入任意線路名（如 `電信`、`HK-CN2`），Enter 新增；不填表示通用節點
+- 「設定 → 面板 → 訂閱線路路由」開啟總開關（預設關閉），並維護「複製按鈕線路清單」（預設 `telecom,unicom,mobile`）
+- 開啟後在訂閱連結後追加 `line=<線路名>` 即可依線路過濾：回傳標籤含該線路的節點 + 通用節點，僅標註其他線路的節點被排除，過濾為空回退全集；短鏈行為一致
+- 線路標籤可隨時儲存，但總開關關閉時訂閱忽略 `line` 參數，輸出與不傳一致
+
 ---
 
 ## 10. 客戶管理
@@ -1753,6 +1760,12 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - 啟用自動解鎖
 - 冷卻時間
 - 適用狀態
+
+### 20.7 通知頻道與節點資源告警
+
+- **Webhook 通知**：「設定 → 通知 → Webhook 通知」填寫 URL（http/https）與可選簽章金鑰（`X-Tervion-Signature-256`），逾時 15 秒，可測試傳送
+- **節點資源告警**：預設關閉；在「監控設定」中開啟並設定 CPU/記憶體/磁碟閾值（預設 90%）與連續輪數（預設 3）。需建立並啟用「節點資源告警」「節點資源恢復」範本（支援 Telegram / 郵件 / Webhook）
+- 資源告警沿用節點監控間隔，只檢查線上節點的新鮮指標；連續 N 輪回落至閾值及以下才傳送恢復通知
 
 ---
 

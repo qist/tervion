@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: ja | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: ja | updated: 2026-12-17 -->
 # 通知テンプレートの変数
 
 > 言語： [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · 日本語 · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@
 2. **有効**: 「有効」にチェックを入れて保存します。自動トリガーは有効なテンプレートのみを処理します
 3. **テスト**: リストの [送信] をクリックして、サンプル変数を含む実際のメッセージを送信します (サブスクライバー テンプレートのテスト電子メールは管理者の送信者アドレスに送信されます)。
 4. **即時通知** (ビジネス コード): イベント会場で `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` に電話して (チャージ、控除、更新)、1 日のスキャン制限を超えて 1 人の顧客にただちに通知します。
+
+## 13. Webhook 通知チャネル
+
+- 設定 → 通知 → Webhook 通知：有効にして URL（http/https）と任意の署名シークレットを入力。シークレットは暗号化して保存され、API では `********` のみ返します
+- テンプレート種類で `webhook` を選択：JSON POST で送信し、フィールドは `source`（tervion）、`event`（テンプレート名）、`title`（subject またはテンプレート名）、`message`（レンダリング済み本文）、`time`（RFC3339）
+- 署名シークレット設定時は `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>` ヘッダーを付与
+- タイムアウトは 15 秒、HTTP 2xx を成功とみなします。Webhook 設定の「テスト送信」またはテンプレート一覧の「送信」で確認できます
+
+## 14. ノードリソースアラート（自動）
+
+- **トリガー**：ノードの CPU/メモリ/ディスクが連続 N 回しきい値を超えると admin テンプレート「**ノードリソースアラート**」、連続 N 回しきい値以下になると「**ノードリソース復旧**」を送信。デフォルト無効、設定 → 通知 → 監視設定で有効化
+- **設定**：`monitor.resource_alert_enabled`（デフォルト `false`）、`monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent`（既定 `90`）、`monitor.resource_consecutive`（既定 `3`）
+- スキャン間隔は `monitor.node_interval_seconds` を再利用。オフラインノード・古い指標・パネル本体ノードはスキップ。超過継続中は再通知せず、パネル再起動後は連続回数を再カウント
+- 利用可能な変数：`{node}`、`{metric}`（`CPU` / `Memory` / `Disk`）、`{value}`、`{threshold}`、`{time}`
+- テンプレート名は中国語固定（`节点资源告警` / `节点资源恢复`）。通知テンプレートのプリセットから作成して有効化してください

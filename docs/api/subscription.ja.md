@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: ja | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: ja | updated: 2026-12-17 -->
 # サブスクリプション API (パブリック)
 
 > 言語： [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · 日本語 · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Reverse proxies must forward `X-Forwarded-Proto` and `X-Forwarded-Host`;それ�
 - **アクセス ログ**: すべての取得で IP / UA / CDN 情報が記録され、管理 UI の「サブスクリプション アクセス ログ」に表示されます。
 - 専用のサブスクリプション ポートにドメインが構成されていない場合、リクエストの `X-Forwarded-Proto` / `X-Forwarded-Host` が使用されます。リバース プロキシが両方のヘッダーを転送することを確認してください。
 - マルチドメイン展開では、エンドポイント リストをクライアントが実際に使用するドメインと一致させてください。 §6.2 を参照してください。
+
+## 8. 回線ルーティングパラメータ（任意）
+
+設定で「購読回線ルーティング」（`subscription.line_routing_enabled`、デフォルト無効）を有効にすると、購読 URL に `line=<回線名>` を追加できます：
+
+- 回線名はノード/外部ノードで手動追加する自由テキスト（例 `telecom`、`电信`、`HK-CN2`）。大文字小文字を区別せず比較。1 タグ ≤64 文字、カンマ・セミコロン・制御文字は不可
+- フィルタ：指定回線のタグを持つノード + タグなしの汎用ノードを返す。他回線のみのノードは除外。結果が空なら未フィルタ全集にフォールバック
+- ショートリンクでも `line` を追加可能（`format/config/platform/providers` がロックされていても可）
+- Provider 回源 URL は `line` パラメータを自動継承
+- スイッチ無効時は `line` を無視し、未指定時と同じ出力

@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: fa | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: fa | updated: 2026-12-17 -->
 # ادمین API
 
 > زبان‌ها: [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · فارسی
@@ -1057,6 +1057,7 @@ CRUD برای مقالات پورتال.
 | POST | `/api/v1/system/telegram-chat-id` | مدیر | شناسه چت Telegram را دریافت کنید |
 | POST | `/api/v1/system/test-smtp` | مدیر | تست SMTP |
 | POST | `/api/v1/system/test-telegram` | مدیر | تست Telegram |
+| POST | `/api/v1/system/test-webhook` | مدیر | آزمایش Webhook |
 | POST | `/api/v1/system/update` | فوق ادمین | ارتقاء سیستم |
 | GET | `/api/v1/system/update-jobs` | مدیر | لیست مشاغل را ارتقا دهید |
 | POST | `/api/v1/system/upload-mtls-ca` | مدیر | گواهی mTLS CA را آپلود کنید |

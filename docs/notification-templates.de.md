@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: de | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: de | updated: 2026-12-17 -->
 # Variablen der Benachrichtigungsvorlage
 
 > Sprachen: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · Deutsch · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ Knoten-Heartbeats werden kontinuierlich überprüft; **Benachrichtigungen werden
 2. **Aktivieren**: Aktiviert ankreuzen und speichern; Automatische Trigger verarbeiten nur aktivierte Vorlagen
 3. **Test**: Klicken Sie in der Liste auf „Senden“, um eine echte Nachricht mit Beispielvariablen zu senden (Test-E-Mails für Abonnentenvorlagen gehen an die Absenderadresse des Administrators).
 4. **Sofortige Benachrichtigungen** (Geschäftscode): Rufen Sie `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` am Veranstaltungsort an (Aufladung, Abzug, Verlängerung), um einen einzelnen Kunden sofort zu benachrichtigen, außerhalb des täglichen Scanlimits
+
+## 13. Webhook-Benachrichtigungskanal
+
+- Einstellungen → Benachrichtigungen → Webhook: aktivieren, URL (http/https) und optionales Signaturgeheimnis eintragen; das Geheimnis wird verschlüsselt gespeichert und nur als `********` zurückgegeben
+- Vorlagentyp `webhook`: sendet einen JSON-POST mit `source` (tervion), `event` (Vorlagenname), `title` (subject oder Vorlagenname), `message` (gerenderter Inhalt), `time` (RFC3339)
+- Bei gesetztem Geheimnis wird `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>` mitgesendet
+- Timeout 15 Sekunden; HTTP 2xx gilt als Erfolg. Test über „Test senden“ in den Webhook-Einstellungen oder „Senden“ in der Vorlagenliste
+
+## 14. Knoten-Ressourcenwarnungen (automatisch)
+
+- **Auslöser**: CPU/Arbeitsspeicher/Festplatte eines Knotens liegen N Messungen in Folge über der Schwelle → Admin-Vorlage „**Knoten-Ressourcenwarnung**“; N Messungen in Folge auf/unter der Schwelle → „**Knoten-Ressource wiederhergestellt**“. Standardmäßig deaktiviert; aktivieren unter Einstellungen → Benachrichtigungen → Überwachungseinstellungen
+- **Einstellungen**: `monitor.resource_alert_enabled` (Standard `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (Standard `90`), `monitor.resource_consecutive` (Standard `3`)
+- Nutzt `monitor.node_interval_seconds`; überspringt Offline-Knoten, veraltete Messwerte und den lokalen Panel-Knoten; keine Wiederholung bei anhaltender Überschreitung; Neustart setzt den Zähler zurück
+- Variablen: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Vorlagennamen werden intern auf Chinesisch gesucht (`节点资源告警` / `节点资源恢复`); aus Vorlagen-Presets erstellen und aktivieren

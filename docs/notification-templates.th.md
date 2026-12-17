@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: th | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: th | updated: 2026-12-17 -->
 # ตัวแปรเทมเพลตการแจ้งเตือน
 
 > ภาษา: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · ไทย · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@
 2. **เปิดใช้งาน**: ทำเครื่องหมายที่เปิดใช้งานแล้วบันทึก ทริกเกอร์อัตโนมัติจะประมวลผลเฉพาะเทมเพลตที่เปิดใช้งานเท่านั้น
 3. **ทดสอบ**: คลิก “ส่ง” ในรายการเพื่อส่งข้อความจริงพร้อมตัวแปรตัวอย่าง (อีเมลทดสอบเทมเพลตสมาชิกไปที่ที่อยู่ผู้ส่งของผู้ดูแลระบบ)
 4. **การแจ้งเตือนทันที** (รหัสธุรกิจ): โทรไปที่ `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` ที่สถานที่จัดงาน (เติมเงิน หักเงิน ต่ออายุ) เพื่อแจ้งให้ลูกค้ารายเดียวทราบทันที นอกขีดจำกัดการสแกนรายวัน
+
+## 13. ช่องทางแจ้งเตือน Webhook
+
+- ตั้งค่า → การแจ้งเตือน → Webhook: เปิดใช้งาน กรอก URL (http/https) และคีย์ลายเซ็นแบบเลือกได้ คีย์จะถูกเข้ารหัสและแสดงเฉพาะ `********`
+- ประเภทเทมเพลต `webhook`: ส่ง JSON POST โดยมีฟิลด์ `source` (tervion), `event` (ชื่อเทมเพลต), `title` (subject หรือชื่อ), `message` (เนื้อหาที่เรนเดอร์), `time` (RFC3339)
+- หากตั้งคีย์ลายเซ็น จะแนบ `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- หมดเวลา 15 วินาที HTTP 2xx ถือว่าสำเร็จ ทดสอบได้ที่ «ส่งทดสอบ» หรือ «ส่ง» ในรายการเทมเพลต
+
+## 14. การแจ้งเตือนทรัพยากรโหนด (อัตโนมัติ)
+
+- **ทริกเกอร์**: CPU/หน่วยความจำ/ดิสก์ของโหนดเกินค่าเกณฑ์ติดต่อกัน N ครั้ง → เทมเพลตผู้ดูแล «**การแจ้งเตือนทรัพยากรโหนด**»; ต่ำลงถึงหรือต่ำกว่าเกณฑ์ติดต่อกัน N ครั้ง → «**ทรัพยากรโหนดกู้คืน**» ปิดโดยค่าเริ่มต้น เปิดได้ที่ ตั้งค่า → การแจ้งเตือน → การตั้งค่าการตรวจสอบ
+- **การตั้งค่า**: `monitor.resource_alert_enabled` (ค่าเริ่มต้น `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (ค่าเริ่มต้น `90`), `monitor.resource_consecutive` (ค่าเริ่มต้น `3`)
+- ใช้ `monitor.node_interval_seconds` เป็นช่วงสแกน ข้ามโหนดออฟไลน์ ตัวชี้วัดเก่า และโหนดท้องถิ่นของแผงควบคุม ไม่แจ้งซ้ำขณะเกินต่อเนื่อง รีเซ็ตเมื่อรีสตาร์ตแผงควบคุม
+- ตัวแปร: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- ชื่อเทมเพลตค้นหาภาษาจีนภายใน (`节点资源告警` / `节点资源恢复`) สร้างจากพรีเซ็ตแล้วเปิดใช้งาน

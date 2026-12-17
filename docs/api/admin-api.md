@@ -1060,6 +1060,7 @@ geoip/geosite 数据源与文件的同步、下发。
 | POST | `/api/v1/system/telegram-chat-id` | 管理员 | 获取 Telegram Chat ID |
 | POST | `/api/v1/system/test-smtp` | 管理员 | 测试 SMTP |
 | POST | `/api/v1/system/test-telegram` | 管理员 | 测试 Telegram |
+| POST | `/api/v1/system/test-webhook` | 管理员 | 测试 Webhook |
 | POST | `/api/v1/system/update` | 超级管理员 | 系统升级 |
 | GET | `/api/v1/system/update-jobs` | 管理员 | 升级任务列表 |
 | POST | `/api/v1/system/upload-mtls-ca` | 管理员 | 上传 mTLS CA 证书 |

@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: pt | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: pt | updated: 2026-12-17 -->
 # Variáveis do modelo de notificação
 
 > Idiomas: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · Português · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ As pulsações do nó são verificadas continuamente; **as notificações são e
 2. **Ativar**: marque Ativado e salve; gatilhos automáticos apenas processam modelos habilitados
 3. **Teste**: clique em “Enviar” na lista para enviar uma mensagem real com variáveis de exemplo (e-mails de teste de modelo de assinante vão para o endereço remetente do administrador)
 4. **Notificações imediatas** (código comercial): ligue para `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` no local do evento (recarga, desconto, renovação) para notificar um único cliente imediatamente, fora do limite diário de varredura
+
+## 13. Canal de notificação Webhook
+
+- Configurações → Notificações → Webhook: ative, informe a URL (http/https) e o segredo de assinatura opcional; o segredo é criptografado e retornado apenas mascarado como `********`
+- Tipo de modelo `webhook`: envia POST JSON com `source` (tervion), `event` (nome do modelo), `title` (subject ou nome), `message` (conteúdo renderizado), `time` (RFC3339)
+- Com segredo configurado, inclui `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- Timeout de 15 segundos; HTTP 2xx é sucesso. Teste via «Enviar teste» ou «Enviar» na lista de modelos
+
+## 14. Alertas de recursos dos nós (automático)
+
+- **Disparo**: CPU/memória/disco do nó acima do limite por N amostras consecutivas → modelo admin «**Alerta de recursos do nó**»; N amostras consecutivas no/abaixo do limite → «**Recursos do nó recuperados**». Desativado por padrão; ative em Configurações → Notificações → Configurações de monitoramento
+- **Configurações**: `monitor.resource_alert_enabled` (padrão `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (padrão `90`), `monitor.resource_consecutive` (padrão `3`)
+- Reutiliza `monitor.node_interval_seconds`; ignora nós offline, métricas antigas e o nó local; sem repetição enquanto permanece acima; estado reiniciado ao reiniciar o painel
+- Variáveis: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Nomes de modelo são buscados em chinês internamente (`节点资源告警` / `节点资源恢复`); crie pelos modelos predefinidos e ative

@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: th | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: th | updated: 2026-12-17 -->
 # การสมัครสมาชิก API (สาธารณะ)
 
 > ภาษา: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · ไทย · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ proxy-groups:
 - **บันทึกการเข้าถึง**: ทุกการดึงข้อมูลจะบันทึกข้อมูล IP / UA / CDN ซึ่งมองเห็นได้ภายใต้ “บันทึกการเข้าถึงการสมัครสมาชิก” ใน UI ผู้ดูแลระบบ
 - หากไม่มีโดเมนที่กำหนดค่าบนพอร์ตการสมัครสมาชิกเฉพาะ ระบบจะใช้ `X-Forwarded-Proto` / `X-Forwarded-Host` ของคำขอ ตรวจสอบให้แน่ใจว่าพร็อกซีย้อนกลับของคุณส่งต่อส่วนหัวทั้งสอง
 - ในการปรับใช้หลายโดเมน ให้รายการตำแหน่งข้อมูลสอดคล้องกับโดเมนที่ไคลเอ็นต์ใช้จริง ดู§6.2
+
+## 8. พารามิเตอร์กำหนดเส้นทาง (ไม่บังคับ)
+
+เมื่อเปิด «การกำหนดเส้นทางการสมัครสมาชิก» ในการตั้งค่า (`subscription.line_routing_enabled`, ปิดโดยค่าเริ่มต้น) ให้เพิ่ม `line=<ชื่อเส้นทาง>` ต่อท้าย URL การสมัครสมาชิก:
+
+- ชื่อเส้นทางเป็นข้อความอิสระที่เพิ่มด้วยมือบนโหนด/โหนดภายนอก (เช่น `telecom`, `电信`, `HK-CN2`) เปรียบเทียบไม่สนตัวพิมพ์เล็กใหญ่ แท็ก ≤64 ตัวอักษร ไม่มีจุลภาค อัฒภาค หรืออักขระควบคุม
+- ตัวกรอง: คืนโหนดที่มีแท็กเส้นทางที่ขอ + โหนดทั่วไปที่ไม่มีแท็ก โหนดที่ติดแท็กเฉพาะเส้นทางอื่นจะถูกตัดออก หากว่างจะย้อนกลับเป็นชุดทั้งหมด
+- ลิงก์สั้นก็รับ `line` ได้ แม้ `format/config/platform/providers` จะถูกล็อก
+- URL ของผู้ให้บริการสืบทอด `line` โดยอัตโนมัติ
+- เมื่อสวิตช์ปิด พารามิเตอร์ `line` จะถูกละเว้น ผลลัพธ์ไม่เปลี่ยน

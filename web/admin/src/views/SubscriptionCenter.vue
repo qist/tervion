@@ -283,7 +283,7 @@
             <template #default="{ row }"><code style="font-size:12px;word-break:break-all">{{ row.text }}</code></template>
           </el-table-column>
           <el-table-column :label="t('common.actions')" width="200">
-            <template #default="{ row, $index }">
+            <template #default="{ $index }">
               <el-button link size="small" @click="openRawRuleEdit($index)">{{ t('common.edit') }}</el-button>
               <el-button link size="small" :disabled="$index === 0" @click="moveRawRule($index, -1)">{{ t('common.moveUp') }}</el-button>
               <el-button link size="small" :disabled="$index === rawRuleItems.length - 1" @click="moveRawRule($index, 1)">{{ t('common.moveDown') }}</el-button>
@@ -492,6 +492,9 @@
           <template #default="{ row }">
             <span style="font-family:monospace;font-size:12px;word-break:break-all">{{ row.url || row.code_masked }}</span>
             <el-button v-if="row.url" size="small" text @click="copyShortLink(row)">{{ t('shortLink.copy') }}</el-button>
+            <template v-if="lineRoutingEnabled && row.url">
+              <el-button v-for="ln in lineOptions" :key="ln.value" size="small" text type="primary" @click="copyShortLinkWithLine(row, ln.value)">{{ ln.label }}</el-button>
+            </template>
           </template>
         </el-table-column>
         <el-table-column prop="format" :label="t('shortLink.format')" width="120" />
@@ -516,6 +519,9 @@
       >
         <template #actions="{ row }">
           <el-button v-if="row.url" size="small" text @click="copyShortLink(row)">{{ t('shortLink.copy') }}</el-button>
+          <template v-if="lineRoutingEnabled && row.url">
+            <el-button v-for="ln in lineOptions" :key="ln.value" size="small" text type="primary" @click="copyShortLinkWithLine(row, ln.value)">{{ ln.label }}</el-button>
+          </template>
           <el-switch v-model="row.enabled" size="small" @change="toggleShortLink(row)" />
           <el-button size="small" @click="rotateShortLink(row)">{{ t('shortLink.rotate') }}</el-button>
           <el-button size="small" type="danger" @click="deleteShortLink(row)">{{ t('common.delete') }}</el-button>
@@ -781,6 +787,41 @@ const shortLinks = ref([])
 const shortLoading = ref(false)
 const shortCreating = ref(false)
 const shortForm = ref({ format: '', config_name: '', platform: '', providers: false, lock_params: false, follow_token_rotation: false })
+const lineRoutingEnabled = ref(false)
+const lineNames = ref(['telecom', 'unicom', 'mobile'])
+const lineOptions = computed(() => {
+  const builtin = { telecom: t('lines.telecom'), unicom: t('lines.unicom'), mobile: t('lines.mobile') }
+  return lineNames.value.map(name => ({ value: name, label: builtin[String(name).toLowerCase()] || name }))
+})
+async function fetchLineRoutingFlag() {
+  try {
+    const d = await client.get('/system/settings', { params: { prefix: 'subscription' }, suppressErrorMessage: true })
+    if (d?.items) {
+      for (const item of d.items) {
+        if (item.key === 'subscription.line_routing_enabled') lineRoutingEnabled.value = item.value === 'true' || item.value === '1'
+        if (item.key === 'subscription.line_names') {
+          lineNames.value = String(item.value || '').split(/[,;，；]/).map(s => s.trim()).filter(Boolean)
+        }
+      }
+    }
+  } catch { /* 非 Admin 时隐藏线路复制按钮 */ }
+}
+function withLineParam(url, line) {
+  try {
+    const u = new URL(url)
+    u.searchParams.set('line', line)
+    return u.toString()
+  } catch {
+    return url + (url.includes('?') ? '&' : '?') + 'line=' + encodeURIComponent(line)
+  }
+}
+async function copyShortLinkWithLine(row, line) {
+  if (!row.url) return
+  try {
+    await navigator.clipboard.writeText(withLineParam(row.url, line))
+    ElMessage.success(t('shortLink.copied'))
+  } catch { ElMessage.error(t('common.failed')) }
+}
 
 async function openShortLinks(row) {
   shortSub.value = row
@@ -2074,5 +2115,5 @@ function showEditEndpoint(row) { editingEndpoint.value = row; epForm.value = { d
 async function saveEndpoint() { if (!epForm.value.domain) { ElMessage.error(t('subend.domainRequired')); return }; try { if (editingEndpoint.value) { await client.put(`/subscription-endpoints/${editingEndpoint.value.id}`, epForm.value) } else { await client.post('/subscription-endpoints', epForm.value) } ElMessage.success(t('common.success')); epDialog.value = false; fetchEndpoints() } catch {} }
 async function deleteEndpoint(row) { await ElMessageBox.confirm(t('subend.deleteConfirm', { domain: row.domain }), t('common.confirm')); await client.delete(`/subscription-endpoints/${row.id}`); ElMessage.success(t('common.success')); fetchEndpoints() }
 
-onMounted(() => { fetchSubscriptions(); fetchFormats(); fetchEndpoints(); fetchPlans() })
+onMounted(() => { fetchSubscriptions(); fetchFormats(); fetchEndpoints(); fetchPlans(); fetchLineRoutingFlag() })
 </script>

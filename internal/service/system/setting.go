@@ -36,6 +36,7 @@ type SettingService struct {
 var sensitiveSettingKeys = map[string]bool{
 	"notify.telegram_bot_token":  true,
 	"notify.smtp_pass":           true,
+	"notify.webhook_secret":      true,
 	"oauth.github_client_secret": true,
 	"oauth.google_client_secret": true,
 }
@@ -162,6 +163,9 @@ type NotificationConfig struct {
 	SMTPPass         string `json:"smtp_pass"`
 	SMTPFrom         string `json:"smtp_from"`
 	SMTPTLS          bool   `json:"smtp_tls"`
+	WebhookEnabled   bool   `json:"webhook_enabled"`
+	WebhookURL       string `json:"webhook_url"`
+	WebhookSecret    string `json:"webhook_secret"`
 }
 
 type SubscriptionBillingTemplateConfig struct {
@@ -513,6 +517,11 @@ func (s *SettingService) GetNotificationConfig(ctx context.Context) (*Notificati
 	if v, ok := settings["notify.smtp_tls"]; ok {
 		config.SMTPTLS = v == "true"
 	}
+	if v, ok := settings["notify.webhook_enabled"]; ok {
+		config.WebhookEnabled = v == "true"
+	}
+	setIfExist(settings, "notify.webhook_url", &config.WebhookURL)
+	setIfExist(settings, "notify.webhook_secret", &config.WebhookSecret)
 
 	return config, nil
 }
@@ -530,6 +539,9 @@ func (s *SettingService) UpdateNotificationConfig(ctx context.Context, config *N
 		"notify.smtp_pass":          config.SMTPPass,
 		"notify.smtp_from":          config.SMTPFrom,
 		"notify.smtp_tls":           fmt.Sprintf("%v", config.SMTPTLS),
+		"notify.webhook_enabled":    fmt.Sprintf("%v", config.WebhookEnabled),
+		"notify.webhook_url":        config.WebhookURL,
+		"notify.webhook_secret":     config.WebhookSecret,
 	}
 
 	for key, value := range settings {
@@ -742,6 +754,9 @@ var sampleTemplateVars = map[string]string{
 	"core":        "xray",
 	"restarts":    "1",
 	"max":         "5",
+	"metric":      "CPU",
+	"value":       "95.2",
+	"threshold":   "90",
 }
 
 // SendTemplateTest 用示例变量实际发送一次模板通知（不要求模板处于启用状态），
@@ -756,7 +771,7 @@ func (s *SettingService) SendTemplateTest(ctx context.Context, id int64) error {
 		return fmt.Errorf("template %d not found", id)
 	}
 	if defaultNotifier == nil {
-		return fmt.Errorf("notification channel is not configured (enable and save Telegram or SMTP first)")
+		return fmt.Errorf("notification channel is not configured (enable and save Telegram, SMTP or Webhook first)")
 	}
 	if tmpl.Audience == entity.TemplateAudienceSubscriber {
 		return s.SendSubscriberTemplateTest(ctx, tmpl)
@@ -764,15 +779,34 @@ func (s *SettingService) SendTemplateTest(ctx context.Context, id int64) error {
 	return defaultNotifier.SendTemplateNotification(ctx, tmpl, sampleTemplateVars)
 }
 
+// validateTemplateType 限制通知模板只使用已实现的发送渠道。
+func validateTemplateType(tmpl *entity.NotificationTemplate) error {
+	if tmpl == nil {
+		return fmt.Errorf("empty template")
+	}
+	switch tmpl.Type {
+	case "telegram", "email", "webhook":
+		return nil
+	default:
+		return fmt.Errorf("unsupported notification template type: %q", tmpl.Type)
+	}
+}
+
 func (s *SettingService) ListTemplates(ctx context.Context) ([]entity.NotificationTemplate, error) {
 	return s.tmplRepo.List(ctx)
 }
 
 func (s *SettingService) CreateTemplate(ctx context.Context, tmpl *entity.NotificationTemplate) error {
+	if err := validateTemplateType(tmpl); err != nil {
+		return err
+	}
 	return s.tmplRepo.Create(ctx, tmpl)
 }
 
 func (s *SettingService) UpdateTemplate(ctx context.Context, tmpl *entity.NotificationTemplate) error {
+	if err := validateTemplateType(tmpl); err != nil {
+		return err
+	}
 	return s.tmplRepo.Update(ctx, tmpl)
 }
 

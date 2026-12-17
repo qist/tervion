@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: fr | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: fr | updated: 2026-12-17 -->
 # Guide d'utilisation TERVION
 
 > Langues : [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · Français · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | Dépendance | Sélection |
 |------------|-----------|
 | Allez | Lecture de `toolchain` / `go` dans `go.mod` (actuellement **Go 1.27+**) ; si la version du système est trop ancienne, la chaîne d'outils correspondante est téléchargée sur `<install-dir>/.toolchain` |
-| Nœud | **Nœud 22 LTS** par défaut (Vite nécessite ≥ 18) ; une version officielle correspondante est téléchargée en cas de besoin |
+| Nœud | **Nœud 24 LTS** par défaut (Vite nécessite ≥ 18) ; une version officielle correspondante est téléchargée en cas de besoin |
 | Nœud (glibc < 2.28) | Utilise la version `unofficial-builds` glibc-217 (par exemple CentOS 7) |
 | Nœud (Alpin / Musl) | Utilise la distribution `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ Remplacements :
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ Variables d'environnement associées :
 | Variable | Objectif |
 |----------|---------|
 | `TERVION_GO_VERSION` | Remplacer la version Go requise pour les builds sources |
-| `TERVION_NODE_MAJOR` | Remplacer la version majeure du nœud (22 par défaut) |
+| `TERVION_NODE_MAJOR` | Remplacer la version majeure du nœud (24 par défaut) |
 | `TERVION_GO_MIRROR` | Aller au miroir de téléchargement de la chaîne d'outils |
 | `TERVION_SKIP_DEPS` | Définissez sur `1` dans le script d'installation de l'agent pour ignorer l'installation des dépendances. |
 | `TERVION_LANG` | Remplacer la langue de sortie du programme d'installation (identique à `--lang`) |
@@ -1280,6 +1280,13 @@ Notes complémentaires :
 - Les chemins de cache du fournisseur interne et externe sont toujours dérivés des « paramètres par défaut du fournisseur interne → modèle de chemin de cache » (`./providers/{key}.yaml` par défaut) ; les sources externes ne peuvent pas définir les leurs ;
 - L'ancien fournisseur réservé `subscription-nodes` n'est plus émis : les groupes utilisant « tous les nœuds » se développent en fournisseurs concrets, ou en nœuds en ligne lorsque le plan n'en a pas.
 
+### 9.6 Routage de lignes d’abonnement (facultatif, désactivé par défaut)
+
+- Dans l’édition de nœud / nœud externe, « Lignes optimisées » accepte un texte libre (ex. `电信`, `HK-CN2`), Entrée pour ajouter ; vide = nœud générique
+- Paramètres → Panneau → Routage de lignes d’abonnement : activez l’interrupteur et gérez « Lignes des boutons de copie » (défaut `telecom,unicom,mobile`)
+- Une fois activé, ajoutez `line=<nom>` à l’URL : nœuds correspondants + génériques renvoyés, autres exclues, vide → tout ; liens courts identiques
+- Les tags peuvent être enregistrés à tout moment ; interrupteur off = `line` ignoré
+
 ---
 
 ## 10. Gestion des clients
@@ -1699,6 +1706,12 @@ Les paramètres système configurent les paramètres du panneau.
 - Activer le déblocage automatique
 - Temps de recharge
 - Statuts applicables
+
+### 20.7 Canaux de notification et alertes de ressources
+
+- **Webhook** : Paramètres → Notifications → Webhook ; URL (http/https), secret facultatif (`X-Tervion-Signature-256`), délai 15 s, envoi de test
+- **Alertes de ressources** : désactivées par défaut ; dans les paramètres de surveillance, activez et réglez les seuils CPU/mémoire/disque (défaut 90 %) et les échantillons consécutifs (défaut 3). Créez/activez les modèles `节点资源告警` / `节点资源恢复` (Telegram/e-mail/Webhook)
+- Réutilise l’intervalle de surveillance des nœuds et n’examine que les mesures fraîches des nœuds en ligne ; rétablissement après N échantillons sous le seuil
 
 ---
 

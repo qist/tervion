@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: id | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: id | updated: 2026-12-17 -->
 # Variabel Templat Pemberitahuan
 
 > Bahasa: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · Bahasa Indonesia · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ Detak jantung node diperiksa terus menerus; **pemberitahuan dikirim hanya ketika
 2. **Aktifkan**: centang Diaktifkan dan simpan; pemicu otomatis hanya memproses templat yang diaktifkan
 3. **Tes**: klik “Kirim” dalam daftar untuk mengirim pesan nyata dengan variabel contoh (email pengujian template pelanggan dikirim ke alamat pengirim administrator)
 4. **Pemberitahuan segera** (kode bisnis): hubungi `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` di lokasi acara (isi ulang, pengurangan, perpanjangan) untuk segera memberi tahu satu pelanggan, di luar batas pemindaian harian
+
+## 13. Kanal notifikasi Webhook
+
+- Pengaturan → Notifikasi → Webhook: aktifkan, isi URL (http/https) dan rahasia tanda tangan opsional; rahasia dienkripsi dan hanya dikembalikan sebagai `********`
+- Jenis templat `webhook`: mengirim POST JSON dengan `source` (tervion), `event` (nama templat), `title` (subject atau nama), `message` (isi terender), `time` (RFC3339)
+- Jika rahasia diatur, sertakan `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- Batas waktu 15 detik; HTTP 2xx dianggap sukses. Uji lewat «Kirim tes» atau «Kirim» di daftar templat
+
+## 14. Peringatan sumber daya node (otomatis)
+
+- **Pemicu**: CPU/memori/disk node di atas ambang selama N sampel berturut-turut → templat admin «**Peringatan Sumber Daya Node**»; N sampel berturut-turut pada/di bawah ambang → «**Sumber Daya Node Pulih**». Nonaktif secara default; aktifkan di Pengaturan → Notifikasi → Pengaturan Pemantauan
+- **Pengaturan**: `monitor.resource_alert_enabled` (default `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (default `90`), `monitor.resource_consecutive` (default `3`)
+- Memakai `monitor.node_interval_seconds`; melewati node offline, metrik kedaluwarsa dan node lokal panel; tidak mengulang peringatan saat tetap di atas ambang; status reset saat panel dimulai ulang
+- Variabel: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Nama templat dicari dalam bahasa Mandarin secara internal (`节点资源告警` / `节点资源恢复`); buat dari preset dan aktifkan

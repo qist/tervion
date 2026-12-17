@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: pt | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: pt | updated: 2026-12-17 -->
 # Assinatura API (pública)
 
 > Idiomas: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · Português · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Os proxies reversos devem encaminhar `X-Forwarded-Proto` e `X-Forwarded-Host`; c
 - **Registro de acesso**: cada busca registra informações de IP/UA/CDN, visíveis em “Registro de acesso à assinatura” na UI do administrador.
 - Sem domínio configurado em porta de assinatura dedicada, são utilizados os `X-Forwarded-Proto` / `X-Forwarded-Host` da solicitação; certifique-se de que seu proxy reverso encaminhe ambos os cabeçalhos.
 - Em implantações de vários domínios, mantenha a lista de endpoints alinhada com os domínios que os clientes realmente usam; ver §6.2.
+
+## 8. Parâmetro de roteamento de linhas (opcional)
+
+Quando «Roteamento de linhas de assinatura» estiver ativo em Configurações (`subscription.line_routing_enabled`, desativado por padrão), acrescente `line=<nome da linha>` à URL de assinatura:
+
+- Nomes de linha são texto livre adicionado em nós/nós externos (ex. `telecom`, `电信`, `HK-CN2`); comparação sem diferenciar maiúsculas; ≤64 caracteres por tag, sem vírgulas, ponto e vírgula ou caracteres de controle
+- Filtro: retorna nós com a linha solicitada + nós genéricos sem tag; exclui nós marcados só com outra linha; se ficar vazio, retorna o conjunto completo
+- Links curtos também aceitam `line`, mesmo com `format/config/platform/providers` bloqueados
+- URLs de provedor herdam `line` automaticamente
+- Com o switch desligado, `line` é ignorado e a saída não muda

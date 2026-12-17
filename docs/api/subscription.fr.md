@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: fr | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: fr | updated: 2026-12-17 -->
 # Abonnement API (public)
 
 > Langues : [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · Français · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Les proxys inverses doivent transmettre les `X-Forwarded-Proto` et `X-Forwarded-
 - **Journal d'accès** : chaque récupération enregistre les informations IP / UA / CDN, visibles sous « Journal d'accès aux abonnements » dans l'interface utilisateur d'administration.
 - Sans domaine configuré sur un port d'abonnement dédié, les requêtes `X-Forwarded-Proto` / `X-Forwarded-Host` sont utilisées ; assurez-vous que votre proxy inverse transmet les deux en-têtes.
 - Dans les déploiements multi-domaines, gardez la liste des points de terminaison alignée sur les domaines que les clients utilisent réellement ; voir §6.2.
+
+## 8. Paramètre de routage de ligne (facultatif)
+
+Si « Routage de lignes d’abonnement » est activé dans les paramètres (`subscription.line_routing_enabled`, désactivé par défaut), ajoutez `line=<nom de ligne>` à l’URL d’abonnement :
+
+- Les noms de ligne sont du texte libre ajouté sur les nœuds/nœuds externes (ex. `telecom`, `电信`, `HK-CN2`) ; comparaison insensible à la casse ; ≤64 caractères par tag, sans virgule, point-virgule ni caractère de contrôle
+- Filtrage : les nœuds portant la ligne demandée et les nœuds génériques sans tag sont renvoyés ; les nœuds taggés uniquement pour une autre ligne sont exclus ; résultat vide → retour à l’ensemble complet
+- Les liens courts acceptent aussi `line`, même avec `format/config/platform/providers` verrouillés
+- Les URL des fournisseurs héritent automatiquement de `line`
+- Interrupteur désactivé : `line` est ignoré, sortie inchangée

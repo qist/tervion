@@ -1,5 +1,14 @@
 // ko
 export default {
+  lines: {
+    "tags": "최적화 회선",
+    "tagsHint": "다중 선택 가능. 선택하지 않으면 범용 노드로 모든 회선 요청에 포함됩니다. 설정에서 구독 회선 라우팅을 활성화해야 적용됩니다.",
+    "tagsPlaceholder": "회선을 선택하거나 사용자 지정 회선을 입력 후 Enter로 추가",
+    "general": "범용",
+    "telecom": "통신(텔레콤) 최적화",
+    "unicom": "유니콤 최적화",
+    "mobile": "모바일 최적화"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "알림 설정",
       "enabled": "사용"
     },
+    "lineRouting": {
+      "title": "구독 회선 라우팅",
+      "enabled": "회선 라우팅 활성화",
+      "enabledHint": "기본적으로 꺼져 있습니다. 활성화하면 구독 URL에 ?line=telecom|unicom|mobile(별칭 ct/cu/cm)을 추가해 노드 회선 태그로 필터링합니다. 꺼져 있으면 무시됩니다.",
+      "lineLinksHint": "회선별 복사(선택한 구독 링크에 line 파라미터 추가):",
+      "lines": "복사 버튼 회선 목록",
+      "linesHint": "클라이언트/구독 페이지에서 회선별 복사 버튼을 생성하는 데 사용합니다. 임의의 사용자 지정 회선명을 입력하고 Enter로 추가하세요."
+    },
+    "webhook": {
+      "title": "Webhook 알림",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "알림은 이 URL로 JSON POST로 전송됩니다(http/https 지원).",
+      "secret": "서명 비밀키",
+      "secretHint": "선택 사항. 설정하면 모든 요청에 X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)> 헤더가 포함됩니다.",
+      "test": "테스트 전송",
+      "testSuccess": "테스트 Webhook 전송 성공",
+    },
     "smtp": {
       "title": "이메일 알림",
       "host": "SMTP 서버",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "테스트 메시지 전송 성공"
     },
     "monitor": {
+      "resourceAlert": "노드 리소스 경고",
+      "resourceAlertHint": "기본적으로 꺼져 있습니다. 노드의 CPU/메모리/디스크를 지속적으로 확인하여 임계값을 연속으로 초과하면 경고하고, 임계값 이하로 떨어지면 복구 알림을 보냅니다. 「노드 리소스 경고」/「노드 리소스 복구」 템플릿을 활성화해야 합니다.",
+      "cpuThreshold": "CPU 경고 임계값 (%)",
+      "memThreshold": "메모리 경고 임계값 (%)",
+      "diskThreshold": "디스크 경고 임계값 (%)",
+      "consecutive": "연속 초과 횟수",
+      "consecutiveHint": "경고 또는 복구를 트리거하기 위해 임계값을 초과/하회해야 하는 연속 샘플 수입니다.",
       "title": "모니터링 설정",
       "nodeInterval": "노드 모니터링 간격",
       "nodeIntervalHint": "노드 상태 모니터링의 검사 주기입니다. 상태가 변경될 때만 알림을 보내며, 정상일 때는 알림을 보내지 않습니다. 저장 즉시 적용됩니다.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "템플릿 추가",
       "varsDoc": "변수 설명",
       "doc": {
+        "resourceTitle": "노드 리소스 경고/복구(자동)",
+        "resourceDesc": "노드의 CPU/메모리/디스크가 연속으로 임계값을 초과하면 경고를 보내고, 임계값 이하로 떨어지면 복구 알림을 보냅니다(기본 비활성, 모니터링 설정에서 활성화):",
+        "resourceNode": "노드 이름",
+        "resourceMetric": "지표 이름 (CPU / Memory / Disk)",
+        "resourceValue": "현재 값 (%)",
+        "resourceThreshold": "임계값 (%)",
         "colVar": "변수",
         "colDesc": "설명",
         "colExample": "예시 값",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "잔액 부족 (balance_low)",
       "eventSubscriptionExpire": "구독 만료 알림 (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "노드 리소스 경고",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 노드 리소스 경고\n\n노드: {node}\n지표: {metric}\n현재 값: {value}%\n임계값: {threshold}%\n시간: {time}\n\n노드 리소스가 계속 임계값을 초과하고 있습니다. 확인해 주세요."
+        },
+        "node_resource_recovered": {
+          "label": "노드 리소스 복구",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ 노드 리소스 복구\n\n노드: {node}\n지표: {metric}\n현재 값: {value}%\n임계값: {threshold}%\n시간: {time}\n\n노드 리소스가 임계값 아래로 내려갔습니다."
+        },
         "node_down": {
           "label": "노드 오프라인 경고",
           "name": "노드 오프라인 경고",

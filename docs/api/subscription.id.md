@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: id | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: id | updated: 2026-12-17 -->
 # Berlangganan API (publik)
 
 > Bahasa: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · Bahasa Indonesia · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ Proksi terbalik harus meneruskan `X-Forwarded-Proto` dan `X-Forwarded-Host`; jik
 - **Access log**: setiap pengambilan mencatat informasi IP / UA / CDN, terlihat di bawah "Log akses langganan" di UI admin.
 - Tanpa domain yang dikonfigurasi pada port berlangganan khusus, `X-Forwarded-Proto` / `X-Forwarded-Host` permintaan akan digunakan; pastikan proksi terbalik Anda meneruskan kedua header.
 - Dalam penerapan multi-domain, jaga agar daftar titik akhir tetap selaras dengan domain yang sebenarnya digunakan klien; lihat §6.2.
+
+## 8. Parameter perutean jalur (opsional)
+
+Saat «Perutean jalur langganan» aktif di Pengaturan (`subscription.line_routing_enabled`, nonaktif default), tambahkan `line=<nama jalur>` ke URL langganan:
+
+- Nama jalur adalah teks bebas yang ditambahkan pada node/node eksternal (mis. `telecom`, `电信`, `HK-CN2`); pencocokan tidak peka huruf besar/kecil; per tag ≤64 karakter, tanpa koma, titik koma atau karakter kontrol
+- Filter: node dengan tag jalur diminta + node umum tanpa tag dikembalikan; node yang hanya bertag jalur lain dikecualikan; jika kosong, kembali ke semua node
+- Tautan pendek juga menerima `line`, meski `format/config/platform/providers` dikunci
+- URL penyedia mewarisi `line` secara otomatis
+- Saat sakelar nonaktif, `line` diabaikan dan keluaran tidak berubah

@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: vi | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: vi | updated: 2026-12-17 -->
 # Quản trị viên API
 
 > Ngôn ngữ: [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · [Bahasa Indonesia](admin-api.id.md) · [ไทย](admin-api.th.md) · Tiếng Việt · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ Cấu hình và di chuyển cơ sở dữ liệu, cài đặt bảng điều khi
 | POST | `/api/v1/system/telegram-chat-id` | Quản trị viên | Nhận ID trò chuyện Telegram |
 | POST | `/api/v1/system/test-smtp` | Quản trị viên | Kiểm tra SMTP |
 | POST | `/api/v1/system/test-telegram` | Quản trị viên | Kiểm tra Telegram |
+| POST | `/api/v1/system/test-webhook` | Quản trị viên | Kiểm tra Webhook |
 | POST | `/api/v1/system/update` | Siêu quản trị viên | Nâng cấp hệ thống |
 | GET | `/api/v1/system/update-jobs` | Quản trị viên | Nâng cấp danh sách công việc |
 | POST | `/api/v1/system/upload-mtls-ca` | Quản trị viên | Tải lên chứng chỉ mTLS CA |

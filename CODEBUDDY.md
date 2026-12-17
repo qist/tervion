@@ -3,12 +3,13 @@
 TERVION 是 CoreFusion 改名后的统一品牌，包含 Panel、Agent、Client、Server 与 Core。
 Go 后端 + Vue 3 管理端 + Go Agent；仓库 `https://github.com/qist/tervion`。
 
-## 当前状态（2026-12-12）
+## 当前状态（2026-12-17）
 
-- 分支 `main`（`rebrand/tervion` 同步），发布提交 `a5033adc`。
-- 版本 `v1.1.0`；面板与 Agent 已构建并验证。
-- 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.1.0` 与 Release 已发布。
+- 分支 `main`，当前发布提交 `f3b22c195`（tag `v1.1.4`）。
+- 版本 `v1.1.4`（`internal/constants/version`）；v1.1.1–v1.1.4 变更见 `CHANGELOG/v1.1.md`。
+- 远端仓库 `qist/tervion` 已创建（Public），`main` 已推送，tag `v1.0.0`–`v1.1.4` 与 Release 已发布。
 - 线上验证：v1.1.0 干净安装、v1.0.0 → v1.1.0 面板在线自更新、CoreFusion v0.17.1 数据/密钥原位切换、v0.17.1 Agent 在线升级到 v1.1.0 均通过。
+- 工作区当前有未提交/未推送的本轮改进：Webhook 通知渠道、节点资源告警、订阅线路路由与文档同步（见 `/opt/corefusion-private/design/IMPROVEMENT_PLAN_2026-12.md`）。
 - 旧仓库 `qist/corefusion` 的 `v0.17.2` 桥接 Release 已发布并实测通过；远端已清理并归档为只读；本地代码归档 `/opt/corefusion-v0.17.1-20261212.bundle`。
 - **继续任何发布/升级/密钥相关工作前，先读 `docs/TERVION-HANDOFF.md`。**
 - 阶段计划与验收清单：`docs/TERVION-REBRAND-PLAN.md`。
@@ -40,7 +41,7 @@ make backend                 # 构建面板 ./tervion
 make agent                   # 构建 Agent 到 data/binaries/active/tervion-agent/
 make frontend                # 构建管理端
 make panel                   # frontend + backend
-./tervion --version          # tervion v1.1.0
+./tervion --version          # tervion v1.1.4
 
 go test ./...
 go vet ./...
@@ -70,7 +71,7 @@ go test -count=1 -skip 'TestPrepareHTTP01TempServerWhenPortFree' ./...
 - `deploy/tervion.service`：面板 systemd 单元。
 - `.github/workflows/`：CI 与 tag 发布。
 
-## 发布顺序（v1.1.0 已完成）
+## 发布顺序（v1.1.0 历史记录，当前最新 v1.1.4）
 
 1. 已创建 `qist/tervion`（Public）并推送 `main`。
 2. 已写 `CHANGELOG/v1.0.md`。

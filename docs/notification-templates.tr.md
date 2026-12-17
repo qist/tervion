@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: tr | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: tr | updated: 2026-12-17 -->
 # Bildirim Şablonu Değişkenleri
 
 > Diller: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · Türkçe · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ Düğümün kalp atışları sürekli olarak kontrol edilir; **bildirimler yaln�
 2. **Etkinleştir**: Etkin'i işaretleyin ve kaydedin; otomatik tetikleyiciler yalnızca etkin şablonları işler
 3. **Test**: Örnek değişkenlerle gerçek bir mesaj göndermek için listedeki "Gönder"e tıklayın (abone şablonu test e-postaları yöneticinin gönderen adresine gider)
 4. **Anında bildirimler** (iş kodu): Günlük tarama limiti dışında tek bir müşteriye anında bildirimde bulunmak için etkinlik yerinde `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)`'yi arayın (şarj etme, kesinti, yenileme)
+
+## 13. Webhook bildirim kanalı
+
+- Ayarlar → Bildirimler → Webhook: etkinleştirin, URL (http/https) ve isteğe bağlı imza anahtarını girin; anahtar şifrelenerek saklanır ve API yalnızca `********` döndürür
+- Şablon türü `webhook`: JSON POST gönderir; alanlar `source` (tervion), `event` (şablon adı), `title` (subject veya şablon adı), `message` (işlenmiş içerik), `time` (RFC3339)
+- İmza anahtarı ayarlıysa `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>` başlığı eklenir
+- Zaman aşımı 15 saniye; HTTP 2xx başarı sayılır. Webhook ayarlarında «Test gönder» veya şablon listesinde «Gönder» ile doğrulayın
+
+## 14. Düğüm kaynak uyarıları (otomatik)
+
+- **Tetikleyici**: düğümün CPU/bellek/diski art arda N örneklemede eşiği aşarsa admin şablonu «**Düğüm Kaynak Uyarısı**»; art arda N örneklemede eşiğe eşit/altına düşerse «**Düğüm Kaynağı Kurtarıldı**» gönderilir. Varsayılan kapalı; Ayarlar → Bildirimler → İzleme Ayarları'ndan etkinleştirin
+- **Ayarlar**: `monitor.resource_alert_enabled` (varsayılan `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (varsayılan `90`), `monitor.resource_consecutive` (varsayılan `3`)
+- `monitor.node_interval_seconds` aralığını kullanır; çevrimdışı düğümleri, eski metrikleri ve yerel panel düğümünü atlar; eşik aşımı sürerken tekrar uyarmaz; panel yeniden başlarsa sayaç sıfırlanır
+- Değişkenler: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Şablon adları dahili olarak Çince aranır (`节点资源告警` / `节点资源恢复`); hazır şablonlardan oluşturup etkinleştirin

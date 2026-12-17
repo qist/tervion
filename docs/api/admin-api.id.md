@@ -1,4 +1,4 @@
-<!-- source: admin-api.md | locale: id | updated: 2026-11-16 -->
+<!-- source: admin-api.md | locale: id | updated: 2026-12-17 -->
 # Admin API
 
 > Bahasa: [简体中文](admin-api.md) · [English](admin-api.en.md) · [繁體中文](admin-api.zh-TW.md) · [Русский](admin-api.ru.md) · [日本語](admin-api.ja.md) · [한국어](admin-api.ko.md) · [Deutsch](admin-api.de.md) · [Français](admin-api.fr.md) · [Español](admin-api.es.md) · [Português](admin-api.pt.md) · [Türkçe](admin-api.tr.md) · Bahasa Indonesia · [ไทย](admin-api.th.md) · [Tiếng Việt](admin-api.vi.md) · [العربية](admin-api.ar.md) · [فارسی](admin-api.fa.md)
@@ -1057,6 +1057,7 @@ Konfigurasi dan migrasi database, pengaturan panel, kunci JWT, tes SMTP/Telegram
 | POST | `/api/v1/system/telegram-chat-id` | Admin | Dapatkan ID Obrolan Telegram |
 | POST | `/api/v1/system/test-smtp` | Admin | Uji SMTP |
 | POST | `/api/v1/system/test-telegram` | Admin | Uji Telegram |
+| POST | `/api/v1/system/test-webhook` | Admin | Uji Webhook |
 | POST | `/api/v1/system/update` | Admin super | Peningkatan sistem |
 | GET | `/api/v1/system/update-jobs` | Admin | Tingkatkan daftar pekerjaan |
 | POST | `/api/v1/system/upload-mtls-ca` | Admin | Unggah sertifikat mTLS CA |

@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: th | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: th | updated: 2026-12-17 -->
 # คู่มือการใช้งาน TERVION
 
 > ภาษา: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · ไทย · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | การพึ่งพาอาศัยกัน | การคัดเลือก |
 |------------|-----------|
 | ไป | อ่านจาก `toolchain` / `go` ใน `go.mod` (ปัจจุบัน **ไป 1.27+**); หากเวอร์ชันของระบบเก่าเกินไป toolchain ที่ตรงกันจะถูกดาวน์โหลดไปที่ `<install-dir>/.toolchain` |
-| โหนด | **โหนด 22 LTS** โดยค่าเริ่มต้น (Vite ต้องการ ≥ 18) ระบบจะดาวน์โหลดบิลด์อย่างเป็นทางการที่ตรงกันเมื่อจำเป็น |
+| โหนด | **โหนด 24 LTS** โดยค่าเริ่มต้น (Vite ต้องการ ≥ 18) ระบบจะดาวน์โหลดบิลด์อย่างเป็นทางการที่ตรงกันเมื่อจำเป็น |
 | โหนด (glibc < 2.28) | ใช้ `unofficial-builds` glibc-217 build (เช่น CentOS 7) |
 | โหนด (อัลไพน์ / มัสล) | ใช้การกระจาย `nodejs` / `npm` |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ make panel-linux-arm64
 | ตัวแปร | วัตถุประสงค์ |
 |----------|---------|
 | `TERVION_GO_VERSION` | แทนที่เวอร์ชัน Go ที่จำเป็นสำหรับบิวด์ซอร์ส |
-| `TERVION_NODE_MAJOR` | แทนที่เวอร์ชันหลักของโหนด (ค่าเริ่มต้น 22) |
+| `TERVION_NODE_MAJOR` | แทนที่เวอร์ชันหลักของโหนด (ค่าเริ่มต้น 24) |
 | `TERVION_GO_MIRROR` | ไปที่มิเรอร์ดาวน์โหลด toolchain |
 | `TERVION_SKIP_DEPS` | ตั้งค่าเป็น `1` ในสคริปต์การติดตั้ง Agent เพื่อข้ามการติดตั้งการขึ้นต่อกัน |
 | `TERVION_LANG` | แทนที่ภาษาเอาต์พุตของตัวติดตั้ง (เหมือนกับ `--lang`) |
@@ -1260,6 +1260,13 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - เส้นทางแคชของผู้ให้บริการภายในและภายนอกมักจะมาจาก “ค่าเริ่มต้นของผู้ให้บริการภายใน → เทมเพลตเส้นทางแคช” (ค่าเริ่มต้น `./providers/{key}.yaml`) แหล่งข้อมูลภายนอกไม่สามารถตั้งค่าของตนเองได้
 - ผู้ให้บริการที่สงวนไว้เดิม `subscription-nodes` จะไม่ถูกปล่อยออกมาอีกต่อไป: กลุ่มที่ใช้ "โหนดทั้งหมด" จะขยายไปยังผู้ให้บริการที่เป็นรูปธรรม หรือโหนดอินไลน์เมื่อแผนไม่มี
 
+### 9.6 การกำหนดเส้นทางการสมัครสมาชิก (ไม่บังคับ ปิดโดยค่าเริ่มต้น)
+
+- ในหน้าแก้ไขโหนด/โหนดภายนอก «เส้นทางที่ปรับแต่ง» รับข้อความอิสระ (เช่น `电信`, `HK-CN2`) กด Enter เพื่อเพิ่ม ว่าง = โหนดทั่วไป
+- ตั้งค่า → แผงควบคุม → การกำหนดเส้นทางการสมัครสมาชิก: เปิดสวิตช์และจัดการ «รายการเส้นทางของปุ่มคัดลอก» (ค่าเริ่มต้น `telecom,unicom,mobile`)
+- เมื่อเปิด ให้เพิ่ม `line=<ชื่อ>` ต่อท้าย URL: คืนโหนดที่ตรง + โหนดทั่วไป ตัดโหนดอื่น หากว่าง → ทั้งหมด ลิงก์สั้นเหมือนกัน
+- บันทึกแท็กได้ตลอดเวลา แต่เมื่อสวิตช์ปิดจะละเว้น `line`
+
 ---
 
 ## 10. การจัดการลูกค้า
@@ -1679,6 +1686,12 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - เปิดใช้งานการปลดล็อคอัตโนมัติ
 - คูลดาวน์
 - สถานะที่ใช้บังคับ
+
+### 20.7 ช่องทางแจ้งเตือนและการแจ้งเตือนทรัพยากรโหนด
+
+- **Webhook**: ตั้งค่า → การแจ้งเตือน → Webhook; URL (http/https), คีย์ลายเซ็นเลือกได้ (`X-Tervion-Signature-256`), หมดเวลา 15 วินาที, ส่งทดสอบ
+- **การแจ้งเตือนทรัพยากร**: ปิดโดยค่าเริ่มต้น ในการตั้งค่าการตรวจสอบให้เปิดและตั้งค่าเกณฑ์ CPU/หน่วยความจำ/ดิสก์ (ค่าเริ่มต้น 90%) และจำนวนครั้งติดต่อกัน (ค่าเริ่มต้น 3) สร้างและเปิดเทมเพลต `节点资源告警` / `节点资源恢复` (Telegram/อีเมล/Webhook)
+- ใช้ช่วงตรวจสอบโหนดและตรวจเฉพาะข้อมูลใหม่ของโหนดออนไลน์ ส่งแจ้งเตือนกู้คืนเมื่อติดต่อกัน N ครั้งต่ำกว่าหรือเท่าเกณฑ์
 
 ---
 

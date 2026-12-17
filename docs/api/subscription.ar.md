@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: ar | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: ar | updated: 2026-12-17 -->
 # اشتراك API (عام)
 
 > اللغات: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · العربية · [فارسی](subscription.fa.md)
@@ -155,3 +155,13 @@ proxy-groups:
 - **سجل الوصول**: كل عملية جلب تسجل معلومات IP / UA / CDN، والتي تظهر ضمن "سجل الوصول إلى الاشتراك" في واجهة المستخدم الإدارية.
 - بدون تكوين مجال على منفذ اشتراك مخصص، يتم استخدام `X-Forwarded-Proto` / `X-Forwarded-Host` للطلب؛ تأكد من قيام الوكيل العكسي بإعادة توجيه كلا الرأسين.
 - في عمليات النشر متعددة النطاقات، احتفظ بقائمة نقاط النهاية متوافقة مع المجالات التي يستخدمها العملاء فعليًا؛ انظر §6.2.
+
+## 8. معامل توجيه المسار (اختياري)
+
+عند تفعيل «توجيه مسارات الاشتراك» في الإعدادات (`subscription.line_routing_enabled`، معطّل افتراضيًا)، أضف `line=<اسم المسار>` إلى رابط الاشتراك:
+
+- أسماء المسارات نص حر يُضاف يدويًا على العقد/العقد الخارجية (مثل `telecom` و`电信` و`HK-CN2`)؛ المقارنة غير حساسة لحالة الأحرف؛ الوسم ≤64 حرفًا ولا يحتوي فواصل أو منقوطة أو أحرف تحكم
+- التصفية: تُرجع العقد التي تحمل المسار المطلوب + العقد العامة بلا وسم؛ تُستبعد العقد الموسومة بمسار آخر فقط؛ إذا كان الناتج فارغًا يُرجع الكل
+- الروابط القصيرة تقبل `line` أيضًا حتى مع قفل `format/config/platform/providers`
+- روابط الموفر ترث `line` تلقائيًا
+- عند إيقاف المفتاح يُتجاهل `line` ويبقى الناتج كما هو

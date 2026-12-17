@@ -1,4 +1,4 @@
-<!-- source: subscription.md | locale: fa | updated: 2026-11-27 -->
+<!-- source: subscription.md | locale: fa | updated: 2026-12-17 -->
 # اشتراک API (عمومی)
 
 > زبان‌ها: [简体中文](subscription.md) · [English](subscription.en.md) · [繁體中文](subscription.zh-TW.md) · [Русский](subscription.ru.md) · [日本語](subscription.ja.md) · [한국어](subscription.ko.md) · [Deutsch](subscription.de.md) · [Français](subscription.fr.md) · [Español](subscription.es.md) · [Português](subscription.pt.md) · [Türkçe](subscription.tr.md) · [Bahasa Indonesia](subscription.id.md) · [ไทย](subscription.th.md) · [Tiếng Việt](subscription.vi.md) · [العربية](subscription.ar.md) · فارسی
@@ -155,3 +155,13 @@ proxy-groups:
 - **گزارش دسترسی**: هر واکشی اطلاعات IP/UA/CDN را ثبت می‌کند، که در زیر «گزارش دسترسی به اشتراک» در رابط کاربری سرپرست قابل مشاهده است.
 - بدون یک دامنه پیکربندی شده بر روی یک پورت اشتراک اختصاصی، از درخواست `X-Forwarded-Proto` / `X-Forwarded-Host` استفاده می شود. مطمئن شوید که پراکسی معکوس شما هر دو هدر را به جلو می برد.
 - در استقرار چند دامنه‌ای، فهرست نقاط پایانی را با دامنه‌هایی که کلاینت‌ها واقعاً استفاده می‌کنند، در یک راستا نگه دارید. §6.2 را ببینید.
+
+## 8. پارامتر مسیریابی خط (اختیاری)
+
+با فعال‌سازی «مسیریابی خطوط اشتراک» در تنظیمات (`subscription.line_routing_enabled`، پیش‌فرض خاموش)، `line=<نام خط>` را به نشانی اشتراک اضافه کنید:
+
+- نام خط متن آزاد است که دستی روی گره/گره خارجی افزوده می‌شود (مثل `telecom`، `电信`، `HK-CN2`)؛ مقایسه بدون حساسیت به بزرگی/کوچکی حروف؛ هر برچسب ≤۶۴ نویسه و بدون ویرگول، نقطه‌ویرگول یا نویسه کنترل
+- فیلتر: گره‌های دارای برچسب خط درخواستی + گره‌های عمومی بدون برچسب برگردانده می‌شوند؛ گره‌های فقط دارای خط دیگر حذف می‌شوند؛ اگر خالی شد، مجموعه کامل برگردانده می‌شود
+- لینک‌های کوتاه نیز `line` را می‌پذیرند، حتی وقتی `format/config/platform/providers` قفل است
+- نشانی‌های ارائه‌دهنده به‌طور خودکار `line` را به ارث می‌برند
+- با خاموش بودن کلید، `line` نادیده گرفته شده و خروجی تغییر نمی‌کند

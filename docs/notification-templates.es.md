@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: es | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: es | updated: 2026-12-17 -->
 # Variables de plantilla de notificación
 
 > Idiomas: [简体中文](notification-templates.md) · [English](notification-templates.en.md) · [繁體中文](notification-templates.zh-TW.md) · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · Español · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@ Los latidos del corazón de los nodos se controlan continuamente; **las notifica
 2. **Habilitar**: marque Habilitado y guarde; activadores automáticos solo procesan plantillas habilitadas
 3. **Prueba**: haga clic en "Enviar" en la lista para enviar un mensaje real con variables de ejemplo (los correos electrónicos de prueba de la plantilla de suscriptor van a la dirección del remitente del administrador)
 4. **Notificaciones inmediatas** (código comercial): llame a `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` en el sitio del evento (recarga, deducción, renovación) para notificar a un solo cliente de inmediato, fuera del límite de escaneo diario
+
+## 13. Canal de notificación Webhook
+
+- Ajustes → Notificaciones → Webhook: actívelo, indique la URL (http/https) y el secreto de firma opcional; el secreto se guarda cifrado y solo se devuelve como `********`
+- Tipo de plantilla `webhook`: envía un POST JSON con `source` (tervion), `event` (nombre de plantilla), `title` (subject o nombre), `message` (contenido renderizado), `time` (RFC3339)
+- Si se configura secreto, añade `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- Tiempo de espera 15 s; HTTP 2xx es éxito. Pruebe con «Enviar prueba» o «Enviar» en la lista de plantillas
+
+## 14. Alertas de recursos de nodos (automático)
+
+- **Disparo**: CPU/memoria/disco del nodo por encima del umbral durante N muestras consecutivas → plantilla admin «**Alerta de recursos del nodo**»; N muestras consecutivas en o por debajo del umbral → «**Recursos del nodo recuperados**». Desactivado por defecto; actívelo en Ajustes → Notificaciones → Ajustes de supervisión
+- **Ajustes**: `monitor.resource_alert_enabled` (por defecto `false`), `monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent` (por defecto `90`), `monitor.resource_consecutive` (por defecto `3`)
+- Reutiliza `monitor.node_interval_seconds`; omite nodos sin conexión, métricas viejas y el nodo local del panel; no repite alerta si sigue por encima; reinicio reinicia el contador
+- Variables: `{node}`, `{metric}` (`CPU` / `Memory` / `Disk`), `{value}`, `{threshold}`, `{time}`
+- Los nombres de plantilla se buscan en chino internamente (`节点资源告警` / `节点资源恢复`); créelas desde las predefinidas y actívelas

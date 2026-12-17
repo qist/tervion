@@ -24,7 +24,7 @@ set -Eeuo pipefail
 
 REPO="qist/tervion"
 DEFAULT_DIR="/opt/tervion"
-DEFAULT_NODE_MAJOR="22"
+DEFAULT_NODE_MAJOR="24"
 
 # ── 参数默认值 ────────────────────────────────────────────────
 INSTALL_DIR="$DEFAULT_DIR"
@@ -641,7 +641,7 @@ Notes:
      Missing nft/tc only limits rate limiting and firewall features; the panel still starts.
   3. Source mode selects dependency versions based on the system:
        - Go: reads the toolchain/go directive in go.mod; downloads a matching toolchain if the installed version is too old;
-       - Node: prefers official Node 22; uses the unofficial glibc-217 build when glibc < 2.28;
+       - Node: prefers official Node 24; uses the unofficial glibc-217 build when glibc < 2.28;
          Alpine (musl) uses the distribution's nodejs/npm.
   4. The .env written on first install contains only SAFE_PATHS, ensuring the setup wizard starts;
      database and other settings are written by the wizard. An existing .env is never overwritten.
@@ -691,7 +691,7 @@ EOF
      نبود nft/tc فقط قابلیت‌های محدودسازی سرعت و فایروال را محدود می‌کند؛ پنل همچنان اجرا می‌شود.
   3. در حالت سورس، نسخه وابستگی‌ها بر اساس سیستم انتخاب می‌شود:
        - Go: دستور toolchain/go را از go.mod می‌خواند؛ اگر نسخه نصب‌شده قدیمی باشد، toolchain مناسب را دانلود می‌کند.
-       - Node: ابتدا Node 22 رسمی؛ اگر glibc < 2.28 باشد از ساخت غیررسمی glibc-217 استفاده می‌کند.
+       - Node: ابتدا Node 24 رسمی؛ اگر glibc < 2.28 باشد از ساخت غیررسمی glibc-217 استفاده می‌کند.
          Alpine (musl) از nodejs/npm توزیع استفاده می‌کند.
   4. فایل .env در نصب اول فقط شامل SAFE_PATHS است تا جادوگر راه‌اندازی اجرا شود؛
      پایگاه داده و سایر تنظیمات توسط جادوگر نوشته می‌شوند. .env موجود بازنویسی نمی‌شود.
@@ -741,7 +741,7 @@ EOF
      Отсутствие nft/tc ограничивает только лимиты скорости и функции межсетевого экрана; панель всё равно запустится.
   3. В режиме исходников версии зависимостей выбираются по системе:
        - Go: читает директиву toolchain/go в go.mod; если установленная версия старее, скачивает подходящий toolchain;
-       - Node: предпочитает официальный Node 22; при glibc < 2.28 использует неофициальную сборку glibc-217;
+       - Node: предпочитает официальный Node 24; при glibc < 2.28 использует неофициальную сборку glibc-217;
          Alpine (musl) использует nodejs/npm из дистрибутива.
   4. При первой установке .env содержит только SAFE_PATHS, чтобы запустился мастер инициализации;
      база данных и остальные настройки записываются мастером. Существующий .env не перезаписывается.
@@ -791,7 +791,7 @@ TERVION 面板多环境安装脚本
      缺 nft/tc 只会让限速与防火墙能力受限，不影响面板启动。
   3. 源码模式按系统环境选择依赖版本：
        - Go：读取 go.mod 的 toolchain / go 指令，已安装版本不足时下载对应版本工具链；
-       - Node：优先官方 Node 22；glibc < 2.28 时尝试 glibc-217 非官方构建；
+       - Node：优先官方 Node 24；glibc < 2.28 时尝试 glibc-217 非官方构建；
          Alpine(musl) 使用发行版 nodejs/npm。
   4. 首次安装写入的 .env 只包含 SAFE_PATHS，以确保进入初始化向导；
      数据库等配置由向导写入，已有 .env 不会被覆盖。

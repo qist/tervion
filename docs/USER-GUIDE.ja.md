@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ja | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: ja | updated: 2026-12-17 -->
 # TERVION 操作ガイド
 
 > 言語： [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · 日本語 · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | 依存関係 | 選択 |
 |------------|-----------|
 | 行く | `go.mod` の `toolchain` / `go` から読み取ります (現在 **Go 1.27+**)。システムのバージョンが古すぎる場合、一致するツールチェーンが `<install-dir>/.toolchain` にダウンロードされます |
-| ノード | **デフォルトではノード 22 LTS** (Vite には 18 以上が必要です)。必要に応じて、一致する公式ビルドがダウンロードされます |
+| ノード | **デフォルトではノード 24 LTS** (Vite には 18 以上が必要です)。必要に応じて、一致する公式ビルドがダウンロードされます |
 | ノード (glibc < 2.28) | `unofficial-builds` glibc-217 ビルドを使用します (CentOS 7 など) |
 | ノード（アルパイン/イガイ） | `nodejs` / `npm` ディストリビューションを使用 |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ make panel-linux-arm64
 | 変数 | 目的 |
 |----------|---------|
 | `TERVION_GO_VERSION` | ソースビルドに必要な Go バージョンをオーバーライドする |
-| `TERVION_NODE_MAJOR` | ノードのメジャー バージョン (デフォルトは 22) をオーバーライドします。 |
+| `TERVION_NODE_MAJOR` | ノードのメジャー バージョン (デフォルトは 24) をオーバーライドします。 |
 | `TERVION_GO_MIRROR` | Go ツールチェーンのダウンロード ミラー |
 | `TERVION_SKIP_DEPS` | 依存関係のインストールをスキップするには、エージェントのインストール スクリプトで `1` に設定します。 |
 | `TERVION_LANG` | インストーラーの出力言語をオーバーライドします (`--lang` と同じ) |
@@ -1261,6 +1261,13 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - 内部および外部プロバイダーのキャッシュ パスは、常に「内部プロバイダーのデフォルト → キャッシュ パス テンプレート」(デフォルトは `./providers/{key}.yaml`) から導出されます。外部ソースは独自の設定を行うことはできません。
 - 従来の予約済みプロバイダー `subscription-nodes` は発行されなくなりました。「すべてのノード」を使用するグループは、具体的なプロバイダー、またはプランに何もない場合はインライン ノードに拡張されます。
 
+### 9.6 購読回線ルーティング（任意、デフォルト無効）
+
+- ノード / 外部ノード編集の「最適化回線」で任意の回線名を入力して Enter 追加（例 `电信`、`HK-CN2`）。空 = 汎用ノード
+- 「設定 → パネル → 購読回線ルーティング」でスイッチを有効化し、「コピーボタンの回線リスト」（既定 `telecom,unicom,mobile`）を管理
+- 有効にした購読 URL に `line=<回線名>` を追加すると、該当回線タグ + 汎用ノードを返し、他回線専用ノードは除外、空なら全集にフォールバック。ショートリンクも同様
+- スイッチが無効なら `line` は無視され、出力は変わりません
+
 ---
 
 ## 10. 顧客管理
@@ -1680,6 +1687,12 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - 自動ブロック解除を有効にする
 - クールダウン
 - 該当ステータス
+
+### 20.7 通知チャネルとノードリソースアラート
+
+- **Webhook 通知**：設定 → 通知 → Webhook 通知で URL（http/https）と任意の署名シークレット（`X-Tervion-Signature-256`）、タイムアウト 15 秒、テスト送信
+- **ノードリソースアラート**：デフォルト無効。監視設定で有効化し CPU/メモリ/ディスクしきい値（既定 90%）と連続回数（既定 3）を設定。テンプレート「节点资源告警」「节点资源恢复」を作成・有効化（Telegram / メール / Webhook 対応）
+- 監視間隔を再利用し、オンラインノードの新しい指標のみ確認。連続 N 回しきい値以下で復旧通知を送信
 
 ---
 

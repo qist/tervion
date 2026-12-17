@@ -25,6 +25,19 @@ func selectMembersForSubscription(
 	excluded map[int64]bool,
 	now time.Time,
 ) ([]entity.NodeGroupMember, []int64) {
+	return selectMembersForSubscriptionSalt(sub, tmpl, members, excluded, now, "")
+}
+
+// selectMembersForSubscriptionSalt 与 selectMembersForSubscription 相同，但把 salt 混入
+// 选择哈希（线路路由变体用 salt=line 得到独立且稳定的抽样，不共享订阅级快照）。
+func selectMembersForSubscriptionSalt(
+	sub *entity.Subscription,
+	tmpl *entity.PlanTemplate,
+	members []entity.NodeGroupMember,
+	excluded map[int64]bool,
+	now time.Time,
+	salt string,
+) ([]entity.NodeGroupMember, []int64) {
 	// ① 先剔除容量超限/冷却中的成员（P2）——它们不参与选择，也不计入快照。
 	candidates := members
 	if len(excluded) > 0 {
@@ -85,7 +98,7 @@ func selectMembersForSubscription(
 	}
 	scoredIDs := make([]scored, 0, len(ids))
 	for _, id := range ids {
-		scoredIDs = append(scoredIDs, scored{id: id, score: memberSelectScore(sub.ID, id, epoch)})
+		scoredIDs = append(scoredIDs, scored{id: id, score: memberSelectScoreSalt(sub.ID, id, epoch, salt)})
 	}
 	sort.Slice(scoredIDs, func(i, j int) bool {
 		if scoredIDs[i].score != scoredIDs[j].score {
@@ -125,12 +138,21 @@ func rotationDue(sub *entity.Subscription, tmpl *entity.PlanTemplate, now time.T
 
 // memberSelectScore 计算 (订阅, 节点, epoch) 的稳定分值。
 func memberSelectScore(subID, memberID, epoch int64) uint64 {
+	return memberSelectScoreSalt(subID, memberID, epoch, "")
+}
+
+// memberSelectScoreSalt 在基础输入后追加 salt（空 salt 与历史结果完全一致）。
+func memberSelectScoreSalt(subID, memberID, epoch int64, salt string) uint64 {
 	var buf [24]byte
 	binary.BigEndian.PutUint64(buf[0:8], uint64(subID))
 	binary.BigEndian.PutUint64(buf[8:16], uint64(memberID))
 	binary.BigEndian.PutUint64(buf[16:24], uint64(epoch))
-	sum := sha256.Sum256(buf[:])
-	return binary.BigEndian.Uint64(sum[:8])
+	h := sha256.New()
+	h.Write(buf[:])
+	if salt != "" {
+		h.Write([]byte(salt))
+	}
+	return binary.BigEndian.Uint64(h.Sum(nil)[:8])
 }
 
 // sameInt64List 判断两份选择快照是否一致（用于避免无意义的写库）。

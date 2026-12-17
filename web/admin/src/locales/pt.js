@@ -1,5 +1,14 @@
 // pt
 export default {
+  lines: {
+    "tags": "Linhas otimizadas",
+    "tagsHint": "Seleção múltipla; vazio = nó genérico retornado para todas as linhas. Só entra em vigor após ativar o roteamento de linhas de assinatura nas Configurações.",
+    "tagsPlaceholder": "Selecione ou digite uma linha personalizada e pressione Enter para adicionar",
+    "general": "Genérico",
+    "telecom": "Telecom otimizado",
+    "unicom": "Unicom otimizado",
+    "mobile": "Móvel otimizado"
+  },
   shortLink: {
     "title": "Subscription short links",
     "enabled": "Enable short links",
@@ -2652,6 +2661,25 @@ export default {
       "title": "Configurações de notificação",
       "enabled": "Ativar"
     },
+    "lineRouting": {
+      "title": "Roteamento de linhas de assinatura",
+      "enabled": "Ativar roteamento de linhas",
+      "enabledHint": "Desativado por padrão. Quando ativado, URLs de assinatura aceitam ?line=telecom|unicom|mobile (aliases ct/cu/cm) para filtrar nós por tags de linha; ignorado quando desativado.",
+      "lineLinksHint": "Copiar por linha (adiciona o parâmetro line ao link de assinatura selecionado):",
+      "lines": "Linhas dos botões de cópia",
+      "linesHint": "Linhas usadas para gerar os botões de copiar por linha em cliente/assinatura; digite um nome personalizado e pressione Enter."
+    },
+    "webhook": {
+      "title": "Notificações Webhook",
+      "typeLabel": "Webhook",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.com/webhook",
+      "urlHint": "As notificações são enviadas via POST JSON para esta URL (http/https).",
+      "secret": "Segredo de assinatura",
+      "secretHint": "Opcional. Quando definido, cada requisição inclui X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>.",
+      "test": "Enviar teste",
+      "testSuccess": "Webhook de teste enviado com sucesso",
+    },
     "smtp": {
       "title": "Notificação por e-mail",
       "host": "Servidor SMTP",
@@ -2689,6 +2717,13 @@ export default {
       "testSuccess": "Mensagem de teste enviada com sucesso"
     },
     "monitor": {
+      "resourceAlert": "Alertas de recursos dos nós",
+      "resourceAlertHint": "Desativado por padrão. Monitora CPU/memória/disco do nó; alerta após várias amostras consecutivas acima do limite e envia aviso de recuperação ao cair abaixo do limite. Requer os modelos «Alerta de recursos do nó»/«Recursos do nó recuperados».",
+      "cpuThreshold": "Limite de alerta de CPU (%)",
+      "memThreshold": "Limite de alerta de memória (%)",
+      "diskThreshold": "Limite de alerta de disco (%)",
+      "consecutive": "Amostras consecutivas",
+      "consecutiveHint": "Número de amostras consecutivas acima/abaixo do limite para disparar alerta ou recuperação.",
       "title": "Configurações de monitoramento",
       "nodeInterval": "Intervalo de monitoramento dos nós",
       "nodeIntervalHint": "Frequência de verificação da integridade dos nós; alertas somente quando o status mudar, sem alertas quando tudo estiver normal. As alterações entram em vigor assim que salvas.",
@@ -2704,6 +2739,12 @@ export default {
       "add": "Adicionar modelo",
       "varsDoc": "Descrição das variáveis",
       "doc": {
+        "resourceTitle": "Alerta/recuperação de recursos do nó (automático)",
+        "resourceDesc": "Enviado quando CPU/memória/disco do nó permanece acima do limite; um aviso de recuperação é enviado após cair abaixo do limite (desativado por padrão, ative em Configurações de monitoramento):",
+        "resourceNode": "Nome do nó",
+        "resourceMetric": "Nome da métrica (CPU / Memory / Disk)",
+        "resourceValue": "Valor atual (%)",
+        "resourceThreshold": "Limite (%)",
         "colVar": "Variável",
         "colDesc": "Descrição",
         "colExample": "Valor de exemplo",
@@ -2789,6 +2830,18 @@ export default {
       "eventBalanceLow": "Saldo baixo (balance_low)",
       "eventSubscriptionExpire": "Expiração da assinatura (subscription_expire)",
       "presets": {
+        "node_resource_alert": {
+          "label": "Alerta de recursos do nó",
+          "name": "节点资源告警",
+          "subject": "",
+          "content": "🚨 Alerta de recursos do nó\n\nNó: {node}\nMétrica: {metric}\nValor atual: {value}%\nLimite: {threshold}%\nHora: {time}\n\nOs recursos do nó permanecem acima do limite. Verifique."
+        },
+        "node_resource_recovered": {
+          "label": "Recursos do nó recuperados",
+          "name": "节点资源恢复",
+          "subject": "",
+          "content": "✅ Recursos do nó recuperados\n\nNó: {node}\nMétrica: {metric}\nValor atual: {value}%\nLimite: {threshold}%\nHora: {time}\n\nOs recursos do nó voltaram para baixo do limite."
+        },
         "node_down": {
           "label": "Alerta de nó offline",
           "name": "Alerta de nó offline",

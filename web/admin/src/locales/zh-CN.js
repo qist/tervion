@@ -1,4 +1,13 @@
 export default {
+  lines: {
+    "tags": "优化线路",
+    "tagsHint": "可多选；不选表示通用节点，任意线路请求都会返回。需在设置中开启「订阅线路路由」后生效。",
+    "tagsPlaceholder": "选择或输入自定义线路，回车添加",
+    "general": "通用",
+    "telecom": "电信优化",
+    "unicom": "联通优化",
+    "mobile": "移动优化"
+  },
   shortLink: {
     "title": "订阅短链接",
     "enabled": "启用短链接",
@@ -2675,6 +2684,25 @@ trustedProxies: '可信代理',
       title: '通知设置',
       enabled: '启用',
     },
+    lineRouting: {
+      title: "订阅线路路由",
+      enabled: "启用线路路由",
+      enabledHint: "默认关闭。开启后订阅链接可追加 ?line=telecom|unicom|mobile（或 ct/cu/cm 别名）按节点线路标签过滤节点；关闭时忽略该参数。",
+      lineLinksHint: "按线路复制（在所选订阅链接后追加 line 参数）：",
+      lines: "复制按钮线路列表",
+      linesHint: "用于在客户端/订阅页生成「按线路复制」按钮；可输入任意自定义线路名后回车添加。"
+    },
+    webhook: {
+      title: "Webhook 通知",
+      typeLabel: "Webhook",
+      url: "Webhook URL",
+      urlPlaceholder: "https://example.com/webhook",
+      urlHint: "通知以 JSON POST 发送到该地址（支持 http/https）。",
+      secret: "签名密钥",
+      secretHint: "可选。填写后每个请求附带 X-Tervion-Signature-256: sha256=<HMAC-SHA256(body)>。",
+      test: "测试发送",
+      testSuccess: "测试 Webhook 发送成功",
+    },
     smtp: {
       title: '邮件通知',
       host: 'SMTP 服务器',
@@ -2712,6 +2740,13 @@ trustedProxies: '可信代理',
       testSuccess: '测试消息发送成功',
     },
     monitor: {
+      resourceAlert: "节点资源告警",
+      resourceAlertHint: "默认关闭。开启后持续检查节点 CPU/内存/磁盘，连续超过阈值才告警，恢复到阈值以下后发送恢复通知；需启用「节点资源告警」/「节点资源恢复」模板。",
+      cpuThreshold: "CPU 告警阈值 (%)",
+      memThreshold: "内存告警阈值 (%)",
+      diskThreshold: "磁盘告警阈值 (%)",
+      consecutive: "连续超限轮数",
+      consecutiveHint: "连续 N 轮采样超过阈值才触发告警，连续 N 轮回落到阈值及以下才发送恢复通知（避免抖动误报）。",
       title: '监控设置',
       nodeInterval: '节点监控间隔',
       nodeIntervalHint: '节点健康监控的检查频率；状态变化才发告警，正常静默。保存即时生效',
@@ -2727,6 +2762,12 @@ trustedProxies: '可信代理',
       add: '添加模板',
       varsDoc: '变量说明',
       doc: {
+        resourceTitle: "节点资源告警/恢复（自动）",
+        resourceDesc: "节点 CPU/内存/磁盘连续超过阈值时发送告警，恢复到阈值以下后发送恢复通知（默认关闭，可在「监控设置」开启）：",
+        resourceNode: "节点名称",
+        resourceMetric: "指标名称（CPU / Memory / Disk）",
+        resourceValue: "当前值（%）",
+        resourceThreshold: "阈值（%）",
         colVar: '变量',
         colDesc: '说明',
         colExample: '示例值',
@@ -2812,6 +2853,18 @@ trustedProxies: '可信代理',
       "eventBalanceLow": "余额不足提醒（balance_low）",
       "eventSubscriptionExpire": "订阅到期提醒（subscription_expire）",
       presets: {
+        node_resource_alert: {
+          label: "节点资源告警",
+          name: "节点资源告警",
+          subject: "",
+          content: "🚨 节点资源告警\n\n节点：{'{'}node{'}'}\n指标：{'{'}metric{'}'}\n当前值：{'{'}value{'}'}%\n阈值：{'{'}threshold{'}'}%\n时间：{'{'}time{'}'}\n\n节点资源持续超过阈值，请及时检查！"
+        },
+        node_resource_recovered: {
+          label: "节点资源恢复",
+          name: "节点资源恢复",
+          subject: "",
+          content: "✅ 节点资源恢复\n\n节点：{'{'}node{'}'}\n指标：{'{'}metric{'}'}\n当前值：{'{'}value{'}'}%\n阈值：{'{'}threshold{'}'}%\n时间：{'{'}time{'}'}\n\n节点资源已回落到阈值以下。"
+        },
         // ⚠ content/subject 中的 {xxx} 是模板占位符字面量，vue-i18n 需用 {'{'}xxx{'}'} 转义；
         // name 为后端查找键（node_monitor.go / traffic_quota.go 固定引用），不做翻译。
         node_down: {

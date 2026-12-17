@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ko | updated: 2026-11-27 -->
+<!-- source: USER-GUIDE.md | locale: ko | updated: 2026-12-17 -->
 # TERVION 운영 가이드
 
 > 언어: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · 한국어 · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -193,7 +193,7 @@ sudo bash install.sh --source --version v1.1.4
 | 의존성 | 선택 |
 |------------|-----------|
 | 이동 | `go.mod`(현재 **Go 1.27+**)의 `toolchain` / `go`에서 읽습니다. 시스템 버전이 너무 오래된 경우 일치하는 툴체인이 `<install-dir>/.toolchain`에 다운로드됩니다. |
-| 노드 | **노드 22 LTS** 기본적으로(Vite에는 ≥ 18이 필요함) 필요할 때 일치하는 공식 빌드가 다운로드됩니다. |
+| 노드 | **노드 24 LTS** 기본적으로(Vite에는 ≥ 18이 필요함) 필요할 때 일치하는 공식 빌드가 다운로드됩니다. |
 | 노드(glibc < 2.28) | `unofficial-builds` glibc-217 빌드를 사용합니다(예: CentOS 7) |
 | 노드(알파인/머슬) | 분포 `nodejs` / `npm`를 사용합니다. |
 
@@ -201,7 +201,7 @@ sudo bash install.sh --source --version v1.1.4
 
 ```bash
 # Force Go / Node versions
-sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=22 bash install.sh --source
+sudo TERVION_GO_VERSION=1.27.5 TERVION_NODE_MAJOR=24 bash install.sh --source
 
 # Go toolchain mirror (default https://go.dev/dl)
 sudo TERVION_GO_MIRROR=https://golang.google.cn/dl bash install.sh --source
@@ -252,7 +252,7 @@ make panel-linux-arm64
 | 변수 | 목적 |
 |----------|---------|
 | `TERVION_GO_VERSION` | 소스 빌드에 필요한 Go 버전 재정의 |
-| `TERVION_NODE_MAJOR` | Node 주 버전 재정의(기본값 22) |
+| `TERVION_NODE_MAJOR` | Node 주 버전 재정의(기본값 24) |
 | `TERVION_GO_MIRROR` | 툴체인 다운로드 미러로 이동 |
 | `TERVION_SKIP_DEPS` | 종속성 설치를 건너뛰려면 에이전트 설치 스크립트에서 `1`로 설정하세요. |
 | `TERVION_LANG` | 설치 프로그램 출력 언어 재정의(`--lang`와 동일) |
@@ -1261,6 +1261,13 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - 내부 및 외부 공급자 캐시 경로는 항상 "내부 공급자 기본값 → 캐시 경로 템플릿"(기본값 `./providers/{key}.yaml`)에서 파생됩니다. 외부 소스는 자체적으로 설정할 수 없습니다.
 - 레거시 예약 공급자 `subscription-nodes`는 더 이상 내보내지지 않습니다. "모든 노드"를 사용하는 그룹은 구체적인 공급자로 확장되거나 계획에 없는 경우 인라인 노드로 확장됩니다.
 
+### 9.6 구독 회선 라우팅(선택, 기본 꺼짐)
+
+- 노드 / 외부 노드 편집의 「최적화 회선」에서 임의 회선명을 입력하고 Enter로 추가(예 `电信`, `HK-CN2`). 비우면 범용 노드
+- 「설정 → 패널 → 구독 회선 라우팅」에서 스위치를 켜고 「복사 버튼 회선 목록」(기본 `telecom,unicom,mobile`) 관리
+- 활성화된 구독 URL에 `line=<회선명>`을 추가하면 해당 회선 태그 + 범용 노드를 반환하고 다른 회선 전용 노드는 제외되며, 결과가 비면 전체로 폴백. 짧은 링크도 동일
+- 스위치가 꺼져 있으면 `line`은 무시되고 출력은 변하지 않음
+
 ---
 
 ## 10. 고객관리
@@ -1680,6 +1687,12 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - 자동 차단 활성화
 - 쿨다운
 - 적용 가능한 상태
+
+### 20.7 알림 채널 및 노드 리소스 경고
+
+- **Webhook 알림**: 설정 → 알림 → Webhook 알림에서 URL(http/https)과 선택적 서명 비밀키(`X-Tervion-Signature-256`), 타임아웃 15초, 테스트 전송
+- **노드 리소스 경고**: 기본 꺼짐; 모니터링 설정에서 활성화하고 CPU/메모리/디스크 임계값(기본 90%)과 연속 횟수(기본 3) 설정. 템플릿 `节点资源告警` / `节点资源恢复` 생성·활성화(Telegram / 이메일 / Webhook 지원)
+- 노드 모니터링 주기를 재사용하며 온라인 노드의 최신 지표만 확인; 연속 N회 임계값 이하일 때 복구 알림 전송
 
 ---
 

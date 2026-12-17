@@ -1,4 +1,4 @@
-<!-- source: notification-templates.md | locale: zh-TW | updated: 2026-10-23 -->
+<!-- source: notification-templates.md | locale: zh-TW | updated: 2026-12-17 -->
 # 通知模板變數說明
 
 > 語言： [简体中文](notification-templates.md) · [English](notification-templates.en.md) · 繁體中文 · [Русский](notification-templates.ru.md) · [日本語](notification-templates.ja.md) · [한국어](notification-templates.ko.md) · [Deutsch](notification-templates.de.md) · [Français](notification-templates.fr.md) · [Español](notification-templates.es.md) · [Português](notification-templates.pt.md) · [Türkçe](notification-templates.tr.md) · [Bahasa Indonesia](notification-templates.id.md) · [ไทย](notification-templates.th.md) · [Tiếng Việt](notification-templates.vi.md) · [العربية](notification-templates.ar.md) · [فارسی](notification-templates.fa.md)
@@ -116,3 +116,18 @@
 2. **啟用**：模板需勾選 Enabled 並儲存；自動觸發只處理啟用的模板
 3. **測試**：列表中點「傳送」用示例變數實際傳送一條（訂閱者模板的演示郵件發到管理員發件人郵箱）
 4. **即時通知**（業務程式碼）：呼叫 `NotifyClientEvent(ctx, db, settingSvc, eventKey, clientEmail, vars)` 可在事件發生點（充值、扣費、續費）即時發給單個客戶，不受每日掃描限制
+
+## 十三、Webhook 通知頻道
+
+- 設定 → 通知 → Webhook 通知：啟用並填寫 URL（http/https）與可選的簽章金鑰；金鑰加密儲存，介面只以 `********` 回顯
+- 範本類型選擇 `webhook`：以 JSON POST 傳送，欄位 `source`（tervion）、`event`（範本名稱）、`title`（subject 或範本名稱）、`message`（渲染後正文）、`time`（RFC3339）
+- 設定簽章金鑰時附帶請求標頭 `X-Tervion-Signature-256: sha256=<hex(HMAC-SHA256(secret, body))>`
+- 請求逾時 15 秒，HTTP 2xx 視為成功；可在 Webhook 設定「測試傳送」或在範本列表點「傳送」驗證
+
+## 十四、節點資源告警（自動）
+
+- **觸發**：節點 CPU/記憶體/磁碟連續 N 輪超過閾值時傳送 admin 範本「**節點資源告警**」；連續 N 輪回落至閾值及以下時傳送「**節點資源恢復**」。預設關閉，需在「設定 → 通知 → 監控設定」開啟
+- **設定**：`monitor.resource_alert_enabled`（預設 `false`）、`monitor.resource_cpu_percent` / `monitor.resource_mem_percent` / `monitor.resource_disk_percent`（預設 `90`）、`monitor.resource_consecutive`（預設 `3`）
+- 掃描頻率沿用 `monitor.node_interval_seconds`；跳過離線節點、過期指標與面板本機節點；持續超限不重複告警；面板重啟後需重新累計連續輪數
+- 可用變數：`{node}`（節點名稱）、`{metric}`（`CPU` / `Memory` / `Disk`）、`{value}`（目前值，保留一位小數）、`{threshold}`（閾值）、`{time}`
+- 範本名稱固定以中文查找：「節點資源告警」「節點資源恢復」；可在通知範本中「從預設填入」建立並啟用

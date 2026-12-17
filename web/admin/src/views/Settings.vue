@@ -138,6 +138,28 @@
           </el-form>
         </el-card>
 
+        <!-- Subscription line routing -->
+        <el-card v-if="$can('admin')" shadow="never" style="margin-top:16px">
+          <template #header>
+            <span style="font-weight:600">{{ t('settings.lineRouting.title') }}</span>
+          </template>
+          <el-form label-width="200px" style="max-width:680px">
+            <el-form-item :label="t('settings.lineRouting.enabled')">
+              <el-switch v-model="lineRoutingForm.enabled" />
+              <div class="hint">{{ t('settings.lineRouting.enabledHint') }}</div>
+            </el-form-item>
+            <el-form-item :label="t('settings.lineRouting.lines')">
+              <el-select v-model="lineRoutingForm.lines" multiple filterable allow-create default-first-option style="width:100%">
+                <el-option v-for="ln in lineSuggestions" :key="ln.value" :label="ln.label" :value="ln.value" />
+              </el-select>
+              <div class="hint">{{ t('settings.lineRouting.linesHint') }}</div>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" :loading="lineRoutingSaving" @click="saveLineRoutingSettings">{{ t('common.save') }}</el-button>
+            </el-form-item>
+          </el-form>
+        </el-card>
+
         <!-- Panel self-update -->
         <el-card v-if="$can('super_admin')" shadow="never" style="margin-top:16px">
           <template #header>
@@ -245,6 +267,28 @@
         </el-card>
 
         <el-card style="margin-bottom:20px">
+          <template #header><span>{{ t('settings.webhook.title') }}</span></template>
+          <el-form :model="notifyForm" label-width="140px" style="max-width:600px">
+            <el-form-item :label="t('settings.notification.enabled')">
+              <el-switch v-model="notifyForm.webhook_enabled" />
+            </el-form-item>
+            <template v-if="notifyForm.webhook_enabled">
+              <el-form-item :label="t('settings.webhook.url')">
+                <el-input v-model="notifyForm.webhook_url" :placeholder="t('settings.webhook.urlPlaceholder')" />
+                <div class="hint">{{ t('settings.webhook.urlHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('settings.webhook.secret')">
+                <el-input v-model="notifyForm.webhook_secret" type="password" show-password />
+                <div class="hint">{{ t('settings.webhook.secretHint') }}</div>
+              </el-form-item>
+              <el-form-item>
+                <el-button :loading="webhookTesting" @click="testWebhook">{{ t('settings.webhook.test') }}</el-button>
+              </el-form-item>
+            </template>
+          </el-form>
+        </el-card>
+
+        <el-card style="margin-bottom:20px">
           <template #header><span>{{ t('settings.smtp.title') }}</span></template>
           <el-form :model="notifyForm" label-width="140px" style="max-width:600px">
             <el-form-item :label="t('settings.notification.enabled')">
@@ -301,6 +345,28 @@
               <span style="margin-left:8px;font-size:12px;color:#999">%</span>
               <div class="hint">{{ t('settings.monitor.quotaThresholdHint') }}</div>
             </el-form-item>
+            <el-form-item :label="t('settings.monitor.resourceAlert')">
+              <el-switch v-model="monitorForm.resource_alert_enabled" />
+              <div class="hint">{{ t('settings.monitor.resourceAlertHint') }}</div>
+            </el-form-item>
+            <template v-if="monitorForm.resource_alert_enabled">
+              <el-form-item :label="t('settings.monitor.cpuThreshold')">
+                <el-input-number v-model="monitorForm.resource_cpu_percent" :min="1" :max="100" />
+                <span style="margin-left:8px;font-size:12px;color:#999">%</span>
+              </el-form-item>
+              <el-form-item :label="t('settings.monitor.memThreshold')">
+                <el-input-number v-model="monitorForm.resource_mem_percent" :min="1" :max="100" />
+                <span style="margin-left:8px;font-size:12px;color:#999">%</span>
+              </el-form-item>
+              <el-form-item :label="t('settings.monitor.diskThreshold')">
+                <el-input-number v-model="monitorForm.resource_disk_percent" :min="1" :max="100" />
+                <span style="margin-left:8px;font-size:12px;color:#999">%</span>
+              </el-form-item>
+              <el-form-item :label="t('settings.monitor.consecutive')">
+                <el-input-number v-model="monitorForm.resource_consecutive" :min="1" :max="60" />
+                <div class="hint">{{ t('settings.monitor.consecutiveHint') }}</div>
+              </el-form-item>
+            </template>
             <el-form-item>
               <el-button type="primary" :loading="monitorSaving" @click="saveMonitorConfig">{{ t('common.save') }}</el-button>
             </el-form-item>
@@ -409,6 +475,18 @@
                 <tr><td><code>{node}</code></td><td>{{ t('settings.templates.doc.quotaNode') }}</td><td>node-01</td></tr>
                 <tr><td><code>{used}</code> / <code>{quota}</code></td><td>{{ t('settings.templates.doc.quotaUsed') }}</td><td>80.00 / 100.00</td></tr>
                 <tr><td><code>{percent}</code></td><td>{{ t('settings.templates.doc.quotaPercent') }}</td><td>80</td></tr>
+              </tbody>
+            </table>
+
+            <h3>{{ t('settings.templates.doc.resourceTitle') }}</h3>
+            <p>{{ t('settings.templates.doc.resourceDesc') }}</p>
+            <table>
+              <thead><tr><th>{{ t('settings.templates.doc.colVar') }}</th><th>{{ t('settings.templates.doc.colDesc') }}</th><th>{{ t('settings.templates.doc.colExample') }}</th></tr></thead>
+              <tbody>
+                <tr><td><code>{node}</code></td><td>{{ t('settings.templates.doc.resourceNode') }}</td><td>node-01</td></tr>
+                <tr><td><code>{metric}</code></td><td>{{ t('settings.templates.doc.resourceMetric') }}</td><td>CPU</td></tr>
+                <tr><td><code>{value}</code></td><td>{{ t('settings.templates.doc.resourceValue') }}</td><td>95.2</td></tr>
+                <tr><td><code>{threshold}</code></td><td>{{ t('settings.templates.doc.resourceThreshold') }}</td><td>90</td></tr>
               </tbody>
             </table>
 
@@ -1118,7 +1196,7 @@
       <el-form :model="tmplForm" label-width="100px">
         <el-form-item v-if="!editingTmpl" :label="t('settings.templates.preset')">
           <el-select v-model="selectedPreset" :placeholder="t('settings.templates.presetPlaceholder')" style="width:100%" @change="applyPreset">
-            <el-option v-for="p in templatePresets" :key="p.key" :label="`${t('settings.templates.presets.' + p.key + '.label')}（${p.type === 'telegram' ? 'Telegram' : 'Email'}）`" :value="p.key" />
+            <el-option v-for="p in templatePresets" :key="p.key" :label="`${t('settings.templates.presets.' + p.key + '.label')}（${p.type === 'telegram' ? 'Telegram' : p.type === 'webhook' ? 'Webhook' : 'Email'}）`" :value="p.key" />
           </el-select>
           <div style="font-size:11px;color:#999;margin-top:4px">{{ t('settings.templates.presetHint') }}</div>
         </el-form-item>
@@ -1134,6 +1212,7 @@
           <el-select v-model="tmplForm.type" style="width:100%">
             <el-option :label="t('settings2.telegram')" value="telegram" />
             <el-option :label="t('certificate.email')" value="email" />
+            <el-option :label="t('settings.webhook.typeLabel')" value="webhook" />
           </el-select>
         </el-form-item>
         <el-form-item v-if="tmplForm.audience === 'subscriber'" :label="t('settings.templates.eventKey')">
@@ -1154,7 +1233,7 @@
           </el-select>
           <div style="font-size:11px;color:#999;margin-top:4px">{{ t('settings.templates.recipientsHint') }}</div>
         </el-form-item>
-        <el-form-item v-if="tmplForm.type==='email'" :label="t('settings.templates.tplSubject')"><el-input v-model="tmplForm.subject" /></el-form-item>
+        <el-form-item v-if="tmplForm.type==='email' || tmplForm.type==='webhook'" :label="t('settings.templates.tplSubject')"><el-input v-model="tmplForm.subject" /></el-form-item>
         <el-form-item :label="t('xrayIn.content')">
           <el-input v-model="tmplForm.content" type="textarea" :rows="6" :placeholder="t('settings.supportVars')" />
         </el-form-item>
@@ -1223,6 +1302,48 @@ const envForm = ref({ safe_paths: 'data' })
 const shortLinkForm = ref({ enabled: false, auto_create: true, follow_token_rotation: false })
 const shortLinkSaving = ref(false)
 const shortLinkBackfilling = ref(false)
+// 订阅线路路由（默认关闭）：只控制订阅 ?line= 是否生效，不影响节点标签保存
+const lineRoutingForm = ref({ enabled: false, lines: ['telecom', 'unicom', 'mobile'] })
+const lineRoutingSaving = ref(false)
+const lineSuggestions = computed(() => [
+  { value: 'telecom', label: t('lines.telecom') },
+  { value: 'unicom', label: t('lines.unicom') },
+  { value: 'mobile', label: t('lines.mobile') },
+])
+function parseLineNames(raw) {
+  return String(raw || '').split(/[,;，；]/).map(s => s.trim()).filter(Boolean)
+}
+function cleanLineNames(list) {
+  return (list || []).map(s => String(s).trim()).filter(s => s && s.length <= 64 && !/[;,，；\n\r\t]/.test(s))
+}
+async function fetchLineRoutingSettings() {
+  try {
+    const d = await client.get('/system/settings', { params: { prefix: 'subscription' }, suppressErrorMessage: true })
+    if (d?.items) {
+      for (const item of d.items) {
+        if (item.key === 'subscription.line_routing_enabled') {
+          lineRoutingForm.value.enabled = item.value === 'true' || item.value === '1'
+        }
+        if (item.key === 'subscription.line_names') {
+          lineRoutingForm.value.lines = parseLineNames(item.value)
+        }
+      }
+    }
+  } catch { /* 非 Admin 或未初始化时静默 */ }
+}
+async function saveLineRoutingSettings() {
+  lineRoutingSaving.value = true
+  try {
+    await client.put('/system/settings/batch', {
+      items: [
+        { key: 'subscription.line_routing_enabled', value: String(!!lineRoutingForm.value.enabled) },
+        { key: 'subscription.line_names', value: cleanLineNames(lineRoutingForm.value.lines).join(',') },
+      ]
+    })
+    ElMessage.success(t('common.success'))
+    await fetchLineRoutingSettings()
+  } catch (e) { ElMessage.error(t('common.failed')) } finally { lineRoutingSaving.value = false }
+}
 async function fetchShortLinkSettings() {
   try {
     const data = await client.get('/system/subscription-short-link')
@@ -1255,10 +1376,11 @@ const rpIDAdding = ref(false)
 const certificates = ref([])
 
 // Notification
-const notifyForm = ref({ telegram_enabled: false, telegram_bot_token: '', telegram_chat_id: '', smtp_enabled: false, smtp_host: '', smtp_port: '465', smtp_user: '', smtp_pass: '', smtp_from: '', smtp_tls: true })
+const notifyForm = ref({ telegram_enabled: false, telegram_bot_token: '', telegram_chat_id: '', smtp_enabled: false, smtp_host: '', smtp_port: '465', smtp_user: '', smtp_pass: '', smtp_from: '', smtp_tls: true, webhook_enabled: false, webhook_url: '', webhook_secret: '' })
 const notifySaving = ref(false)
 const smtpTesting = ref(false)
 const tgTesting = ref(false)
+const webhookTesting = ref(false)
 const chatIdFetching = ref(false)
 const restarting = ref(false)
 
@@ -1469,6 +1591,7 @@ async function saveNotifyConfig() {
 }
 async function testSMTP() { smtpTesting.value = true; try { await client.post('/system/test-smtp', notifyForm.value); ElMessage.success(t('settings.smtp.testSuccess')) } catch (e) { ElMessage({ type: 'error', message: e?.response?.data?.message || t('common.failed'), duration: 8000 }) } finally { smtpTesting.value = false } }
 async function testTelegram() { tgTesting.value = true; try { await client.post('/system/test-telegram', notifyForm.value); ElMessage.success(t('settings.telegram.testSuccess')) } catch (e) { ElMessage({ type: 'error', message: e?.response?.data?.message || t('common.failed'), duration: 8000 }) } finally { tgTesting.value = false } }
+async function testWebhook() { webhookTesting.value = true; try { await client.post('/system/test-webhook', notifyForm.value); ElMessage.success(t('settings.webhook.testSuccess')) } catch (e) { ElMessage({ type: 'error', message: e?.response?.data?.message || t('common.failed'), duration: 8000 }) } finally { webhookTesting.value = false } }
 // 自动获取 Chat ID：用户给 bot 发一条消息后点此按钮
 async function fetchChatId() {
   chatIdFetching.value = true
@@ -1511,28 +1634,45 @@ const templatePresets = [
   { key: 'sys_announce', type: 'telegram', audience: 'admin', cron: '' },
   { key: 'user_register', type: 'telegram', audience: 'admin', cron: '' },
   { key: 'node_quota', type: 'telegram', audience: 'admin', cron: '' },
+  { key: 'node_resource_alert', type: 'telegram', audience: 'admin', cron: '' },
+  { key: 'node_resource_recovered', type: 'telegram', audience: 'admin', cron: '' },
   { key: 'process_crash', type: 'telegram', audience: 'admin', cron: '' },
   { key: 'sub_expire', type: 'email', audience: 'subscriber', eventKey: 'subscription_expire', cron: '' },
   { key: 'balance_low_sub', type: 'email', audience: 'subscriber', eventKey: 'balance_low', cron: '' },
 ]
+// 预设模板的规范名（后端 NotifyTemplate 按固定中文名查找，不能随界面语言翻译）。
+// 各语言包的 presets.*.name 仅作历史遗留保留；applyPreset 始终写入这里的规范名。
+const presetCanonicalNames = {
+  node_down: '节点离线告警',
+  node_recovered: '节点恢复通知',
+  backup_daily: '每日备份报告',
+  backup_failed: '备份失败告警',
+  cert_expire: '证书到期提醒',
+  sys_announce: '系统维护公告',
+  user_register: '新用户注册通知',
+  node_quota: '节点流量配额告警',
+  node_resource_alert: '节点资源告警',
+  node_resource_recovered: '节点资源恢复',
+  process_crash: '核心进程异常告警',
+  sub_expire: '订阅到期提醒',
+  balance_low_sub: '余额不足提醒',
+}
 const selectedPreset = ref('')
 
 // 监控类模板：由节点健康监控/流量配额检查/备份任务/进程守护自动触发，Cron 不适用
 // （监控频率在「监控设置」里配置；备份/进程崩溃由事件即时触发）
-const monitorPresetKeys = ['node_down', 'node_recovered', 'node_quota', 'process_crash', 'backup_failed', 'backup_daily']
-// 兼容历史中文命名的模板（preset 名会随界面语言变化）
-const monitorTemplateNames = ['节点离线告警', '节点恢复通知', '节点流量配额告警', '核心进程异常告警', '备份失败告警', '每日备份报告']
+const monitorPresetKeys = ['node_down', 'node_recovered', 'node_quota', 'node_resource_alert', 'node_resource_recovered', 'process_crash', 'backup_failed', 'backup_daily']
+const monitorTemplateNames = ['节点离线告警', '节点恢复通知', '节点流量配额告警', '节点资源告警', '节点资源恢复', '核心进程异常告警', '备份失败告警', '每日备份报告']
 const isMonitorTemplate = computed(() =>
   (selectedPreset.value && monitorPresetKeys.includes(selectedPreset.value)) ||
-  monitorTemplateNames.includes(tmplForm.value.name) ||
-  monitorPresetKeys.some(k => tmplForm.value.name === t(`settings.templates.presets.${k}.name`))
+  monitorTemplateNames.includes(tmplForm.value.name)
 )
 
 function applyPreset(key) {
   const p = templatePresets.find(x => x.key === key)
   if (!p) return
   const base = `settings.templates.presets.${p.key}`
-  tmplForm.value.name = t(`${base}.name`)   // 业务查找键：各语言下保持一致（见 locales 内固定中文名）
+  tmplForm.value.name = presetCanonicalNames[p.key] || t(`${base}.name`)
   tmplForm.value.type = p.type
   tmplForm.value.audience = p.audience
   tmplForm.value.event_key = p.eventKey || ''
@@ -1595,8 +1735,17 @@ async function handleBroadcastConfirm() {
 const varsDocVisible = ref(false)
 function showVarsDoc() { varsDocVisible.value = true }
 
-// ---- 监控设置（节点监控频率/心跳超时/流量配额阈值；保存即时生效，无需重启）----
-const monitorForm = ref({ node_interval_seconds: 60, node_offline_timeout_seconds: 120, traffic_quota_threshold_percent: 80 })
+// ---- 监控设置（节点监控频率/心跳超时/流量配额阈值/资源告警；保存即时生效，无需重启）----
+const monitorForm = ref({
+  node_interval_seconds: 60,
+  node_offline_timeout_seconds: 120,
+  traffic_quota_threshold_percent: 80,
+  resource_alert_enabled: false,
+  resource_cpu_percent: 90,
+  resource_mem_percent: 90,
+  resource_disk_percent: 90,
+  resource_consecutive: 3,
+})
 const monitorSaving = ref(false)
 
 async function fetchMonitorConfig() {
@@ -1608,6 +1757,11 @@ async function fetchMonitorConfig() {
         if (item.key === 'monitor.node_interval_seconds' && n >= 30) monitorForm.value.node_interval_seconds = n
         if (item.key === 'monitor.node_offline_timeout_seconds' && n >= 30) monitorForm.value.node_offline_timeout_seconds = n
         if (item.key === 'monitor.traffic_quota_threshold_percent' && n >= 0) monitorForm.value.traffic_quota_threshold_percent = n
+        if (item.key === 'monitor.resource_alert_enabled') monitorForm.value.resource_alert_enabled = item.value === 'true' || item.value === '1'
+        if (item.key === 'monitor.resource_cpu_percent' && n >= 1 && n <= 100) monitorForm.value.resource_cpu_percent = n
+        if (item.key === 'monitor.resource_mem_percent' && n >= 1 && n <= 100) monitorForm.value.resource_mem_percent = n
+        if (item.key === 'monitor.resource_disk_percent' && n >= 1 && n <= 100) monitorForm.value.resource_disk_percent = n
+        if (item.key === 'monitor.resource_consecutive' && n >= 1 && n <= 60) monitorForm.value.resource_consecutive = n
       }
     }
   } catch (e) { /* 首次无配置用默认值 */ }
@@ -1621,6 +1775,11 @@ async function saveMonitorConfig() {
         { key: 'monitor.node_interval_seconds', value: String(monitorForm.value.node_interval_seconds) },
         { key: 'monitor.node_offline_timeout_seconds', value: String(monitorForm.value.node_offline_timeout_seconds) },
         { key: 'monitor.traffic_quota_threshold_percent', value: String(monitorForm.value.traffic_quota_threshold_percent) },
+        { key: 'monitor.resource_alert_enabled', value: String(!!monitorForm.value.resource_alert_enabled) },
+        { key: 'monitor.resource_cpu_percent', value: String(monitorForm.value.resource_cpu_percent) },
+        { key: 'monitor.resource_mem_percent', value: String(monitorForm.value.resource_mem_percent) },
+        { key: 'monitor.resource_disk_percent', value: String(monitorForm.value.resource_disk_percent) },
+        { key: 'monitor.resource_consecutive', value: String(monitorForm.value.resource_consecutive) },
       ]
     })
     ElMessage.success(t('settings.monitor.saved'))
@@ -2258,7 +2417,7 @@ const remoteRestoreCardFields = computed(() => [
   { label: 'Size', text: row => formatSize(row.size) },
 ])
 
-onMounted(() => { fetchPanelConfig(); fetchEnvConfig(); fetchNotifyConfig(); fetchMonitorConfig(); fetchCertificates(); fetchTemplates(); fetchEmails(); fetchBackups(); fetchSchedules(); fetchStorages(); fetchGitHubConfig(); fetchSelfUnbanConfig(); fetchEncryptionKeyStatus(); fetchJWTSecretStatus(); fetchIPBlacklist(); fetchOAuthConfig(); fetchCurrencyConfig(); fetchDBConfig(); fetchMaintenanceStatus(); fetchShortLinkSettings(); loadPanelUpdates() })
+onMounted(() => { fetchPanelConfig(); fetchEnvConfig(); fetchNotifyConfig(); fetchMonitorConfig(); fetchCertificates(); fetchTemplates(); fetchEmails(); fetchBackups(); fetchSchedules(); fetchStorages(); fetchGitHubConfig(); fetchSelfUnbanConfig(); fetchEncryptionKeyStatus(); fetchJWTSecretStatus(); fetchIPBlacklist(); fetchOAuthConfig(); fetchCurrencyConfig(); fetchDBConfig(); fetchMaintenanceStatus(); fetchShortLinkSettings(); fetchLineRoutingSettings(); loadPanelUpdates() })
 onUnmounted(stopPanelUpdatePolling)
 </script>
 

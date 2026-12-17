@@ -59,7 +59,7 @@
         </el-col>
         <el-col :span="4">
           <el-card shadow="hover" class="summary-card sc-subs">
-            <div class="sum-label" :title="t('dashboard.fleetSubsHint')"><el-icon class="sum-ico"><Link /></el-icon>{{ t('dashboard.fleetSubscriptions') }}</div>
+            <div class="sum-label" :title="t('dashboard.fleetSubsHint')"><el-icon class="sum-ico"><LinkIcon /></el-icon>{{ t('dashboard.fleetSubscriptions') }}</div>
             <div class="sum-value">{{ activeSubs }}</div>
             <div class="sum-foot">
               <span class="foot-muted">{{ t('dashboard.fleetSubscribers') }} {{ subscriberCount }}</span>
@@ -293,7 +293,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import client from '../api/client'
-import { Cpu, Monitor, Link, Connection, Lock, Location, Odometer, Coin, FolderOpened, Download, Sort, Top, Bottom, Timer } from '@element-plus/icons-vue'
+import { Cpu, Monitor, Link as LinkIcon, Connection, Lock, Location, Odometer, Coin, FolderOpened, Download, Sort, Top, Bottom, Timer } from '@element-plus/icons-vue'
 import {
   getDashboardStatus,
   getAggregatedMetrics,
@@ -315,7 +315,7 @@ const STATUS_MAP = {
 
 export default {
   name: 'Dashboard',
-  components: { Cpu, Monitor, Link, Connection, Lock, Location, Odometer, Coin, FolderOpened, Download, Sort, Top, Bottom, Timer },
+  components: { Cpu, Monitor, LinkIcon, Connection, Lock, Location, Odometer, Coin, FolderOpened, Download, Sort, Top, Bottom, Timer },
   setup() {
     const { t } = useI18n()
     const router = useRouter()
