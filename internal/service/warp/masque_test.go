@@ -2,6 +2,7 @@ package warp
 
 import (
 	"bytes"
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	crand "crypto/rand"
@@ -147,7 +148,7 @@ func TestCreateMasqueOutbound(t *testing.T) {
 	cfg := masqueWarpConfig()
 	cfg.ID = 0
 	cfg.Status = "registered"
-	if err := svc.repo.Create(nil, cfg); err != nil {
+	if err := svc.repo.Create(context.Background(), cfg); err != nil {
 		t.Fatalf("create warp cfg: %v", err)
 	}
 
@@ -158,7 +159,7 @@ func TestCreateMasqueOutbound(t *testing.T) {
 	if first.Tag != "warp-masque" {
 		t.Errorf("tag = %q", first.Tag)
 	}
-	saved, err := outRepo.GetByID(nil, 1, first.ID)
+	saved, err := outRepo.GetByID(context.Background(), 1, first.ID)
 	if err != nil {
 		t.Fatalf("load outbound: %v", err)
 	}
@@ -183,7 +184,7 @@ func TestCreateMasqueOutboundRejectsOtherServer(t *testing.T) {
 	svc, _ := newMasqueTestService(t)
 	cfg := masqueWarpConfig()
 	cfg.ID = 0
-	if err := svc.repo.Create(nil, cfg); err != nil {
+	if err := svc.repo.Create(context.Background(), cfg); err != nil {
 		t.Fatalf("create warp cfg: %v", err)
 	}
 	if _, err := svc.CreateMasqueOutbound(2, cfg.ID, MasqueOutboundInput{}); err == nil {

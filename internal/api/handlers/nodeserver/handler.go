@@ -1084,7 +1084,7 @@ func (h *Handler) SyncServerConfig(c *gin.Context) {
 	}
 
 	if err := h.svc.SyncServerConfig(c.Request.Context(), id, req.CoreType, configData, req.Version); err != nil {
-		h.auditLog(c, id, "sync_config", fmt.Sprintf("%s", req.CoreType), false, err.Error())
+		h.auditLog(c, id, "sync_config", req.CoreType, false, err.Error())
 		response.InternalError(c, "SYNC_FAILED", err.Error())
 		return
 	}

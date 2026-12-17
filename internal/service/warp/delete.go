@@ -1,6 +1,7 @@
 package warp
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -28,7 +29,7 @@ var (
 // 语义：本地删除优先。云端注销失败不会阻止本地删除（否则用户会被一个
 // 已失效的设备记录卡住），失败原因通过 DeleteResult.RemoteError 返回。
 func (s *Service) Delete(warpID int64, remote bool) (*DeleteResult, error) {
-	cfg, err := s.repo.GetByID(nil, warpID)
+	cfg, err := s.repo.GetByID(context.Background(), warpID)
 	if err != nil || cfg == nil {
 		return nil, fmt.Errorf("warp config %d not found", warpID)
 	}
@@ -48,7 +49,7 @@ func (s *Service) Delete(warpID int64, remote bool) (*DeleteResult, error) {
 		}
 	}
 
-	if err := s.repo.Delete(nil, warpID); err != nil {
+	if err := s.repo.Delete(context.Background(), warpID); err != nil {
 		return nil, fmt.Errorf("delete warp config: %w", err)
 	}
 	return res, nil

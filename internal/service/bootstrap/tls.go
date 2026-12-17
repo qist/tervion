@@ -132,11 +132,11 @@ func IssueACME(ctx context.Context, dataDir string, svc *certsvc.Service, deps A
 		case strings.TrimSpace(opts.ProjectID) != "" && strings.TrimSpace(opts.ServiceAccount) != "" && deps.EAB != nil:
 			cfg, ferr := deps.EAB.FetchGoogleEAB(ctx, opts.ProjectID, opts.ServiceAccount, "")
 			if ferr != nil {
-				return "", "", fmt.Errorf("Google EAB 自动申请失败: %w", ferr)
+				return "", "", fmt.Errorf("自动申请 Google EAB 失败: %w", ferr)
 			}
 			in.EAB = eabFromEntity(cfg)
 		default:
-			return "", "", fmt.Errorf("Google Public CA 需要外部账号绑定（EAB）：手工填入 EAB-KID/EAB-HMAC-Key，或提供 GCP 项目 ID 与服务账号 JSON 自动申请")
+			return "", "", fmt.Errorf("使用 Google Public CA 需要外部账号绑定（EAB）：手工填入 EAB-KID/EAB-HMAC-Key，或提供 GCP 项目 ID 与服务账号 JSON 自动申请")
 		}
 	}
 	cert, ierr := svc.IssueACME(ctx, in)

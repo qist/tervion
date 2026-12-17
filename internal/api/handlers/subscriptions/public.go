@@ -1736,9 +1736,7 @@ func mergeFormatSections(data []byte, cfg *entity.MihomoConfig, allow ...string)
 			}
 			// 节点侧统计通道不能下发给客户端（见函数注释）
 			if key == "experimental" {
-				if _, has := m["v2ray_api"]; has {
-					delete(m, "v2ray_api")
-				}
+				delete(m, "v2ray_api")
 			}
 			if len(m) == 0 {
 				continue
@@ -4949,11 +4947,6 @@ func subscriptionAccessRisk(statusCode int, hitResult, ua string) string {
 	return "low"
 }
 
-// recordAccess 写一条订阅访问日志（保持旧签名，供既有调用/测试使用）。
-func (h *PublicHandler) recordAccess(subID int64, statusCode int, hitResult, ip, ua, realIP, cdnIP, cdnProvider string) {
-	h.recordAccessMeta(subID, 0, "", statusCode, hitResult, ip, ua, realIP, cdnIP, cdnProvider)
-}
-
 // recordAccessMeta 在旧日志字段基础上补短链 ID 与入口类型。
 func (h *PublicHandler) recordAccessMeta(subID, shortLinkID int64, accessType string, statusCode int, hitResult, ip, ua, realIP, cdnIP, cdnProvider string) {
 	if h.accessLog == nil {
@@ -5644,7 +5637,7 @@ func mihomoDownloadFromXray(dl map[string]interface{}) map[string]interface{} {
 		if host, _ := xh["host"].(string); host != "" {
 			out["host"] = host
 		}
-		if headers := getMap(xh, "headers"); headers != nil && len(headers) > 0 {
+		if headers := getMap(xh, "headers"); len(headers) > 0 {
 			out["headers"] = headers
 		}
 		if xhx := getMap(xh, "extra"); xhx != nil {

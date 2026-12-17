@@ -337,10 +337,10 @@ func ValidateKeySpecForCA(caProvider CAProvider, keyType string, keyBits int) er
 	case CAProviderZeroSSL:
 		return nil // 实测支持 ✓
 	case CAProviderLetsEncrypt, CAProviderLetsEncryptStaging:
-		return fmt.Errorf("Let's Encrypt 不支持 RSA 8192（会返回 key size not supported: 8192）；" +
+		return fmt.Errorf("证书签发失败：Let's Encrypt 不支持 RSA 8192（会返回 key size not supported: 8192）；" +
 			"请改用 RSA 4096 或更小，或把 CA 切换到 ZeroSSL（ZeroSSL 支持 8192）")
 	case CAProviderGoogle:
-		return fmt.Errorf("Google Public CA 不支持 RSA 8192（上限 RSA 4096）；请改用 RSA 4096 或切换到 ZeroSSL")
+		return fmt.Errorf("证书签发失败：Google Public CA 不支持 RSA 8192（上限 RSA 4096）；请改用 RSA 4096 或切换到 ZeroSSL")
 	default:
 		return fmt.Errorf("CA %q 不支持 RSA 8192（目前仅 ZeroSSL 支持）；请改用 RSA 4096 或更小", string(caProvider))
 	}
@@ -971,6 +971,6 @@ type ACMEUser struct {
 	key          crypto.Signer
 }
 
-func (u *ACMEUser) GetEmail() string                        { return u.Email }
-func (u *ACMEUser) GetRegistration() *acme.ExtendedAccount  { return u.Registration }
-func (u *ACMEUser) GetPrivateKey() crypto.Signer            { return u.key }
+func (u *ACMEUser) GetEmail() string                       { return u.Email }
+func (u *ACMEUser) GetRegistration() *acme.ExtendedAccount { return u.Registration }
+func (u *ACMEUser) GetPrivateKey() crypto.Signer           { return u.key }

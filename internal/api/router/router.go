@@ -774,7 +774,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 	http01Provider := cert.NewHTTP01Provider()
 	certSvc.SetHTTP01Provider(http01Provider)
 	// Sync cert content from DB to disk on startup
-	certSvc.SyncCertsToDisk(nil)
+	certSvc.SyncCertsToDisk(context.Background())
 	// 让节点回传的公网证书（Agent 本机 ACME 签的 ✓）落到本服务的落盘/落库逻辑里 ✓
 	if sharedNodeMgr != nil {
 		sharedNodeMgr.SetPublicCertSink(publicCertSinkAdapter{svc: certSvc})
@@ -1082,7 +1082,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 	})
 
 	// Seed default geo rules for local node (server_id=1)
-	geoRuleSvcInst.SeedDefaults(nil, 1)
+	geoRuleSvcInst.SeedDefaults(context.Background(), 1)
 
 	// Auto-download missing binaries and rules on startup (async, non-blocking).
 	// After a backup restore (database-only backup), binaries and rules are
@@ -4101,9 +4101,9 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 		log.Println("[Panel] Running in MANAGEMENT_ONLY mode — local core processes disabled")
 	} else {
 		// Seed default cores and reconcile processes on startup
-		processMgr.SeedCores(nil)
+		processMgr.SeedCores(context.Background())
 		go func() {
-			processMgr.Reconcile(nil)
+			processMgr.Reconcile(context.Background())
 			// Restore firewall rules for hysteria port hopping after process reconcile.
 			// Rules are lost on machine reboot and need to be re-created from DB config.
 			time.Sleep(2 * time.Second) // wait for cores to start

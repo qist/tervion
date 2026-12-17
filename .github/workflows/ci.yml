@@ -141,9 +141,8 @@ jobs:
 
       - uses: actions/setup-go@v7
         with:
-          # govulncheck 需要包含最新标准库安全补丁的 Go 1.27.x（go.mod 为 go 1.27）
-          go-version: '1.27.x'
-          check-latest: true
+          # go.mod 的 go 指令为 1.27.5（包含标准库安全补丁）
+          go-version-file: go.mod
           cache: true
 
       - name: 准备 embed 占位
@@ -151,12 +150,11 @@ jobs:
           mkdir -p internal/app/embed/dist
           printf '<!doctype html><title>ci placeholder</title>\n' > internal/app/embed/dist/index.html
 
-      # SA1012（nil Context 风格）、SA1019（存量弃用 API，待迁移）、SA9003（存量空分支）
-      # 属既有技术债，暂不作为门禁；其余 SA 检查阻断。
+      # 存量 SA1012 / SA1019 / SA9003 已清理，staticcheck 全量作为门禁。
       - name: staticcheck
         run: |
           go install honnef.co/go/tools/cmd/staticcheck@latest
-          "$(go env GOPATH)/bin/staticcheck" -checks "SA*,-SA1012,-SA1019,-SA9003" ./...
+          "$(go env GOPATH)/bin/staticcheck" ./...
 
       - name: govulncheck
         run: |

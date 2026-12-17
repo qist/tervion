@@ -1,6 +1,7 @@
+<!-- source: README.md | locale: ru | updated: 2026-12-17 -->
 # Шаблон формата подписки Xray
 
-<sub>[简体中文](README.md) · [English](README.en.md) · Русский · [فارسی](README.fa.md)</sub>
+> Языки: [简体中文](README.md) · [English](README.en.md) · Русский · [فارسی](README.fa.md)
 
 [`config.json`](./config.json) — это `config_json` формата подписки **xray_json**.
 Он содержит только клиентские фиксированные секции:

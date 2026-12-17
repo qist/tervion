@@ -1,6 +1,7 @@
+<!-- source: README.md | locale: en | updated: 2026-12-17 -->
 # Xray subscription-format template
 
-<sub>[简体中文](README.md) · English · [Русский](README.ru.md) · [فارسی](README.fa.md)</sub>
+> Languages: [简体中文](README.md) · English · [Русский](README.ru.md) · [فارسی](README.fa.md)
 
 [`config.json`](./config.json) is the `config_json` of the **xray_json** subscription
 format. It only contains client-side fixed sections:

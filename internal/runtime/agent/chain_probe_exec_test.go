@@ -58,10 +58,10 @@ func TestAssignChainProbePortsMismatch(t *testing.T) {
 
 func TestRunChainProbeRejectsBadInput(t *testing.T) {
 	a := &LocalAgent{}
-	if _, err := a.RunChainProbe(nil, &agentpb.ChainProbeRequest{Dialer: "nope", ConfigJson: "{}"}); err == nil {
+	if _, err := a.RunChainProbe(context.Background(), &agentpb.ChainProbeRequest{Dialer: "nope", ConfigJson: "{}"}); err == nil {
 		t.Fatal("未知 dialer 应报错")
 	}
-	if _, err := a.RunChainProbe(nil, &agentpb.ChainProbeRequest{Dialer: "xray", ConfigJson: " "}); err == nil {
+	if _, err := a.RunChainProbe(context.Background(), &agentpb.ChainProbeRequest{Dialer: "xray", ConfigJson: " "}); err == nil {
 		t.Fatal("空配置应报错")
 	}
 }

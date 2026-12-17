@@ -1,6 +1,7 @@
+<!-- source: README.md | locale: fa | updated: 2026-12-17 -->
 # قالب فرمت اشتراک sing-box
 
-<sub>[简体中文](README.md) · [English](README.en.md) · [Русский](README.ru.md) · فارسی</sub>
+> زبان‌ها: [简体中文](README.md) · [English](README.en.md) · [Русский](README.ru.md) · فارسی
 
 [`config.json`](./config.json) همان `config_json` فرمت اشتراک **sing-box** در پنل است.
 فقط بخش‌های ثابت سمت کلاینت را دارد:

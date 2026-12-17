@@ -1,6 +1,7 @@
 package nodecheckup
 
 import (
+	"context"
 	"strings"
 	"testing"
 
@@ -88,12 +89,12 @@ func TestSaveSettingsValidation(t *testing.T) {
 	bad := DefaultSettings()
 	bad.Thresholds.DiskWarnPct = 96
 	bad.Thresholds.DiskHighPct = 95
-	if _, err := s.SaveSettings(nil, bad); err == nil {
+	if _, err := s.SaveSettings(context.Background(), bad); err == nil {
 		t.Fatal("disk_high_pct <= disk_warn_pct 应报错")
 	}
 	ok := DefaultSettings()
 	ok.IntervalHours = 12
-	if got, err := s.SaveSettings(nil, ok); err != nil || got.IntervalHours != 12 {
+	if got, err := s.SaveSettings(context.Background(), ok); err != nil || got.IntervalHours != 12 {
 		t.Fatalf("合法设置保存失败：%v %+v", err, got)
 	}
 }

@@ -260,9 +260,9 @@ func checkNamecheapOK(body []byte) error {
 		return nil
 	}
 	if len(resp.Errors) > 0 {
-		return fmt.Errorf("Namecheap 错误 %s: %s", resp.Errors[0].Number, strings.TrimSpace(resp.Errors[0].Message))
+		return fmt.Errorf("接口返回错误（Namecheap）%s: %s", resp.Errors[0].Number, strings.TrimSpace(resp.Errors[0].Message))
 	}
-	return fmt.Errorf("Namecheap 返回非 OK 状态：%s", truncateStr(string(body), 200))
+	return fmt.Errorf("接口返回非 OK 状态（Namecheap）：%s", truncateStr(string(body), 200))
 }
 
 // splitDomainTLD 把 example.co.uk 拆成 ("example", "co.uk")。

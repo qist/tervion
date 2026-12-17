@@ -1,6 +1,7 @@
 package warp
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	crand "crypto/rand"
@@ -133,12 +134,12 @@ func (s *Service) RegisterMasque(serverID int64, coreType, remark string) (*Warp
 		RegistrationAt: time.Now(),
 		Status:         "registered",
 	}
-	if err := s.repo.Create(nil, cfg); err != nil {
+	if err := s.repo.Create(context.Background(), cfg); err != nil {
 		return nil, fmt.Errorf("save masque config: %w", err)
 	}
 	// Create 会就地加密 private_key/token，返回值必须重新读取（解密）后构造，
 	// 否则前端拿到的是 `enc:...`，直接拿去做出站会认证失败。
-	if saved, err := s.repo.GetByID(nil, cfg.ID); err == nil && saved != nil {
+	if saved, err := s.repo.GetByID(context.Background(), cfg.ID); err == nil && saved != nil {
 		return s.configToStatus(saved), nil
 	}
 	return s.configToStatus(cfg), nil
@@ -592,7 +593,7 @@ func (s *Service) CreateMasqueOutbound(serverID, warpID int64, in MasqueOutbound
 	if s.outboundRepo == nil {
 		return nil, fmt.Errorf("outbound repository not configured")
 	}
-	cfg, err := s.repo.GetByID(nil, warpID)
+	cfg, err := s.repo.GetByID(context.Background(), warpID)
 	if err != nil || cfg == nil {
 		return nil, fmt.Errorf("warp config %d not found", warpID)
 	}
@@ -630,7 +631,7 @@ func (s *Service) CreateMasqueOutbound(serverID, warpID int64, in MasqueOutbound
 	if remark == "" {
 		remark = "WARP MASQUE"
 	}
-	maxOrder, _ := s.outboundRepo.GetMaxSortOrder(nil, serverID, "xray")
+	maxOrder, _ := s.outboundRepo.GetMaxSortOrder(context.Background(), serverID, "xray")
 	ob := &entity.OutboundConfig{
 		ServerID:   serverID,
 		CoreType:   "xray",
@@ -644,7 +645,7 @@ func (s *Service) CreateMasqueOutbound(serverID, warpID int64, in MasqueOutbound
 		CreatedAt:  time.Now(),
 		UpdatedAt:  time.Now(),
 	}
-	if err := s.outboundRepo.Create(nil, ob); err != nil {
+	if err := s.outboundRepo.Create(context.Background(), ob); err != nil {
 		return nil, fmt.Errorf("create masque outbound: %w", err)
 	}
 	return &MasqueOutboundResult{
@@ -660,12 +661,12 @@ func uniqueOutboundTag(repo *repository.OutboundConfigRepository, serverID int64
 	if repo == nil {
 		return tag
 	}
-	if _, err := repo.GetByTag(nil, serverID, tag); err != nil {
+	if _, err := repo.GetByTag(context.Background(), serverID, tag); err != nil {
 		return tag
 	}
 	for i := 2; i < 100; i++ {
 		candidate := fmt.Sprintf("%s-%d", tag, i)
-		if _, err := repo.GetByTag(nil, serverID, candidate); err != nil {
+		if _, err := repo.GetByTag(context.Background(), serverID, candidate); err != nil {
 			return candidate
 		}
 	}

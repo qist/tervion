@@ -551,7 +551,7 @@ func (p *Prober) CheckAllKind(ctx context.Context, kind string) (Result, error) 
 			// 出口语义也支持在别的节点上执行：临时核心跑在 Agent 上，
 			// 面板只负责生成配置（端口写 0），TCP/TLS 探测由 Agent 完成。
 			if p.chainRemote == nil {
-				return res, errors.New("Agent 执行器未初始化，无法在指定节点上执行")
+				return res, errors.New("节点 Agent 执行器未初始化，无法在指定节点上执行")
 			}
 			dialer, derr := p.pickDialerOn(ctx, cfg.Dialer, cfg.AgentID)
 			if derr != nil {
@@ -1181,7 +1181,7 @@ func (p *Prober) checkAllWithTemplate(ctx context.Context, cfg Config, res Resul
 		if cfg.AgentID > 0 {
 			// 在指定节点上执行：配置仍由面板生成，端口写 0 交给 Agent 分配。
 			if p.chainRemote == nil {
-				return res, errors.New("Agent 执行器未初始化，无法在指定节点上执行")
+				return res, errors.New("节点 Agent 执行器未初始化，无法在指定节点上执行")
 			}
 			conf, cerr := buildChainProbeConfig(dialer, nil, targets, allIndices(len(targets)), make([]int, len(targets)), cfg.Interface)
 			if cerr != nil {
@@ -1203,7 +1203,7 @@ func (p *Prober) checkAllWithTemplate(ctx context.Context, cfg Config, res Resul
 				return res, rerr
 			}
 			if len(items) != len(targets) {
-				return res, fmt.Errorf("Agent 返回结果数与目标数不一致（%d != %d）", len(items), len(targets))
+				return res, fmt.Errorf("节点 Agent 返回结果数与目标数不一致（%d != %d）", len(items), len(targets))
 			}
 			outs = make([]ChainResult, len(targets))
 			now := time.Now().Unix()
@@ -1365,7 +1365,7 @@ func (p *Prober) checkAllExitRemote(ctx context.Context, cfg Config, res Result,
 		return res, err
 	}
 	if len(results) != len(items) {
-		return res, fmt.Errorf("Agent 返回结果数与目标数不一致（%d != %d）", len(results), len(items))
+		return res, fmt.Errorf("节点 Agent 返回结果数与目标数不一致（%d != %d）", len(results), len(items))
 	}
 	now := time.Now()
 	for i, it := range items {

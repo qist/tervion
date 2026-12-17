@@ -1,6 +1,7 @@
+<!-- source: README.md | locale: en | updated: 2026-12-17 -->
 # mihomo subscription-format templates
 
-<sub>[简体中文](README.md) · English · [Русский](README.ru.md) · [فارسی](README.fa.md)</sub>
+> Languages: [简体中文](README.md) · English · [Русский](README.ru.md) · [فارسی](README.fa.md)
 
 Three templates: **Windows / Android / OpenClash (router)**.
 

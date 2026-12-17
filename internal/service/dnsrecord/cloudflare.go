@@ -165,14 +165,14 @@ func (u *cloudflareUpdater) cfDo(ctx context.Context, method, url string, body a
 	raw, _ := io.ReadAll(resp.Body)
 	var cr cfResponse
 	if err := json.Unmarshal(raw, &cr); err != nil {
-		return nil, fmt.Errorf("Cloudflare 返回非 JSON（HTTP %d）", resp.StatusCode)
+		return nil, fmt.Errorf("解析 Cloudflare 响应失败：非 JSON（HTTP %d）", resp.StatusCode)
 	}
 	if !cr.Success {
 		msg := "unknown error"
 		if len(cr.Errors) > 0 {
 			msg = fmt.Sprintf("%d %s", cr.Errors[0].Code, cr.Errors[0].Message)
 		}
-		return nil, fmt.Errorf("Cloudflare HTTP %d: %s", resp.StatusCode, msg)
+		return nil, fmt.Errorf("请求 Cloudflare 失败（HTTP %d）: %s", resp.StatusCode, msg)
 	}
 	return cr.Result, nil
 }

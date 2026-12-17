@@ -1,6 +1,7 @@
+<!-- source: README.md | locale: ru | updated: 2026-12-17 -->
 # Шаблоны формата подписки mihomo
 
-<sub>[简体中文](README.md) · [English](README.en.md) · Русский · [فارسی](README.fa.md)</sub>
+> Языки: [简体中文](README.md) · [English](README.en.md) · Русский · [فارسی](README.fa.md)
 
 Три шаблона: **Windows / Android / OpenClash (роутер)**.
 

@@ -696,7 +696,7 @@ func (p *Prober) checkChainKind(ctx context.Context, cfg ChainConfig, kind strin
 			return sum, rerr
 		}
 		if len(items) != len(picked) {
-			return sum, fmt.Errorf("Agent 返回结果数与目标数不一致（%d != %d）", len(items), len(picked))
+			return sum, fmt.Errorf("节点 Agent 返回结果数与目标数不一致（%d != %d）", len(items), len(picked))
 		}
 		sum.Entry = fmt.Sprintf("%s/%s@agent:%d", label, dialer, cfg.AgentID)
 		now := time.Now().Unix()
@@ -1129,21 +1129,6 @@ func (p *Prober) writeBackChainHealth(ctx context.Context, targets []ChainTarget
 			}
 		}
 	}
-}
-
-func (p *Prober) readIntSetting(ctx context.Context, key string, def int) int {
-	if p.setting == nil {
-		return def
-	}
-	v, err := p.setting.GetByKey(ctx, key)
-	if err != nil {
-		return def
-	}
-	n, err := strconv.Atoi(strings.TrimSpace(v))
-	if err != nil {
-		return def
-	}
-	return n
 }
 
 // countingConn 统计一次连接上的上下行字节（含 TLS 握手），用于判定

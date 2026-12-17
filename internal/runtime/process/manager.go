@@ -732,7 +732,7 @@ func (m *Manager) createGuardian(serviceID int64, coreType string) *healthcheck.
 	// Load guardian config from DB
 	var autoRestart bool
 	var maxRestarts int
-	if g, err := m.guardRepo.GetByServiceID(nil, serviceID); err == nil {
+	if g, err := m.guardRepo.GetByServiceID(context.Background(), serviceID); err == nil {
 		autoRestart = g.AutoRestart
 		maxRestarts = g.MaxRestartCount
 		if maxRestarts > 0 {
@@ -740,8 +740,7 @@ func (m *Manager) createGuardian(serviceID int64, coreType string) *healthcheck.
 		}
 	}
 
-	var guardian *healthcheck.Guardian
-	guardian = healthcheck.New(cfg,
+	guardian := healthcheck.New(cfg,
 		func() bool {
 			// Read PID from process.Manager (no lock needed — pid is atomically
 			// updated). Avoid calling guardian.PID() which acquires Guardian.mu,
@@ -1065,7 +1064,7 @@ func (m *Manager) ListAll() []ProcessInfo {
 			info.LastError = p.lastError.Error()
 		}
 		// Load guardian config
-		if g, err := m.guardRepo.GetByServiceID(nil, p.ServiceID); err == nil {
+		if g, err := m.guardRepo.GetByServiceID(context.Background(), p.ServiceID); err == nil {
 			info.AutoStart = g.AutoStart
 			info.AutoRestart = g.AutoRestart
 			info.MaxRestarts = g.MaxRestartCount
@@ -1145,7 +1144,7 @@ func (m *Manager) DetachAll(ctx context.Context) {
 
 // persistState updates the guardian and service process status in the database.
 func (m *Manager) persistState(serviceID int64, status string, pid int, manuallyStopped bool) {
-	g, err := m.guardRepo.GetByServiceID(nil, serviceID)
+	g, err := m.guardRepo.GetByServiceID(context.Background(), serviceID)
 	if err != nil {
 		// Create guardian record
 		g = &entity.ProcessGuardian{
@@ -1156,7 +1155,7 @@ func (m *Manager) persistState(serviceID int64, status string, pid int, manually
 			RestartWindowSec:   600,
 			StableThresholdSec: 300,
 		}
-		m.guardRepo.Create(nil, g)
+		m.guardRepo.Create(context.Background(), g)
 	}
 
 	g.ProcessStatus = status
@@ -1165,12 +1164,12 @@ func (m *Manager) persistState(serviceID int64, status string, pid int, manually
 	if status == "running" {
 		g.StartedAt = time.Now()
 	}
-	m.guardRepo.Update(nil, g)
+	m.guardRepo.Update(context.Background(), g)
 
 	// Update service ProcessStatus
-	if svc, err := m.svcRepo.GetByID(nil, serviceID); err == nil {
+	if svc, err := m.svcRepo.GetByID(context.Background(), serviceID); err == nil {
 		svc.ProcessStatus = status
-		m.svcRepo.Update(nil, svc)
+		m.svcRepo.Update(context.Background(), svc)
 	}
 }
 

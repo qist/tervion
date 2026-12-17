@@ -1,6 +1,7 @@
 package subscription
 
 import (
+	"context"
 	"log"
 	"net"
 	"sort"
@@ -102,7 +103,7 @@ func (s *RegionSelector) RecommendServers(clientIP string, allowedRegions []stri
 		return nil, nil
 	}
 
-	servers, err := s.serverRepo.ListByRegion(nil, region)
+	servers, err := s.serverRepo.ListByRegion(context.Background(), region)
 	if err != nil {
 		return nil, err
 	}

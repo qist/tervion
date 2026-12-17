@@ -612,7 +612,7 @@ func runServer(args []string) {
 
 	// Sync data_dir in DB with .env (env is source of truth)
 	if dbDataDir := settings["data_dir"]; dbDataDir != dataDir {
-		settingRepo.Set(nil, "panel.data_dir", dataDir)
+		settingRepo.Set(context.Background(), "panel.data_dir", dataDir)
 		settings["data_dir"] = dataDir
 	}
 
@@ -959,7 +959,7 @@ func readSettings(repo *repository.SystemSettingRepository) map[string]string {
 	}
 	settings := make(map[string]string)
 	for _, key := range keys {
-		if v, err := repo.GetByKey(nil, key); err == nil && v != "" {
+		if v, err := repo.GetByKey(context.Background(), key); err == nil && v != "" {
 			settings[key[len("panel."):]] = v
 		}
 	}

@@ -830,11 +830,7 @@ func getStringSliceKeepEmpty(m map[string]interface{}, key string) []string {
 	}
 	switch v := m[key].(type) {
 	case []string:
-		out := make([]string, 0, len(v))
-		for _, item := range v {
-			out = append(out, item)
-		}
-		return out
+		return append(make([]string, 0, len(v)), v...)
 	case []interface{}:
 		out := make([]string, 0, len(v))
 		for _, item := range v {
@@ -1358,7 +1354,7 @@ func buildXhttpExtra(xhttp map[string]interface{}) string {
 	setBool("noGRPCHeader", "noGRPCHeader")
 	setBool("noSSEHeader", "noSSEHeader")
 	setInt("serverMaxHeaderBytes", "serverMaxHeaderBytes")
-	if headers := getMap(merged, "headers"); headers != nil && len(headers) > 0 {
+	if headers := getMap(merged, "headers"); len(headers) > 0 {
 		extra["headers"] = headers
 	}
 	setStr("xPaddingBytes", "xPaddingBytes")
@@ -1382,7 +1378,7 @@ func buildXhttpExtra(xhttp map[string]interface{}) string {
 	setInt("scMaxBufferedPosts", "scMaxBufferedPosts")
 	setStr("scStreamUpServerSecs", "scStreamUpServerSecs")
 	// xmux
-	if xmux := getMap(merged, "xmux"); xmux != nil && len(xmux) > 0 {
+	if xmux := getMap(merged, "xmux"); len(xmux) > 0 {
 		extra["xmux"] = xmux
 	}
 	// downloadSettings（上下行分离）：客户端专用，随 extra 下发给支持 XHTTP 分离的客户端。
@@ -1434,7 +1430,7 @@ func normalizeDownloadSettings(dl map[string]interface{}) map[string]interface{}
 		}
 	}
 	for _, key := range []string{"tlsSettings", "realitySettings", "xhttpSettings", "sockopt"} {
-		if m := getMap(dl, key); m != nil && len(m) > 0 {
+		if m := getMap(dl, key); len(m) > 0 {
 			out[key] = stripInternalKeys(m)
 		}
 	}

@@ -423,14 +423,6 @@ func (u *SelfUpdater) restart() error {
 	return nil
 }
 
-// isSystemdManaged checks if the Agent is running under systemd.
-func (u *SelfUpdater) isSystemdManaged() bool {
-	if agentSystemdUnit() != "" {
-		return true
-	}
-	return os.Getenv("INVOCATION_ID") != ""
-}
-
 // CheckCrashRecovery 判定"上一次自更新到底成不成功"，并在新二进制没起来时回滚。
 //
 // 判定依据（重要）：

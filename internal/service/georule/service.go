@@ -267,7 +267,7 @@ func (s *Service) SeedDefaults(ctx context.Context, serverID int64) error {
 			}
 		}
 		src.LastSyncTag = tag
-		s.sourceRepo.Update(nil, src)
+		s.sourceRepo.Update(context.Background(), src)
 	}()
 
 	return nil

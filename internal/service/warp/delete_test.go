@@ -1,6 +1,7 @@
 package warp
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -90,7 +91,7 @@ func TestServiceDeleteLocalOnlyDoesNotCallAPI(t *testing.T) {
 	svc, _ := newMasqueTestService(t)
 	cfg := masqueWarpConfig()
 	cfg.ID = 0
-	if err := svc.repo.Create(nil, cfg); err != nil {
+	if err := svc.repo.Create(context.Background(), cfg); err != nil {
 		t.Fatalf("create warp cfg: %v", err)
 	}
 
@@ -104,7 +105,7 @@ func TestServiceDeleteLocalOnlyDoesNotCallAPI(t *testing.T) {
 	if res.RemoteAttempted || res.RemoteDeleted {
 		t.Errorf("unexpected remote flags: %#v", res)
 	}
-	if _, err := svc.repo.GetByID(nil, cfg.ID); err == nil {
+	if _, err := svc.repo.GetByID(context.Background(), cfg.ID); err == nil {
 		t.Error("local record not deleted")
 	}
 }
@@ -120,7 +121,7 @@ func TestServiceDeleteRemoteFailureStillRemovesLocal(t *testing.T) {
 	svc, _ := newMasqueTestService(t)
 	cfg := masqueWarpConfig()
 	cfg.ID = 0
-	if err := svc.repo.Create(nil, cfg); err != nil {
+	if err := svc.repo.Create(context.Background(), cfg); err != nil {
 		t.Fatalf("create warp cfg: %v", err)
 	}
 
@@ -134,7 +135,7 @@ func TestServiceDeleteRemoteFailureStillRemovesLocal(t *testing.T) {
 	if res.RemoteError == "" {
 		t.Error("expected remote error message")
 	}
-	if _, err := svc.repo.GetByID(nil, cfg.ID); err == nil {
+	if _, err := svc.repo.GetByID(context.Background(), cfg.ID); err == nil {
 		t.Error("local record should still be deleted")
 	}
 }
@@ -149,7 +150,7 @@ func TestServiceDeleteRemoteSuccess(t *testing.T) {
 	svc, _ := newMasqueTestService(t)
 	cfg := masqueWarpConfig()
 	cfg.ID = 0
-	if err := svc.repo.Create(nil, cfg); err != nil {
+	if err := svc.repo.Create(context.Background(), cfg); err != nil {
 		t.Fatalf("create warp cfg: %v", err)
 	}
 

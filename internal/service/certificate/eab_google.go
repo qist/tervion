@@ -63,11 +63,11 @@ func parseGoogleEABResponse(body []byte) (*googleEABResponse, error) {
 		case "NOT_FOUND":
 			hint = "（请核对项目 ID）"
 		}
-		return &r, fmt.Errorf("Google Public CA rejected: %s (code %d, %s)%s",
+		return &r, fmt.Errorf("请求 Google Public CA 被拒绝: %s (code %d, %s)%s",
 			r.Error.Message, r.Error.Code, r.Error.Status, hint)
 	}
 	if strings.TrimSpace(r.KeyID) == "" || strings.TrimSpace(r.B64MacKey) == "" {
-		return &r, fmt.Errorf("Google returned no EAB key: %s", truncateForErr(string(body)))
+		return &r, fmt.Errorf("未获得 EAB key（Google 返回）: %s", truncateForErr(string(body)))
 	}
 	return &r, nil
 }
@@ -143,7 +143,15 @@ func googleAccessToken(ctx context.Context, saJSON string) (string, error) {
 	// oauth2 的 TokenSource 默认用 http.DefaultClient（系统解析器，systemd-resolved
 	// 下可能只有 127.0.0.53 stub）→ 通过 context 注入带本地上游 nameserver 的 client ✓。
 	ctx = context.WithValue(ctx, oauth2.HTTPClient, netutil.NewDefaultHTTPClient(30*time.Second))
-	creds, err := google.CredentialsFromJSON(ctx, []byte(normalized), googleCloudPlatformScope)
+	// normalizeServiceAccountJSON 已校验凭据类型（service_account / authorized_user）。
+	credType := google.ServiceAccount
+	var meta struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal([]byte(normalized), &meta); err == nil && meta.Type == string(google.AuthorizedUser) {
+		credType = google.AuthorizedUser
+	}
+	creds, err := google.CredentialsFromJSONWithTypeAndParams(ctx, []byte(normalized), credType, google.CredentialsParams{Scopes: []string{googleCloudPlatformScope}})
 	if err != nil {
 		return "", fmt.Errorf("这份服务账号密钥用不了（%v）：%s", err, ErrGoogleNeedServiceAccountJSON)
 	}

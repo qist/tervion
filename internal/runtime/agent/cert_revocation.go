@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/x509"
-	"crypto/x509/pkix"
 	"fmt"
 	"log"
 	"math/big"
@@ -104,7 +103,7 @@ func (crl *CertRevocationList) IsRevoked(serial string) bool {
 		return false
 	}
 
-	for _, entry := range crl.cachedCRL.RevokedCertificates {
+	for _, entry := range crl.cachedCRL.RevokedCertificateEntries {
 		if entry.SerialNumber.String() == serial {
 			return true
 		}
@@ -135,15 +134,15 @@ func (crl *CertRevocationList) refreshCRL(ctx context.Context) {
 				log.Printf("[CRL] skipping invalid serial: %s", rev.CertSerial)
 				continue
 			}
-			template.RevokedCertificates = append(template.RevokedCertificates,
-				pkix.RevokedCertificate{
+			template.RevokedCertificateEntries = append(template.RevokedCertificateEntries,
+				x509.RevocationListEntry{
 					SerialNumber:   bigSerial,
 					RevocationTime: rev.RevokedAt,
 				})
 			continue
 		}
-		template.RevokedCertificates = append(template.RevokedCertificates,
-			pkix.RevokedCertificate{
+		template.RevokedCertificateEntries = append(template.RevokedCertificateEntries,
+			x509.RevocationListEntry{
 				SerialNumber:   big.NewInt(serial),
 				RevocationTime: rev.RevokedAt,
 			})

@@ -1,6 +1,7 @@
+<!-- source: README.md | locale: fa | updated: 2026-12-17 -->
 # قالب‌های فرمت اشتراک mihomo
 
-<sub>[简体中文](README.md) · [English](README.en.md) · [Русский](README.ru.md) · فارسی</sub>
+> زبان‌ها: [简体中文](README.md) · [English](README.en.md) · [Русский](README.ru.md) · فارسی
 
 سه قالب: **Windows / Android / OpenClash (روتر)**.
 

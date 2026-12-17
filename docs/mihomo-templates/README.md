@@ -1,5 +1,5 @@
 # mihomo 订阅格式模板
-<sub>简体中文 · [English](README.en.md) · [Русский](README.ru.md) · [فارسی](README.fa.md)</sub>
+> 语言： 简体中文 · [English](README.en.md) · [Русский](README.ru.md) · [فارسی](README.fa.md)
 
 三份模板：**Windows / Android / OpenClash（路由器）**。
 

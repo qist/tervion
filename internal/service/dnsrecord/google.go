@@ -31,7 +31,7 @@ func newGoogleUpdater(vars map[string]string, _ ProviderConfig) (Updater, error)
 		if _, err := os.Stat(saFile); err != nil {
 			return nil, fmt.Errorf("服务账号文件不可读：%s（%v）", saFile, err)
 		}
-		opts = append(opts, option.WithCredentialsFile(saFile))
+		opts = append(opts, option.WithAuthCredentialsFile(option.ServiceAccount, saFile))
 	}
 	svc, err := dns.NewService(context.Background(), opts...)
 	if err != nil {

@@ -1396,15 +1396,13 @@ func (s *Service) GetRemoteState(ctx context.Context, serverID int64) (coreState
 	}
 
 	// Convert proto binaries
-	if binResp != nil {
-		for _, b := range binResp {
-			binaries = append(binaries, &services.BinaryInfoItem{
-				CoreType:   b.CoreType,
-				Version:    b.Version,
-				BinaryPath: b.BinaryPath,
-				Installed:  b.Installed,
-			})
-		}
+	for _, b := range binResp {
+		binaries = append(binaries, &services.BinaryInfoItem{
+			CoreType:   b.CoreType,
+			Version:    b.Version,
+			BinaryPath: b.BinaryPath,
+			Installed:  b.Installed,
+		})
 	}
 
 	return coreStates, binaries, nil

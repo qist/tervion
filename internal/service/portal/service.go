@@ -115,9 +115,7 @@ func patchPortalJSShortLinks(js string) string {
 			"      return longSubUrl.value\n" +
 			"    })\n"
 		const anchor = "    var subInsecureHidden = computed(function() {"
-		if strings.Contains(js, anchor) {
-			js = strings.Replace(js, anchor, override+anchor, 1)
-		}
+		js = strings.Replace(js, anchor, override+anchor, 1)
 	}
 
 	const strictFind = "// 严格匹配：格式 / 配置名 / 平台 / providers 必须完全一致。\n" +
@@ -160,9 +158,7 @@ func patchPortalJSShortLinks(js string) string {
 		js = strings.Replace(js, looseFind, strictFind, 1)
 	default:
 		const buildAnchor = "var buildSubLink = function(formatKey, configName, platform, providers) {"
-		if strings.Contains(js, buildAnchor) {
-			js = strings.Replace(js, buildAnchor, strictFind+buildAnchor, 1)
-		}
+		js = strings.Replace(js, buildAnchor, strictFind+buildAnchor, 1)
 	}
 
 	// 兜底 base 用长链接，不能拿短链再拼 query。
@@ -177,9 +173,7 @@ func patchPortalJSShortLinks(js string) string {
 			"  var short = findShortLink(formatKey, configName, platform, providers)\n" +
 			"  if (short) return short\n" +
 			"  var base = longSubUrl.value"
-		if strings.Contains(js, buildHeader) {
-			js = strings.Replace(js, buildHeader, buildHeaderShort, 1)
-		}
+		js = strings.Replace(js, buildHeader, buildHeaderShort, 1)
 	}
 
 	return js

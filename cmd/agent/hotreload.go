@@ -347,30 +347,6 @@ func writeAppliedBasisFile(runtimePath string, data []byte) {
 	}
 }
 
-// xrayProxymanCall 通过本地 XrayAPIProxy 发起一次 proxyman 调用
-// （与面板对远程节点下发走的是同一实现）。
-func (a *AgentApp) xrayProxymanCall(ctx context.Context, method string, payload any) error {
-	body, err := json.Marshal(payload)
-	if err != nil {
-		return fmt.Errorf("marshal payload: %w", err)
-	}
-	resp, err := a.localAgent.XrayAPIProxy(ctx, &agentpb.XrayAPIRequest{
-		Service: "proxyman",
-		Method:  method,
-		Payload: body,
-	})
-	if err != nil {
-		return err
-	}
-	if resp == nil || !resp.GetSuccess() {
-		if resp != nil {
-			return fmt.Errorf("%s", resp.GetError())
-		}
-		return fmt.Errorf("%s returned no response", method)
-	}
-	return nil
-}
-
 // tryHotApplyXray 把 inbounds / outbounds / routing 的差异热下发给运行中的 xray。
 // 返回 (是否已成功热应用, 说明)：false 表示调用方应改用重启兜底。
 //

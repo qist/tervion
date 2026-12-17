@@ -554,27 +554,6 @@ func (s *Service) CreateForSubscription(ctx context.Context, sub *entity.Subscri
 	return link, err
 }
 
-func hasDefaultLink(links []entity.SubscriptionShortLink, sub *entity.Subscription) bool {
-	for i := range links {
-		l := links[i]
-		if l.Format != "" && sub.Format != "" && l.Format != normalizeOrEmpty(sub.Format) {
-			continue
-		}
-		if l.MihomoConfigID != nil && sub.MihomoConfigID != nil && *l.MihomoConfigID == *sub.MihomoConfigID {
-			return true
-		}
-		if l.MihomoConfigID == nil && sub.MihomoConfigID == nil && l.Platform == "" && !l.Providers {
-			return true
-		}
-	}
-	return false
-}
-
-func normalizeOrEmpty(v string) string {
-	f, _ := NormalizeFormat(v)
-	return f
-}
-
 // Combo 是一条短链要固定的输出组合。
 // 门户/客户端详情按「格式 × 配置 × providers」展开，每组合一条短链，
 // URL 本身不再带任何 query 参数。
