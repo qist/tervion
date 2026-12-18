@@ -499,7 +499,8 @@ type MasqueClientTLS struct {
 }
 
 // BuildMasqueClientTLS 用已注册的 MASQUE 凭据派生 sing-box 客户端 TLS 材料。
-func BuildMasqueClientTLS(cfg *entity.WarpConfig) (*MasqueClientTLS, error) {	if cfg == nil {
+func BuildMasqueClientTLS(cfg *entity.WarpConfig) (*MasqueClientTLS, error) {
+	if cfg == nil {
 		return nil, fmt.Errorf("warp config not found")
 	}
 	if !strings.EqualFold(cfg.TunnelType, masqueTunnel) {
@@ -606,11 +607,6 @@ func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundI
 		return nil, "", fmt.Errorf("WARP MASQUE endpoint 为空")
 	}
 
-	// 实测（117 / sing-box 1.15.0-beta.1-cf.1）：
-	//   - Cloudflare WARP 边缘要求 :protocol = "cf-connect-ip"（标准 connect-ip 返回 403）；
-	//   - :authority 必须是主机名（Host 头覆盖为 SNI），用 IP 会 403；
-	//   - HTTP/2 plain 模式虽然能拿到地址但数据面不通，因此这里固定走 HTTP/3。
-	//     （in.ALPN 仍保留在参数里兼容调用方，但实际只使用 h3。）
 	sni := strings.TrimSpace(in.ServerName)
 	if sni == "" {
 		sni = masqueConnectSNI
@@ -620,6 +616,33 @@ func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundI
 		tag = fmt.Sprintf("warp-masque-%d", cfg.ID)
 	}
 
+	// 实测（117 / sing-box 1.15.0-beta.1-cf.1）：
+	//   - Cloudflare WARP 边缘要求 :protocol = "cf-connect-ip"（标准 connect-ip 返回 403）；
+	//   - :authority 必须是主机名（Host 头覆盖为 SNI），用 IP 会 403；
+	//   - h3：普通 Extended CONNECT + QUIC datagram（保留 Context ID）；
+	//   - h2：plain CONNECT，需 Cf-Connect-Proto/Pq-Enabled 头并关闭 Context ID
+	//     （capsule_include_context_id=false，即 WARP 的 bare 包格式），否则数据面不通。
+	alpn := make([]string, 0, 2)
+	for _, a := range in.ALPN {
+		a = strings.ToLower(strings.TrimSpace(a))
+		if (a == "h3" || a == "h2") && !containsString(alpn, a) {
+			alpn = append(alpn, a)
+		}
+	}
+	if len(alpn) == 0 {
+		alpn = []string{"h3"}
+	}
+	useH2 := !containsString(alpn, "h3")
+	version := 3
+	chosenALPN := []string{"h3"}
+	headers := map[string]string{"Host": sni}
+	if useH2 {
+		version = 2
+		chosenALPN = []string{"h2"}
+		headers["Cf-Connect-Proto"] = "cf-connect-ip"
+		headers["Pq-Enabled"] = "false"
+	}
+
 	ep := map[string]interface{}{
 		"type":        "masque-client",
 		"tag":         tag,
@@ -627,20 +650,33 @@ func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundI
 		"server_port": port,
 		"protocol":    "cf-connect-ip",
 		"path":        "/",
-		"version":     3,
+		"version":     version,
 		"mtu":         1280,
 		"address":     addresses,
-		"headers":     map[string]string{"Host": sni},
+		"headers":     headers,
 		"tls": map[string]interface{}{
 			"enabled":                       true,
 			"server_name":                   sni,
-			"alpn":                          []string{"h3"},
+			"alpn":                          chosenALPN,
 			"client_certificate":            pemLines(tlsMaterial.ClientCertificate),
 			"client_key":                    pemLines(tlsMaterial.ClientKey),
 			"certificate_public_key_sha256": []string{tlsMaterial.CertificatePublicKeySHA256},
 		},
 	}
+	if useH2 {
+		ep["http2_connect_mode"] = "plain"
+		ep["capsule_include_context_id"] = false
+	}
 	return ep, tag, nil
+}
+
+func containsString(list []string, target string) bool {
+	for _, item := range list {
+		if item == target {
+			return true
+		}
+	}
+	return false
 }
 
 func pemLines(pemText string) []string {

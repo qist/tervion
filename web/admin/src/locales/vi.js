@@ -2247,7 +2247,6 @@ export default {
       "outboundRemark": "Ghi chú outbound",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 dùng QUIC; chuyển sang h2 khi UDP bị chặn (dự phòng TCP).",
-      "outboundAlpnHintSingbox": "sing-box chỉ hỗ trợ h3 (QUIC); không hỗ trợ dự phòng h2",
       "outboundPort": "Cổng",
       "outboundPortHint": "0 = dùng cổng đầu tiên do đăng ký trả về.",
       "outboundCreated": "Đã tạo outbound MASQUE: {tag}. Thêm quy tắc định tuyến để sử dụng.",

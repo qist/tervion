@@ -2247,7 +2247,6 @@ export default {
       "outboundRemark": "아웃바운드 비고",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3는 QUIC을 사용합니다. UDP가 차단되면 h2(TCP 대체)로 변경하세요.",
-      "outboundAlpnHintSingbox": "sing-box는 h3(QUIC)만 지원하며 h2 폴백은 지원하지 않습니다",
       "outboundPort": "포트",
       "outboundPortHint": "0이면 등록 시 반환된 첫 번째 포트를 사용합니다.",
       "outboundCreated": "MASQUE 아웃바운드 생성됨: {tag}. 라우팅 규칙을 추가해 사용하세요.",

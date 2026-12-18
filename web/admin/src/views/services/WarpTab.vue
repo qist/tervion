@@ -122,9 +122,9 @@
         <el-form-item :label="t('service.warp.outboundAlpn')">
           <el-radio-group v-model="outboundForm.alpn">
             <el-radio value="h3">h3 (QUIC)</el-radio>
-            <el-radio value="h2" :disabled="outboundForm.coreType === 'singbox'">h2 (TCP)</el-radio>
+            <el-radio value="h2">h2 (TCP)</el-radio>
           </el-radio-group>
-          <div class="hint">{{ outboundForm.coreType === 'singbox' ? t('service.warp.outboundAlpnHintSingbox') : t('service.warp.outboundAlpnHint') }}</div>
+          <div class="hint">{{ t('service.warp.outboundAlpnHint') }}</div>
         </el-form-item>
         <el-form-item :label="t('service.warp.outboundPort')">
           <el-input-number v-model="outboundForm.port" :min="0" :max="65535" />
@@ -178,7 +178,7 @@ const deleteTarget = ref(null)
 const deleteRemote = ref(false)
 const deleting = ref(false)
 const registerForm = ref({ type: 'wireguard', core_type: '', remark: '' })
-const outboundForm = ref({ warpId: 0, coreType: '', tag: '', remark: '', alpn: 'h3', port: 0 })
+const outboundForm = ref({ warpId: 0, tag: '', remark: '', alpn: 'h3', port: 0 })
 const lastCreatedTag = ref('')
 
 // 历史记录 KeyType/TunnelType 为空，按 WireGuard 处理（不迁移）。
@@ -280,7 +280,6 @@ async function handleGenerateConfig(row) {
 function openOutboundDialog(row) {
   outboundForm.value = {
     warpId: row.id,
-    coreType: row.core_type || 'xray',
     tag: `warp-masque-${row.id}`,
     remark: row.remark || 'WARP MASQUE',
     alpn: 'h3',

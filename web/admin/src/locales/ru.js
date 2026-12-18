@@ -2247,7 +2247,6 @@ export default {
       "outboundRemark": "Примечание исходящего",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 использует QUIC; при блокировке UDP переключитесь на h2 (резерв TCP).",
-      "outboundAlpnHintSingbox": "sing-box поддерживает только h3 (QUIC); резерв по h2 не поддерживается",
       "outboundPort": "Порт",
       "outboundPortHint": "0 — использовать первый порт из ответа регистрации.",
       "outboundCreated": "Исходящее MASQUE создано: {tag}. Добавьте правило маршрутизации, чтобы его использовать.",

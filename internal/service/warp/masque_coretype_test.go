@@ -154,18 +154,25 @@ func TestBuildSingboxMasqueEndpointConfig(t *testing.T) {
 		t.Errorf("certificate_public_key_sha256 = %#v", tls["certificate_public_key_sha256"])
 	}
 
-	// 即使调用方选了 h2，sing-box 的 WARP 实现也固定走 h3（h2 plain 数据面不通）
+	// h2 回退：version=2 + plain CONNECT + 关闭 Context ID + Cloudflare 专用头
 	epH2, _, err := BuildSingboxMasqueEndpointConfig(cfg, MasqueOutboundInput{ALPN: []string{"h2"}, Port: 8443})
 	if err != nil {
-		t.Fatalf("build with h2 request: %v", err)
+		t.Fatalf("build h2 config: %v", err)
 	}
-	if epH2["version"] != 3 || epH2["server_port"] != 8443 {
-		t.Errorf("h2-requested config = %#v", epH2)
+	if epH2["version"] != 2 || epH2["server_port"] != 8443 || epH2["http2_connect_mode"] != "plain" {
+		t.Errorf("h2 config = %#v", epH2)
+	}
+	if epH2["capsule_include_context_id"] != false {
+		t.Errorf("h2 capsule_include_context_id = %#v, want false", epH2["capsule_include_context_id"])
+	}
+	headersH2, _ := epH2["headers"].(map[string]string)
+	if headersH2["Host"] != masqueConnectSNI || headersH2["Cf-Connect-Proto"] != "cf-connect-ip" || headersH2["Pq-Enabled"] != "false" {
+		t.Errorf("h2 headers = %#v", epH2["headers"])
 	}
 	tlsH2 := epH2["tls"].(map[string]interface{})
 	alpnH2, _ := tlsH2["alpn"].([]string)
-	if len(alpnH2) != 1 || alpnH2[0] != "h3" {
-		t.Errorf("alpn = %#v", tlsH2["alpn"])
+	if len(alpnH2) != 1 || alpnH2[0] != "h2" {
+		t.Errorf("h2 alpn = %#v", tlsH2["alpn"])
 	}
 
 	// 没有分配地址时不能生成（WARP 不下发 ADDRESS_ASSIGN，sing-box 会永远不 ready）

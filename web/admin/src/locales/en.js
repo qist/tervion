@@ -2264,7 +2264,6 @@ export default {
       outboundRemark: 'Outbound Remark',
       outboundAlpn: 'ALPN',
       outboundAlpnHint: 'h3 uses QUIC; switch to h2 when UDP is blocked (TCP fallback).',
-      outboundAlpnHintSingbox: 'sing-box supports h3 (QUIC) only; h2 fallback is not supported',
       outboundPort: 'Port',
       outboundPortHint: '0 = use the first port returned by registration.',
       outboundCreated: 'MASQUE outbound created: {tag}. Add a routing rule to use it.',

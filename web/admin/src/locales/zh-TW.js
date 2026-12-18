@@ -2247,7 +2247,6 @@ export default {
       "outboundRemark": "出站備註",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 走 QUIC；UDP 被封時改 h2（TCP 回退）。",
-      "outboundAlpnHintSingbox": "sing-box 僅支援 h3（QUIC），不支援 h2 備援",
       "outboundPort": "連接埠",
       "outboundPortHint": "0 表示使用註冊回傳的第一個連接埠。",
       "outboundCreated": "已建立 MASQUE 出站：{tag}，到路由引用即可生效。",
