@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP 接受任意",
     "responseAnswer": "回應 Answer",
     "responseNs": "回應 NS",
-    "responseExtra": "回應 Extra"
+    "responseExtra": "回應 Extra",
+    "ikev2Hint": "透過 IKEv2 用戶端端點轉發 DNS 查詢（使用伺服器下發的 DNS）；每個用戶端端點只能被一個 DNS 伺服器引用。",
+    "acceptDefaultResolvers": "作為預設解析器",
+    "acceptSearchDomain": "使用搜尋網域"
   },
   "singboxRoute": {
     globalSettings: "全域設定",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "預設（不驗證）",
           "mtuHint": "0 = 使用預設值 (1280)",
           "serverAddressHint": "通道位址池，最多一個 IPv4 和一個 IPv6 前綴",
-          "detourHint": "用於撥號的出站 tag（鏈式代理）"
+          "detourHint": "用於撥號的出站 tag（鏈式代理）",
+          "protocolHint": "CONNECT 協定 token；留空預設 connect-ip",
+          "http2ConnectMode": "HTTP/2 CONNECT 模式",
+          "http2ConnectModeHint": "extended = 擴充 CONNECT（預設）；plain = 一般 CONNECT，不帶 :protocol/:path",
+          "capsuleIncludeContextId": "DATAGRAM 包含 Context ID",
+          "capsuleIncludeContextIdHint": "預設啟用；伺服器在 DATAGRAM 中收發原始 IP 封包時請關閉（原生 HTTP/3 DATAGRAM 永遠帶 Context ID）",
+          "tunnelAddressHint": "靜態本機通道位址（CIDR，逗號分隔）；留空則向伺服器要求位址分配"
+        },
+        "ikev2": {
+          "transport": "傳輸方式",
+          "transportHint": "udp = 先連 server_port 再切換 NAT-T 連接埠；udp_encapsulation = 首封包起使用 UDP 封裝；tcp = TCP 封裝",
+          "natTraversalPort": "NAT-T 連接埠",
+          "tcpFallback": "TCP 備援",
+          "tcpFallbackPort": "TCP 備援連接埠",
+          "tcpEncapsulation": "啟用 TCP 封裝",
+          "tcpPort": "TCP 封裝連接埠",
+          "localId": "本機身分 ID",
+          "remoteId": "遠端身分 ID",
+          "idsHint": "IP / 網域 / 電子郵件 / dn:... / {'@'}#hex / %null；留空依認證方式自動推導",
+          "authSection": "認證",
+          "authHint": "PSK、EAP-MSCHAPv2（使用者名稱/密碼）、用戶端憑證、EAP-TLS 四選一；PSK 不驗證伺服器憑證",
+          "proposalsSection": "IKE / ESP 提議與計時",
+          "ikeProposals": "IKE 提議",
+          "espProposals": "ESP 提議",
+          "proposalsHint": "strongSwan 格式，逗號分隔；ike_proposals 與 post_quantum 互斥",
+          "ikeLifetime": "IKE SA 生命週期",
+          "childLifetime": "Child SA 生命週期",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "EAP 身分",
+          "poolHint": "通道位址池（必填，前綴位址歸伺服器）：CIDR 逗號分隔，如 10.10.0.1/24",
+          "routesHint": "額外通告給用戶端的路由，逗號分隔",
+          "dns": "下發的 DNS 伺服器",
+          "dnsHint": "下發給用戶端的 DNS 位址，逗號分隔",
+          "splitDnsDomains": "分割 DNS 網域",
+          "certificateProvider": "憑證提供者",
+          "certificateProviderHint": "共享憑證提供者 tag 或內嵌 JSON；與 certificate/key 欄位互斥"
+        },
+        "tailcat": {
+          "userName": "名稱",
+          "serverPublicKey": "伺服器公鑰",
+          "serverDiscoKey": "伺服器 Disco 公鑰",
+          "derpMapUrl": "DERP Map URL",
+          "derpRegion": "DERP 區域 ID",
+          "derpServers": "自訂 DERP 伺服器（JSON）",
+          "httpClient": "HTTP 用戶端",
+          "keyHint": "32 位元組 base64 金鑰；可用 sing-box generate tailcat-keypair 產生",
+          "derpHint": "預設 DERP Map https://tailcat.dev/derpmap.json（區域 301 nyc / 302 sfo / 303 fra / 304 tok）。derp_servers（JSON 陣列，元素為主機名稱或物件）與 derp_map_url、derp_region、http_client 互斥。",
+          "inboundHint": "Tailcat 入站沒有監聽連接埠，僅透過 DERP 建立通道；users 非空時只接受清單中的用戶端公鑰。",
+          "outboundHint": "Tailcat 出站透過 DERP 連線 Tailcat 伺服器，需填寫伺服器公鑰與 Disco 公鑰。"
         }
       },
       "tun": {

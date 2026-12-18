@@ -1,13 +1,15 @@
 // sing-box 端点(Endpoint)通用 build/parse（表单模型 <-> sing-box 配置）
 // 端点是 sing-box 1.13+ 的顶层概念，与 inbounds/outbounds 并列
-// 支持的类型：wireguard, tailscale, openconnect, openvpn-client, openvpn-server
+// 支持的类型：wireguard, tailscale, openconnect, openvpn-client, openvpn-server,
+// masque-client, masque-server, ikev2-client, ikev2-server
 
 // 支持的端点类型列表
 // masque-client / masque-server 是 sing-box 1.13+ 的 MASQUE（RFC 9484 CONNECT-IP）端点：
 // 客户端 endpoint 当出站用，服务端 endpoint 当入站用（挂到 route 即可）。
+// ikev2-client / ikev2-server 是 sing-box 1.15+ 的 IKEv2/IPsec 端点。
 export const ENDPOINT_TYPES = [
   'wireguard', 'tailscale', 'openconnect', 'openvpn-client', 'openvpn-server',
-  'masque-client', 'masque-server',
+  'masque-client', 'masque-server', 'ikev2-client', 'ikev2-server',
 ]
 
 // 端点类型显示名
@@ -19,6 +21,8 @@ export const ENDPOINT_TYPE_LABELS = {
   'openvpn-server': 'OpenVPN Server',
   'masque-client': 'MASQUE Client',
   'masque-server': 'MASQUE Server',
+  'ikev2-client': 'IKEv2 Client',
+  'ikev2-server': 'IKEv2 Server',
 }
 
 // 逗号/换行分隔的字符串 → 数组（端点表单的列表字段统一走它）
@@ -36,6 +40,43 @@ function headersFromList(list) {
   }
   return out
 }
+
+// PEM 内容字段：配置是 Listable[string]（逐行数组），表单是多行文本；build 整体作为单条写入
+function pemList(v) {
+  const s = String(v ?? '').trim()
+  return s ? [s] : []
+}
+
+// 配置里的 Listable[string] → 表单多行文本
+function pemToStr(v) {
+  if (Array.isArray(v)) return v.join('\n')
+  return v || ''
+}
+
+// 表单 JSON/字符串混合字段（certificate_provider / http_client）：输入是字符串时原样作为 tag，
+// 看起来像 JSON 则解析成对象；空串返回 null（不写进配置）
+function jsonOrString(v) {
+  const s = String(v ?? '').trim()
+  if (!s) return null
+  if (/^[[{]/.test(s)) {
+    try { return JSON.parse(s) } catch { return null }
+  }
+  return s
+}
+
+// 配置对象/字符串 → 表单文本
+export function jsonFieldToStr(v) {
+  if (v == null || v === '') return ''
+  return typeof v === 'string' ? v : JSON.stringify(v, null, 2)
+}
+
+// 表单 JSON 文本 → 对象（derp_servers / http_client）；非法 JSON 返回 null
+export function parseJsonObjectField(v) {
+  const s = String(v ?? '').trim()
+  if (!s) return null
+  try { return JSON.parse(s) } catch { return null }
+}
+
 
 // OpenVPN control_wrap（tls_auth / tls_crypt / tls_crypt_v2）
 function buildControlWrap(ep) {
@@ -118,6 +159,52 @@ function applyListenOptions(out, ep) {
   if (ep.udp_fragment) out.udp_fragment = true
   if (ep.udp_timeout) out.udp_timeout = ep.udp_timeout
   if (ep.detour) out.detour = ep.detour
+}
+
+// IKEv2 端点公共字段（IKEv2EndpointOptions：system/name/mtu/UDP NAT）
+function applyIKEv2EndpointOptions(out, ep) {
+  if (ep.system) out.system = true
+  if (ep.name) out.name = normalizeIfaceName(ep.name, ep.tag)
+  if (ep.mtu > 0) out.mtu = ep.mtu
+  if (ep.udp_mapping) out.udp_mapping = ep.udp_mapping
+  if (ep.udp_filtering) out.udp_filtering = ep.udp_filtering
+  if (ep.udp_nat_max > 0) out.udp_nat_max = ep.udp_nat_max
+}
+
+// IKEv2 协议参数（IKEv2ProtocolOptions）
+function applyIKEv2ProtocolOptions(out, ep) {
+  const ike = typeof ep._ikeProposalsStr === 'string' ? splitCSV(ep._ikeProposalsStr) : (ep.ike_proposals || [])
+  if (ike.length) out.ike_proposals = ike
+  const esp = typeof ep._espProposalsStr === 'string' ? splitCSV(ep._espProposalsStr) : (ep.esp_proposals || [])
+  if (esp.length) out.esp_proposals = esp
+  if (ep.post_quantum) out.post_quantum = ep.post_quantum
+  if (ep.dpd_interval) out.dpd_interval = ep.dpd_interval
+  if (ep.ike_lifetime) out.ike_lifetime = ep.ike_lifetime
+  if (ep.child_lifetime) out.child_lifetime = ep.child_lifetime
+}
+
+// IKEv2 EAP-TLS 子对象（客户端与服务端字段不同）
+function buildIKEv2EAPTLS(ep, isServer) {
+  const eap = ep.eap_tls || {}
+  const out = {}
+  if (!isServer) {
+    if (eap.identity) out.identity = eap.identity
+    if (eap.server_name) out.server_name = eap.server_name
+    const cert = pemList(eap.certificate)
+    if (cert.length) out.certificate = cert
+    if (eap.certificate_path) out.certificate_path = eap.certificate_path
+    const clientCert = pemList(eap.client_certificate)
+    if (clientCert.length) out.client_certificate = clientCert
+    if (eap.client_certificate_path) out.client_certificate_path = eap.client_certificate_path
+    const clientKey = pemList(eap.client_key)
+    if (clientKey.length) out.client_key = clientKey
+    if (eap.client_key_path) out.client_key_path = eap.client_key_path
+  } else {
+    const clientCert = pemList(eap.client_certificate)
+    if (clientCert.length) out.client_certificate = clientCert
+    if (eap.client_certificate_path) out.client_certificate_path = eap.client_certificate_path
+  }
+  return Object.keys(out).length ? out : null
 }
 
 // 入站 TLS（服务端 endpoint）：只有开启了才写 tls 对象
@@ -213,6 +300,8 @@ export const TAG_PREFIX_BY_TYPE = {
   'openvpn-server': 'ovpn-s-',
   'masque-client': 'mq-c-',
   'masque-server': 'mq-s-',
+  'ikev2-client': 'ik-c-',
+  'ikev2-server': 'ik-s-',
 }
 
 // defaultTagForType 生成某端点类型的默认 tag（与 defaults 同款）。
@@ -228,6 +317,8 @@ export const IFACE_PREFIX_BY_TYPE = {
   'openvpn-server': 'ovpn-s-',
   'masque-client': 'mq-c-',
   'masque-server': 'mq-s-',
+  'ikev2-client': 'ik-c-',
+  'ikev2-server': 'ik-s-',
 }
 
 // defaultIfaceName 生成「带协议语义 + 长度合法」的默认网卡名。
@@ -632,6 +723,13 @@ export function endpointDefaultsForType(type, customPort) {
         server_port: 443,
         username: '',
         password: '',
+        // sing-box 1.15：CONNECT 协议 token（默认 connect-ip）与 HTTP/2 CONNECT 模式
+        protocol: '',
+        http2_connect_mode: '',
+        capsule_include_context_id: null,
+        // 静态本地隧道地址（CIDR 列表），留空则向服务端请求分配
+        address: [],
+        _addressStr: '',
         // 官方默认 path 是 "/"（WARP 风格）；RFC 9484 模板可自行改成
         // "/.well-known/masque/ip/{target}/{ipproto}/"
         path: '/',
@@ -700,6 +798,116 @@ export function endpointDefaultsForType(type, customPort) {
         _tlsCertMode: 'file', _tlsCertContent: '', _tlsKeyContent: '',
         tls_client_authentication: '', tls_client_certificate: '', tls_client_certificate_path: '',
         tls_version_min: '1.2', tls_version_max: '',
+        // 监听字段（ListenOptions）
+        bind_interface: '', routing_mark: 0, reuse_addr: false, netns: '',
+        tcp_fast_open: false, tcp_multi_path: false, disable_tcp_keep_alive: false,
+        tcp_keep_alive: '', tcp_keep_alive_interval: '', udp_fragment: false, detour: '',
+      }
+
+    case 'ikev2-client':
+      return {
+        ...base,
+        tag: 'ik-c-' + randSuffix(),
+        name: defaultIfaceName('ikev2-client'),
+        system: false,
+        mtu: 0,
+        server: '',
+        server_port: 500,
+        transport: 'udp',
+        nat_traversal_port: 4500,
+        tcp_fallback: false,
+        tcp_fallback_port: 4500,
+        local_id: '',
+        remote_id: '',
+        certificate: '',
+        certificate_path: '',
+        pre_shared_key: '',
+        username: '',
+        password: '',
+        client_certificate: '',
+        client_certificate_path: '',
+        client_key: '',
+        client_key_path: '',
+        eap_tls: {
+          identity: '',
+          server_name: '',
+          certificate: '',
+          certificate_path: '',
+          client_certificate: '',
+          client_certificate_path: '',
+          client_key: '',
+          client_key_path: '',
+        },
+        ike_proposals: [],
+        _ikeProposalsStr: '',
+        esp_proposals: [],
+        _espProposalsStr: '',
+        post_quantum: '',
+        dpd_interval: '2m',
+        ike_lifetime: '4h',
+        child_lifetime: '2h',
+        udp_timeout: '5m',
+        udp_mapping: '',
+        udp_filtering: '',
+        udp_nat_max: 0,
+        on_demand: false,
+        // 拨号字段（DialerOptions）
+        detour: '', bind_interface: '', inet4_bind_address: '', inet6_bind_address: '',
+        bind_address_no_port: false, protect_path: '', routing_mark: 0, reuse_addr: false,
+        netns: '', connect_timeout: '', tcp_fast_open: false, tcp_multi_path: false,
+        disable_tcp_keep_alive: false, tcp_keep_alive: '', tcp_keep_alive_interval: '',
+        udp_fragment: false, domain_resolver: '', network_strategy: '',
+        _networkType: '', _fallbackNetworkType: '', fallback_delay: '',
+      }
+
+    case 'ikev2-server':
+      return {
+        ...base,
+        tag: 'ik-s-' + randSuffix(),
+        name: defaultIfaceName('ikev2-server'),
+        system: false,
+        mtu: 0,
+        // IKEv2 原生客户端只连标准端口（500 / NAT-T 4500），默认不用随机空闲端口
+        listen: '::',
+        listen_port: 500,
+        nat_traversal_port: 4500,
+        tcp_encapsulation: false,
+        tcp_port: 4500,
+        local_id: '',
+        certificate: '',
+        certificate_path: '',
+        key: '',
+        key_path: '',
+        certificate_provider: '',
+        _certificateProviderStr: '',
+        pre_shared_key: '',
+        users: [],
+        client_certificate: '',
+        client_certificate_path: '',
+        eap_tls: {
+          client_certificate: '',
+          client_certificate_path: '',
+        },
+        ike_proposals: [],
+        _ikeProposalsStr: '',
+        esp_proposals: [],
+        _espProposalsStr: '',
+        post_quantum: '',
+        dpd_interval: '2m',
+        ike_lifetime: '4h',
+        child_lifetime: '2h',
+        address: ['10.10.0.1/24'],
+        _addressStr: '10.10.0.1/24',
+        advertise_routes: [],
+        _advertiseRoutesStr: '',
+        dns: [],
+        _dnsStr: '',
+        split_dns_domains: [],
+        _splitDnsDomainsStr: '',
+        udp_timeout: '5m',
+        udp_mapping: '',
+        udp_filtering: '',
+        udp_nat_max: 0,
         // 监听字段（ListenOptions）
         bind_interface: '', routing_mark: 0, reuse_addr: false, netns: '',
         tcp_fast_open: false, tcp_multi_path: false, disable_tcp_keep_alive: false,
@@ -1153,12 +1361,17 @@ function buildEndpointTyped(ep) {
       if (ep.server_port) out.server_port = ep.server_port
       if (ep.username) out.username = ep.username
       if (ep.password) out.password = ep.password
+      if (ep.protocol) out.protocol = ep.protocol
       if (ep.path) out.path = ep.path
       if (ep.version > 0) out.version = ep.version
       if (ep.disable_version_fallback) out.disable_version_fallback = true
+      if (ep.http2_connect_mode) out.http2_connect_mode = ep.http2_connect_mode
+      if (typeof ep.capsule_include_context_id === 'boolean') out.capsule_include_context_id = ep.capsule_include_context_id
+      const masqueAddrs = typeof ep._addressStr === 'string' ? splitCSV(ep._addressStr) : (ep.address || [])
+      if (masqueAddrs.length) out.address = masqueAddrs
       const hdrs = headersFromList(ep.headers)
       if (Object.keys(hdrs).length) out.headers = hdrs
-      const routes = ep._advertiseRoutesStr ? splitCSV(ep._advertiseRoutesStr) : (ep.advertise_routes || [])
+      const routes = typeof ep._advertiseRoutesStr === 'string' ? splitCSV(ep._advertiseRoutesStr) : (ep.advertise_routes || [])
       if (routes.length) out.advertise_routes = routes
       if (ep.udp_timeout) out.udp_timeout = ep.udp_timeout
       if (ep.on_demand) out.on_demand = true
@@ -1166,6 +1379,85 @@ function buildEndpointTyped(ep) {
       applyDialOptions(out, ep)
       const tls = buildOutboundTLS(ep)
       if (tls) out.tls = tls
+      return out
+    }
+
+    case 'ikev2-client': {
+      const out = { type: 'ikev2-client' }
+      if (ep.tag) out.tag = ep.tag
+      if (ep.server) out.server = ep.server
+      if (ep.server_port > 0) out.server_port = ep.server_port
+      const transport = ep.transport || ''
+      if (transport) out.transport = transport
+      if (ep.nat_traversal_port > 0 && (!transport || transport === 'udp')) {
+        out.nat_traversal_port = ep.nat_traversal_port
+      }
+      if (ep.tcp_fallback && transport !== 'tcp') {
+        out.tcp_fallback = true
+        if (ep.tcp_fallback_port > 0) out.tcp_fallback_port = ep.tcp_fallback_port
+      }
+      if (ep.local_id) out.local_id = ep.local_id
+      if (ep.remote_id) out.remote_id = ep.remote_id
+      const cert = pemList(ep.certificate)
+      if (cert.length) out.certificate = cert
+      if (ep.certificate_path) out.certificate_path = ep.certificate_path
+      if (ep.pre_shared_key) out.pre_shared_key = ep.pre_shared_key
+      if (ep.username) out.username = ep.username
+      if (ep.password) out.password = ep.password
+      const clientCert = pemList(ep.client_certificate)
+      if (clientCert.length) out.client_certificate = clientCert
+      if (ep.client_certificate_path) out.client_certificate_path = ep.client_certificate_path
+      const clientKey = pemList(ep.client_key)
+      if (clientKey.length) out.client_key = clientKey
+      if (ep.client_key_path) out.client_key_path = ep.client_key_path
+      const eapTLS = buildIKEv2EAPTLS(ep, false)
+      if (eapTLS) out.eap_tls = eapTLS
+      applyIKEv2ProtocolOptions(out, ep)
+      applyIKEv2EndpointOptions(out, ep)
+      if (ep.udp_timeout) out.udp_timeout = ep.udp_timeout
+      if (ep.on_demand) out.on_demand = true
+      applyDialOptions(out, ep)
+      return out
+    }
+
+    case 'ikev2-server': {
+      const out = { type: 'ikev2-server' }
+      if (ep.tag) out.tag = ep.tag
+      applyListenOptions(out, ep)
+      applyIKEv2EndpointOptions(out, ep)
+      applyIKEv2ProtocolOptions(out, ep)
+      if (ep.nat_traversal_port > 0) out.nat_traversal_port = ep.nat_traversal_port
+      if (ep.tcp_encapsulation) {
+        out.tcp_encapsulation = true
+        if (ep.tcp_port > 0) out.tcp_port = ep.tcp_port
+      }
+      if (ep.local_id) out.local_id = ep.local_id
+      const cert = pemList(ep.certificate)
+      if (cert.length) out.certificate = cert
+      if (ep.certificate_path) out.certificate_path = ep.certificate_path
+      const key = pemList(ep.key)
+      if (key.length) out.key = key
+      if (ep.key_path) out.key_path = ep.key_path
+      const provider = jsonOrString(ep._certificateProviderStr || ep.certificate_provider)
+      if (provider) out.certificate_provider = provider
+      if (ep.pre_shared_key) out.pre_shared_key = ep.pre_shared_key
+      const users = (ep.users || [])
+        .filter(u => u && (u.username || u.password))
+        .map(u => ({ username: u.username || '', password: u.password || '' }))
+      if (users.length) out.users = users
+      const clientCert = pemList(ep.client_certificate)
+      if (clientCert.length) out.client_certificate = clientCert
+      if (ep.client_certificate_path) out.client_certificate_path = ep.client_certificate_path
+      const eapTLS = buildIKEv2EAPTLS(ep, true)
+      if (eapTLS) out.eap_tls = eapTLS
+      const addrs = typeof ep._addressStr === 'string' ? splitCSV(ep._addressStr) : (ep.address || [])
+      if (addrs.length) out.address = addrs
+      const routes = typeof ep._advertiseRoutesStr === 'string' ? splitCSV(ep._advertiseRoutesStr) : (ep.advertise_routes || [])
+      if (routes.length) out.advertise_routes = routes
+      const dns = typeof ep._dnsStr === 'string' ? splitCSV(ep._dnsStr) : (ep.dns || [])
+      if (dns.length) out.dns = dns
+      const splitDomains = typeof ep._splitDnsDomainsStr === 'string' ? splitCSV(ep._splitDnsDomainsStr) : (ep.split_dns_domains || [])
+      if (splitDomains.length) out.split_dns_domains = splitDomains
       return out
     }
 
@@ -1575,6 +1867,11 @@ export function parseEndpoint(ep) {
         server_port: ep.server_port || 443,
         username: ep.username || '',
         password: ep.password || '',
+        protocol: ep.protocol || '',
+        http2_connect_mode: ep.http2_connect_mode || '',
+        capsule_include_context_id: typeof ep.capsule_include_context_id === 'boolean' ? ep.capsule_include_context_id : null,
+        address: Array.isArray(ep.address) ? ep.address : (ep.address ? [ep.address] : []),
+        _addressStr: Array.isArray(ep.address) ? ep.address.join(', ') : (ep.address || ''),
         path: ep.path || '/',
         version: ep.version || 3,
         disable_version_fallback: ep.disable_version_fallback || false,
@@ -1676,6 +1973,119 @@ export function parseEndpoint(ep) {
         tls_client_certificate_path: Array.isArray(tls.client_certificate_path) ? tls.client_certificate_path.join('\n') : (tls.client_certificate_path || ''),
         tls_version_min: tls.min_version || '1.2',
         tls_version_max: tls.max_version || '',
+        bind_interface: ep.bind_interface || '',
+        routing_mark: ep.routing_mark || 0,
+        reuse_addr: ep.reuse_addr || false,
+        netns: ep.netns || '',
+        tcp_fast_open: ep.tcp_fast_open || false,
+        tcp_multi_path: ep.tcp_multi_path || false,
+        disable_tcp_keep_alive: ep.disable_tcp_keep_alive || false,
+        tcp_keep_alive: ep.tcp_keep_alive || '',
+        tcp_keep_alive_interval: ep.tcp_keep_alive_interval || '',
+        udp_fragment: ep.udp_fragment || false,
+        detour: ep.detour || '',
+      }
+    }
+
+    case 'ikev2-client': {
+      const eap = ep.eap_tls || {}
+      return {
+        ...base,
+        system: ep.system || false,
+        name: ep.name ? normalizeIfaceName(ep.name, ep.tag) : '',
+        mtu: ep.mtu || 0,
+        server: ep.server || '',
+        server_port: ep.server_port || 500,
+        transport: ep.transport || 'udp',
+        nat_traversal_port: ep.nat_traversal_port || 4500,
+        tcp_fallback: ep.tcp_fallback || false,
+        tcp_fallback_port: ep.tcp_fallback_port || 4500,
+        local_id: ep.local_id || '',
+        remote_id: ep.remote_id || '',
+        certificate: pemToStr(ep.certificate),
+        certificate_path: ep.certificate_path || '',
+        pre_shared_key: ep.pre_shared_key || '',
+        username: ep.username || '',
+        password: ep.password || '',
+        client_certificate: pemToStr(ep.client_certificate),
+        client_certificate_path: ep.client_certificate_path || '',
+        client_key: pemToStr(ep.client_key),
+        client_key_path: ep.client_key_path || '',
+        eap_tls: {
+          identity: eap.identity || '',
+          server_name: eap.server_name || '',
+          certificate: pemToStr(eap.certificate),
+          certificate_path: eap.certificate_path || '',
+          client_certificate: pemToStr(eap.client_certificate),
+          client_certificate_path: eap.client_certificate_path || '',
+          client_key: pemToStr(eap.client_key),
+          client_key_path: eap.client_key_path || '',
+        },
+        ike_proposals: Array.isArray(ep.ike_proposals) ? ep.ike_proposals : [],
+        _ikeProposalsStr: (ep.ike_proposals || []).join(', '),
+        esp_proposals: Array.isArray(ep.esp_proposals) ? ep.esp_proposals : [],
+        _espProposalsStr: (ep.esp_proposals || []).join(', '),
+        post_quantum: ep.post_quantum || '',
+        dpd_interval: ep.dpd_interval || '2m',
+        ike_lifetime: ep.ike_lifetime || '4h',
+        child_lifetime: ep.child_lifetime || '2h',
+        udp_timeout: ep.udp_timeout || '5m',
+        udp_mapping: ep.udp_mapping || '',
+        udp_filtering: ep.udp_filtering || '',
+        udp_nat_max: ep.udp_nat_max || 0,
+        on_demand: ep.on_demand || false,
+        ...parseDialOptions(ep),
+      }
+    }
+
+    case 'ikev2-server': {
+      const eap = ep.eap_tls || {}
+      const addrs = Array.isArray(ep.address) ? ep.address : (ep.address ? [ep.address] : [])
+      return {
+        ...base,
+        system: ep.system || false,
+        name: ep.name ? normalizeIfaceName(ep.name, ep.tag) : '',
+        mtu: ep.mtu || 0,
+        listen: ep.listen || '::',
+        listen_port: ep.listen_port || 500,
+        nat_traversal_port: ep.nat_traversal_port || 4500,
+        tcp_encapsulation: ep.tcp_encapsulation || false,
+        tcp_port: ep.tcp_port || 4500,
+        local_id: ep.local_id || '',
+        certificate: pemToStr(ep.certificate),
+        certificate_path: ep.certificate_path || '',
+        key: pemToStr(ep.key),
+        key_path: ep.key_path || '',
+        certificate_provider: '',
+        _certificateProviderStr: jsonFieldToStr(ep.certificate_provider),
+        pre_shared_key: ep.pre_shared_key || '',
+        users: (ep.users || []).map(u => ({ username: u.username || '', password: u.password || '' })),
+        client_certificate: pemToStr(ep.client_certificate),
+        client_certificate_path: ep.client_certificate_path || '',
+        eap_tls: {
+          client_certificate: pemToStr(eap.client_certificate),
+          client_certificate_path: eap.client_certificate_path || '',
+        },
+        ike_proposals: Array.isArray(ep.ike_proposals) ? ep.ike_proposals : [],
+        _ikeProposalsStr: (ep.ike_proposals || []).join(', '),
+        esp_proposals: Array.isArray(ep.esp_proposals) ? ep.esp_proposals : [],
+        _espProposalsStr: (ep.esp_proposals || []).join(', '),
+        post_quantum: ep.post_quantum || '',
+        dpd_interval: ep.dpd_interval || '2m',
+        ike_lifetime: ep.ike_lifetime || '4h',
+        child_lifetime: ep.child_lifetime || '2h',
+        address: addrs,
+        _addressStr: addrs.join(', '),
+        advertise_routes: ep.advertise_routes || [],
+        _advertiseRoutesStr: (ep.advertise_routes || []).join(', '),
+        dns: ep.dns || [],
+        _dnsStr: (ep.dns || []).join(', '),
+        split_dns_domains: ep.split_dns_domains || [],
+        _splitDnsDomainsStr: (ep.split_dns_domains || []).join(', '),
+        udp_timeout: ep.udp_timeout || '5m',
+        udp_mapping: ep.udp_mapping || '',
+        udp_filtering: ep.udp_filtering || '',
+        udp_nat_max: ep.udp_nat_max || 0,
         bind_interface: ep.bind_interface || '',
         routing_mark: ep.routing_mark || 0,
         reuse_addr: ep.reuse_addr || false,

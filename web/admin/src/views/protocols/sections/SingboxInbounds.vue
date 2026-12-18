@@ -170,27 +170,29 @@
             <el-form-item :label="t('singbox.listen.tag')">
               <el-input v-model="rf.tag" :placeholder="t('singbox.listen.tagPlaceholder')" />
             </el-form-item>
-            <el-form-item :label="t('singbox.listen.listen')">
-              <el-input v-model="rf.listen" :placeholder="t('singbox.listen.listenPlaceholder')" />
-            </el-form-item>
-            <el-form-item :label="t('singbox.listen.listenPort')">
-              <el-input-number v-model="rf.listen_port" :min="0" :max="65535" :disabled="rf.type==='tun' || rf.type==='cloudflared'" style="width:100%" />
-            </el-form-item>
-            <el-form-item :label="t('singbox.listen.domainStrategy')">
-              <el-select v-model="rf.domain_strategy" style="width:100%" clearable>
-                <el-option label="" value="" />
-                <el-option label="prefer_ipv4" value="prefer_ipv4" />
-                <el-option label="prefer_ipv6" value="prefer_ipv6" />
-                <el-option label="ipv4_only" value="ipv4_only" />
-                <el-option label="ipv6_only" value="ipv6_only" />
-              </el-select>
-            </el-form-item>
-            <el-form-item :label="t('singbox.listen.sniff')">
-              <el-switch v-model="rf.sniff" />
-            </el-form-item>
-            <el-form-item v-if="rf.sniff" :label="t('singbox.listen.sniffOverride')">
-              <el-switch v-model="rf.sniff_override_destination" />
-            </el-form-item>
+            <template v-if="rf.type !== 'tailcat'">
+              <el-form-item :label="t('singbox.listen.listen')">
+                <el-input v-model="rf.listen" :placeholder="t('singbox.listen.listenPlaceholder')" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.listen.listenPort')">
+                <el-input-number v-model="rf.listen_port" :min="0" :max="65535" :disabled="rf.type==='tun' || rf.type==='cloudflared'" style="width:100%" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.listen.domainStrategy')">
+                <el-select v-model="rf.domain_strategy" style="width:100%" clearable>
+                  <el-option label="" value="" />
+                  <el-option label="prefer_ipv4" value="prefer_ipv4" />
+                  <el-option label="prefer_ipv6" value="prefer_ipv6" />
+                  <el-option label="ipv4_only" value="ipv4_only" />
+                  <el-option label="ipv6_only" value="ipv6_only" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.listen.sniff')">
+                <el-switch v-model="rf.sniff" />
+              </el-form-item>
+              <el-form-item v-if="rf.sniff" :label="t('singbox.listen.sniffOverride')">
+                <el-switch v-model="rf.sniff_override_destination" />
+              </el-form-item>
+            </template>
 
             <!-- direct inbound：静态转发目标（sing-box inbound/direct） -->
             <template v-if="rf.type === 'direct'">
@@ -267,6 +269,7 @@
                 </el-form-item>
               </template>
             </template>
+            <template v-if="rf.type !== 'tailcat'">
             <el-divider content-position="left">{{ t('xrayIn.advancedListen') }}</el-divider>
             <el-form-item :label="t('xrayIn.detour')">
               <DetourSelect v-model="rf.detour" :server-id="serverId" :exclude-tag="rf.tag" />
@@ -281,9 +284,11 @@
               <el-input v-model="rf.udp_timeout" placeholder="5m" />
               <div class="hint">{{ t('protoHint.inbounds.udpTimeout') }}</div>
             </el-form-item>
+            </template>
           </el-form>
 
           <!-- Access Domain (对齐 xray) -->
+          <template v-if="rf.type !== 'tailcat'">
           <el-divider content-position="left">{{ t('protoCenter.inbounds.accessDomain') }}</el-divider>
           <el-form label-width="140px" label-position="left">
             <el-form-item :label="t('protoCenter.inbounds.enableAccessDomain')">
@@ -400,6 +405,7 @@
               </template>
             </template>
           </el-form>
+          </template>
         </el-tab-pane>
 
         <!-- Protocol: 协议专属设置（仅当协议有专属参数时渲染） -->
@@ -572,6 +578,7 @@ import SingboxCloudflared from './singbox/inbounds/SingboxCloudflared.vue'
 import SingboxAnytls from './singbox/inbounds/SingboxAnytls.vue'
 import SingboxHttpMixed from './singbox/inbounds/SingboxHttpMixed.vue'
 import SingboxTrojan from './singbox/inbounds/SingboxTrojan.vue'
+import SingboxTailcat from './singbox/inbounds/SingboxTailcat.vue'
 
 const props = defineProps({ data: Array, coreType: String, serverId: Number, serverInfo: { type: Object, default: () => ({}) } })
 const emitFn = defineEmits(['update', 'saved'])
@@ -587,11 +594,12 @@ const PROTOCOL_COMPS = {
   cloudflared: SingboxCloudflared,
   anytls: SingboxAnytls, http: SingboxHttpMixed, mixed: SingboxHttpMixed, socks: SingboxHttpMixed,
   trojan: SingboxTrojan,
+  tailcat: SingboxTailcat,
 }
 function getProtocolComp(t) { return PROTOCOL_COMPS[t] || null }
 
 // 有协议专属 tab 的类型（其余参数全部由通用 tab 提供）
-const PROTO_SPECIFIC_TYPES = ['shadowsocks', 'hysteria2', 'tuic', 'shadowtls', 'hysteria', 'snell', 'naive', 'tun', 'tproxy', 'cloudflared', 'anytls', 'http', 'mixed', 'socks', 'trojan']
+const PROTO_SPECIFIC_TYPES = ['shadowsocks', 'hysteria2', 'tuic', 'shadowtls', 'hysteria', 'snell', 'naive', 'tun', 'tproxy', 'cloudflared', 'anytls', 'http', 'mixed', 'socks', 'trojan', 'tailcat']
 function hasProtoTab(t) { return PROTO_SPECIFIC_TYPES.includes(t) }
 
 // 访问地址：优先使用 server 域名/IP（由父级传入 data 时可附带），无则用 listen
@@ -746,8 +754,22 @@ function fwPortHopRange(ib) {
 }
 
 async function save() {
-  // tun/cloudflared 没有监听端口：强制关闭放行标记，避免重启恢复时误加规则
-  if (rf.type === 'tun' || rf.type === 'cloudflared') rf._fwAllow = false
+  // tun/cloudflared/tailcat 没有监听端口：强制关闭放行标记，避免重启恢复时误加规则
+  if (['tun', 'cloudflared', 'tailcat'].includes(rf.type)) rf._fwAllow = false
+  if (rf.type === 'tailcat') {
+    const derpText = String(rf._derpServersStr || '').trim()
+    if (derpText) {
+      let ok = false
+      try { ok = Array.isArray(JSON.parse(derpText)) } catch { ok = false }
+      if (!ok) { ElMessage.error(t('singbox.services.invalidJson') + 'derp_servers'); return }
+    }
+    const hcText = String(rf._httpClientStr || '').trim()
+    if (hcText && /^[[{]/.test(hcText)) {
+      let ok = false
+      try { JSON.parse(hcText); ok = true } catch { ok = false }
+      if (!ok) { ElMessage.error(t('singbox.services.invalidJson') + 'http_client'); return }
+    }
+  }
   const cfg = buildInbound(rf)
   if (!cfg.tag) { ElMessage.warning(t('singbox.inbound.tagRequired')); return }
 
@@ -776,8 +798,8 @@ async function save() {
     remark: cfg._remark || cfg.tag || '',
     protocol: cfg.type,
     tag: cfg.tag,
-    listen: (cfg.type === 'tun' || cfg.type === 'cloudflared') ? '' : (cfg.listen || '::'),
-    port: (cfg.type === 'tun' || cfg.type === 'cloudflared') ? 0 : (cfg.listen_port || 0),
+    listen: ['tun', 'cloudflared', 'tailcat'].includes(cfg.type) ? '' : (cfg.listen || '::'),
+    port: ['tun', 'cloudflared', 'tailcat'].includes(cfg.type) ? 0 : (cfg.listen_port || 0),
     enabled: cfg._enabled !== false,
     config_json: configJson,
   }
@@ -825,7 +847,7 @@ async function save() {
       const oldIb = editIdx.value >= 0 ? form[editIdx.value] : null
       const oldAllow = !!oldIb?._fwAllow
       const oldPort = oldIb?.listen_port || 0
-      const newPort = (rf.type === 'tun' || rf.type === 'cloudflared') ? 0 : (rf.listen_port || 0)
+      const newPort = ['tun', 'cloudflared', 'tailcat'].includes(rf.type) ? 0 : (rf.listen_port || 0)
       const oldRange = fwPortHopRange(oldIb)
       const newRange = fwPortHopRange(rf)
       const wantAllow = !!rf._fwAllow && newPort > 0
@@ -917,8 +939,8 @@ async function toggleEnabled(row) {
       remark: ib._remark || ib.tag || '',
       protocol: cfg.type,
       tag: cfg.tag,
-      listen: (cfg.type === 'tun' || cfg.type === 'cloudflared') ? '' : (cfg.listen || '::'),
-      port: (cfg.type === 'tun' || cfg.type === 'cloudflared') ? 0 : (cfg.listen_port || 0),
+      listen: ['tun', 'cloudflared', 'tailcat'].includes(cfg.type) ? '' : (cfg.listen || '::'),
+      port: ['tun', 'cloudflared', 'tailcat'].includes(cfg.type) ? 0 : (cfg.listen_port || 0),
       enabled: ib._enabled !== false,
       config_json: configJson,
     })
@@ -1202,6 +1224,7 @@ function getUserCount(ib) {
 }
 
 function getActiveUserCount(ib) {
+  if (ib?.type === 'tailcat') return 0
   const users = ib.users || []
   return users.filter(u => {
     if (!u._expiry) return true
@@ -1210,6 +1233,7 @@ function getActiveUserCount(ib) {
 }
 
 function getExpiredUserCount(ib) {
+  if (ib?.type === 'tailcat') return 0
   const users = ib.users || []
   return users.filter(u => {
     if (!u._expiry) return false
@@ -1254,6 +1278,8 @@ function getExpiryDisplay(ib) {
 }
 
 function hasUsers(ib) {
+  // Tailcat 的 users 是节点公钥白名单，不是可分享/可管理的代理用户
+  if (ib?.type === 'tailcat') return false
   return (ib.users?.length || 0) > 0
 }
 
@@ -1262,6 +1288,7 @@ function hasShareableUsers(ib) {
 }
 
 function hasUserList(ib) {
+  if (ib?.type === 'tailcat') return false
   return (ib.users?.length || 0) > 0
 }
 

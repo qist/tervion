@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP 모두 허용",
     "responseAnswer": "응답 Answer",
     "responseNs": "응답 NS",
-    "responseExtra": "응답 Extra"
+    "responseExtra": "응답 Extra",
+    "ikev2Hint": "IKEv2 클라이언트 엔드포인트를 통해 DNS 쿼리를 전달합니다(서버가 푸시한 DNS 사용). 각 클라이언트 엔드포인트는 하나의 DNS 서버에서만 참조할 수 있습니다.",
+    "acceptDefaultResolvers": "기본 리졸버로 사용",
+    "acceptSearchDomain": "검색 도메인 사용"
   },
   "singboxRoute": {
     globalSettings: "전역 설정",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "기본 (no)",
           "mtuHint": "0 = 기본값 사용 (1280)",
           "serverAddressHint": "터널 주소 풀. IPv4와 IPv6 접두사를 각각 하나까지",
-          "detourHint": "다이얼에 사용할 아웃바운드 태그 (체인 프록시)"
+          "detourHint": "다이얼에 사용할 아웃바운드 태그 (체인 프록시)",
+          "protocolHint": "CONNECT 프로토콜 토큰입니다. 비워두면 connect-ip가 기본값입니다",
+          "http2ConnectMode": "HTTP/2 CONNECT 모드",
+          "http2ConnectModeHint": "extended = 확장 CONNECT(기본값); plain = :protocol/:path 없는 일반 CONNECT",
+          "capsuleIncludeContextId": "DATAGRAM에 Context ID 포함",
+          "capsuleIncludeContextIdHint": "기본으로 활성화됩니다. 서버가 DATAGRAM에서 원시 IP 패킷을 주고받으면 비활성화하세요(네이티브 HTTP/3 DATAGRAM은 항상 Context ID를 포함합니다)",
+          "tunnelAddressHint": "정적 로컬 터널 주소(CIDR, 쉼표 구분). 비워두면 서버에 주소 할당을 요청합니다"
+        },
+        "ikev2": {
+          "transport": "전송 방식",
+          "transportHint": "udp = server_port에서 시작해 NAT-T 포트로 전환; udp_encapsulation = 첫 패킷부터 UDP 캡슐화; tcp = TCP 캡슐화",
+          "natTraversalPort": "NAT-T 포트",
+          "tcpFallback": "TCP 폴백",
+          "tcpFallbackPort": "TCP 폴백 포트",
+          "tcpEncapsulation": "TCP 캡슐화 활성화",
+          "tcpPort": "TCP 캡슐화 포트",
+          "localId": "로컬 ID",
+          "remoteId": "원격 ID",
+          "idsHint": "IP / 도메인 / 이메일 / dn:... / {'@'}#hex / %null. 비워두면 인증 방식에 따라 자동 추론됩니다",
+          "authSection": "인증",
+          "authHint": "PSK, EAP-MSCHAPv2(사용자 이름/비밀번호), 클라이언트 인증서, EAP-TLS 중 하나만 사용하세요. PSK는 서버 인증서를 검증하지 않습니다",
+          "proposalsSection": "IKE / ESP 제안 및 타이머",
+          "ikeProposals": "IKE 제안",
+          "espProposals": "ESP 제안",
+          "proposalsHint": "strongSwan 형식, 쉼표 구분. ike_proposals와 post_quantum은 함께 사용할 수 없습니다",
+          "ikeLifetime": "IKE SA 수명",
+          "childLifetime": "Child SA 수명",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "EAP ID",
+          "poolHint": "터널 주소 풀(필수, 접두사 주소는 서버용): CIDR을 쉼표로 구분, 예: 10.10.0.1/24",
+          "routesHint": "클라이언트에 추가로 광고할 경로, 쉼표 구분",
+          "dns": "푸시할 DNS 서버",
+          "dnsHint": "클라이언트에 푸시할 DNS 주소, 쉼표 구분",
+          "splitDnsDomains": "분할 DNS 도메인",
+          "certificateProvider": "인증서 제공자",
+          "certificateProviderHint": "공유 인증서 제공자 태그 또는 인라인 JSON. certificate/key 필드와 함께 사용할 수 없습니다"
+        },
+        "tailcat": {
+          "userName": "이름",
+          "serverPublicKey": "서버 공개 키",
+          "serverDiscoKey": "서버 Disco 공개 키",
+          "derpMapUrl": "DERP Map URL",
+          "derpRegion": "DERP 리전 ID",
+          "derpServers": "DERP 서버(JSON)",
+          "httpClient": "HTTP 클라이언트",
+          "keyHint": "32바이트 base64 키. sing-box generate tailcat-keypair로 생성할 수 있습니다",
+          "derpHint": "기본 DERP Map은 https://tailcat.dev/derpmap.json입니다(리전 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers(JSON 배열, 호스트 문자열 또는 객체)는 derp_map_url, derp_region, http_client와 함께 사용할 수 없습니다.",
+          "inboundHint": "Tailcat 인바운드는 수신 포트가 없으며 DERP를 통해서만 터널을 연결합니다. users가 비어 있지 않으면 목록의 클라이언트 공개 키만 허용합니다.",
+          "outboundHint": "Tailcat 아웃바운드는 DERP를 통해 Tailcat 서버에 연결합니다. 서버 공개 키와 Disco 키가 필요합니다."
         }
       },
       "tun": {

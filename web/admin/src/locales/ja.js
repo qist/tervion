@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP を任意で受け入れる",
     "responseAnswer": "応答 Answer",
     "responseNs": "応答 NS",
-    "responseExtra": "応答 Extra"
+    "responseExtra": "応答 Extra",
+    "ikev2Hint": "IKEv2 クライアントエンドポイント経由で DNS クエリを転送します（サーバーが配信する DNS を使用）。各クライアントエンドポイントは 1 つの DNS サーバーからのみ参照できます。",
+    "acceptDefaultResolvers": "デフォルトリゾルバーとして使用",
+    "acceptSearchDomain": "検索ドメインを使用"
   },
   "singboxRoute": {
     globalSettings: "グローバル設定",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "既定（no）",
           "mtuHint": "0 = 既定値を使用 (1280)",
           "serverAddressHint": "トンネルのアドレスプール。IPv4 と IPv6 のプレフィックスを各 1 つまで",
-          "detourHint": "ダイヤルに使うアウトバウンドタグ（チェーンプロキシ）"
+          "detourHint": "ダイヤルに使うアウトバウンドタグ（チェーンプロキシ）",
+          "protocolHint": "CONNECT プロトコルトークン。空欄時は connect-ip が既定です",
+          "http2ConnectMode": "HTTP/2 CONNECT モード",
+          "http2ConnectModeHint": "extended = 拡張 CONNECT（既定）、plain = :protocol/:path なしの通常 CONNECT",
+          "capsuleIncludeContextId": "DATAGRAM に Context ID を含める",
+          "capsuleIncludeContextIdHint": "既定で有効。DATAGRAM で生 IP パケットを送受信するサーバーでは無効にしてください（ネイティブ HTTP/3 DATAGRAM は常に Context ID を含みます）",
+          "tunnelAddressHint": "静的なローカルトンネルアドレス（CIDR、カンマ区切り）。空欄時はサーバーにアドレス割り当てを要求します"
+        },
+        "ikev2": {
+          "transport": "トランスポート",
+          "transportHint": "udp = server_port から開始し NAT-T ポートへ切替。udp_encapsulation = 最初のパケットから UDP カプセル化。tcp = TCP カプセル化",
+          "natTraversalPort": "NAT-T ポート",
+          "tcpFallback": "TCP フォールバック",
+          "tcpFallbackPort": "TCP フォールバックポート",
+          "tcpEncapsulation": "TCP カプセル化を有効にする",
+          "tcpPort": "TCP カプセル化ポート",
+          "localId": "ローカル ID",
+          "remoteId": "リモート ID",
+          "idsHint": "IP / ドメイン / メール / dn:... / {'@'}#hex / %null。空欄時は認証方式から自動導出",
+          "authSection": "認証",
+          "authHint": "PSK、EAP-MSCHAPv2（ユーザー名/パスワード）、クライアント証明書、EAP-TLS のいずれか 1 つ。PSK ではサーバー証明書を検証しません",
+          "proposalsSection": "IKE / ESP 提案とタイマー",
+          "ikeProposals": "IKE 提案",
+          "espProposals": "ESP 提案",
+          "proposalsHint": "strongSwan 形式、カンマ区切り。ike_proposals と post_quantum は併用不可",
+          "ikeLifetime": "IKE SA ライフタイム",
+          "childLifetime": "Child SA ライフタイム",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "EAP アイデンティティ",
+          "poolHint": "トンネルアドレスプール（必須、プレフィックス先頭アドレスはサーバー用）。CIDR をカンマ区切りで指定（例: 10.10.0.1/24）",
+          "routesHint": "クライアントに追加通告するルート（カンマ区切り）",
+          "dns": "配信する DNS サーバー",
+          "dnsHint": "クライアントに配信する DNS アドレス（カンマ区切り）",
+          "splitDnsDomains": "分割 DNS ドメイン",
+          "certificateProvider": "証明書プロバイダー",
+          "certificateProviderHint": "共有証明書プロバイダーのタグまたはインライン JSON。certificate/key フィールドとは併用不可"
+        },
+        "tailcat": {
+          "userName": "名前",
+          "serverPublicKey": "サーバー公開鍵",
+          "serverDiscoKey": "サーバー Disco 公開鍵",
+          "derpMapUrl": "DERP Map URL",
+          "derpRegion": "DERP リージョン ID",
+          "derpServers": "DERP サーバー（JSON）",
+          "httpClient": "HTTP クライアント",
+          "keyHint": "32 バイトの base64 鍵。sing-box generate tailcat-keypair で生成できます",
+          "derpHint": "既定の DERP Map は https://tailcat.dev/derpmap.json（リージョン 301 nyc / 302 sfo / 303 fra / 304 tok）。derp_servers（JSON 配列、ホスト名またはオブジェクト）は derp_map_url・derp_region・http_client と併用不可です。",
+          "inboundHint": "Tailcat インバウンドには待ち受けポートがなく、DERP 経由でのみトンネルを確立します。users が空でない場合は一覧のクライアント公開鍵のみ許可します。",
+          "outboundHint": "Tailcat アウトバウンドは DERP 経由で Tailcat サーバーに接続します。サーバー公開鍵と Disco 鍵が必須です。"
         }
       },
       "tun": {

@@ -44,6 +44,16 @@ func TestCollectPortsParsesAllForms(t *testing.T) {
 			want: []int{21194},
 		},
 		{
+			name: "端点 ikev2-server listen_port/nat_traversal_port/tcp_port",
+			json: `{"type":"ikev2-server","tag":"ik-s-1","listen_port":500,"nat_traversal_port":4500,"tcp_port":4501}`,
+			want: []int{500, 4500, 4501},
+		},
+		{
+			name: "端点 ikev2-client 对端端口不计入",
+			json: `{"type":"ikev2-client","tag":"ik-c-1","server_port":500,"nat_traversal_port":4500,"tcp_fallback_port":4500}`,
+			want: nil,
+		},
+		{
 			// 这些字段都是「远端/转发目标」端口，若被当成已占用会误伤合法端口
 			name: "远端/转发目标端口不计入",
 			json: `{"peer_port":1194,"remote_port":1194,"server_port":1194,"override_port":1194,"target_port":1194}`,

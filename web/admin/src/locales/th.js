@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP ยอมรับใดก็ได้",
     "responseAnswer": "ตอบกลับ Answer",
     "responseNs": "ตอบกลับ NS",
-    "responseExtra": "ตอบกลับ Extra"
+    "responseExtra": "ตอบกลับ Extra",
+    "ikev2Hint": "ส่งต่อคำค้นหา DNS ผ่าน endpoint ไคลเอนต์ IKEv2 โดยใช้ DNS ที่เซิร์ฟเวอร์ส่งมา; แต่ละ endpoint ไคลเอนต์ใช้ได้กับ DNS server เดียวเท่านั้น",
+    "acceptDefaultResolvers": "ใช้เป็น resolver เริ่มต้น",
+    "acceptSearchDomain": "ใช้เป็น search domain"
   },
   "singboxRoute": {
     globalSettings: "การตั้งค่าทั่วไป",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "ค่าเริ่มต้น (no)",
           "mtuHint": "0 = ใช้ค่าเริ่มต้น (1280)",
           "serverAddressHint": "พูลที่อยู่ของอุโมงค์ สูงสุดหนึ่งคำนำหน้า IPv4 และหนึ่ง IPv6",
-          "detourHint": "แท็กเอาต์บาวด์ที่ใช้เชื่อมต่อ (พร็อกซีแบบเชน)"
+          "detourHint": "แท็กเอาต์บาวด์ที่ใช้เชื่อมต่อ (พร็อกซีแบบเชน)",
+          "protocolHint": "โทเค็นโปรโตคอล CONNECT; ว่างใช้ connect-ip",
+          "http2ConnectMode": "โหมด CONNECT บน HTTP/2",
+          "http2ConnectModeHint": "extended = CONNECT แบบขยาย (ค่าเริ่มต้น); plain = CONNECT ปกติโดยไม่มี :protocol/:path",
+          "capsuleIncludeContextId": "รวม Context ID ใน DATAGRAM",
+          "capsuleIncludeContextIdHint": "เปิดใช้เป็นค่าเริ่มต้น; ปิดสำหรับเซิร์ฟเวอร์ที่ส่งและรับแพ็กเก็ต IP ดิบใน DATAGRAM (DATAGRAM HTTP/3 แบบเนทีฟมี Context ID เสมอ)",
+          "tunnelAddressHint": "ที่อยู่ Tunnel ภายในแบบ CIDR คั่นด้วยเครื่องหมายจุลภาค; ว่างเพื่อขอที่อยู่จากเซิร์ฟเวอร์"
+        },
+        "ikev2": {
+          "transport": "การขนส่ง",
+          "transportHint": "udp = เริ่มที่ server_port แล้วสลับไปพอร์ต NAT-T; udp_encapsulation = ห่อ UDP ตั้งแต่แพ็กเก็ตแรก; tcp = ห่อ TCP",
+          "natTraversalPort": "พอร์ต NAT-T",
+          "tcpFallback": "สำรองผ่าน TCP",
+          "tcpFallbackPort": "พอร์ตสำรอง TCP",
+          "tcpEncapsulation": "เปิดใช้การห่อ TCP",
+          "tcpPort": "พอร์ตห่อ TCP",
+          "localId": "Identity ภายใน",
+          "remoteId": "Identity ภายนอก",
+          "idsHint": "IP / โดเมน / อีเมล / dn:... / {'@'}#hex / %null; ว่างเพื่ออนุมานจากวิธีตรวจสอบสิทธิ์",
+          "authSection": "การตรวจสอบสิทธิ์",
+          "authHint": "ใช้เพียงวิธีเดียว: PSK, EAP-MSCHAPv2 (ชื่อผู้ใช้/รหัสผ่าน), ใบรับรองไคลเอนต์ หรือ EAP-TLS; PSK ไม่ตรวจสอบใบรับรองเซิร์ฟเวอร์",
+          "proposalsSection": "ข้อเสนอ IKE / ESP และตัวจับเวลา",
+          "ikeProposals": "ข้อเสนอ IKE",
+          "espProposals": "ข้อเสนอ ESP",
+          "proposalsHint": "รูปแบบ strongSwan คั่นด้วยจุลภาค; ike_proposals ขัดแย้งกับ post_quantum",
+          "ikeLifetime": "อายุ IKE SA",
+          "childLifetime": "อายุ Child SA",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "Identity ของ EAP",
+          "poolHint": "พูลที่อยู่ Tunnel (จำเป็น, ที่อยู่ของ prefix เป็นของเซิร์ฟเวอร์): CIDR คั่นด้วยจุลภาค เช่น 10.10.0.1/24",
+          "routesHint": "เส้นทางเพิ่มเติมที่ประกาศให้ไคลเอนต์ คั่นด้วยจุลภาค",
+          "dns": "เซิร์ฟเวอร์ DNS ที่ส่งให้",
+          "dnsHint": "ที่อยู่ DNS ที่ส่งให้ไคลเอนต์ คั่นด้วยจุลภาค",
+          "splitDnsDomains": "โดเมน Split DNS",
+          "certificateProvider": "ผู้ให้บริการใบรับรอง",
+          "certificateProviderHint": "แท็กผู้ให้บริการใบรับรองที่ใช้ร่วมกันหรือ JSON แบบอินไลน์; ขัดแย้งกับ certificate/key"
+        },
+        "tailcat": {
+          "userName": "ชื่อ",
+          "serverPublicKey": "Public Key ของเซิร์ฟเวอร์",
+          "serverDiscoKey": "Disco Key ของเซิร์ฟเวอร์",
+          "derpMapUrl": "URL แผนที่ DERP",
+          "derpRegion": "ID ภูมิภาค DERP",
+          "derpServers": "เซิร์ฟเวอร์ DERP (JSON)",
+          "httpClient": "ไคลเอนต์ HTTP",
+          "keyHint": "คีย์ base64 ขนาด 32 ไบต์; สร้างด้วย sing-box generate tailcat-keypair",
+          "derpHint": "แผนที่เริ่มต้น https://tailcat.dev/derpmap.json (ภูมิภาค 301 nyc / 302 sfo / 303 fra / 304 tok) derp_servers (อาร์เรย์ JSON ของชื่อโฮสต์หรืออ็อบเจกต์) ขัดแย้งกับ derp_map_url, derp_region และ http_client",
+          "inboundHint": "Tailcat inbound ไม่มีพอร์ตรับฟังและเชื่อมต่อผ่าน DERP เท่านั้น; ถ้า users ไม่ว่างจะยอมรับเฉพาะ public key ในรายการ",
+          "outboundHint": "Tailcat outbound เชื่อมต่อกับเซิร์ฟเวอร์ Tailcat ผ่าน DERP; ต้องมี public key ของเซิร์ฟเวอร์และ Disco key"
         }
       },
       "tun": {

@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP chấp nhận mọi",
     "responseAnswer": "Phản hồi Answer",
     "responseNs": "Phản hồi NS",
-    "responseExtra": "Phản hồi Extra"
+    "responseExtra": "Phản hồi Extra",
+    "ikev2Hint": "Chuyển tiếp truy vấn DNS qua endpoint máy khách IKEv2 dùng DNS do máy chủ đẩy xuống. Mỗi endpoint máy khách chỉ được một máy chủ DNS sử dụng.",
+    "acceptDefaultResolvers": "Dùng làm resolver mặc định",
+    "acceptSearchDomain": "Dùng làm tên miền tìm kiếm"
   },
   "singboxRoute": {
     globalSettings: "Cài đặt chung",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "Mặc định (no)",
           "mtuHint": "0 = dùng giá trị mặc định (1280)",
           "serverAddressHint": "Bể địa chỉ đường hầm, tối đa một tiền tố IPv4 và một IPv6",
-          "detourHint": "Thẻ outbound dùng để kết nối (proxy chuỗi)"
+          "detourHint": "Thẻ outbound dùng để kết nối (proxy chuỗi)",
+          "protocolHint": "Token giao thức CONNECT; để trống dùng connect-ip",
+          "http2ConnectMode": "Chế độ CONNECT HTTP/2",
+          "http2ConnectModeHint": "extended = CONNECT mở rộng (mặc định); plain = CONNECT thường không có :protocol/:path",
+          "capsuleIncludeContextId": "Kèm Context ID trong DATAGRAM",
+          "capsuleIncludeContextIdHint": "Bật mặc định; tắt cho máy chủ gửi/nhận gói IP thô trong capsule DATAGRAM (DATAGRAM HTTP/3 gốc luôn có Context ID)",
+          "tunnelAddressHint": "Địa chỉ tunnel cục bộ tĩnh dạng CIDR, phân tách bằng dấu phẩy; để trống để yêu cầu địa chỉ từ máy chủ"
+        },
+        "ikev2": {
+          "transport": "Giao thức truyền",
+          "transportHint": "udp = bắt đầu ở server_port rồi chuyển sang cổng NAT-T; udp_encapsulation = đóng gói UDP từ gói đầu tiên; tcp = đóng gói TCP",
+          "natTraversalPort": "Cổng NAT-T",
+          "tcpFallback": "Dự phòng TCP",
+          "tcpFallbackPort": "Cổng dự phòng TCP",
+          "tcpEncapsulation": "Bật đóng gói TCP",
+          "tcpPort": "Cổng đóng gói TCP",
+          "localId": "Danh tính cục bộ",
+          "remoteId": "Danh tính từ xa",
+          "idsHint": "IP / tên miền / email / dn:... / {'@'}#hex / %null; để trống sẽ tự suy ra theo phương thức xác thực",
+          "authSection": "Xác thực",
+          "authHint": "Dùng đúng một trong: PSK, EAP-MSCHAPv2 (tên đăng nhập/mật khẩu), chứng chỉ máy khách hoặc EAP-TLS. PSK không kiểm tra chứng chỉ máy chủ.",
+          "proposalsSection": "Đề xuất IKE / ESP & Bộ đếm thời gian",
+          "ikeProposals": "Đề xuất IKE",
+          "espProposals": "Đề xuất ESP",
+          "proposalsHint": "Định dạng strongSwan, phân tách bằng dấu phẩy; ike_proposals xung đột với post_quantum",
+          "ikeLifetime": "Thời hạn IKE SA",
+          "childLifetime": "Thời hạn Child SA",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "Danh tính EAP",
+          "poolHint": "Pool địa chỉ tunnel (bắt buộc, địa chỉ prefix thuộc máy chủ): CIDR phân tách bằng dấu phẩy, ví dụ 10.10.0.1/24",
+          "routesHint": "Tuyến bổ sung quảng bá cho máy khách, phân tách bằng dấu phẩy",
+          "dns": "Máy chủ DNS đẩy xuống",
+          "dnsHint": "Địa chỉ DNS đẩy xuống máy khách, phân tách bằng dấu phẩy",
+          "splitDnsDomains": "Tên miền Split DNS",
+          "certificateProvider": "Nhà cung cấp chứng chỉ",
+          "certificateProviderHint": "Tag nhà cung cấp chứng chỉ dùng chung hoặc JSON nội tuyến; xung đột với certificate/key"
+        },
+        "tailcat": {
+          "userName": "Tên",
+          "serverPublicKey": "Khóa công khai máy chủ",
+          "serverDiscoKey": "Khóa Disco máy chủ",
+          "derpMapUrl": "URL bản đồ DERP",
+          "derpRegion": "ID vùng DERP",
+          "derpServers": "Máy chủ DERP (JSON)",
+          "httpClient": "Trình khách HTTP",
+          "keyHint": "Khóa base64 32 byte; tạo bằng sing-box generate tailcat-keypair",
+          "derpHint": "Bản đồ mặc định https://tailcat.dev/derpmap.json (vùng 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (mảng JSON tên máy chủ hoặc đối tượng) xung đột với derp_map_url, derp_region và http_client.",
+          "inboundHint": "Tailcat inbound không có cổng lắng nghe và chỉ kết nối qua DERP; nếu users không rỗng chỉ chấp nhận các khóa công khai máy khách được liệt kê.",
+          "outboundHint": "Tailcat outbound kết nối tới máy chủ Tailcat qua DERP; cần khóa công khai máy chủ và khóa Disco."
         }
       },
       "tun": {

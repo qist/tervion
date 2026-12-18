@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP terima apa pun",
     "responseAnswer": "Respons Answer",
     "responseNs": "Respons NS",
-    "responseExtra": "Respons Extra"
+    "responseExtra": "Respons Extra",
+    "ikev2Hint": "Teruskan kueri DNS melalui endpoint klien IKEv2 menggunakan server DNS yang didorong server. Setiap endpoint klien hanya dapat digunakan satu server DNS.",
+    "acceptDefaultResolvers": "Gunakan sebagai resolver default",
+    "acceptSearchDomain": "Gunakan sebagai domain pencarian"
   },
   "singboxRoute": {
     globalSettings: "Pengaturan global",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "Bawaan (tidak)",
           "mtuHint": "0 = gunakan nilai default (1280)",
           "serverAddressHint": "Kumpulan alamat tunnel, maksimal satu prefiks IPv4 dan satu IPv6",
-          "detourHint": "Tag outbound untuk dial (proxy berantai)"
+          "detourHint": "Tag outbound untuk dial (proxy berantai)",
+          "protocolHint": "Token protokol CONNECT; kosong berarti connect-ip",
+          "http2ConnectMode": "Mode CONNECT HTTP/2",
+          "http2ConnectModeHint": "extended = Extended CONNECT (default); plain = CONNECT biasa tanpa :protocol/:path",
+          "capsuleIncludeContextId": "Sertakan Context ID di DATAGRAM",
+          "capsuleIncludeContextIdHint": "Aktif secara default; nonaktifkan untuk server yang mengirim/menerima paket IP mentah di kapsul DATAGRAM (DATAGRAM HTTP/3 native selalu menyertakan Context ID)",
+          "tunnelAddressHint": "Alamat tunnel lokal statis dalam CIDR, dipisahkan koma; kosongkan untuk meminta alamat dari server"
+        },
+        "ikev2": {
+          "transport": "Transport",
+          "transportHint": "udp = mulai di server_port lalu beralih ke port NAT-T; udp_encapsulation = enkapsulasi UDP sejak paket pertama; tcp = enkapsulasi TCP",
+          "natTraversalPort": "Port NAT-T",
+          "tcpFallback": "Fallback TCP",
+          "tcpFallbackPort": "Port Fallback TCP",
+          "tcpEncapsulation": "Aktifkan Enkapsulasi TCP",
+          "tcpPort": "Port Enkapsulasi TCP",
+          "localId": "Identitas Lokal",
+          "remoteId": "Identitas Remote",
+          "idsHint": "IP / domain / email / dn:... / {'@'}#hex / %null; kosongkan agar diturunkan dari metode autentikasi",
+          "authSection": "Autentikasi",
+          "authHint": "Gunakan tepat satu: PSK, EAP-MSCHAPv2 (username/password), sertifikat klien, atau EAP-TLS. PSK tidak memverifikasi sertifikat server.",
+          "proposalsSection": "Proposal IKE / ESP & Timer",
+          "ikeProposals": "Proposal IKE",
+          "espProposals": "Proposal ESP",
+          "proposalsHint": "Format strongSwan, dipisahkan koma; ike_proposals bentrok dengan post_quantum",
+          "ikeLifetime": "Masa Hidup IKE SA",
+          "childLifetime": "Masa Hidup Child SA",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "Identitas EAP",
+          "poolHint": "Kumpulan alamat tunnel (wajib, alamat prefix milik server): CIDR dipisahkan koma, mis. 10.10.0.1/24",
+          "routesHint": "Rute tambahan yang diiklankan ke klien, dipisahkan koma",
+          "dns": "Server DNS yang Didorong",
+          "dnsHint": "Alamat DNS yang didorong ke klien, dipisahkan koma",
+          "splitDnsDomains": "Domain Split DNS",
+          "certificateProvider": "Penyedia Sertifikat",
+          "certificateProviderHint": "Tag penyedia sertifikat bersama atau JSON inline; bentrok dengan certificate/key"
+        },
+        "tailcat": {
+          "userName": "Nama",
+          "serverPublicKey": "Kunci Publik Server",
+          "serverDiscoKey": "Kunci Disco Server",
+          "derpMapUrl": "URL Peta DERP",
+          "derpRegion": "ID Region DERP",
+          "derpServers": "Server DERP (JSON)",
+          "httpClient": "Klien HTTP",
+          "keyHint": "Kunci base64 32 byte; buat dengan sing-box generate tailcat-keypair",
+          "derpHint": "Peta default https://tailcat.dev/derpmap.json (region 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (array JSON nama host atau objek) bentrok dengan derp_map_url, derp_region, dan http_client.",
+          "inboundHint": "Inbound Tailcat tidak memiliki port listen dan hanya terhubung melalui DERP; jika users tidak kosong hanya kunci publik klien yang terdaftar yang diterima.",
+          "outboundHint": "Outbound Tailcat terhubung ke server Tailcat melalui DERP; kunci publik server dan kunci Disco wajib diisi."
         }
       },
       "tun": {

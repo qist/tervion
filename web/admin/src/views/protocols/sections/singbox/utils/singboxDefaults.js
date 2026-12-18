@@ -75,14 +75,14 @@ export const OUTBOUND_SERVER_PROTOCOLS = ['vmess', 'vless', 'trojan', 'hysteria2
 // trojan/anytls/shadowtls/naive/http 没有 network 字段，写出去会 unknown field
 export const OUTBOUND_NETWORK_PROTOCOLS = ['vmess', 'vless', 'shadowsocks', 'shadowsocks2022', 'hysteria2', 'hysteria', 'tuic', 'snell', 'socks']
 // 出站（客户端）协议：协议专属设置（需要 Protocol tab）
-export const OUTBOUND_PROTOCOL_PROTOCOLS = ['vmess', 'vless', 'trojan', 'shadowsocks', 'shadowsocks2022', 'hysteria2', 'hysteria', 'tuic', 'anytls', 'shadowtls', 'snell', 'naive', 'bridge', 'http', 'socks', 'selector', 'urltest', 'direct', 'block', 'dns', 'tor', 'ssh']
+export const OUTBOUND_PROTOCOL_PROTOCOLS = ['vmess', 'vless', 'trojan', 'shadowsocks', 'shadowsocks2022', 'hysteria2', 'hysteria', 'tuic', 'anytls', 'shadowtls', 'snell', 'naive', 'bridge', 'http', 'socks', 'selector', 'urltest', 'direct', 'block', 'dns', 'tor', 'ssh', 'tailcat']
 
 // 该协议支持的 Inbound type 白名单
 // direct：静态端口转发（override_address/override_port），sing-box 官方文档 inbound/direct
 export const INBOUND_TYPES = [
   'mixed', 'http', 'socks', 'naive', 'tun', 'redirect', 'tproxy', 'direct',
   'vless', 'vmess', 'trojan', 'hysteria2', 'shadowsocks', 'tuic',
-  'anytls', 'shadowtls', 'hysteria', 'snell', 'cloudflared',
+  'anytls', 'shadowtls', 'hysteria', 'snell', 'cloudflared', 'tailcat',
 ]
 
 // 每种协议默认监听端口（打开就自动填入）
@@ -434,6 +434,44 @@ export function inboundDefaultsForType(type, customPort) {
     base._cfdTunnelInet4BindAddress = ''
     base._cfdTunnelInet6BindAddress = ''
     base._cfdTunnelBindAddressNoPort = false
+  }
+  if (type === 'tailcat') {
+    // Tailcat 入站没有 ListenOptions，仅通过 DERP 建隧道；字段对应
+    // option/tailcat.go TailcatInboundOptions（DERP + DialerOptions）
+    base.listen = ''
+    base.listen_port = 0
+    base.private_key = ''
+    base.pre_shared_key = ''
+    base.users = []
+    base.derp_map_url = ''
+    base.derp_region = 301
+    base.derp_servers = []
+    base._derpServersStr = ''
+    base._httpClientStr = ''
+    base.domain_strategy = ''
+    base.sniff = false
+    // DialerOptions
+    base.detour = ''
+    base.bind_interface = ''
+    base.inet4_bind_address = ''
+    base.inet6_bind_address = ''
+    base.bind_address_no_port = false
+    base.protect_path = ''
+    base.routing_mark = 0
+    base.reuse_addr = false
+    base.netns = ''
+    base.connect_timeout = ''
+    base.tcp_fast_open = false
+    base.tcp_multi_path = false
+    base.disable_tcp_keep_alive = false
+    base.tcp_keep_alive = ''
+    base.tcp_keep_alive_interval = ''
+    base.udp_fragment = false
+    base.domain_resolver = ''
+    base.network_strategy = ''
+    base._networkType = ''
+    base._fallbackNetworkType = ''
+    base.fallback_delay = ''
   }
   return base
 }

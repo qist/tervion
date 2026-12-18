@@ -54,10 +54,10 @@
             </el-form-item>
           </el-form>
           <SingboxOutboundBase
-            v-if="isServerType(rf.type) || ['direct', 'tor', 'bridge'].includes(rf.type)"
+            v-if="isServerType(rf.type) || ['direct', 'tor', 'bridge', 'tailcat'].includes(rf.type)"
             :model="rf"
             :is-proxy="isServerType(rf.type)"
-            :show-dial="['direct', 'tor', 'bridge'].includes(rf.type)"
+            :show-dial="['direct', 'tor', 'bridge', 'tailcat'].includes(rf.type)"
             :server-id="serverId"
             @update="noop"
           />
@@ -149,6 +149,7 @@ import SingboxObNaive from './singbox/outbounds/SingboxObNaive.vue'
 import SingboxObBridge from './singbox/outbounds/SingboxObBridge.vue'
 import SingboxObGroup from './singbox/outbounds/SingboxObGroup.vue'
 import SingboxObSimple from './singbox/outbounds/SingboxObSimple.vue'
+import SingboxObTailcat from './singbox/outbounds/SingboxObTailcat.vue'
 
 const { t } = useI18n()
 const props = defineProps({ data: Array, coreType: String, serverId: Number })
@@ -179,6 +180,7 @@ const OUTBOUND_TYPES = [
   { value: 'bridge', label: 'Bridge' },
   { value: 'tor', label: 'Tor' },
   { value: 'ssh', label: 'SSH' },
+  { value: 'tailcat', label: 'Tailcat' },
 ]
 const PROTOCOL_COMPS = {
   vmess: SingboxObVmess, vless: SingboxObVless, trojan: SingboxObTrojan,
@@ -190,6 +192,7 @@ const PROTOCOL_COMPS = {
   selector: SingboxObGroup, urltest: SingboxObGroup,
   direct: SingboxObSimple, block: SingboxObSimple, dns: SingboxObSimple,
   tor: SingboxObTor, ssh: SingboxObSsh,
+  tailcat: SingboxObTailcat,
 }
 function getProtocolComp(t) { return PROTOCOL_COMPS[t] || null }
 
@@ -238,6 +241,20 @@ function onTypeChange() {
   Object.assign(rf, outboundDefaultsForType(rf.type))
 }
 function save() {
+  if (rf.type === 'tailcat') {
+    const derpText = String(rf._derpServersStr || '').trim()
+    if (derpText) {
+      let ok = false
+      try { ok = Array.isArray(JSON.parse(derpText)) } catch { ok = false }
+      if (!ok) { ElMessage.error(t('singbox.services.invalidJson') + 'derp_servers'); return }
+    }
+    const hcText = String(rf._httpClientStr || '').trim()
+    if (hcText && /^[[{]/.test(hcText)) {
+      let ok = false
+      try { JSON.parse(hcText); ok = true } catch { ok = false }
+      if (!ok) { ElMessage.error(t('singbox.services.invalidJson') + 'http_client'); return }
+    }
+  }
   const cfg = buildOutbound(rf)
   if (!cfg.tag) { ElMessage.warning(t('singbox.outbound.tagRequired')); return }
   if (editIdx.value >= 0) {

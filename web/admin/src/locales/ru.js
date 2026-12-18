@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP принимать любой",
     "responseAnswer": "Ответ Answer",
     "responseNs": "Ответ NS",
-    "responseExtra": "Ответ Extra"
+    "responseExtra": "Ответ Extra",
+    "ikev2Hint": "Пересылать DNS-запросы через клиентскую конечную точку IKEv2, используя DNS-серверы, переданные сервером. Каждая конечная точка может использоваться только одним DNS-сервером.",
+    "acceptDefaultResolvers": "Использовать как резолверы по умолчанию",
+    "acceptSearchDomain": "Использовать домен поиска"
   },
   "singboxRoute": {
     globalSettings: "Глобальные настройки",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "По умолчанию (no)",
           "mtuHint": "0 = значение по умолчанию (1280)",
           "serverAddressHint": "Пул адресов туннеля: не более одного префикса IPv4 и IPv6",
-          "detourHint": "Тег исходящего для соединения (цепочка прокси)"
+          "detourHint": "Тег исходящего для соединения (цепочка прокси)",
+          "protocolHint": "Токен протокола CONNECT; пусто — connect-ip",
+          "http2ConnectMode": "Режим CONNECT по HTTP/2",
+          "http2ConnectModeHint": "extended = расширенный CONNECT (по умолчанию); plain = обычный CONNECT без :protocol/:path",
+          "capsuleIncludeContextId": "Включать Context ID в DATAGRAM",
+          "capsuleIncludeContextIdHint": "Включено по умолчанию; отключите для серверов, передающих необработанные IP-пакеты в капсулах DATAGRAM (нативные HTTP/3 DATAGRAM всегда содержат Context ID)",
+          "tunnelAddressHint": "Статические локальные адреса туннеля в CIDR через запятую; пусто — запросить адреса у сервера"
+        },
+        "ikev2": {
+          "transport": "Транспорт",
+          "transportHint": "udp = начать с server_port и перейти на порт NAT-T; udp_encapsulation = UDP-инкапсуляция с первого пакета; tcp = TCP-инкапсуляция",
+          "natTraversalPort": "Порт NAT-T",
+          "tcpFallback": "Резерв по TCP",
+          "tcpFallbackPort": "Порт резерва TCP",
+          "tcpEncapsulation": "Включить TCP-инкапсуляцию",
+          "tcpPort": "Порт TCP-инкапсуляции",
+          "localId": "Локальный идентификатор",
+          "remoteId": "Удалённый идентификатор",
+          "idsHint": "IP / домен / email / dn:... / {'@'}#hex / %null; пусто — определяется способом аутентификации",
+          "authSection": "Аутентификация",
+          "authHint": "Используйте ровно один способ: PSK, EAP-MSCHAPv2 (логин/пароль), клиентский сертификат или EAP-TLS. PSK не проверяет сертификат сервера.",
+          "proposalsSection": "Предложения IKE / ESP и таймеры",
+          "ikeProposals": "Предложения IKE",
+          "espProposals": "Предложения ESP",
+          "proposalsHint": "Формат strongSwan через запятую; ike_proposals несовместим с post_quantum",
+          "ikeLifetime": "Время жизни IKE SA",
+          "childLifetime": "Время жизни Child SA",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "Идентификатор EAP",
+          "poolHint": "Пул адресов туннеля (обязательно, адрес префикса принадлежит серверу): CIDR через запятую, напр. 10.10.0.1/24",
+          "routesHint": "Дополнительные маршруты для клиентов, через запятую",
+          "dns": "Передаваемые DNS-серверы",
+          "dnsHint": "DNS-адреса, передаваемые клиентам, через запятую",
+          "splitDnsDomains": "Разделённые DNS-домены",
+          "certificateProvider": "Поставщик сертификатов",
+          "certificateProviderHint": "Тег общего поставщика сертификатов или встроенный JSON; несовместим с certificate/key"
+        },
+        "tailcat": {
+          "userName": "Имя",
+          "serverPublicKey": "Публичный ключ сервера",
+          "serverDiscoKey": "Disco-ключ сервера",
+          "derpMapUrl": "URL карты DERP",
+          "derpRegion": "ID региона DERP",
+          "derpServers": "Серверы DERP (JSON)",
+          "httpClient": "HTTP-клиент",
+          "keyHint": "32-байтовый ключ в base64; создаётся командой sing-box generate tailcat-keypair",
+          "derpHint": "Карта по умолчанию https://tailcat.dev/derpmap.json (регионы 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (JSON-массив имён хостов или объектов) несовместим с derp_map_url, derp_region и http_client.",
+          "inboundHint": "У входящего Tailcat нет порта прослушивания, подключение идёт только через DERP; при непустом users принимаются только указанные публичные ключи клиентов.",
+          "outboundHint": "Исходящий Tailcat подключается к серверу Tailcat через DERP; требуются публичный ключ сервера и Disco-ключ."
         }
       },
       "tun": {

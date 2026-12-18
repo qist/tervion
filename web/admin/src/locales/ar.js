@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP قبول أي",
     "responseAnswer": "استجابة Answer",
     "responseNs": "استجابة NS",
-    "responseExtra": "استجابة Extra"
+    "responseExtra": "استجابة Extra",
+    "ikev2Hint": "إعادة توجيه استعلامات DNS عبر نقطة نهاية عميل IKEv2 باستخدام خوادم DNS التي يدفعها الخادم. يمكن أن يستخدم خادم DNS واحد فقط كل نقطة نهاية عميل.",
+    "acceptDefaultResolvers": "استخدام كحلّلات افتراضية",
+    "acceptSearchDomain": "استخدام نطاق البحث"
   },
   "singboxRoute": {
     globalSettings: "الإعدادات العامة",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "افتراضي (no)",
           "mtuHint": "0 = استخدام القيمة الافتراضية (1280)",
           "serverAddressHint": "مجموعة عناوين النفق، بحد أقصى بادئة IPv4 واحدة وبادئة IPv6 واحدة",
-          "detourHint": "وسم الصادر المستخدم للاتصال (وكيل متسلسل)"
+          "detourHint": "وسم الصادر المستخدم للاتصال (وكيل متسلسل)",
+          "protocolHint": "رمز بروتوكول CONNECT؛ فارغ يعني connect-ip",
+          "http2ConnectMode": "وضع CONNECT عبر HTTP/2",
+          "http2ConnectModeHint": "extended = CONNECT الموسع (افتراضي)؛ plain = CONNECT عادي بدون :protocol/:path",
+          "capsuleIncludeContextId": "تضمين Context ID في DATAGRAM",
+          "capsuleIncludeContextIdHint": "مفعّل افتراضيًا؛ عطّله للخوادم التي ترسل وتستقبل حزم IP خام في كبسولات DATAGRAM (DATAGRAM الأصلي في HTTP/3 يتضمن Context ID دائمًا)",
+          "tunnelAddressHint": "عناوين النفق المحلية الثابتة بصيغة CIDR مفصولة بفواصل؛ اتركه فارغًا لطلب العناوين من الخادم"
+        },
+        "ikev2": {
+          "transport": "النقل",
+          "transportHint": "udp = البدء على server_port ثم التحويل إلى منفذ NAT-T؛ udp_encapsulation = تغليف UDP من أول حزمة؛ tcp = تغليف TCP",
+          "natTraversalPort": "منفذ NAT-T",
+          "tcpFallback": "الاحتياط عبر TCP",
+          "tcpFallbackPort": "منفذ الاحتياط TCP",
+          "tcpEncapsulation": "تفعيل تغليف TCP",
+          "tcpPort": "منفذ تغليف TCP",
+          "localId": "الهوية المحلية",
+          "remoteId": "الهوية البعيدة",
+          "idsHint": "IP / نطاق / بريد إلكتروني / dn:... / {'@'}#hex / %null؛ اتركه فارغًا للاستنتاج من طريقة المصادقة",
+          "authSection": "المصادقة",
+          "authHint": "استخدم طريقة واحدة فقط: PSK أو EAP-MSCHAPv2 (اسم المستخدم/كلمة المرور) أو شهادة العميل أو EAP-TLS. لا يتحقق PSK من شهادة الخادم.",
+          "proposalsSection": "مقترحات IKE / ESP والمؤقتات",
+          "ikeProposals": "مقترحات IKE",
+          "espProposals": "مقترحات ESP",
+          "proposalsHint": "تنسيق strongSwan مفصول بفواصل؛ ike_proposals يتعارض مع post_quantum",
+          "ikeLifetime": "عمر IKE SA",
+          "childLifetime": "عمر Child SA",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "هوية EAP",
+          "poolHint": "مجموعة عناوين النفق (مطلوبة، عنوان البادئة للخادم): CIDR مفصولة بفواصل، مثل 10.10.0.1/24",
+          "routesHint": "مسارات إضافية تُعلن للعملاء مفصولة بفواصل",
+          "dns": "خوادم DNS المدفوعة",
+          "dnsHint": "عناوين DNS المرسلة للعملاء مفصولة بفواصل",
+          "splitDnsDomains": "نطاقات DNS المنفصلة",
+          "certificateProvider": "مزوّد الشهادات",
+          "certificateProviderHint": "وسم مزوّد شهادات مشترك أو JSON مضمّن؛ يتعارض مع certificate/key"
+        },
+        "tailcat": {
+          "userName": "الاسم",
+          "serverPublicKey": "المفتاح العام للخادم",
+          "serverDiscoKey": "مفتاح Disco للخادم",
+          "derpMapUrl": "رابط خريطة DERP",
+          "derpRegion": "معرّف منطقة DERP",
+          "derpServers": "خوادم DERP (JSON)",
+          "httpClient": "عميل HTTP",
+          "keyHint": "مفتاح base64 بحجم 32 بايت؛ يُنشأ بـ sing-box generate tailcat-keypair",
+          "derpHint": "الخريطة الافتراضية https://tailcat.dev/derpmap.json (المناطق 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (مصفوفة JSON من أسماء المضيفين أو كائنات) يتعارض مع derp_map_url وderp_region وhttp_client.",
+          "inboundHint": "مدخل Tailcat لا يملك منفذ استماع ويتصل بخوادم DERP فقط؛ إذا لم تكن users فارغة تُقبل فقط المفاتيح العامة المدرجة.",
+          "outboundHint": "مخرج Tailcat يتصل بخادم Tailcat عبر DERP؛ مطلوب المفتاح العام للخادم ومفتاح Disco."
         }
       },
       "tun": {

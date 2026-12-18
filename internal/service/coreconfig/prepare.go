@@ -2189,7 +2189,7 @@ func singboxDNSServerAllowedFields(typ string) map[string]bool {
 	case "fakeip":
 		// FakeIPDNSServerOptions: 只有 inet4_range / inet6_range
 		return map[string]bool{"type": true, "tag": true, "inet4_range": true, "inet6_range": true}
-	case "tailscale", "openconnect", "openvpn":
+	case "tailscale", "openconnect", "openvpn", "ikev2":
 		return map[string]bool{
 			"type": true, "tag": true, "endpoint": true,
 			"accept_default_resolvers": true, "accept_search_domain": true,

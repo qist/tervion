@@ -77,7 +77,7 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <el-tag size="small">{{ s.type || 'udp' }}</el-tag>
             <span style="font-weight:600;font-size:13px">{{ s.tag || 'unnamed' }}</span>
-            <span v-if="s.server || s.address" style="font-size:12px;color:#909399">{{ s.server || s.address }}</span>
+            <span v-if="s.server || s.address || s.endpoint" style="font-size:12px;color:#909399">{{ s.server || s.address || s.endpoint }}</span>
             <el-tag v-if="s.detour" size="small" type="info">{{ s.detour }}</el-tag>
           </div>
           <div>
@@ -185,13 +185,23 @@
           <el-input v-model="srvForm.endpoint" :placeholder="t('singboxDns.endpointTagHint')" />
           <div class="hint">{{ t('protoHint.dns.endpointTag') }}</div>
         </el-form-item>
-        <el-form-item :label="t('xrayIn.detour')">
-          <el-input v-model="srvForm.detour" :placeholder="t('singboxDns.outboundTagOptional')" />
-        </el-form-item>
-        <el-form-item :label="t('singbox.outboundBase.domainResolver')">
-          <el-input v-model="srvForm.domain_resolver" :placeholder="t('protoHint.dns.domainResolverTag')" />
-          <div class="hint">{{ t('protoHint.dns.domainResolverHint') }}</div>
-        </el-form-item>
+        <template v-if="srvForm.type === 'ikev2'">
+          <el-form-item :label="t('singboxDns.acceptDefaultResolvers')">
+            <el-switch v-model="srvForm.accept_default_resolvers" />
+          </el-form-item>
+          <el-form-item :label="t('singboxDns.acceptSearchDomain')">
+            <el-switch v-model="srvForm.accept_search_domain" />
+          </el-form-item>
+        </template>
+        <template v-if="DIAL_TYPES.includes(srvForm.type)">
+          <el-form-item :label="t('xrayIn.detour')">
+            <el-input v-model="srvForm.detour" :placeholder="t('singboxDns.outboundTagOptional')" />
+          </el-form-item>
+          <el-form-item :label="t('singbox.outboundBase.domainResolver')">
+            <el-input v-model="srvForm.domain_resolver" :placeholder="t('protoHint.dns.domainResolverTag')" />
+            <div class="hint">{{ t('protoHint.dns.domainResolverHint') }}</div>
+          </el-form-item>
+        </template>
       </el-form>
       <template #footer>
         <el-button @click="serverDlg=false">Cancel</el-button>
@@ -351,11 +361,12 @@ const DNS_SERVER_TYPES = [
   { value: 'tailscale', label: 'tailscale' },
   { value: 'openconnect', label: 'openconnect' },
   { value: 'openvpn', label: 'openvpn' },
+  { value: 'ikev2', label: 'ikev2' },
 ]
 const REMOTE_TYPES = ['udp', 'tcp', 'tls', 'https', 'h3', 'quic']
-const ENDPOINT_TYPES = ['tailscale', 'openconnect', 'openvpn']
+const ENDPOINT_TYPES = ['tailscale', 'openconnect', 'openvpn', 'ikev2']
 // 不支持 server/server_port 的类型
-const NO_SERVER_TYPES = ['local', 'dhcp', 'mdns', 'hosts', 'fakeip', 'resolved', 'tailscale', 'openconnect', 'openvpn']
+const NO_SERVER_TYPES = ['local', 'dhcp', 'mdns', 'hosts', 'fakeip', 'resolved', 'tailscale', 'openconnect', 'openvpn', 'ikev2']
 // 支持拨号字段（detour / domain_resolver）的类型：hosts、fakeip 与 endpoint 类不支持
 const DIAL_TYPES = ['udp', 'tcp', 'tls', 'https', 'h3', 'quic', 'local', 'dhcp', 'mdns']
 const TYPE_HINTS = {
@@ -374,6 +385,7 @@ const TYPE_HINTS = {
   tailscale: t('protoHint.dns.hintTailscale'),
   openconnect: t('protoHint.dns.hintOpenconnect'),
   openvpn: t('protoHint.dns.hintOpenvpn'),
+  ikev2: t('singboxDns.ikev2Hint'),
 }
 const srvForm = reactive({
   type: 'udp', tag: '', server: '', server_port: 0, detour: '', domain_resolver: '',
@@ -382,6 +394,7 @@ const srvForm = reactive({
   _predefinedStr: '', _hostsPathStr: '',
   prefer_go: false, _interfaceStr: '',
   endpoint: '',
+  accept_default_resolvers: false, accept_search_domain: false,
 })
 const currentTypeHint = computed(() => TYPE_HINTS[srvForm.type] || '')
 
@@ -416,6 +429,7 @@ function blankServer() {
     _predefinedStr: '', _hostsPathStr: '',
     prefer_go: false, _interfaceStr: '',
     endpoint: '',
+    accept_default_resolvers: false, accept_search_domain: false,
   }
 }
 function editServer(i) {
@@ -436,6 +450,8 @@ function editServer(i) {
     prefer_go: !!s.prefer_go,
     _interfaceStr: Array.isArray(s.interface) ? s.interface.join(', ') : (s.interface || ''),
     endpoint: s.endpoint || '',
+    accept_default_resolvers: !!s.accept_default_resolvers,
+    accept_search_domain: !!s.accept_search_domain,
   })
   serverDlg.value = true
 }
@@ -483,6 +499,10 @@ function saveServer() {
     else if (ifs.length) srv.interface = ifs
   }
   if (ENDPOINT_TYPES.includes(srvForm.type) && srvForm.endpoint) srv.endpoint = srvForm.endpoint
+  if (srvForm.type === 'ikev2') {
+    if (srvForm.accept_default_resolvers) srv.accept_default_resolvers = true
+    if (srvForm.accept_search_domain) srv.accept_search_domain = true
+  }
   if (DIAL_TYPES.includes(srvForm.type)) {
     if (srvForm.detour) srv.detour = srvForm.detour
     if (srvForm.domain_resolver) srv.domain_resolver = srvForm.domain_resolver
@@ -679,6 +699,8 @@ function build() {
     if (s.prefer_go) srv.prefer_go = true
     if (s.interface) srv.interface = Array.isArray(s.interface) ? [...s.interface] : s.interface
     if (s.endpoint) srv.endpoint = s.endpoint
+    if (s.accept_default_resolvers) srv.accept_default_resolvers = true
+    if (s.accept_search_domain) srv.accept_search_domain = true
     return srv
   })
   out.rules = form.rules.filter(r => r.server || r.outbound || r.action).map(r => {

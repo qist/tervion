@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP پذیرش هر",
     "responseAnswer": "پاسخ Answer",
     "responseNs": "پاسخ NS",
-    "responseExtra": "پاسخ Extra"
+    "responseExtra": "پاسخ Extra",
+    "ikev2Hint": "ارسال پرس‌وجوهای DNS از طریق نقطه‌پایان کلاینت IKEv2 با استفاده از DNSهای ارسالی سرور. هر نقطه‌پایان کلاینت فقط توسط یک سرور DNS قابل استفاده است.",
+    "acceptDefaultResolvers": "استفاده به‌عنوان حل‌کننده پیش‌فرض",
+    "acceptSearchDomain": "استفاده از دامنه جست‌وجو"
   },
   "singboxRoute": {
     globalSettings: "تنظیمات عمومی",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "پیش‌فرض (no)",
           "mtuHint": "0 = استفاده از مقدار پیش‌فرض (1280)",
           "serverAddressHint": "استخر آدرس تونل؛ حداکثر یک پیشوند IPv4 و یک IPv6",
-          "detourHint": "برچسب خروجی برای اتصال (پروکسی زنجیره‌ای)"
+          "detourHint": "برچسب خروجی برای اتصال (پروکسی زنجیره‌ای)",
+          "protocolHint": "توکن پروتکل CONNECT؛ خالی یعنی connect-ip",
+          "http2ConnectMode": "حالت CONNECT روی HTTP/2",
+          "http2ConnectModeHint": "extended = CONNECT گسترده (پیش‌فرض)؛ plain = CONNECT ساده بدون :protocol/:path",
+          "capsuleIncludeContextId": "درج Context ID در DATAGRAM",
+          "capsuleIncludeContextIdHint": "به‌طور پیش‌فرض فعال است؛ برای سرورهایی که بسته‌های IP خام را در کپسول‌های DATAGRAM می‌فرستند غیرفعال کنید (DATAGRAM بومی HTTP/3 همیشه Context ID دارد).",
+          "tunnelAddressHint": "آدرس‌های محلی ثابت تونل به‌صورت CIDR با کاما؛ خالی بگذارید تا آدرس از سرور درخواست شود"
+        },
+        "ikev2": {
+          "transport": "حمل‌ونقل",
+          "transportHint": "udp = شروع روی server_port سپس تغییر به پورت NAT-T؛ udp_encapsulation = کپسوله‌سازی UDP از اولین بسته؛ tcp = کپسوله‌سازی TCP",
+          "natTraversalPort": "پورت NAT-T",
+          "tcpFallback": "پشتیبان TCP",
+          "tcpFallbackPort": "پورت پشتیبان TCP",
+          "tcpEncapsulation": "فعال‌سازی کپسوله‌سازی TCP",
+          "tcpPort": "پورت کپسوله‌سازی TCP",
+          "localId": "شناسه محلی",
+          "remoteId": "شناسه راه دور",
+          "idsHint": "IP / دامنه / ایمیل / dn:... / {'@'}#hex / %null؛ خالی بگذارید تا از روش احراز هویت استخراج شود",
+          "authSection": "احراز هویت",
+          "authHint": "دقیقاً یکی را استفاده کنید: PSK، EAP-MSCHAPv2 (نام کاربری/رمز)، گواهی کلاینت یا EAP-TLS. PSK گواهی سرور را بررسی نمی‌کند.",
+          "proposalsSection": "پیشنهادهای IKE / ESP و زمان‌سنج‌ها",
+          "ikeProposals": "پیشنهادهای IKE",
+          "espProposals": "پیشنهادهای ESP",
+          "proposalsHint": "قالب strongSwan با کاما؛ ike_proposals با post_quantum ناسازگار است",
+          "ikeLifetime": "عمر IKE SA",
+          "childLifetime": "عمر Child SA",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "هویت EAP",
+          "poolHint": "مخزن آدرس تونل (الزامی، آدرس پیشوند متعلق به سرور است): CIDR با کاما، مثل 10.10.0.1/24",
+          "routesHint": "مسیرهای اضافی برای اعلام به کلاینت‌ها، با کاما",
+          "dns": "سرورهای DNS ارسالی",
+          "dnsHint": "آدرس‌های DNS ارسالی به کلاینت‌ها، با کاما",
+          "splitDnsDomains": "دامنه‌های DNS تفکیک‌شده",
+          "certificateProvider": "ارائه‌دهنده گواهی",
+          "certificateProviderHint": "برچسب ارائه‌دهنده گواهی مشترک یا JSON درون‌خطی؛ با certificate/key ناسازگار است"
+        },
+        "tailcat": {
+          "userName": "نام",
+          "serverPublicKey": "کلید عمومی سرور",
+          "serverDiscoKey": "کلید Disco سرور",
+          "derpMapUrl": "نشانی نقشه DERP",
+          "derpRegion": "شناسه منطقه DERP",
+          "derpServers": "سرورهای DERP (JSON)",
+          "httpClient": "کلاینت HTTP",
+          "keyHint": "کلید base64 ۳۲ بایتی؛ با sing-box generate tailcat-keypair بسازید",
+          "derpHint": "نقشه پیش‌فرض https://tailcat.dev/derpmap.json (مناطق 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (آرایه JSON از نام میزبان یا شیء) با derp_map_url، derp_region و http_client ناسازگار است.",
+          "inboundHint": "ورودی Tailcat پورت شنود ندارد و فقط از طریق DERP تونل می‌سازد؛ اگر users خالی نباشد فقط کلیدهای عمومی فهرست‌شده پذیرفته می‌شوند.",
+          "outboundHint": "خروجی Tailcat از طریق DERP به سرور Tailcat متصل می‌شود؛ کلید عمومی سرور و کلید Disco الزامی است."
         }
       },
       "tun": {

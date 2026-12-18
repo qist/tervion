@@ -153,6 +153,7 @@ func collectPorts(v interface{}, used map[int]bool, depth int) {
 			collectPorts(item, used, depth+1)
 		}
 	case map[string]interface{}:
+		typeName, _ := val["type"].(string)
 		for k, item := range val {
 			switch k {
 			// 只统计「本地监听」意义的端口：
@@ -163,6 +164,14 @@ func collectPorts(v interface{}, used map[int]bool, depth int) {
 			case "port", "listen_port":
 				if p, ok := toPort(item); ok {
 					used[p] = true
+				}
+				continue
+			case "nat_traversal_port", "tcp_port":
+				// IKEv2 服务端会额外在 NAT-T / TCP 封装端口监听；客户端同名字段是对端端口，不计入
+				if typeName == "ikev2-server" {
+					if p, ok := toPort(item); ok {
+						used[p] = true
+					}
 				}
 				continue
 			case "portMap":

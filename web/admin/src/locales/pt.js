@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP aceitar qualquer",
     "responseAnswer": "Resposta Answer",
     "responseNs": "Resposta NS",
-    "responseExtra": "Resposta Extra"
+    "responseExtra": "Resposta Extra",
+    "ikev2Hint": "Encaminhe consultas DNS por um endpoint cliente IKEv2 usando os servidores DNS enviados pelo servidor. Cada endpoint cliente só pode ser usado por um servidor DNS.",
+    "acceptDefaultResolvers": "Usar como resolvedores padrão",
+    "acceptSearchDomain": "Usar domínio de pesquisa"
   },
   "singboxRoute": {
     globalSettings: "Configurações globais",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "Predefinido (no)",
           "mtuHint": "0 = usar o valor predefinido (1280)",
           "serverAddressHint": "Conjunto de endereços do túnel, no máximo um prefixo IPv4 e um IPv6",
-          "detourHint": "Etiqueta de saída usada para ligar (proxy em cadeia)"
+          "detourHint": "Etiqueta de saída usada para ligar (proxy em cadeia)",
+          "protocolHint": "Token de protocolo CONNECT; vazio usa connect-ip",
+          "http2ConnectMode": "Modo CONNECT HTTP/2",
+          "http2ConnectModeHint": "extended = CONNECT estendido (padrão); plain = CONNECT simples sem :protocol/:path",
+          "capsuleIncludeContextId": "Incluir Context ID no DATAGRAM",
+          "capsuleIncludeContextIdHint": "Ativado por padrão; desative para servidores que enviam e recebem pacotes IP brutos em cápsulas DATAGRAM (DATAGRAM HTTP/3 nativos sempre incluem Context ID)",
+          "tunnelAddressHint": "Endereços locais estáticos do túnel em CIDR, separados por vírgula; deixe vazio para solicitar endereços ao servidor"
+        },
+        "ikev2": {
+          "transport": "Transporte",
+          "transportHint": "udp = começa em server_port e muda para a porta NAT-T; udp_encapsulation = encapsulamento UDP desde o primeiro pacote; tcp = encapsulamento TCP",
+          "natTraversalPort": "Porta NAT-T",
+          "tcpFallback": "Fallback TCP",
+          "tcpFallbackPort": "Porta de fallback TCP",
+          "tcpEncapsulation": "Ativar encapsulamento TCP",
+          "tcpPort": "Porta de encapsulamento TCP",
+          "localId": "Identidade local",
+          "remoteId": "Identidade remota",
+          "idsHint": "IP / domínio / e-mail / dn:... / {'@'}#hex / %null; deixe vazio para derivar do método de autenticação",
+          "authSection": "Autenticação",
+          "authHint": "Use exatamente um: PSK, EAP-MSCHAPv2 (usuário/senha), certificado do cliente ou EAP-TLS. PSK não verifica o certificado do servidor.",
+          "proposalsSection": "Propostas IKE / ESP e temporizadores",
+          "ikeProposals": "Propostas IKE",
+          "espProposals": "Propostas ESP",
+          "proposalsHint": "Formato strongSwan, separadas por vírgula; ike_proposals é incompatível com post_quantum",
+          "ikeLifetime": "Vida útil do IKE SA",
+          "childLifetime": "Vida útil do Child SA",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "Identidade EAP",
+          "poolHint": "Pool de endereços do túnel (obrigatório, o endereço do prefixo pertence ao servidor): CIDR separados por vírgula, ex. 10.10.0.1/24",
+          "routesHint": "Rotas adicionais anunciadas aos clientes, separadas por vírgula",
+          "dns": "Servidores DNS enviados",
+          "dnsHint": "Endereços DNS enviados aos clientes, separados por vírgula",
+          "splitDnsDomains": "Domínios Split DNS",
+          "certificateProvider": "Provedor de certificados",
+          "certificateProviderHint": "Tag de provedor de certificados compartilhado ou JSON embutido; incompatível com certificate/key"
+        },
+        "tailcat": {
+          "userName": "Nome",
+          "serverPublicKey": "Chave pública do servidor",
+          "serverDiscoKey": "Chave Disco do servidor",
+          "derpMapUrl": "URL do mapa DERP",
+          "derpRegion": "ID da região DERP",
+          "derpServers": "Servidores DERP (JSON)",
+          "httpClient": "Cliente HTTP",
+          "keyHint": "Chave base64 de 32 bytes; gere com sing-box generate tailcat-keypair",
+          "derpHint": "Mapa padrão https://tailcat.dev/derpmap.json (regiões 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (array JSON de nomes de host ou objetos) é incompatível com derp_map_url, derp_region e http_client.",
+          "inboundHint": "A entrada Tailcat não tem porta de escuta e só se conecta via DERP; se users não estiver vazio, apenas as chaves públicas de cliente listadas são aceitas.",
+          "outboundHint": "A saída Tailcat se conecta a um servidor Tailcat via DERP; a chave pública do servidor e a chave Disco são obrigatórias."
         }
       },
       "tun": {

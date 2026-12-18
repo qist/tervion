@@ -6,18 +6,82 @@ import {
 } from './singboxDefaults'
 import { normalizeSalamanderPacketSize } from '../../utils/salamander'
 
+// tun / cloudflared / tailcat 没有 ListenOptions（源码 TunInboundOptions /
+// CloudflaredInboundOptions / TailcatInboundOptions）
+const NO_LISTEN_TYPES = ['tun', 'cloudflared', 'tailcat']
+
+function jsonOrString(v) {
+  const s = String(v ?? '').trim()
+  if (!s) return null
+  if (/^[[{]/.test(s)) {
+    try { return JSON.parse(s) } catch { return null }
+  }
+  return s
+}
+
+// Tailcat DERP 公共字段（option/tailcat.go TailcatDERPOptions）：
+// derp_servers 与 derp_map_url / derp_region / http_client 互斥
+function applyTailcatDERP(out, src) {
+  let servers = []
+  if (typeof src._derpServersStr === 'string') {
+    const text = src._derpServersStr.trim()
+    if (text) {
+      try {
+        const parsed = JSON.parse(text)
+        if (Array.isArray(parsed)) servers = parsed
+      } catch { /* 非法 JSON 忽略，由保存前校验兜底 */ }
+    }
+  } else if (Array.isArray(src.derp_servers) && src.derp_servers.length) {
+    servers = src.derp_servers
+  }
+  if (servers.length) {
+    out.derp_servers = servers
+    return
+  }
+  if (src.derp_region > 0) out.derp_region = src.derp_region
+  if (src.derp_map_url) out.derp_map_url = src.derp_map_url
+  const httpClient = jsonOrString(src._httpClientStr || src.http_client)
+  if (httpClient) out.http_client = httpClient
+}
+
+// Tailcat 的 DialerOptions（入站没有 ListenOptions，但复用拨号字段）
+function applyTailcatDialer(out, src) {
+  if (src.detour) out.detour = src.detour
+  if (src.bind_interface) out.bind_interface = src.bind_interface
+  if (src.inet4_bind_address) out.inet4_bind_address = src.inet4_bind_address
+  if (src.inet6_bind_address) out.inet6_bind_address = src.inet6_bind_address
+  if (src.bind_address_no_port) out.bind_address_no_port = true
+  if (src.protect_path) out.protect_path = src.protect_path
+  if (src.routing_mark > 0) out.routing_mark = src.routing_mark
+  if (src.reuse_addr) out.reuse_addr = true
+  if (src.netns) out.netns = src.netns
+  if (src.connect_timeout) out.connect_timeout = src.connect_timeout
+  if (src.tcp_fast_open) out.tcp_fast_open = true
+  if (src.tcp_multi_path) out.tcp_multi_path = true
+  if (src.disable_tcp_keep_alive) out.disable_tcp_keep_alive = true
+  if (src.tcp_keep_alive) out.tcp_keep_alive = src.tcp_keep_alive
+  if (src.tcp_keep_alive_interval) out.tcp_keep_alive_interval = src.tcp_keep_alive_interval
+  if (src.udp_fragment) out.udp_fragment = true
+  if (src.domain_resolver) out.domain_resolver = src.domain_resolver
+  if (src.network_strategy) out.network_strategy = src.network_strategy
+  const netTypes = String(src._networkType || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean)
+  if (netTypes.length) out.network_type = netTypes
+  const fallbackTypes = String(src._fallbackNetworkType || '').split(/[,\n]/).map(s => s.trim()).filter(Boolean)
+  if (fallbackTypes.length) out.fallback_network_type = fallbackTypes
+  if (src.fallback_delay) out.fallback_delay = src.fallback_delay
+}
+
 export function buildInbound(ib) {
   const out = { type: ib.type, tag: ib.tag }
-  // tun / cloudflared 没有 ListenOptions（源码 TunInboundOptions / CloudflaredInboundOptions），
-  // 写出 listen/listen_port 会被 strict decode 判为 unknown field
-  if (ib.type !== 'tun' && ib.type !== 'cloudflared') {
+  // tun / cloudflared / tailcat 没有 ListenOptions，写出 listen/listen_port 会被 strict decode 判为 unknown field
+  if (!NO_LISTEN_TYPES.includes(ib.type)) {
     if (ib.listen) out.listen = ib.listen
     if (ib.listen_port) out.listen_port = ib.listen_port
   }
-  if (ib.domain_strategy) out.domain_strategy = ib.domain_strategy
+  if (ib.domain_strategy && ib.type !== 'tailcat') out.domain_strategy = ib.domain_strategy
   // 通用监听字段（sing-box Listen Fields）
-  // tun / cloudflared 没有 ListenOptions，所有监听字段都不能写
-  if (ib.type !== 'tun' && ib.type !== 'cloudflared') {
+  // tun / cloudflared / tailcat 没有 ListenOptions，所有监听字段都不能写
+  if (!NO_LISTEN_TYPES.includes(ib.type)) {
     if (ib.bind_interface) out.bind_interface = ib.bind_interface
     if (ib.routing_mark) out.routing_mark = ib.routing_mark
     if (ib.reuse_addr) out.reuse_addr = true
@@ -34,9 +98,24 @@ export function buildInbound(ib) {
   // sniff 相关：sing-box 1.13 起入站不再接受这些字段，但后端
   // coreconfig.MigrateSingboxLegacyFields 会据此生成等价的 route action
   // （action: sniff / hijack-dns），因此这里仍按 legacy 字段写出。
-  if (ib.sniff) {
+  if (ib.type !== 'tailcat' && ib.sniff) {
     out.sniff = true
     if (ib.sniff_override_destination) out.sniff_override_destination = true
+  }
+  // Tailcat 入站：DERP 隧道节点（无监听端口）
+  if (ib.type === 'tailcat') {
+    if (ib.private_key) out.private_key = ib.private_key
+    if (ib.pre_shared_key) out.pre_shared_key = ib.pre_shared_key
+    const users = (ib.users || [])
+      .filter(u => u && (u.name || u.public_key))
+      .map(u => {
+        const item = { public_key: u.public_key || '' }
+        if (u.name) item.name = u.name
+        return item
+      })
+    if (users.length) out.users = users
+    applyTailcatDERP(out, ib)
+    applyTailcatDialer(out, ib)
   }
   // direct inbound：静态转发目标
   if (ib.type === 'direct') {
@@ -179,7 +258,8 @@ export function buildInbound(ib) {
   // Users
   // 注意：naive/mixed/http/socks 使用 auth.User，只有 username+password，没有 name 字段
   // 其他协议（vless/vmess/trojan/hysteria2/tuic/ss 等）的 User 都有 name 字段
-  if (ib.users?.length) {
+  // tailcat 的 users 是 {name, public_key} 节点白名单，已在上面单独写出
+  if (ib.users?.length && ib.type !== 'tailcat') {
     const isAuthUser = AUTH_USER_PROTOCOLS.includes(ib.type)
     out.users = ib.users.filter(u => u.name || u.uuid || u.username || u.password || u.userkey).map(u => {
       const user = {}
@@ -979,6 +1059,30 @@ export function parseInbound(ib) {
   o._tproxyUdpMapping = ib.udp_mapping || ''
   o._tproxyUdpFiltering = ib.udp_filtering || ''
   o._tproxyUdpNatMax = ib.udp_nat_max || 0
+  // tailcat parse
+  if (ib.type === 'tailcat') {
+    o.private_key = ib.private_key || ''
+    o.pre_shared_key = ib.pre_shared_key || ''
+    o.users = (ib.users || []).map(u => ({ name: u.name || '', public_key: u.public_key || '' }))
+    o.derp_map_url = ib.derp_map_url || ''
+    o.derp_region = ib.derp_region || 0
+    o.derp_servers = Array.isArray(ib.derp_servers) ? ib.derp_servers : []
+    o._derpServersStr = o.derp_servers.length ? JSON.stringify(o.derp_servers, null, 2) : ''
+    o.http_client = ib.http_client || ''
+    o._httpClientStr = ib.http_client
+      ? (typeof ib.http_client === 'string' ? ib.http_client : JSON.stringify(ib.http_client, null, 2))
+      : ''
+    o.inet4_bind_address = ib.inet4_bind_address || ''
+    o.inet6_bind_address = ib.inet6_bind_address || ''
+    o.bind_address_no_port = ib.bind_address_no_port || false
+    o.protect_path = ib.protect_path || ''
+    o.connect_timeout = ib.connect_timeout || ''
+    o.domain_resolver = ib.domain_resolver || ''
+    o.network_strategy = ib.network_strategy || ''
+    o._networkType = Array.isArray(ib.network_type) ? ib.network_type.join(', ') : (ib.network_type || '')
+    o._fallbackNetworkType = Array.isArray(ib.fallback_network_type) ? ib.fallback_network_type.join(', ') : (ib.fallback_network_type || '')
+    o.fallback_delay = ib.fallback_delay || ''
+  }
   // cloudflared parse
   if (ib.type === 'cloudflared') {
     o.token = ib.token || ''

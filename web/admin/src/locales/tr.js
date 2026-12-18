@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP herhangi birini kabul et",
     "responseAnswer": "Yanıt Answer",
     "responseNs": "Yanıt NS",
-    "responseExtra": "Yanıt Extra"
+    "responseExtra": "Yanıt Extra",
+    "ikev2Hint": "DNS sorgularını IKEv2 istemci uç noktası üzerinden, sunucunun gönderdiği DNS sunucularını kullanarak iletir. Her istemci uç noktası yalnızca bir DNS sunucusu tarafından kullanılabilir.",
+    "acceptDefaultResolvers": "Varsayılan çözümleyici olarak kullan",
+    "acceptSearchDomain": "Arama alan adı olarak kullan"
   },
   "singboxRoute": {
     globalSettings: "Genel Ayarlar",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "Varsayılan (no)",
           "mtuHint": "0 = varsayılan değeri kullan (1280)",
           "serverAddressHint": "Tünel adres havuzu, en fazla bir IPv4 ve bir IPv6 öneki",
-          "detourHint": "Arama için kullanılan giden etiketi (zincir proxy)"
+          "detourHint": "Arama için kullanılan giden etiketi (zincir proxy)",
+          "protocolHint": "CONNECT protokol belirteci; boş bırakılırsa connect-ip kullanılır",
+          "http2ConnectMode": "HTTP/2 CONNECT Modu",
+          "http2ConnectModeHint": "extended = Genişletilmiş CONNECT (varsayılan); plain = :protocol/:path olmadan düz CONNECT",
+          "capsuleIncludeContextId": "DATAGRAM'da Context ID dahil et",
+          "capsuleIncludeContextIdHint": "Varsayılan olarak etkin; DATAGRAM kapsüllerinde ham IP paketleri gönderip alan sunucular için kapatın (yerel HTTP/3 DATAGRAM her zaman Context ID içerir)",
+          "tunnelAddressHint": "Statik yerel tünel adresleri CIDR olarak, virgülle ayrılmış; boş bırakılırsa sunucudan adres istenir"
+        },
+        "ikev2": {
+          "transport": "Taşıma",
+          "transportHint": "udp = server_port ile başlar sonra NAT-T portuna geçer; udp_encapsulation = ilk paketten itibaren UDP kapsülleme; tcp = TCP kapsülleme",
+          "natTraversalPort": "NAT-T Portu",
+          "tcpFallback": "TCP Yedekleme",
+          "tcpFallbackPort": "TCP Yedekleme Portu",
+          "tcpEncapsulation": "TCP Kapsüllemeyi Etkinleştir",
+          "tcpPort": "TCP Kapsülleme Portu",
+          "localId": "Yerel Kimlik",
+          "remoteId": "Uzak Kimlik",
+          "idsHint": "IP / alan adı / e-posta / dn:... / {'@'}#hex / %null; boş bırakılırsa kimlik doğrulama yönteminden türetilir",
+          "authSection": "Kimlik Doğrulama",
+          "authHint": "Yalnızca birini kullanın: PSK, EAP-MSCHAPv2 (kullanıcı adı/parola), istemci sertifikası veya EAP-TLS. PSK sunucu sertifikasını doğrulamaz.",
+          "proposalsSection": "IKE / ESP Teklifleri ve Zamanlayıcılar",
+          "ikeProposals": "IKE Teklifleri",
+          "espProposals": "ESP Teklifleri",
+          "proposalsHint": "strongSwan biçimi, virgülle ayrılmış; ike_proposals ile post_quantum birlikte kullanılamaz",
+          "ikeLifetime": "IKE SA Ömrü",
+          "childLifetime": "Child SA Ömrü",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "EAP Kimliği",
+          "poolHint": "Tünel adres havuzu (zorunlu, önek adresi sunucuya aittir): CIDR virgülle ayrılmış, ör. 10.10.0.1/24",
+          "routesHint": "İstemcilere ek olarak duyurulacak yollar, virgülle ayrılmış",
+          "dns": "Gönderilen DNS Sunucuları",
+          "dnsHint": "İstemcilere gönderilen DNS adresleri, virgülle ayrılmış",
+          "splitDnsDomains": "Bölünmüş DNS Alan Adları",
+          "certificateProvider": "Sertifika Sağlayıcı",
+          "certificateProviderHint": "Paylaşılan sertifika sağlayıcı etiketi veya satır içi JSON; certificate/key ile birlikte kullanılamaz"
+        },
+        "tailcat": {
+          "userName": "Ad",
+          "serverPublicKey": "Sunucu Genel Anahtarı",
+          "serverDiscoKey": "Sunucu Disco Anahtarı",
+          "derpMapUrl": "DERP Harita URL'si",
+          "derpRegion": "DERP Bölge Kimliği",
+          "derpServers": "DERP Sunucuları (JSON)",
+          "httpClient": "HTTP İstemcisi",
+          "keyHint": "32 baytlık base64 anahtar; sing-box generate tailcat-keypair ile oluşturun",
+          "derpHint": "Varsayılan harita https://tailcat.dev/derpmap.json (bölgeler 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (ana bilgisayar adı veya nesnelerden oluşan JSON dizisi) derp_map_url, derp_region ve http_client ile birlikte kullanılamaz.",
+          "inboundHint": "Tailcat gelen bağlantısının dinleme portu yoktur ve yalnızca DERP üzerinden tünel açar; users doluysa yalnızca listedeki istemci genel anahtarları kabul edilir.",
+          "outboundHint": "Tailcat giden bağlantısı DERP üzerinden Tailcat sunucusuna bağlanır; sunucu genel anahtarı ve Disco anahtarı gereklidir."
         }
       },
       "tun": {

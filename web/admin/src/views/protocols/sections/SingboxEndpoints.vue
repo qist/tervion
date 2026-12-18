@@ -997,6 +997,28 @@
               <el-form-item :label="t('singbox.protocol.endpoint.oc.password')">
                 <el-input v-model="rf.password" show-password />
               </el-form-item>
+              <el-form-item :label="t('protoCenter.protocol')">
+                <el-input v-model="rf.protocol" placeholder="connect-ip" />
+                <div class="hint">{{ t('singbox.protocol.endpoint.masque.protocolHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.masque.http2ConnectMode')">
+                <el-select v-model="rf.http2_connect_mode" style="width:100%" clearable>
+                  <el-option label="extended" value="extended" />
+                  <el-option label="plain" value="plain" />
+                </el-select>
+                <div class="hint">{{ t('singbox.protocol.endpoint.masque.http2ConnectModeHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.masque.capsuleIncludeContextId')">
+                <el-select v-model="rf.capsule_include_context_id" style="width:100%" clearable :placeholder="t('common.defaultOption')">
+                  <el-option :label="t('common.enabled')" :value="true" />
+                  <el-option :label="t('common.disabled')" :value="false" />
+                </el-select>
+                <div class="hint">{{ t('singbox.protocol.endpoint.masque.capsuleIncludeContextIdHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.address')">
+                <el-input v-model="rf._addressStr" placeholder="192.0.2.2/32, 2001:db8::2/128" @change="onAddressChange" />
+                <div class="hint">{{ t('singbox.protocol.endpoint.masque.tunnelAddressHint') }}</div>
+              </el-form-item>
               <el-form-item :label="t('singbox.protocol.endpoint.masque.path')">
                 <el-input v-model="rf.path" placeholder="/" />
                 <div class="hint">{{ t('singbox.protocol.endpoint.masque.pathHint') }}</div>
@@ -1236,6 +1258,337 @@
               <el-form-item :label="t('singbox.protocol.endpoint.name')">
                 <el-input v-model="rf.name" />
               </el-form-item>
+            </template>
+
+            <!-- ===== IKEv2 Client ===== -->
+            <template v-if="rf.type === 'ikev2-client'">
+              <el-divider content-position="left">IKEv2 Client</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.oc.server')">
+                <el-input v-model="rf.server" placeholder="vpn.example.com" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ovpn.serverPortLabel')">
+                <el-input-number v-model="rf.server_port" :min="1" :max="65535" style="width:100%" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.transport')">
+                <el-select v-model="rf.transport" style="width:100%">
+                  <el-option label="udp" value="udp" />
+                  <el-option label="udp_encapsulation" value="udp_encapsulation" />
+                  <el-option label="tcp" value="tcp" />
+                </el-select>
+                <div class="hint">{{ t('singbox.protocol.endpoint.ikev2.transportHint') }}</div>
+              </el-form-item>
+              <el-form-item v-if="(rf.transport || 'udp') === 'udp'" :label="t('singbox.protocol.endpoint.ikev2.natTraversalPort')">
+                <el-input-number v-model="rf.nat_traversal_port" :min="0" :max="65535" style="width:100%" />
+              </el-form-item>
+              <template v-if="(rf.transport || 'udp') !== 'tcp'">
+                <el-form-item :label="t('singbox.protocol.endpoint.ikev2.tcpFallback')">
+                  <el-switch v-model="rf.tcp_fallback" />
+                </el-form-item>
+                <el-form-item v-if="rf.tcp_fallback" :label="t('singbox.protocol.endpoint.ikev2.tcpFallbackPort')">
+                  <el-input-number v-model="rf.tcp_fallback_port" :min="1" :max="65535" style="width:100%" />
+                </el-form-item>
+              </template>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.localId')">
+                <el-input v-model="rf.local_id" placeholder="dn:C=US, O=Example, CN=client" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.remoteId')">
+                <el-input v-model="rf.remote_id" placeholder="vpn.example.com" />
+              </el-form-item>
+              <div class="hint" style="margin:-8px 0 12px">{{ t('singbox.protocol.endpoint.ikev2.idsHint') }}</div>
+
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.ikev2.authSection') }}</el-divider>
+              <el-alert type="info" :closable="false" style="margin-bottom:12px" :title="t('singbox.protocol.endpoint.ikev2.authHint')" />
+              <el-form-item :label="t('singbox.protocol.wireguard.preSharedKey')">
+                <el-input v-model="rf.pre_shared_key" show-password />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.oc.username')">
+                <el-input v-model="rf.username" placeholder="EAP-MSCHAPv2" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.oc.password')">
+                <el-input v-model="rf.password" show-password />
+              </el-form-item>
+              <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.oc.tlsCert')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsCert')">
+                    <el-input v-model="rf.certificate" type="textarea" :rows="3" placeholder="-----BEGIN CERTIFICATE-----" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsCertPath')">
+                    <el-input v-model="rf.certificate_path" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCert')">
+                    <el-input v-model="rf.client_certificate" type="textarea" :rows="3" placeholder="-----BEGIN CERTIFICATE-----" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCertPath')">
+                    <el-input v-model="rf.client_certificate_path" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientKey')">
+                    <el-input v-model="rf.client_key" type="textarea" :rows="3" placeholder="-----BEGIN PRIVATE KEY-----" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientKeyPath')">
+                    <el-input v-model="rf.client_key_path" />
+                  </el-form-item>
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.ikev2.eapTlsSection')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.ikev2.eapTlsIdentity')">
+                    <el-input v-model="rf.eap_tls.identity" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsServerName')">
+                    <el-input v-model="rf.eap_tls.server_name" placeholder="vpn.example.com" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsCert')">
+                    <el-input v-model="rf.eap_tls.certificate" type="textarea" :rows="3" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsCertPath')">
+                    <el-input v-model="rf.eap_tls.certificate_path" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCert')">
+                    <el-input v-model="rf.eap_tls.client_certificate" type="textarea" :rows="3" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCertPath')">
+                    <el-input v-model="rf.eap_tls.client_certificate_path" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientKey')">
+                    <el-input v-model="rf.eap_tls.client_key" type="textarea" :rows="3" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientKeyPath')">
+                    <el-input v-model="rf.eap_tls.client_key_path" />
+                  </el-form-item>
+                </el-collapse-item>
+              </el-collapse>
+
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.ikev2.proposalsSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.ikeProposals')">
+                <el-input v-model="rf._ikeProposalsStr" placeholder="aes256gcm16-prfsha384-ecp384, ..." />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.espProposals')">
+                <el-input v-model="rf._espProposalsStr" placeholder="aes256gcm16-ecp384, ..." />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.cloudflared.postQuantum')">
+                <el-select v-model="rf.post_quantum" style="width:100%" clearable>
+                  <el-option label="preferred" value="preferred" />
+                  <el-option label="required" value="required" />
+                </el-select>
+                <div class="hint">{{ t('singbox.protocol.endpoint.ikev2.proposalsHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.oc.dpdInterval')">
+                <el-input v-model="rf.dpd_interval" placeholder="2m" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.ikeLifetime')">
+                <el-input v-model="rf.ike_lifetime" placeholder="4h" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.childLifetime')">
+                <el-input v-model="rf.child_lifetime" placeholder="2h" />
+              </el-form-item>
+
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.networkSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.mtu')">
+                <el-input-number v-model="rf.mtu" :min="0" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.system')">
+                <el-switch v-model="rf.system" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.name')">
+                <div style="width:100%">
+                  <el-input v-model="rf.name" :maxlength="IFACE_NAME_MAX_LEN" />
+                  <div class="hint">{{ t('singbox.protocol.endpoint.nameHint') }}</div>
+                </div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ts.onDemand')">
+                <el-switch v-model="rf.on_demand" />
+              </el-form-item>
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.udpSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpTimeout')">
+                <el-input v-model="rf.udp_timeout" placeholder="5m" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpMapping')">
+                <el-select v-model="rf.udp_mapping" style="width:100%" clearable>
+                  <el-option :label="t('singbox.protocol.endpoint.udpBehaviorDefault')" value="" />
+                  <el-option label="endpoint_independent" value="endpoint_independent" />
+                  <el-option label="address_dependent" value="address_dependent" />
+                  <el-option label="address_and_port_dependent" value="address_and_port_dependent" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpFiltering')">
+                <el-select v-model="rf.udp_filtering" style="width:100%" clearable>
+                  <el-option :label="t('singbox.protocol.endpoint.udpBehaviorDefault')" value="" />
+                  <el-option label="endpoint_independent" value="endpoint_independent" />
+                  <el-option label="address_dependent" value="address_dependent" />
+                  <el-option label="address_and_port_dependent" value="address_and_port_dependent" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpNatMax')">
+                <el-input-number v-model="rf.udp_nat_max" :min="0" />
+                <span class="hint">{{ t('singbox.protocol.endpoint.udpNatMaxHint') }}</span>
+              </el-form-item>
+              <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.masque.dialSection')">
+                  <EndpointDialFields :model="rf" :server-id="serverId" />
+                </el-collapse-item>
+              </el-collapse>
+            </template>
+
+            <!-- ===== IKEv2 Server ===== -->
+            <template v-if="rf.type === 'ikev2-server'">
+              <el-divider content-position="left">IKEv2 Server</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.ovpn.listen')">
+                <el-input v-model="rf.listen" placeholder="::" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.listenPortLabel')">
+                <el-input-number v-model="rf.listen_port" :min="0" :max="65535" style="width:100%" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.natTraversalPort')">
+                <el-input-number v-model="rf.nat_traversal_port" :min="0" :max="65535" style="width:100%" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.tcpEncapsulation')">
+                <el-switch v-model="rf.tcp_encapsulation" />
+              </el-form-item>
+              <el-form-item v-if="rf.tcp_encapsulation" :label="t('singbox.protocol.endpoint.ikev2.tcpPort')">
+                <el-input-number v-model="rf.tcp_port" :min="1" :max="65535" style="width:100%" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.localId')">
+                <el-input v-model="rf.local_id" placeholder="vpn.example.com" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.address')">
+                <el-input v-model="rf._addressStr" placeholder="10.10.0.1/24, fd00::1/64" @change="onAddressChange" />
+                <div class="hint">{{ t('singbox.protocol.endpoint.ikev2.poolHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ts.advertiseRoutes')">
+                <el-input v-model="rf._advertiseRoutesStr" placeholder="0.0.0.0/0, ::/0" @change="onAdvertiseRoutesChange" />
+                <div class="hint">{{ t('singbox.protocol.endpoint.ikev2.routesHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.dns')">
+                <el-input v-model="rf._dnsStr" placeholder="10.10.0.2, fd00::2" />
+                <div class="hint">{{ t('singbox.protocol.endpoint.ikev2.dnsHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.splitDnsDomains')">
+                <el-input v-model="rf._splitDnsDomainsStr" placeholder="corp.example.com, lan" />
+              </el-form-item>
+
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.ikev2.authSection') }}</el-divider>
+              <el-alert type="info" :closable="false" style="margin-bottom:12px" :title="t('singbox.protocol.endpoint.ikev2.authHint')" />
+              <el-form-item :label="t('singbox.protocol.wireguard.preSharedKey')">
+                <el-input v-model="rf.pre_shared_key" show-password />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ovpn.users')">
+                <div style="width:100%">
+                  <div v-for="(u, ui) in rf.users" :key="ui" class="peer-item">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                      <span style="font-weight:600">{{ t('singbox.protocol.endpoint.ovpn.user') }} #{{ ui + 1 }}</span>
+                      <el-button size="small" type="danger" text @click="rf.users.splice(ui, 1)">{{ t('common.delete') }}</el-button>
+                    </div>
+                    <el-form label-width="100px" label-position="left" size="small">
+                      <el-form-item :label="t('singbox.protocol.endpoint.ovpn.username')">
+                        <el-input v-model="u.username" />
+                      </el-form-item>
+                      <el-form-item :label="t('singbox.protocol.endpoint.ovpn.password')">
+                        <el-input v-model="u.password" show-password />
+                      </el-form-item>
+                    </el-form>
+                  </div>
+                  <el-button size="small" @click="addOvpnUser">+ {{ t('singbox.protocol.endpoint.ovpn.addUser') }}</el-button>
+                </div>
+              </el-form-item>
+              <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.oc.tlsCert')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsCert')">
+                    <el-input v-model="rf.certificate" type="textarea" :rows="3" placeholder="-----BEGIN CERTIFICATE-----" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsCertPath')">
+                    <el-input v-model="rf.certificate_path" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.ovpn.tlsKey')">
+                    <el-input v-model="rf.key" type="textarea" :rows="3" placeholder="-----BEGIN PRIVATE KEY-----" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.ovpn.tlsKeyPath')">
+                    <el-input v-model="rf.key_path" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.ikev2.certificateProvider')">
+                    <el-input v-model="rf._certificateProviderStr" placeholder="acme-provider / {json}" />
+                    <div class="hint">{{ t('singbox.protocol.endpoint.ikev2.certificateProviderHint') }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCert')">
+                    <el-input v-model="rf.client_certificate" type="textarea" :rows="3" placeholder="-----BEGIN CERTIFICATE-----" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCertPath')">
+                    <el-input v-model="rf.client_certificate_path" />
+                  </el-form-item>
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.ikev2.eapTlsSection')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCert')">
+                    <el-input v-model="rf.eap_tls.client_certificate" type="textarea" :rows="3" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.oc.tlsClientCertPath')">
+                    <el-input v-model="rf.eap_tls.client_certificate_path" />
+                  </el-form-item>
+                </el-collapse-item>
+              </el-collapse>
+
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.ikev2.proposalsSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.ikeProposals')">
+                <el-input v-model="rf._ikeProposalsStr" placeholder="aes256gcm16-prfsha384-ecp384, ..." />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.espProposals')">
+                <el-input v-model="rf._espProposalsStr" placeholder="aes256gcm16-ecp384, ..." />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.cloudflared.postQuantum')">
+                <el-select v-model="rf.post_quantum" style="width:100%" clearable>
+                  <el-option label="preferred" value="preferred" />
+                  <el-option label="required" value="required" />
+                </el-select>
+                <div class="hint">{{ t('singbox.protocol.endpoint.ikev2.proposalsHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.oc.dpdInterval')">
+                <el-input v-model="rf.dpd_interval" placeholder="2m" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.ikeLifetime')">
+                <el-input v-model="rf.ike_lifetime" placeholder="4h" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ikev2.childLifetime')">
+                <el-input v-model="rf.child_lifetime" placeholder="2h" />
+              </el-form-item>
+
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.networkSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.mtu')">
+                <el-input-number v-model="rf.mtu" :min="0" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.system')">
+                <el-switch v-model="rf.system" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.name')">
+                <div style="width:100%">
+                  <el-input v-model="rf.name" :maxlength="IFACE_NAME_MAX_LEN" />
+                  <div class="hint">{{ t('singbox.protocol.endpoint.nameHint') }}</div>
+                </div>
+              </el-form-item>
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.udpSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpTimeout')">
+                <el-input v-model="rf.udp_timeout" placeholder="5m" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpMapping')">
+                <el-select v-model="rf.udp_mapping" style="width:100%" clearable>
+                  <el-option :label="t('singbox.protocol.endpoint.udpBehaviorDefault')" value="" />
+                  <el-option label="endpoint_independent" value="endpoint_independent" />
+                  <el-option label="address_dependent" value="address_dependent" />
+                  <el-option label="address_and_port_dependent" value="address_and_port_dependent" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpFiltering')">
+                <el-select v-model="rf.udp_filtering" style="width:100%" clearable>
+                  <el-option :label="t('singbox.protocol.endpoint.udpBehaviorDefault')" value="" />
+                  <el-option label="endpoint_independent" value="endpoint_independent" />
+                  <el-option label="address_dependent" value="address_dependent" />
+                  <el-option label="address_and_port_dependent" value="address_and_port_dependent" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpNatMax')">
+                <el-input-number v-model="rf.udp_nat_max" :min="0" />
+                <span class="hint">{{ t('singbox.protocol.endpoint.udpNatMaxHint') }}</span>
+              </el-form-item>
+              <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.masque.listenSection')">
+                  <EndpointListenFields :model="rf" :server-id="serverId" />
+                </el-collapse-item>
+              </el-collapse>
             </template>
           </el-form>
         </el-tab-pane>
@@ -1757,6 +2110,8 @@ watch(() => rf.type, (newType) => {
     'openvpn-server': ['basic', 'users', 'ovpn-srv-tls'],
     'masque-client': ['basic', 'mq-tls'],
     'masque-server': ['basic', 'mq-tls', 'users'],
+    'ikev2-client': ['basic'],
+    'ikev2-server': ['basic'],
   }
   if (!validTabs[newType]?.includes(activeTab.value)) {
     activeTab.value = 'basic'
@@ -1956,9 +2311,11 @@ function onRemarkChange(val) {
                  rf.type === 'openvpn-client' ? 'ovpn-c-' :
                  rf.type === 'openvpn-server' ? 'ovpn-s-' :
                  rf.type === 'masque-client' ? 'mq-c-' :
-                 rf.type === 'masque-server' ? 'mq-s-' : 'wg-'
+                 rf.type === 'masque-server' ? 'mq-s-' :
+                 rf.type === 'ikev2-client' ? 'ik-c-' :
+                 rf.type === 'ikev2-server' ? 'ik-s-' : 'wg-'
   const suffix = val ? val.toLowerCase().replace(/\s+/g, '-').substring(0, 20) : Math.random().toString(36).substring(2, 6)
-  if (!rf.tag || rf.tag.match(/^(wg|ts|oc|ovpn|mq)-/)) {
+  if (!rf.tag || rf.tag.match(/^(wg|ts|oc|ovpn|mq|ik)-/)) {
     rf.tag = prefix + suffix
   }
 }

@@ -37,6 +37,40 @@ function buildUdpOverTCP(ob) {
   return v ? { enabled: true, version: v } : true
 }
 
+function jsonOrString(v) {
+  const s = String(v ?? '').trim()
+  if (!s) return null
+  if (/^[[{]/.test(s)) {
+    try { return JSON.parse(s) } catch { return null }
+  }
+  return s
+}
+
+// Tailcat DERP 公共字段（option/tailcat.go TailcatDERPOptions）：
+// derp_servers 与 derp_map_url / derp_region / http_client 互斥
+function applyTailcatDERP(out, src) {
+  let servers = []
+  if (typeof src._derpServersStr === 'string') {
+    const text = src._derpServersStr.trim()
+    if (text) {
+      try {
+        const parsed = JSON.parse(text)
+        if (Array.isArray(parsed)) servers = parsed
+      } catch { /* 非法 JSON 忽略，由保存前校验兜底 */ }
+    }
+  } else if (Array.isArray(src.derp_servers) && src.derp_servers.length) {
+    servers = src.derp_servers
+  }
+  if (servers.length) {
+    out.derp_servers = servers
+    return
+  }
+  if (src.derp_region > 0) out.derp_region = src.derp_region
+  if (src.derp_map_url) out.derp_map_url = src.derp_map_url
+  const httpClient = jsonOrString(src._httpClientStr || src.http_client)
+  if (httpClient) out.http_client = httpClient
+}
+
 export function buildOutbound(ob) {
   // sing-box 没有 shadowsocks2022 出站类型，只是「2022 系加密方式」的界面别名
   const type = ob.type === 'shadowsocks2022' ? 'shadowsocks' : ob.type
@@ -279,6 +313,15 @@ export function buildOutbound(ob) {
     if (ob.bridge_name) out.bridge_name = ob.bridge_name
     if (ob.iproute2_table_index) out.iproute2_table_index = ob.iproute2_table_index
     if (ob.iproute2_rule_index) out.iproute2_rule_index = ob.iproute2_rule_index
+  }
+
+  // Tailcat 出站（DERP 隧道客户端；无 server/server_port）
+  if (ob.type === 'tailcat') {
+    if (ob.private_key) out.private_key = ob.private_key
+    if (ob.server_public_key) out.server_public_key = ob.server_public_key
+    if (ob.server_disco_key) out.server_disco_key = ob.server_disco_key
+    if (ob.pre_shared_key) out.pre_shared_key = ob.pre_shared_key
+    applyTailcatDERP(out, ob)
   }
 
   // selector / urltest
@@ -603,6 +646,21 @@ export function parseOutbound(ob) {
   o.bridge_name = ob.bridge_name || ''
   o.iproute2_table_index = ob.iproute2_table_index || 0
   o.iproute2_rule_index = ob.iproute2_rule_index || 0
+  // Tailcat
+  if (ob.type === 'tailcat') {
+    o.private_key = ob.private_key || ''
+    o.server_public_key = ob.server_public_key || ''
+    o.server_disco_key = ob.server_disco_key || ''
+    o.pre_shared_key = ob.pre_shared_key || ''
+    o.derp_map_url = ob.derp_map_url || ''
+    o.derp_region = ob.derp_region || 0
+    o.derp_servers = Array.isArray(ob.derp_servers) ? ob.derp_servers : []
+    o._derpServersStr = o.derp_servers.length ? JSON.stringify(o.derp_servers, null, 2) : ''
+    o.http_client = ob.http_client || ''
+    o._httpClientStr = ob.http_client
+      ? (typeof ob.http_client === 'string' ? ob.http_client : JSON.stringify(ob.http_client, null, 2))
+      : ''
+  }
   // selector / urltest
   o._outboundsStr = (ob.outbounds || []).join(', ')
   if (ob.type === 'urltest') {
@@ -763,9 +821,16 @@ export function outboundDefaultsForType(type) {
     // Bridge
     interface: '', bridge_name: '', iproute2_table_index: 0, iproute2_rule_index: 0,
     auth_str: '',
+    // Tailcat
+    server_public_key: '', server_disco_key: '', pre_shared_key: '',
+    derp_map_url: '', derp_region: 0, derp_servers: [], _derpServersStr: '',
+    http_client: '', _httpClientStr: '',
   }
-  if (['direct', 'block', 'selector', 'urltest', 'tor', 'bridge'].includes(type)) {
+  if (['direct', 'block', 'selector', 'urltest', 'tor', 'bridge', 'tailcat'].includes(type)) {
     delete base.server; delete base.server_port
+  }
+  if (type === 'tailcat') {
+    base.derp_region = 301
   }
   if (type === 'urltest') {
     // sing-box 文档默认：gstatic 204 探测、3m 间隔、50ms 容差、30m 空闲超时

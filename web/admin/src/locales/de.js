@@ -365,7 +365,10 @@ export default {
     "ipAcceptAny": "IP beliebig akzeptieren",
     "responseAnswer": "Antwort Answer",
     "responseNs": "Antwort NS",
-    "responseExtra": "Antwort Extra"
+    "responseExtra": "Antwort Extra",
+    "ikev2Hint": "DNS-Anfragen über einen IKEv2-Client-Endpunkt weiterleiten (nutzt die vom Server gepushten DNS-Server). Jeder Client-Endpunkt kann nur von einem DNS-Server verwendet werden.",
+    "acceptDefaultResolvers": "Als Standard-Resolver verwenden",
+    "acceptSearchDomain": "Suchdomain verwenden"
   },
   "singboxRoute": {
     globalSettings: "Globale Einstellungen",
@@ -7077,7 +7080,55 @@ export default {
           "clientAuthDefault": "Standard (no)",
           "mtuHint": "0 = Standardwert verwenden (1280)",
           "serverAddressHint": "Tunnel-Adresspool, höchstens ein IPv4- und ein IPv6-Präfix",
-          "detourHint": "Outbound-Tag für die Verbindung (Proxy-Kette)"
+          "detourHint": "Outbound-Tag für die Verbindung (Proxy-Kette)",
+          "protocolHint": "CONNECT-Protokoll-Token; leer bedeutet connect-ip",
+          "http2ConnectMode": "HTTP/2-CONNECT-Modus",
+          "http2ConnectModeHint": "extended = Extended CONNECT (Standard); plain = normales CONNECT ohne :protocol/:path",
+          "capsuleIncludeContextId": "DATAGRAM mit Context ID",
+          "capsuleIncludeContextIdHint": "Standardmäßig aktiv; für Server deaktivieren, die rohe IP-Pakete in DATAGRAM-Kapseln senden. Native HTTP/3-DATAGRAMs enthalten immer eine Context ID.",
+          "tunnelAddressHint": "Statische lokale Tunneladressen in CIDR-Notation, kommagetrennt; leer lassen, um Adressen vom Server anzufordern"
+        },
+        "ikev2": {
+          "transport": "Transport",
+          "transportHint": "udp = Start auf server_port, dann Wechsel zum NAT-T-Port; udp_encapsulation = UDP-Kapselung ab dem ersten Paket; tcp = TCP-Kapselung",
+          "natTraversalPort": "NAT-T-Port",
+          "tcpFallback": "TCP-Fallback",
+          "tcpFallbackPort": "TCP-Fallback-Port",
+          "tcpEncapsulation": "TCP-Kapselung aktivieren",
+          "tcpPort": "TCP-Kapselungsport",
+          "localId": "Lokale Identität",
+          "remoteId": "Remote-Identität",
+          "idsHint": "IP / Domain / E-Mail / dn:... / {'@'}#hex / %null; leer lassen zur Ableitung aus der Authentifizierungsmethode",
+          "authSection": "Authentifizierung",
+          "authHint": "Genau eine Methode verwenden: PSK, EAP-MSCHAPv2 (Benutzername/Passwort), Client-Zertifikat oder EAP-TLS. PSK prüft das Serverzertifikat nicht.",
+          "proposalsSection": "IKE-/ESP-Vorschläge & Timer",
+          "ikeProposals": "IKE-Vorschläge",
+          "espProposals": "ESP-Vorschläge",
+          "proposalsHint": "strongSwan-Format, kommagetrennt; ike_proposals ist mit post_quantum unvereinbar",
+          "ikeLifetime": "IKE-SA-Lebensdauer",
+          "childLifetime": "Child-SA-Lebensdauer",
+          "eapTlsSection": "EAP-TLS",
+          "eapTlsIdentity": "EAP-Identität",
+          "poolHint": "Tunnel-Adresspool (erforderlich, Präfixadresse gehört dem Server): CIDR, kommagetrennt, z. B. 10.10.0.1/24",
+          "routesHint": "Zusätzliche Routen für Clients, kommagetrennt",
+          "dns": "Übermittelte DNS-Server",
+          "dnsHint": "An Clients übermittelte DNS-Adressen, kommagetrennt",
+          "splitDnsDomains": "Split-DNS-Domains",
+          "certificateProvider": "Zertifikatsanbieter",
+          "certificateProviderHint": "Tag eines gemeinsamen Zertifikatsanbieters oder Inline-JSON; unvereinbar mit certificate/key"
+        },
+        "tailcat": {
+          "userName": "Name",
+          "serverPublicKey": "Server-Public-Key",
+          "serverDiscoKey": "Server-Disco-Key",
+          "derpMapUrl": "DERP-Map-URL",
+          "derpRegion": "DERP-Regions-ID",
+          "derpServers": "DERP-Server (JSON)",
+          "httpClient": "HTTP-Client",
+          "keyHint": "32-Byte-Base64-Schlüssel; erzeugen mit sing-box generate tailcat-keypair",
+          "derpHint": "Standard-Map https://tailcat.dev/derpmap.json (Regionen 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (JSON-Array aus Hostnamen oder Objekten) ist unvereinbar mit derp_map_url, derp_region und http_client.",
+          "inboundHint": "Tailcat-Inbound hat keinen Listening-Port und verbindet sich nur über DERP. Bei nicht leerem users werden nur die aufgeführten Client-Public-Keys akzeptiert.",
+          "outboundHint": "Tailcat-Outbound verbindet sich über DERP mit einem Tailcat-Server; Server-Public-Key und Disco-Key sind erforderlich."
         }
       },
       "tun": {
