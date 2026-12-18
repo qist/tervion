@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "توضیح خروجی",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 از QUIC استفاده می‌کند؛ اگر UDP مسدود بود h2 (TCP) را انتخاب کنید.",
+      "outboundAlpnHintSingbox": "sing-box فقط از h3 (QUIC) پشتیبانی می‌کند و بازگشت به h2 پشتیبانی نمی‌شود",
       "outboundPort": "پورت",
       "outboundPortHint": "0 یعنی نخستین پورت بازگشتی از ثبت استفاده شود.",
       "outboundCreated": "خروجی MASQUE ساخته شد: {tag}. برای استفاده یک قاعده مسیریابی اضافه کنید.",

@@ -119,8 +119,12 @@ func TestBuildSingboxMasqueEndpointConfig(t *testing.T) {
 	if ep["type"] != "masque-client" || ep["server"] != "162.159.198.2" || ep["server_port"] != 443 {
 		t.Errorf("basic fields = %#v", ep)
 	}
-	if ep["protocol"] != "connect-ip" || ep["path"] != "/" || ep["version"] != 3 {
+	if ep["protocol"] != "cf-connect-ip" || ep["path"] != "/" || ep["version"] != 3 {
 		t.Errorf("masque fields = %#v", ep)
+	}
+	headers, _ := ep["headers"].(map[string]string)
+	if headers["Host"] != masqueConnectSNI {
+		t.Errorf("headers = %#v", ep["headers"])
 	}
 	addresses, _ := ep["address"].([]string)
 	if len(addresses) != 2 || addresses[0] != "172.16.0.2/32" || addresses[1] != "2606:4700:110:8a36::2/128" {
@@ -150,18 +154,18 @@ func TestBuildSingboxMasqueEndpointConfig(t *testing.T) {
 		t.Errorf("certificate_public_key_sha256 = %#v", tls["certificate_public_key_sha256"])
 	}
 
-	// h2 回退：version=2，alpn 只留 h2
+	// 即使调用方选了 h2，sing-box 的 WARP 实现也固定走 h3（h2 plain 数据面不通）
 	epH2, _, err := BuildSingboxMasqueEndpointConfig(cfg, MasqueOutboundInput{ALPN: []string{"h2"}, Port: 8443})
 	if err != nil {
-		t.Fatalf("build h2 config: %v", err)
+		t.Fatalf("build with h2 request: %v", err)
 	}
-	if epH2["version"] != 2 || epH2["server_port"] != 8443 {
-		t.Errorf("h2 config = %#v", epH2)
+	if epH2["version"] != 3 || epH2["server_port"] != 8443 {
+		t.Errorf("h2-requested config = %#v", epH2)
 	}
 	tlsH2 := epH2["tls"].(map[string]interface{})
 	alpnH2, _ := tlsH2["alpn"].([]string)
-	if len(alpnH2) != 1 || alpnH2[0] != "h2" {
-		t.Errorf("h2 alpn = %#v", tlsH2["alpn"])
+	if len(alpnH2) != 1 || alpnH2[0] != "h3" {
+		t.Errorf("alpn = %#v", tlsH2["alpn"])
 	}
 
 	// 没有分配地址时不能生成（WARP 不下发 ADDRESS_ASSIGN，sing-box 会永远不 ready）

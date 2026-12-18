@@ -2202,13 +2202,14 @@ async function importWarpMasque() {
     rf.tag = 'warp-masque-' + Math.random().toString(36).substring(2, 6)
     rf.server = host
     rf.server_port = port
-    rf.protocol = 'connect-ip'
+    // WARP 边缘要求 :protocol=cf-connect-ip，且 :authority(Host) 必须是 SNI 主机名而非 IP
+    rf.protocol = 'cf-connect-ip'
     rf.path = '/'
     rf.version = 3
     rf.mtu = 1280
     rf.username = ''
     rf.password = ''
-    rf.headers = []
+    rf.headers = [{ key: 'Host', value: 'consumer-masque.cloudflareclient.com' }]
     rf.address = addrs
     rf._addressStr = addrs.join(', ')
     rf.tls_enabled = true

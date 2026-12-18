@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "出站の備考",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 は QUIC。UDP が遮断される場合は h2（TCP フォールバック）に変更。",
+      "outboundAlpnHintSingbox": "sing-box は h3（QUIC）のみ対応しており、h2 フォールバックは未対応です",
       "outboundPort": "ポート",
       "outboundPortHint": "0 は登録時に返された最初のポートを使用。",
       "outboundCreated": "MASQUE 出站を作成しました：{tag}。利用するにはルーティングルールを追加してください。",

@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "Outbound Notu",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 QUIC kullanır; UDP engelliyse h2'ye (TCP yedeği) geçin.",
+      "outboundAlpnHintSingbox": "sing-box yalnızca h3 (QUIC) destekler; h2 yedeklemesi desteklenmez",
       "outboundPort": "Liman",
       "outboundPortHint": "0 = kayıttan dönen ilk portu kullan.",
       "outboundCreated": "MASQUE outbound oluşturuldu: {tag}. Kullanmak için yönlendirme kuralı ekleyin.",

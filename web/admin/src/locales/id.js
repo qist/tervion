@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "Catatan Outbound",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 memakai QUIC; ganti ke h2 jika UDP diblokir (fallback TCP).",
+      "outboundAlpnHintSingbox": "sing-box hanya mendukung h3 (QUIC); fallback h2 tidak didukung",
       "outboundPort": "Pelabuhan",
       "outboundPortHint": "0 = gunakan port pertama dari hasil registrasi.",
       "outboundCreated": "Outbound MASQUE dibuat: {tag}. Tambahkan aturan routing untuk memakainya.",

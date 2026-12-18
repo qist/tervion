@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "Outbound-Bemerkung",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 nutzt QUIC; bei blockiertem UDP auf h2 umstellen (TCP-Fallback).",
+      "outboundAlpnHintSingbox": "sing-box unterstützt nur h3 (QUIC); h2-Fallback wird nicht unterstützt",
       "outboundPort": "Hafen",
       "outboundPortHint": "0 = erster von der Registrierung zurückgegebener Port.",
       "outboundCreated": "MASQUE-Outbound erstellt: {tag}. Routing-Regel hinzufügen, um ihn zu nutzen.",

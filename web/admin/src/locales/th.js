@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "หมายเหตุ outbound",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 ใช้ QUIC; ถ้า UDP ถูกบล็อกให้เปลี่ยนเป็น h2 (TCP สำรอง)",
+      "outboundAlpnHintSingbox": "sing-box รองรับเฉพาะ h3 (QUIC) ไม่รองรับการสำรองผ่าน h2",
       "outboundPort": "พอร์ต",
       "outboundPortHint": "0 = ใช้พอร์ตแรกที่ได้จากการลงทะเบียน",
       "outboundCreated": "สร้าง outbound MASQUE แล้ว: {tag} เพิ่มกฎเส้นทางเพื่อใช้งาน",

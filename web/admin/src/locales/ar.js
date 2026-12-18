@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "ملاحظة الخروج",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "يستخدم h3 بروتوكول QUIC؛ بدّل إلى h2 عند حجب UDP (بديل TCP).",
+      "outboundAlpnHintSingbox": "يدعم sing-box بروتوكول h3 (QUIC) فقط؛ الاحتياط عبر h2 غير مدعوم",
       "outboundPort": "المنفذ",
       "outboundPortHint": "0 يعني استخدام أول منفذ يعيده التسجيل.",
       "outboundCreated": "تم إنشاء خروج MASQUE: {tag}. أضف قاعدة توجيه لاستخدامه.",

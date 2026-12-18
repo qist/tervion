@@ -2247,6 +2247,7 @@ export default {
       "outboundRemark": "Observación del outbound",
       "outboundAlpn": "ALPN",
       "outboundAlpnHint": "h3 usa QUIC; cambia a h2 si UDP está bloqueado (alternativa TCP).",
+      "outboundAlpnHintSingbox": "sing-box solo admite h3 (QUIC); el respaldo h2 no es compatible",
       "outboundPort": "Puerto",
       "outboundPortHint": "0 = usar el primer puerto devuelto por el registro.",
       "outboundCreated": "Outbound MASQUE creado: {tag}. Añade una regla de enrutamiento para usarlo.",

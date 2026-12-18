@@ -606,23 +606,11 @@ func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundI
 		return nil, "", fmt.Errorf("WARP MASQUE endpoint 为空")
 	}
 
-	alpn := make([]string, 0, 2)
-	for _, a := range in.ALPN {
-		a = strings.ToLower(strings.TrimSpace(a))
-		if (a == "h3" || a == "h2") && !containsString(alpn, a) {
-			alpn = append(alpn, a)
-		}
-	}
-	if len(alpn) == 0 {
-		alpn = []string{"h3"}
-	}
-	version := 3
-	chosenALPN := []string{"h3"}
-	if !containsString(alpn, "h3") {
-		version = 2
-		chosenALPN = []string{"h2"}
-	}
-
+	// 实测（117 / sing-box 1.15.0-beta.1-cf.1）：
+	//   - Cloudflare WARP 边缘要求 :protocol = "cf-connect-ip"（标准 connect-ip 返回 403）；
+	//   - :authority 必须是主机名（Host 头覆盖为 SNI），用 IP 会 403；
+	//   - HTTP/2 plain 模式虽然能拿到地址但数据面不通，因此这里固定走 HTTP/3。
+	//     （in.ALPN 仍保留在参数里兼容调用方，但实际只使用 h3。）
 	sni := strings.TrimSpace(in.ServerName)
 	if sni == "" {
 		sni = masqueConnectSNI
@@ -637,30 +625,22 @@ func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundI
 		"tag":         tag,
 		"server":      host,
 		"server_port": port,
-		"protocol":    "connect-ip",
+		"protocol":    "cf-connect-ip",
 		"path":        "/",
-		"version":     version,
+		"version":     3,
 		"mtu":         1280,
 		"address":     addresses,
+		"headers":     map[string]string{"Host": sni},
 		"tls": map[string]interface{}{
 			"enabled":                       true,
 			"server_name":                   sni,
-			"alpn":                          chosenALPN,
+			"alpn":                          []string{"h3"},
 			"client_certificate":            pemLines(tlsMaterial.ClientCertificate),
 			"client_key":                    pemLines(tlsMaterial.ClientKey),
 			"certificate_public_key_sha256": []string{tlsMaterial.CertificatePublicKeySHA256},
 		},
 	}
 	return ep, tag, nil
-}
-
-func containsString(list []string, target string) bool {
-	for _, item := range list {
-		if item == target {
-			return true
-		}
-	}
-	return false
 }
 
 func pemLines(pemText string) []string {
