@@ -289,7 +289,10 @@ export default {
     "zeroRtt": "Sıfır RTT el sıkışma",
     "handshakeServer": "El sıkışma sunucusu",
     "connectTimeout": "Bağlantı zaman aşımı",
-    "tlsSpoofFork": "TLS sahteleme (fork)"
+    "tlsSpoofFork": "TLS sahteleme (fork)",
+    "rtt1": "1-RTT (Tam el sıkışma, önerilir)",
+    "rtt0": "0-RTT (Bilet yeniden kullanımı)",
+    "rttHint": "1-RTT her bağlantıda tam el sıkışma yapar ve bilet durumu tutmaz (önerilir). 0-RTT istemcide önbelleğe alınan biletlere dayanır; süresi dolmuş bilet veya saat kayması el sıkışma hatasına (expired ticket) yol açabilir. Mod değiştirmek yalnızca anahtar önekini değiştirir, anahtarı değiştirmez."
   },
   "misc": {
     "costsJson": "Maliyet (JSON)",

@@ -289,7 +289,10 @@ export default {
     "zeroRtt": "제로 RTT 핸드셰이크",
     "handshakeServer": "핸드셰이크 서버",
     "connectTimeout": "연결 시간 초과",
-    "tlsSpoofFork": "TLS 스푸핑(fork 기능)"
+    "tlsSpoofFork": "TLS 스푸핑(fork 기능)",
+    "rtt1": "1-RTT(전체 핸드셰이크, 권장)",
+    "rtt0": "0-RTT(티켓 재사용)",
+    "rttHint": "1-RTT는 연결마다 전체 핸드셰이크를 수행하며 티켓 상태가 없어 권장합니다. 0-RTT는 클라이언트에 캐시된 티켓에 의존하며, 티켓 만료나 시계 오차로 핸드셰이크가 실패할 수 있습니다(expired ticket). 모드 전환은 키 문자열 접두사만 바꾸며 키는 변경하지 않습니다."
   },
   "misc": {
     "costsJson": "비용 (JSON)",

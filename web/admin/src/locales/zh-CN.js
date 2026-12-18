@@ -288,7 +288,10 @@ export default {
     "zeroRtt": "零 RTT 握手",
     "handshakeServer": "握手服务器",
     "connectTimeout": "连接超时",
-    "tlsSpoofFork": "TLS 伪装（fork 特性）"
+    "tlsSpoofFork": "TLS 伪装（fork 特性）",
+    "rtt1": "1-RTT（完整握手，推荐）",
+    "rtt0": "0-RTT（票据复用）",
+    "rttHint": "1-RTT 每次新建连接都做完整握手，无票据状态，推荐；0-RTT 依赖客户端缓存票据，票据过期或客户端时钟异常时会出现握手失败（expired ticket）。切换模式只替换密钥串前缀，不会更换密钥。"
   },
   misc: {
     "costsJson": "开销（JSON）",

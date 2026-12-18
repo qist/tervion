@@ -289,7 +289,10 @@ export default {
     "zeroRtt": "Handshake Zero RTT",
     "handshakeServer": "Serveur de handshake",
     "connectTimeout": "Délai de connexion",
-    "tlsSpoofFork": "Usurpation TLS (fork)"
+    "tlsSpoofFork": "Usurpation TLS (fork)",
+    "rtt1": "1-RTT (Handshake complet, recommandé)",
+    "rtt0": "0-RTT (Réutilisation de ticket)",
+    "rttHint": "1-RTT effectue un handshake complet à chaque connexion sans état de ticket (recommandé). 0-RTT repose sur des tickets mis en cache côté client ; un ticket expiré ou un décalage d'horloge peut provoquer un échec de handshake (expired ticket). Changer de mode ne remplace que le préfixe de la clé, pas la clé."
   },
   "misc": {
     "costsJson": "Coûts (JSON)",

@@ -289,7 +289,10 @@ export default {
     "zeroRtt": "ゼロ RTT ハンドシェイク",
     "handshakeServer": "ハンドシェイクサーバー",
     "connectTimeout": "接続タイムアウト",
-    "tlsSpoofFork": "TLS スプーフ（fork 機能）"
+    "tlsSpoofFork": "TLS スプーフ（fork 機能）",
+    "rtt1": "1-RTT（フルハンドシェイク・推奨）",
+    "rtt0": "0-RTT（チケット再利用）",
+    "rttHint": "1-RTT は接続ごとにフルハンドシェイクを行いチケット状態を持たないため推奨です。0-RTT はクライアントにキャッシュされたチケットに依存し、チケットの期限切れや時計ずれでハンドシェイクに失敗します（expired ticket）。モード切替はキー文字列の接頭辞のみを変更し、キーは変更しません。"
   },
   "misc": {
     "costsJson": "コスト (JSON)",

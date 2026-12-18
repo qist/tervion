@@ -2,14 +2,19 @@
   <el-form label-width="120px" label-position="left">
     <el-form-item label="Encryption">
       <div style="display:flex;gap:8px;width:100%">
-        <el-select v-model="rf.settings._encryptionType" style="flex:1" clearable @change="onVlessEncryptionTypeChange">
+        <el-select v-model="rf.settings._encryptionType" style="flex:1;min-width:160px" clearable @change="onVlessEncryptionTypeChange">
           <el-option label="None" value="" />
           <el-option :label="t('proto2.x25519Classic')" value="x25519" />
           <el-option label="ML-KEM-768 (Post-Quantum)" value="mlkem768" />
         </el-select>
+        <el-select v-model="rf.settings._encryptionRtt" style="width:190px" :disabled="!rf.settings._encryptionType" @change="onVlessRttChange">
+          <el-option :label="t('proto2.rtt1')" value="1rtt" />
+          <el-option :label="t('proto2.rtt0')" value="0rtt" />
+        </el-select>
         <el-button size="small" @click="generateVlessEnc" :disabled="!rf.settings._encryptionType">{{ t('protoCenter.tls.generate') }}</el-button>
       </div>
       <div class="hint">VLESS-level encryption (vlessenc). Select type first, then generate keys.</div>
+      <div class="hint">{{ t('proto2.rttHint') }}</div>
     </el-form-item>
     <el-form-item :label="t('protoCenter.inbounds.encryptionKey')">
       <el-input v-model="rf.settings.encryption" placeholder="none" readonly />
@@ -82,7 +87,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import client from '../../../../../api/client'
 import XrayUserItem from '../common/XrayUserItem.vue'
-import { genUUID, genEmail, genBase64Password, getTestseed, randomSeed, resetSeed } from '../utils/xrayInboundUtils'
+import { genUUID, genEmail, genBase64Password, getTestseed, randomSeed, resetSeed, rewriteVlessEncRtt, vlessEncRttOf } from '../utils/xrayInboundUtils'
 
 const props = defineProps({ rf: { type: Object, required: true }, serverId: Number, coreType: String })
 const { t } = useI18n()
@@ -120,18 +125,37 @@ function addUser(proto) {
   })
 }
 
+function ensureRttMode() {
+  const rtt = props.rf.settings._encryptionRtt
+  if (rtt !== '0rtt' && rtt !== '1rtt') {
+    props.rf.settings._encryptionRtt = vlessEncRttOf(props.rf.settings.encryption)
+  }
+  return props.rf.settings._encryptionRtt
+}
+
+// 只改前缀、不换密钥：已有入站可原地 0rtt <-> 1rtt 切换（旧订阅/旧客户端继续兼容）。
+function onVlessRttChange(val) {
+  const rtt = val === '0rtt' ? '0rtt' : '1rtt'
+  props.rf.settings._encryptionRtt = rtt
+  const cur = props.rf.settings.encryption
+  if (cur && cur !== 'none') {
+    props.rf.settings.encryption = rewriteVlessEncRtt(cur, rtt)
+  }
+}
+
 async function generateVlessEnc() {
   const encType = props.rf.settings._encryptionType
   if (!encType) {
     ElMessage.warning('Please select encryption type first')
     return
   }
+  const rtt = ensureRttMode()
   try {
-    const data = await client.post(`${apiBase}/vlessenc`)
+    const data = await client.post(`${apiBase}/vlessenc`, null, { params: { rtt } })
     if (data && data.auths && data.auths.length > 0) {
       const auth = data.auths.find(a => a.id === encType)
       if (auth) {
-        props.rf.settings.encryption = auth.encryption || ''
+        props.rf.settings.encryption = rewriteVlessEncRtt(auth.encryption || '', rtt)
         props.rf.settings.decryption = auth.decryption || ''
         ElMessage.success(t('protoCenter.tls.generateSuccess'))
       } else {

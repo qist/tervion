@@ -289,7 +289,10 @@ export default {
     "zeroRtt": "Bắt tay Zero RTT",
     "handshakeServer": "Máy chủ bắt tay",
     "connectTimeout": "Hết hạn kết nối",
-    "tlsSpoofFork": "Giả mạo TLS (fork)"
+    "tlsSpoofFork": "Giả mạo TLS (fork)",
+    "rtt1": "1-RTT (Bắt tay đầy đủ, khuyến nghị)",
+    "rtt0": "0-RTT (Tái sử dụng ticket)",
+    "rttHint": "1-RTT thực hiện bắt tay đầy đủ cho mỗi kết nối, không lưu trạng thái ticket (khuyến nghị). 0-RTT dựa vào ticket được cache ở máy khách; ticket hết hạn hoặc lệch đồng hồ có thể gây lỗi bắt tay (expired ticket). Đổi chế độ chỉ thay tiền tố khóa, không đổi khóa."
   },
   "misc": {
     "costsJson": "Chi phí (JSON)",

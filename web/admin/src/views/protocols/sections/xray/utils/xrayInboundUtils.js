@@ -80,3 +80,19 @@ export function randomSeed(obj) {
 export function resetSeed(obj) {
   obj.testseed = [900, 500, 900, 256]
 }
+
+// VLESS 加密客户端串握手模式改写：mlkem768x25519plus.<mode>.<0rtt|1rtt>.<key>
+// 只替换第 3 段握手模式，不更换密钥；decryption 串（.600s.）保持不变。
+export function rewriteVlessEncRtt(enc, rtt) {
+  if (!enc || enc === 'none' || (rtt !== '0rtt' && rtt !== '1rtt')) return enc
+  const parts = String(enc).split('.')
+  if (parts.length < 4 || parts[0] !== 'mlkem768x25519plus') return enc
+  if (parts[2] !== '0rtt' && parts[2] !== '1rtt') return enc
+  parts[2] = rtt
+  return parts.join('.')
+}
+
+// 从已有 encryption 串识别握手模式；未知/无加密时默认 1rtt。
+export function vlessEncRttOf(enc) {
+  return String(enc || '').includes('.0rtt.') ? '0rtt' : '1rtt'
+}

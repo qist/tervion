@@ -319,7 +319,7 @@ Core resources: node CRUD, core (xray/sing-box) config delivery, inbound/outboun
 | POST | `/api/v1/node-servers/:id/binaries/reality-key` | Admin | Generate REALITY key pair |
 | POST | `/api/v1/node-servers/:id/binaries/reality-public-key` | Admin | Derive public key from REALITY private key |
 | GET | `/api/v1/node-servers/:id/binaries/releases` | Admin | Available versions |
-| POST | `/api/v1/node-servers/:id/binaries/vlessenc` | Admin | Generate VLESS encryption parameters |
+| POST | `/api/v1/node-servers/:id/binaries/vlessenc` | Admin | Generate VLESS encryption parameters (`?rtt=1rtt|0rtt`, default `1rtt`) |
 | POST | `/api/v1/node-servers/:id/binaries/wg-key` | Admin | Generate WireGuard key |
 | POST | `/api/v1/node-servers/:id/binaries/x25519-key` | Admin | Generate X25519 key pair |
 | GET | `/api/v1/node-servers/:id/bootstrap-cmd` | Admin | Get Agent bootstrap command |

@@ -289,7 +289,10 @@ export default {
     "zeroRtt": "零 RTT 握手",
     "handshakeServer": "握手伺服器",
     "connectTimeout": "連線逾時",
-    "tlsSpoofFork": "TLS 偽裝（fork 特性）"
+    "tlsSpoofFork": "TLS 偽裝（fork 特性）",
+    "rtt1": "1-RTT（完整握手，推薦）",
+    "rtt0": "0-RTT（票據重用）",
+    "rttHint": "1-RTT 每次建立新連線都執行完整握手，無票據狀態，推薦；0-RTT 依賴用戶端快取票據，票據過期或用戶端時鐘異常時會握手失敗（expired ticket）。切換模式只替換金鑰字串前綴，不會更換金鑰。"
   },
   "misc": {
     "costsJson": "開銷（JSON）",

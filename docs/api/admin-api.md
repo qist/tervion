@@ -318,7 +318,7 @@ curl https://<面板域名>/api/v1/clients?limit=1 \
 | POST | `/api/v1/node-servers/:id/binaries/reality-key` | 管理员 | 生成 REALITY 密钥对 |
 | POST | `/api/v1/node-servers/:id/binaries/reality-public-key` | 管理员 | 由 REALITY 私钥推导公钥 |
 | GET | `/api/v1/node-servers/:id/binaries/releases` | 管理员 | 可用版本列表 |
-| POST | `/api/v1/node-servers/:id/binaries/vlessenc` | 管理员 | 生成 VLESS 加密参数 |
+| POST | `/api/v1/node-servers/:id/binaries/vlessenc` | 管理员 | 生成 VLESS 加密参数（`?rtt=1rtt|0rtt`，默认 `1rtt`） |
 | POST | `/api/v1/node-servers/:id/binaries/wg-key` | 管理员 | 生成 WireGuard 密钥 |
 | POST | `/api/v1/node-servers/:id/binaries/x25519-key` | 管理员 | 生成 X25519 密钥对 |
 | GET | `/api/v1/node-servers/:id/bootstrap-cmd` | 管理员 | 获取 Agent 引导命令 |

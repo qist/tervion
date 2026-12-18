@@ -289,7 +289,10 @@ export default {
     "zeroRtt": "Handshake Zero RTT",
     "handshakeServer": "Server handshake",
     "connectTimeout": "Batas waktu koneksi",
-    "tlsSpoofFork": "Penyamaran TLS (fork)"
+    "tlsSpoofFork": "Penyamaran TLS (fork)",
+    "rtt1": "1-RTT (Handshake penuh, disarankan)",
+    "rtt0": "0-RTT (Penggunaan ulang tiket)",
+    "rttHint": "1-RTT melakukan handshake penuh setiap koneksi tanpa status tiket (disarankan). 0-RTT mengandalkan tiket yang di-cache klien; tiket kedaluwarsa atau jam tidak sinkron dapat menyebabkan kegagalan handshake (expired ticket). Mengganti mode hanya mengganti awalan kunci, tidak mengganti kunci."
   },
   "misc": {
     "costsJson": "Biaya (JSON)",

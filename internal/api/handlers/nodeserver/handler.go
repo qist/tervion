@@ -1985,10 +1985,23 @@ func (h *Handler) GenerateEchKeypair(c *gin.Context) {
 
 // GenerateVlessEnc handles POST /api/v1/node-servers/:id/binaries/vlessenc.
 // Generates VLESS encryption keys using the xray binary on the target node.
+//
+// 可选查询参数 rtt=1rtt|0rtt（默认 1rtt）：`xray vlessenc` 固定输出 .0rtt.
+// 客户端串，这里只改写 encryption 的握手模式前缀，decryption 与密钥保持不变。
+// 1-RTT 每次新建连接做完整握手、无 ticket 状态；0-RTT 复用客户端缓存票据，
+// 客户端票据过期/时钟异常时会出现 expired ticket 握手失败。
 func (h *Handler) GenerateVlessEnc(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
 		response.BadRequest(c, "INVALID_ID", "invalid server ID")
+		return
+	}
+	rtt := strings.ToLower(strings.TrimSpace(c.Query("rtt")))
+	if rtt == "" {
+		rtt = "1rtt"
+	}
+	if rtt != "0rtt" && rtt != "1rtt" {
+		response.BadRequest(c, "INVALID_RTT", "rtt must be 0rtt or 1rtt")
 		return
 	}
 	// VlessEnc output has structured blocks that ExecuteBinaryCommand can't parse,
@@ -1999,7 +2012,29 @@ func (h *Handler) GenerateVlessEnc(c *gin.Context) {
 		return
 	}
 	auths := parseVlessEncAuths(output)
-	response.OK(c, gin.H{"auths": auths})
+	for i := range auths {
+		if enc := auths[i]["encryption"]; enc != "" {
+			auths[i]["encryption"] = rewriteVlessEncRtt(enc, rtt)
+		}
+	}
+	response.OK(c, gin.H{"auths": auths, "rtt": rtt})
+}
+
+// rewriteVlessEncRtt 改写 VLESS 加密客户端串的握手模式段：
+// `mlkem768x25519plus.<mode>.<0rtt|1rtt>.<key>` → 指定 0rtt/1rtt，密钥不变。
+func rewriteVlessEncRtt(encryption, rtt string) string {
+	if rtt != "0rtt" && rtt != "1rtt" {
+		return encryption
+	}
+	parts := strings.Split(encryption, ".")
+	if len(parts) < 4 || parts[0] != "mlkem768x25519plus" {
+		return encryption
+	}
+	if parts[2] != "0rtt" && parts[2] != "1rtt" {
+		return encryption
+	}
+	parts[2] = rtt
+	return strings.Join(parts, ".")
 }
 
 // ListInterfaces handles GET /api/v1/node-servers/:id/binaries/interfaces.
