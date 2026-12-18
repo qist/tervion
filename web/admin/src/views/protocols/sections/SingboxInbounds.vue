@@ -397,9 +397,7 @@
                 </el-form-item>
                 <el-form-item :label="t('protoCenter.inbounds.accessFrontTlsFp')">
                   <el-select v-model="rf._accessTlsFingerprint" style="width:100%" clearable>
-                    <el-option label="chrome" value="chrome" /><el-option label="firefox" value="firefox" />
-                    <el-option label="safari" value="safari" /><el-option label="ios" value="ios" />
-                    <el-option label="android" value="android" /><el-option label="random" value="random" />
+                    <el-option v-for="fp in ['chrome', 'firefox', 'safari', 'ios', 'android', 'edge', '360', 'qq', 'random', 'randomized']" :key="fp" :label="fp" :value="fp" />
                   </el-select>
                 </el-form-item>
               </template>

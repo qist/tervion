@@ -41,3 +41,42 @@ func TestMasqueNodeNotDroppedByXray(t *testing.T) {
 		t.Errorf("masque 不应被 xray 剔除，reason=%q", reason)
 	}
 }
+
+// XDRIVE 与 MASQUE 类似只有 xray 能表达：buildExtra 要携带 xdriveSettings，
+// xray_json 保留，mihomo / sing-box / 链接格式剔除；缺 VLESS 加密的 xdrive 不能进 xray。
+func TestXDriveExtraAndFormatFiltering(t *testing.T) {
+	ss := map[string]interface{}{
+		"network": "xdrive",
+		"xdriveSettings": map[string]interface{}{
+			"service":      "local",
+			"remoteFolder": "/tmp/xdrive",
+		},
+	}
+	extra := buildExtra(map[string]interface{}{}, ss, "vless")
+	if extra["xdrive-settings"] == nil {
+		t.Fatalf("buildExtra 未携带 xdrive-settings: %v", extra)
+	}
+	node := &formatter.Node{
+		Name: "xd", Protocol: "vless", Host: "1.2.3.4", Port: 443,
+		Transport: "xdrive", TLS: true,
+		Encryption: "mlkem768x25519plus.native.1rtt.key",
+		Extra:      extra,
+	}
+	if reason := xrayNodeDropReason(node); reason != "" {
+		t.Errorf("合法 xdrive 不应被 xray 剔除，reason=%q", reason)
+	}
+	if singboxNodeDropReason(node) == "" {
+		t.Error("xdrive 应被 sing-box 剔除")
+	}
+	if mihomoNodeDropReason(node) == "" {
+		t.Error("xdrive 应被 mihomo 剔除")
+	}
+	if reason := transportUnsupportedReason(node); reason != "transport=xdrive" {
+		t.Errorf("链接格式应剔除 xdrive，reason=%q", reason)
+	}
+	plain := *node
+	plain.Encryption = "none"
+	if xrayNodeDropReason(&plain) == "" {
+		t.Error("缺 VLESS 加密的 xdrive 应被 xray 剔除")
+	}
+}

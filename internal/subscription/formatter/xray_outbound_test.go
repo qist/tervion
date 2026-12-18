@@ -371,3 +371,48 @@ func TestXrayOutboundAndURIOmitAllowInsecure(t *testing.T) {
 		t.Fatalf("URI 不应再包含 allowInsecure: %s", link)
 	}
 }
+
+// XDRIVE 只有 xray 能表达：xdriveSettings 原样透传，客户端必须带 mux，且不能带 flow。
+func TestXrayFormatterXDrive(t *testing.T) {
+	ob := renderFirstXrayOutbound(t, Node{
+		Name: "xd", Protocol: "vless", Host: "1.2.3.4", Port: 443, Transport: "xdrive",
+		UUID: "11111111-1111-1111-1111-111111111111", TLS: true,
+		Encryption: "mlkem768x25519plus.native.1rtt.test",
+		Flow:       "xtls-rprx-vision",
+		Extra: map[string]interface{}{
+			"xdrive-settings": map[string]interface{}{
+				"service":      "local",
+				"remoteFolder": "/tmp/xdrive",
+				"xmux":         map[string]interface{}{"maxConnections": 2},
+			},
+		},
+	})
+	ss, _ := ob["streamSettings"].(map[string]interface{})
+	if ss["network"] != "xdrive" {
+		t.Fatalf("network = %v, want xdrive", ss["network"])
+	}
+	xs, _ := ss["xdriveSettings"].(map[string]interface{})
+	if xs["service"] != "local" || xs["remoteFolder"] != "/tmp/xdrive" {
+		t.Fatalf("xdriveSettings 未透传: %v", xs)
+	}
+	mux, _ := ob["mux"].(map[string]interface{})
+	if mux["enabled"] != true {
+		t.Fatalf("xdrive 出站必须带 mux: %v", ob["mux"])
+	}
+	settings, _ := ob["settings"].(map[string]interface{})
+	vnext, _ := settings["vnext"].([]interface{})
+	if len(vnext) != 1 {
+		t.Fatalf("vnext = %v", settings["vnext"])
+	}
+	users, _ := vnext[0].(map[string]interface{})["users"].([]interface{})
+	if len(users) != 1 {
+		t.Fatalf("users = %v", vnext[0])
+	}
+	u, _ := users[0].(map[string]interface{})
+	if _, has := u["flow"]; has {
+		t.Fatalf("xdrive 不应输出 flow: %v", u)
+	}
+	if u["encryption"] != "mlkem768x25519plus.native.1rtt.test" {
+		t.Fatalf("encryption = %v", u["encryption"])
+	}
+}

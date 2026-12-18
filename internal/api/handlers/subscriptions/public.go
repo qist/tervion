@@ -4420,6 +4420,13 @@ func buildExtra(config, ss map[string]interface{}, protocol string) map[string]i
 		}
 	}
 
+	// XDRIVE：mihomo / sing-box 都表达不了，只有 XrayFormatter 消费整段 xdriveSettings。
+	if domain.StreamTransport(ss) == "xdrive" {
+		if xs := getMap(ss, "xdriveSettings"); len(xs) > 0 {
+			extra["xdrive-settings"] = xs
+		}
+	}
+
 	// Transport sub-options (only mihomo-supported transports)
 	network := domain.StreamTransport(ss)
 	if network == "" {

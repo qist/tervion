@@ -469,9 +469,7 @@
                 </el-form-item>
                 <el-form-item :label="t('protoCenter.inbounds.accessFrontTlsFp')">
                   <el-select v-model="rf._accessTlsFingerprint" style="width:100%" clearable>
-                    <el-option label="chrome" value="chrome" /><el-option label="firefox" value="firefox" />
-                    <el-option label="safari" value="safari" /><el-option label="ios" value="ios" />
-                    <el-option label="android" value="android" /><el-option label="random" value="random" />
+                    <el-option v-for="fp in UTLS_FINGERPRINTS" :key="fp" :label="fp" :value="fp" />
                   </el-select>
                 </el-form-item>
               </template>
@@ -500,6 +498,7 @@
                 <el-option label="mKCP" value="mkcp" /><el-option label="grpc" value="grpc" />
                 <el-option label="httpupgrade" value="httpupgrade" />
                 <el-option v-if="rf.protocol === 'vless'" label="xhttp" value="xhttp" />
+                <el-option v-if="rf.protocol === 'vless'" label="xdrive" value="xdrive" />
                 <el-option v-if="rf.protocol === 'hysteria'" label="Hysteria" value="hysteria" />
                 <el-option v-if="rf.protocol === 'masque'" label="MASQUE" value="masque" />
               </el-select>
@@ -574,10 +573,7 @@
               </el-form-item>
               <el-form-item :label="t('protoCenter.tls.fingerprint')">
                   <el-select v-model="rf.streamSettings.tls.fingerprint" style="width:100%" clearable @change="emit">
-                  <el-option label="chrome" value="chrome" /><el-option label="firefox" value="firefox" />
-                  <el-option label="safari" value="safari" /><el-option label="edge" value="edge" />
-                  <el-option label="random" value="random" /><el-option label="randomized" value="randomized" />
-                  <el-option label="unsafe" value="unsafe" />
+                  <el-option v-for="fp in UTLS_FINGERPRINTS" :key="fp" :label="fp" :value="fp" />
                 </el-select>
               </el-form-item>
               <el-form-item :label="t('protoCenter.tls.verifyPeerCertByName')">
@@ -752,10 +748,7 @@
                 </el-form-item>
                 <el-form-item :label="t('protoCenter.tls.fingerprint')">
                   <el-select v-model="rf.streamSettings.reality._fingerprint" style="width:100%" clearable @change="emit">
-                    <el-option label="chrome" value="chrome" /><el-option label="firefox" value="firefox" />
-                    <el-option label="safari" value="safari" /><el-option label="ios" value="ios" />
-                    <el-option label="android" value="android" /><el-option label="edge" value="edge" />
-                    <el-option label="random" value="random" /><el-option label="randomized" value="randomized" />
+                    <el-option v-for="fp in UTLS_FINGERPRINTS" :key="fp" :label="fp" :value="fp" />
                   </el-select>
                 </el-form-item>
                 <el-form-item :label="t('protoCenter.reality.spiderX')">
@@ -1207,6 +1200,101 @@
             </el-form>
           </template>
 
+          <!-- XDRIVE Settings -->
+          <template v-if="rf.streamSettings.network === 'xdrive'">
+            <el-divider content-position="left">{{ t('xrayIn.xdriveSettings') }}</el-divider>
+            <div class="hint" style="margin-bottom:8px">{{ t('xrayIn.xdriveHint') }}</div>
+            <el-form label-width="180px" label-position="left">
+              <el-form-item :label="t('xrayIn.xdriveService')">
+                <el-select v-model="rf.streamSettings.xdrive.service" style="width:100%" @change="emit">
+                  <el-option label="google-drive" value="google-drive" />
+                  <el-option label="s3" value="s3" />
+                  <el-option label="local" value="local" />
+                  <el-option label="template" value="template" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdriveRemoteFolder')">
+                <el-input v-model="rf.streamSettings.xdrive.remoteFolder" @change="emit" />
+                <div class="hint">{{ t('xrayIn.xdriveRemoteFolderHint') }}</div>
+              </el-form-item>
+              <el-form-item v-if="rf.streamSettings.xdrive.service !== 'local'" :label="t('xrayIn.xdriveSecrets')">
+                <el-input v-model="rf.streamSettings.xdrive.secretsStr" type="textarea" :rows="3" @change="emit" />
+                <div class="hint">{{ t('xrayIn.xdriveSecretsHint') }}</div>
+              </el-form-item>
+              <template v-if="rf.streamSettings.xdrive.service === 's3'">
+                <el-form-item :label="t('xrayIn.xdriveS3Endpoint')">
+                  <el-input v-model="rf.streamSettings.xdrive.s3.endpoint" placeholder="https://s3.example.com" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveS3Region')">
+                  <el-input v-model="rf.streamSettings.xdrive.s3.region" placeholder="us-east-1" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveS3Bucket')">
+                  <el-input v-model="rf.streamSettings.xdrive.s3.bucket" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveS3PathStyle')">
+                  <el-switch v-model="rf.streamSettings.xdrive.s3.pathStyle" @change="emit" />
+                </el-form-item>
+              </template>
+              <template v-if="rf.streamSettings.xdrive.service === 'template'">
+                <el-form-item :label="t('xrayIn.xdriveTemplate')">
+                  <el-input v-model="rf.streamSettings.xdrive.templateStr" type="textarea" :rows="8" @change="emit" />
+                  <div class="hint">{{ t('xrayIn.xdriveTemplateHint') }}</div>
+                </el-form-item>
+              </template>
+            </el-form>
+            <el-divider content-position="left">{{ t('xrayIn.xdriveAdvanced') }}</el-divider>
+            <el-form label-width="180px" label-position="left">
+              <el-form-item :label="t('xrayIn.xdriveSegmentBytes')">
+                <el-input-number v-model="rf.streamSettings.xdrive.segmentBytes" :min="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdriveFlushIntervalMs')">
+                <el-input-number v-model="rf.streamSettings.xdrive.flushIntervalMs" :min="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdrivePollIntervalMs')">
+                <el-input-number v-model="rf.streamSettings.xdrive.pollIntervalMs" :min="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdriveMaxPollIntervalMs')">
+                <el-input-number v-model="rf.streamSettings.xdrive.maxPollIntervalMs" :min="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdriveSessionTtlSeconds')">
+                <el-input-number v-model="rf.streamSettings.xdrive.sessionTtlSeconds" :min="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdriveConcurrency')">
+                <el-input-number v-model="rf.streamSettings.xdrive.concurrency" :min="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdriveEagerWindowMs')">
+                <el-input-number v-model="rf.streamSettings.xdrive.eagerWindowMs" :min="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayIn.xdriveHoleTimeoutMs')">
+                <el-input-number v-model="rf.streamSettings.xdrive.holeTimeoutMs" :min="0" @change="emit" />
+              </el-form-item>
+            </el-form>
+            <el-divider content-position="left">Xmux</el-divider>
+            <el-form label-width="180px" label-position="left">
+              <el-form-item :label="t('xrayUi.maxConcurrency')">
+                <el-input v-model="rf.streamSettings.xdrive.xmux.maxConcurrency" placeholder="16-32" @change="emit" />
+                <div class="hint">{{ t('protoCenter.transport.xmuxConcurrencyHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('xrayUi.maxConnections')">
+                <el-input v-model="rf.streamSettings.xdrive.xmux.maxConnections" placeholder="1" @change="emit" />
+                <div class="hint">{{ t('protoCenter.transport.xmuxConnectionsHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('xrayUi.cMaxReuseTimes')">
+                <el-input v-model="rf.streamSettings.xdrive.xmux.cMaxReuseTimes" placeholder="0" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayUi.hMaxRequestTimes')">
+                <el-input v-model="rf.streamSettings.xdrive.xmux.hMaxRequestTimes" placeholder="600-900" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayUi.hMaxReusableSecs')">
+                <el-input v-model="rf.streamSettings.xdrive.xmux.hMaxReusableSecs" placeholder="1800-3000" @change="emit" />
+              </el-form-item>
+              <el-form-item :label="t('xrayUi.hKeepAlivePeriod')">
+                <el-input-number v-model="rf.streamSettings.xdrive.xmux.hKeepAlivePeriod" :min="-1" @change="emit" />
+                <div class="hint">{{ t('protoCenter.transport.xmuxKeepAliveHint') }}</div>
+              </el-form-item>
+            </el-form>
+          </template>
+
           <!-- gRPC Settings -->
           <template v-if="rf.streamSettings.network === 'masque'">
             <el-divider content-position="left">MASQUE</el-divider>
@@ -1432,6 +1520,8 @@
                   <el-option label="fragment" value="fragment" />
                   <el-option label="sudoku" value="sudoku" />
                   <el-option label="header-custom" value="header-custom" />
+                  <el-option label="filter" value="filter" />
+                  <el-option label="xmc" value="xmc" />
                 </el-select>
                 <el-button size="small" type="danger" text @click="rf.finalmask.tcp.splice(i,1)">X</el-button>
               </div>
@@ -1535,6 +1625,55 @@
                   </div>
                 </div>
               </template>
+              <!-- filter -->
+              <template v-if="entry.type === 'filter'">
+                <el-form label-width="160px" label-position="left" size="small">
+                  <el-form-item :label="t('protoCenter.finalmask.blockedSourceIps')">
+                    <el-input v-model="entry.settings._blockedIpsStr" type="textarea" :rows="2" placeholder="geoip:cn&#10;1.2.3.4" @change="emit" />
+                    <div class="hint">{{ t('protoCenter.finalmask.filterHint') }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.allowedSourceIps')">
+                    <el-input v-model="entry.settings._allowedIpsStr" type="textarea" :rows="2" placeholder="10.0.0.0/8&#10;geoip:private" @change="emit" />
+                  </el-form-item>
+                </el-form>
+              </template>
+              <!-- xmc -->
+              <template v-if="entry.type === 'xmc'">
+                <el-form label-width="160px" label-position="left" size="small">
+                  <el-form-item :label="t('protoCenter.finalmask.xmcHostname')">
+                    <el-input v-model="entry.settings.hostname" @change="emit" />
+                  </el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.password')">
+                    <el-input v-model="entry.settings.password" style="width:100%" @change="emit" />
+                    <div class="hint">{{ t('protoCenter.finalmask.xmcHint') }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.xmcProfiles')">
+                    <div v-for="(p, pi) in entry.settings.profiles" :key="pi" style="border:1px dashed #dcdfe6;border-radius:4px;padding:8px;margin-bottom:6px;width:100%">
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                        <span style="font-size:12px;color:#909399">#{{ pi + 1 }}</span>
+                        <el-button size="small" type="danger" text @click="entry.settings.profiles.splice(pi,1);emit()">X</el-button>
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+                        <span style="width:90px;font-size:12px">{{ t('protoCenter.finalmask.xmcUsername') }}</span>
+                        <el-input v-model="p.username" size="small" style="flex:1" placeholder="[A-Za-z0-9_]{3,16}" @change="emit" />
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+                        <span style="width:90px;font-size:12px">UUID</span>
+                        <el-input v-model="p.uuid" size="small" style="flex:1" @change="emit" />
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px">
+                        <span style="width:90px;font-size:12px;padding-top:4px">{{ t('protoCenter.finalmask.xmcTexturesValue') }}</span>
+                        <el-input v-model="p.texturesValue" size="small" type="textarea" :rows="2" style="flex:1" @change="emit" />
+                      </div>
+                      <div style="display:flex;gap:6px;align-items:flex-start">
+                        <span style="width:90px;font-size:12px;padding-top:4px">{{ t('protoCenter.finalmask.xmcTexturesSignature') }}</span>
+                        <el-input v-model="p.texturesSignature" size="small" type="textarea" :rows="2" style="flex:1" @change="emit" />
+                      </div>
+                    </div>
+                    <el-button size="small" @click="(entry.settings.profiles = entry.settings.profiles || []).push({ username: '', uuid: '', texturesValue: '', texturesSignature: '' }); emit()">{{ t('protoCenter.finalmask.xmcAddProfile') }}</el-button>
+                  </el-form-item>
+                </el-form>
+              </template>
             </div>
             <el-button size="small" @click="rf.finalmask.tcp.push({type:'',settings:{},_json:''})">{{ t('protoCenter.finalmask.addTcpMask') }}</el-button>
 
@@ -1553,6 +1692,7 @@
                   <el-option label="xdns" value="xdns" />
                   <el-option label="xicmp" value="xicmp" />
                   <el-option label="realm" value="realm" />
+                  <el-option label="filter" value="filter" />
                 </el-select>
                 <el-button size="small" type="danger" text @click="rf.finalmask.udp.splice(i,1)">X</el-button>
               </div>
@@ -1754,12 +1894,23 @@
                   </el-form-item>
                   <el-form-item :label="t('protoCenter.finalmask.fingerprint')">
                     <el-select v-model="entry.settings._tlsFingerprint" style="width:100%" clearable @change="emit">
-                      <el-option label="chrome" value="chrome" /><el-option label="firefox" value="firefox" />
-                      <el-option label="safari" value="safari" /><el-option label="random" value="random" />
+                      <el-option v-for="fp in UTLS_FINGERPRINTS" :key="fp" :label="fp" :value="fp" />
                     </el-select>
                   </el-form-item>
                   <el-form-item :label="t('protoCenter.finalmask.allowInsecure')">
                     <el-switch v-model="entry.settings._tlsAllowInsecure" @change="emit" />
+                  </el-form-item>
+                </el-form>
+              </template>
+              <!-- filter (UDP) -->
+              <template v-if="entry.type === 'filter'">
+                <el-form label-width="160px" label-position="left" size="small">
+                  <el-form-item :label="t('protoCenter.finalmask.blockedSourceIps')">
+                    <el-input v-model="entry.settings._blockedIpsStr" type="textarea" :rows="2" placeholder="geoip:cn&#10;1.2.3.4" @change="emit" />
+                    <div class="hint">{{ t('protoCenter.finalmask.filterHint') }}</div>
+                  </el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.allowedSourceIps')">
+                    <el-input v-model="entry.settings._allowedIpsStr" type="textarea" :rows="2" placeholder="10.0.0.0/8&#10;geoip:private" @change="emit" />
                   </el-form-item>
                 </el-form>
               </template>
@@ -1907,6 +2058,8 @@ import { genRemark, genInboundTag } from './utils/nodeNaming'
 import { ALPN_OPTIONS, alpnToArray, alpnToString } from './utils/alpn'
 import { findCertByRef } from './utils/certbind'
 import { readSalamanderGecko, formatSalamanderPacketSize, randomSalamanderPacketSize } from './utils/salamander'
+import { UTLS_FINGERPRINTS, defaultXdriveSettings, parseXdriveSettings, buildXdriveSettings } from './xray/utils/xdrive'
+import { validateXmcEntries } from './xray/utils/finalmask'
 import { useQueryState } from '../../../composables/useQueryState'
 import { notifyXrayRuntimeApplyFailure } from '../../../utils/xrayRuntime'
 import { generateQrDataUrl, isQrDataTooLargeError } from '../../../utils/qrcode'
@@ -3153,7 +3306,7 @@ function getDefaultInbound() {
     listen: '0.0.0.0', port: port, _enabled: true,
     _listenType: 'tcp', _socketPath: '', _socketPerm: '0666', _echPublicDomain: '', _echSniInject: false, _sniPPVersion: 'v1', _echSniAutoPP: false,
     settings: { clients: [{ id: genUUID(), email: genEmail(), flow: '', level: 0, _quota: 'unlimited', _expiry: null }], _encryptionType: '', _encryptionRtt: '1rtt', encryption: 'none', decryption: 'none' },
-    streamSettings: { network: 'raw', security: 'reality', tls: { serverName: '', _alpn: ['h2', 'http/1.1', 'h3'], minVersion: '1.2', maxVersion: '1.3', _cipherSuites: [], _curves: [], rejectUnknownSni: false, disableSystemRoot: false, useSystemCA: false, enableSessionResumption: false, masterKeyLog: '', fingerprint: 'chrome', _certMode: 'file', _certId: '', _certName: '', _certificateFile: '', _keyFile: '', _certificateContent: '', _keyContent: '', _certUsage: 'encipherment', _buildChain: false, _ocspStapling: 3600, _oneTimeLoading: false, echServerKeys: '', echConfigList: '', _echSockoptStr: '' }, reality: { target: 'www.amazon.com:443', serverNamesStr: '', privateKey: '', _password: '', shortIdsStr: '', _fingerprint: 'chrome', show: false, xver: 0, minClientVer: '', maxClientVer: '', maxTimeDiff: 0, mldsa65Seed: '', _mldsa65Verify: '', _showLimitUpload: false, limitFallbackUpload: { afterBytes: 0, bytesPerSec: 0, burstBytesPerSec: 0 }, _showLimitDownload: false, limitFallbackDownload: { afterBytes: 0, bytesPerSec: 0, burstBytesPerSec: 0 }, _autoSni: false, _autoSniProxy: false }, raw: { acceptProxyProtocol: false, headerType: 'none', request: { version: '1.1', method: 'GET', _pathsStr: '/', _headers: [] }, response: { version: '1.1', status: '200', reason: 'OK', _headers: [] } }, ws: { acceptProxyProtocol: false, path: '/?ed=2560', host: '', _headers: [], heartbeatPeriod: 0 }, kcp: { mtu: 1350, tti: 50, uplinkCapacity: 5, downlinkCapacity: 20, congestion: false, readBufferSize: 2, writeBufferSize: 2 }, grpc: { serviceName: genId(12), authority: '', settings: { multiMode: false, user_agent: '', idle_timeout: 0, health_check_timeout: 20, permit_without_stream: false, initial_windows_size: 0 } }, httpupgrade: { acceptProxyProtocol: false, path: '/?ed=2560', host: '', _headers: [] }, xhttp: { path: '/', host: '', mode: 'auto', extra: { _showMethod: false, uplinkHTTPMethod: '', noGRPCHeader: false, noSSEHeader: false, _showMaxHeader: false, serverMaxHeaderBytes: 0, _headers: [], xPaddingBytes: '100-1000', xPaddingObfsMode: false, scMaxEachPostBytes: 1000000, scMinPostsIntervalMs: 30, scMaxBufferedPosts: 30, scStreamUpServerSecs: '20-80', xmux: { maxConcurrency: '16-32', maxConnections: 0, cMaxReuseTimes: 0, hMaxRequestTimes: '600-900', hMaxReusableSecs: '1800-3000', hKeepAlivePeriod: 0 } } }, masque: { path: '/.well-known/masque/ip/{target}/{ipproto}/' }, hysteria: { version: 2, udpIdleTimeout: 60, masquerade: { type: '', dir: '', url: '', rewriteHost: false, insecure: false, content: '', _headers: [], statusCode: 0 } }, http: { _hostStr: '', path: '/' } },
+    streamSettings: { network: 'raw', security: 'reality', tls: { serverName: '', _alpn: ['h2', 'http/1.1', 'h3'], minVersion: '1.2', maxVersion: '1.3', _cipherSuites: [], _curves: [], rejectUnknownSni: false, disableSystemRoot: false, useSystemCA: false, enableSessionResumption: false, masterKeyLog: '', fingerprint: 'chrome', _certMode: 'file', _certId: '', _certName: '', _certificateFile: '', _keyFile: '', _certificateContent: '', _keyContent: '', _certUsage: 'encipherment', _buildChain: false, _ocspStapling: 3600, _oneTimeLoading: false, echServerKeys: '', echConfigList: '', _echSockoptStr: '' }, reality: { target: 'www.amazon.com:443', serverNamesStr: '', privateKey: '', _password: '', shortIdsStr: '', _fingerprint: 'chrome', show: false, xver: 0, minClientVer: '', maxClientVer: '', maxTimeDiff: 0, mldsa65Seed: '', _mldsa65Verify: '', _showLimitUpload: false, limitFallbackUpload: { afterBytes: 0, bytesPerSec: 0, burstBytesPerSec: 0 }, _showLimitDownload: false, limitFallbackDownload: { afterBytes: 0, bytesPerSec: 0, burstBytesPerSec: 0 }, _autoSni: false, _autoSniProxy: false }, raw: { acceptProxyProtocol: false, headerType: 'none', request: { version: '1.1', method: 'GET', _pathsStr: '/', _headers: [] }, response: { version: '1.1', status: '200', reason: 'OK', _headers: [] } }, ws: { acceptProxyProtocol: false, path: '/?ed=2560', host: '', _headers: [], heartbeatPeriod: 0 }, kcp: { mtu: 1350, tti: 50, uplinkCapacity: 5, downlinkCapacity: 20, congestion: false, readBufferSize: 2, writeBufferSize: 2 }, grpc: { serviceName: genId(12), authority: '', settings: { multiMode: false, user_agent: '', idle_timeout: 0, health_check_timeout: 20, permit_without_stream: false, initial_windows_size: 0 } }, httpupgrade: { acceptProxyProtocol: false, path: '/?ed=2560', host: '', _headers: [] }, xhttp: { path: '/', host: '', mode: 'auto', extra: { _showMethod: false, uplinkHTTPMethod: '', noGRPCHeader: false, noSSEHeader: false, _showMaxHeader: false, serverMaxHeaderBytes: 0, _headers: [], xPaddingBytes: '100-1000', xPaddingObfsMode: false, scMaxEachPostBytes: 1000000, scMinPostsIntervalMs: 30, scMaxBufferedPosts: 30, scStreamUpServerSecs: '20-80', xmux: { maxConcurrency: '16-32', maxConnections: 0, cMaxReuseTimes: 0, hMaxRequestTimes: '600-900', hMaxReusableSecs: '1800-3000', hKeepAlivePeriod: 0 } } }, xdrive: defaultXdriveSettings(), masque: { path: '/.well-known/masque/ip/{target}/{ipproto}/' }, hysteria: { version: 2, udpIdleTimeout: 60, masquerade: { type: '', dir: '', url: '', rewriteHost: false, insecure: false, content: '', _headers: [], statusCode: 0 } }, http: { _hostStr: '', path: '/' } },
     sniffing: { enabled: true, destOverride: ['http', 'tls', 'quic'], metadataOnly: false, _domainsExcludedStr: '', _ipsExcludedStr: '', routeOnly: false },
     _fallbackEnabled: false, fallbacks: [],
     sockopt: { _enabled: false, mark: 0, tcpFastOpen: false, tproxy: 'off', domainStrategy: '', interface: '', v6only: false, tcpKeepAliveIdle: 0, tcpKeepAliveInterval: 0, tcpUserTimeout: 10000, tcpcongestion: '', tcpMaxSeg: 1440, tcpWindowClamp: 600, tcpMptcp: false, acceptProxyProtocol: false, dialerProxy: '', addressPortStrategy: '', _trustedXffStr: '', _showHappyEyeballs: false, happyEyeballs: { tryDelayMs: 0, prioritizeIPv6: false, interleave: 1, maxConcurrentTry: 4 }, _showCustomSockopt: false, _customSockopt: [] },
@@ -3184,6 +3337,10 @@ function onProtocolChange() {
   rf._socketPath = '/dev/shm/' + p + '.sock'
   // Reset transport when switching from hysteria
   if (p !== 'hysteria' && rf.streamSettings.network === 'hysteria') {
+    rf.streamSettings.network = 'raw'
+  }
+  // XDRIVE 只支持 VLESS
+  if (p !== 'vless' && rf.streamSettings.network === 'xdrive') {
     rf.streamSettings.network = 'raw'
   }
   // Reset security to none when switching protocols (except hysteria which needs tls)
@@ -3279,6 +3436,9 @@ function onNetworkChange() {
     rf.streamSettings.security = 'none'
     // 离开 Reality 时撤销「自动加入 SNI」配套的 PROXY 头（手动开的保留）。
     disableAutoSniProxy()
+  }
+  if (rf.streamSettings.network === 'xdrive' && !rf.streamSettings.xdrive) {
+    rf.streamSettings.xdrive = defaultXdriveSettings()
   }
   emit()
 }
@@ -3916,6 +4076,16 @@ function parseFinalmask(fm) {
       s._tableMode = Array.isArray(s.customTables) && s.customTables.length ? 'multiple' : 'single'
       s._customTablesStr = (s.customTables || []).join('\n')
     }
+    if (e.type === 'filter') {
+      s._blockedIpsStr = (s.blockedSourceIPs || []).join('\n')
+      s._allowedIpsStr = (s.allowedSourceIPs || []).join('\n')
+    }
+    if (e.type === 'xmc') {
+      s.profiles = (s.profiles || []).map(p => ({
+        username: p.username || '', uuid: p.uuid || '',
+        texturesValue: p.texturesValue || '', texturesSignature: p.texturesSignature || '',
+      }))
+    }
     return { type: e.type || '', settings: s, _json: '' }
   }
   // Parse UDP entry
@@ -3950,6 +4120,10 @@ function parseFinalmask(fm) {
       base.settings._geckoMin = gecko.min
       base.settings._geckoMax = gecko.max
       delete base.settings.gecko
+    }
+    if (e.type === 'filter') {
+      base.settings._blockedIpsStr = (s.blockedSourceIPs || []).join('\n')
+      base.settings._allowedIpsStr = (s.allowedSourceIPs || []).join('\n')
     }
     return base
   }
@@ -4068,6 +4242,8 @@ function onMaskTypeChange(entry, protocol) {
   if (entry.type === 'xdns') entry.settings = { _domainsStr: '', _resolversStr: '' }
   if (entry.type === 'xicmp') entry.settings = { dgram: false, _ipsStr: '' }
   if (entry.type === 'realm') entry.settings = { url: '', _stunServersStr: '', _tlsServerName: '', _tlsAlpn: [], _tlsFingerprint: '', _tlsAllowInsecure: false }
+  if (entry.type === 'filter') entry.settings = { _blockedIpsStr: '', _allowedIpsStr: '' }
+  if (entry.type === 'xmc') entry.settings = { hostname: '', password: '', profiles: [{ username: '', uuid: '', texturesValue: '', texturesSignature: '' }] }
 }
 
 function onMkcpHeaderChange(entry) {
@@ -4428,6 +4604,7 @@ function parseInbound(ib) {
       grpc: parseGrpcSettings(ss.grpcSettings || {}),
       httpupgrade: parseHttpupgradeSettings(ss.httpupgradeSettings || {}),
       xhttp: parseXhttpSettings(ss.xhttpSettings || ss.splithttpSettings || {}),
+      xdrive: parseXdriveSettings(ss.xdriveSettings || {}),
       masque: { path: (ss.masqueSettings && ss.masqueSettings.path) || '/.well-known/masque/ip/{target}/{ipproto}/' },
       hysteria: parseHysteriaSettings(ss.hysteriaSettings || {}),
       http: parseHttpSettings(ss.httpSettings || {}),
@@ -4637,6 +4814,23 @@ function buildInbound(ib, isApiCall = false) {
           if (s._tableMode === 'multiple') { delete s.customTable; if (s._customTablesStr) s.customTables = s._customTablesStr.split('\n').map(d => d.trim()).filter(Boolean) }
           else delete s.customTables
         }
+        if (e.type === 'filter') {
+          const out = {}
+          const blocked = String(s._blockedIpsStr || '').split(/\r?\n/).map(v => v.trim()).filter(Boolean)
+          const allowed = String(s._allowedIpsStr || '').split(/\r?\n/).map(v => v.trim()).filter(Boolean)
+          if (blocked.length) out.blockedSourceIPs = blocked
+          if (allowed.length) out.allowedSourceIPs = allowed
+          return { type: 'filter', settings: out }
+        }
+        if (e.type === 'xmc') {
+          const profiles = (s.profiles || []).filter(p => p && (String(p.username || '').trim() || String(p.uuid || '').trim())).map(p => ({
+            username: String(p.username || '').trim(),
+            uuid: String(p.uuid || '').trim(),
+            texturesValue: p.texturesValue || '',
+            texturesSignature: p.texturesSignature || '',
+          }))
+          return { type: 'xmc', settings: { hostname: s.hostname || '', profiles, password: s.password || '' } }
+        }
         delete s._customTablesStr
         delete s._tableMode
         return { type: e.type, settings: s }
@@ -4649,6 +4843,14 @@ function buildInbound(ib, isApiCall = false) {
         if (e.type === 'header-custom') {
           const convertArr = arr => (arr || []).map(serializeHeaderItem)
           return { type: 'header-custom', settings: { client: convertArr(s.client), server: convertArr(s.server) } }
+        }
+        if (e.type === 'filter') {
+          const out = {}
+          const blocked = String(s._blockedIpsStr || '').split(/\r?\n/).map(v => v.trim()).filter(Boolean)
+          const allowed = String(s._allowedIpsStr || '').split(/\r?\n/).map(v => v.trim()).filter(Boolean)
+          if (blocked.length) out.blockedSourceIPs = blocked
+          if (allowed.length) out.allowedSourceIPs = allowed
+          return { type: 'filter', settings: out }
         }
         if (e.type === 'noise') {
           s.noise = (s._noise || []).filter(n => n.rand).map(n => { const item = cleanInternal(n); if (n._packetStr) item.packet = toPacket(n); return item })
@@ -4944,6 +5146,11 @@ function buildInbound(ib, isApiCall = false) {
       if (s._downloadInboundId) extra._downloadInboundId = Number(s._downloadInboundId)
       if (Object.keys(extra).length) xhSettings.extra = extra
       result.streamSettings.xhttpSettings = xhSettings
+    }
+    // Add XDRIVE settings if network is xdrive
+    if (ib.streamSettings.network === 'xdrive' && ib.streamSettings.xdrive) {
+      const { config: xdConfig } = buildXdriveSettings(ib.streamSettings.xdrive)
+      if (Object.keys(xdConfig).length) result.streamSettings.xdriveSettings = xdConfig
     }
     if (ib.streamSettings.network === 'masque') {
       result.streamSettings.masqueSettings = {
@@ -5271,7 +5478,26 @@ function fwPortHopRange(ib) {
     : `${ib._portHopStart || 20000}-${ib._portHopEnd || 50000}`
 }
 
+function xdriveInboundError() {
+  if (rf.streamSettings?.network !== 'xdrive') return ''
+  if (rf.protocol !== 'vless') return t('xrayIn.xdriveVlessOnly')
+  const dec = String(rf.settings?.decryption || '').trim()
+  if (!dec || dec.toLowerCase() === 'none') return t('xrayIn.xdriveNeedsDecryption')
+  const { errors } = buildXdriveSettings(rf.streamSettings.xdrive || {})
+  if (errors.length) return t('xrayIn.' + errors[0])
+  return ''
+}
+
 async function saveInbound() {
+  const xdriveErr = xdriveInboundError()
+  if (xdriveErr) {
+    ElMessage.error(xdriveErr)
+    return
+  }
+  if (rf.finalmask?._enabled && (!validateXmcEntries(rf.finalmask.tcp) || !validateXmcEntries(rf.finalmask.udp))) {
+    ElMessage.error(t('protoCenter.finalmask.xmcInvalid'))
+    return
+  }
   // Preserve _paused flags from existing form data when editing
   // This ensures paused users stay paused even if the edit dialog lost the flag
   if (editIdx.value >= 0 && form.value[editIdx.value]) {

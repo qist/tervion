@@ -739,8 +739,9 @@ func (f *XrayFormatter) Format(nodes []Node) ([]byte, error) {
 			user := map[string]interface{}{
 				"id": node.UUID,
 			}
-			// Add flow for VLESS with XTLS Vision
-			if node.Protocol == "vless" && node.Flow != "" {
+			// Add flow for VLESS with XTLS Vision（XDRIVE 传输不支持 flow）
+			if node.Protocol == "vless" && node.Flow != "" &&
+				!strings.EqualFold(strings.TrimSpace(node.Transport), "xdrive") {
 				user["flow"] = node.Flow
 			}
 			// Xray 25+ 要求 VLESS 的每个 user **显式**带 encryption（至少 "none"），
@@ -824,6 +825,20 @@ func (f *XrayFormatter) Format(nodes []Node) ([]byte, error) {
 			// 服务端配置里用的都是 raw），tcp 是旧名；两者服务端等价，
 			// 但把 raw 改写成 tcp 属于"改了用户的协议描述"，用户明确要求保持原样。
 			streamSettings["network"] = strings.ToLower(strings.TrimSpace(node.Transport))
+		}
+		// XDRIVE：xray 只认 VLESS，整段 settings 原样透传；客户端侧必须开启 mux
+		//（见 xray validateXDrive），否则会因缺少 mux 拒绝整个 xray 配置。
+		if xs, ok := node.Extra["xdrive-settings"].(map[string]interface{}); ok && len(xs) > 0 {
+			streamSettings["network"] = "xdrive"
+			streamSettings["xdriveSettings"] = xs
+		}
+		if node.Protocol == "vless" && strings.EqualFold(strings.TrimSpace(node.Transport), "xdrive") {
+			ob["mux"] = map[string]interface{}{
+				"enabled":         true,
+				"concurrency":     8,
+				"xudpConcurrency": 8,
+				"xudpProxyUDP443": "reject",
+			}
 		}
 		// REALITY 与 TLS 是**互斥**的两种 security：REALITY 的握手参数全在 realitySettings 里，
 		// xray 只看 security 指向的那一段，同时写 tlsSettings 属于自相矛盾（用户明确要求去掉）。

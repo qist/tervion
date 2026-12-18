@@ -34,11 +34,12 @@
           <div class="hint">{{ t('protoCenter.outbounds.vlessEncryptionHint') }}</div>
         </el-form-item>
         <el-form-item v-if="rf.protocol === 'vless'" :label="t('singbox.users.flow')">
-          <el-select v-model="rf._flow" style="width:100%" clearable>
+          <el-select v-model="rf._flow" style="width:100%" clearable :disabled="rf._network === 'xdrive'">
             <el-option label="none" value="" />
             <el-option label="xtls-rprx-vision" value="xtls-rprx-vision" />
             <el-option label="xtls-rprx-vision-udp443" value="xtls-rprx-vision-udp443" />
           </el-select>
+          <div v-if="rf._network === 'xdrive'" class="hint">{{ t('xrayIn.xdriveNoFlow') }}</div>
         </el-form-item>
         <el-form-item v-if="rf.protocol === 'vless'" :label="t('protoCenter.sections.reverse')">
           <el-switch v-model="rf._vlessReverseEnabled" />

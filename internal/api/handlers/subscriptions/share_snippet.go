@@ -350,6 +350,20 @@ func xrayNodeDropReason(node *formatter.Node) string {
 		return ""
 	}
 	proto := strings.ToLower(node.Protocol)
+	// XDRIVE 客户端配置校验更严：只支持 VLESS、必须有 VLESS 加密、必须带 xdriveSettings。
+	// 缺任一项 xray 会拒绝加载**整份**配置，必须整条剔除。
+	if strings.EqualFold(strings.TrimSpace(node.Transport), "xdrive") {
+		if proto != "vless" {
+			return "xdrive-vless-only"
+		}
+		if enc := strings.TrimSpace(node.Encryption); enc == "" || strings.EqualFold(enc, "none") {
+			return "xdrive-encryption"
+		}
+		if node.Extra == nil || node.Extra["xdrive-settings"] == nil {
+			return "xdrive-settings"
+		}
+		return ""
+	}
 	if proto != "vless" && proto != "trojan" {
 		return ""
 	}

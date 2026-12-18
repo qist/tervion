@@ -641,7 +641,7 @@ func formatSupportedProtocols(format string) map[string]bool {
 // 已用本机 sing-box（1.15）实测：xhttp / splithttp 报 unknown transport type；
 // mKCP 系列 sing-box 没有对应传输。
 var singboxUnsupportedTransports = map[string]bool{
-	"xhttp": true, "splithttp": true, "kcp": true, "mkcp": true,
+	"xhttp": true, "splithttp": true, "kcp": true, "mkcp": true, "xdrive": true,
 }
 
 // mihomoUnsupportedTransports 是 mihomo 出站**表达不了**的传输。
@@ -651,7 +651,7 @@ var singboxUnsupportedTransports = map[string]bool{
 // quic、splithttp 都会被当成未知值 → 网络层**静默回退成普通 TCP**，
 // 表现是"配置能加载、节点却连不上、参数全丢"。所以必须整条剔除。
 var mihomoUnsupportedTransports = map[string]bool{
-	"kcp": true, "mkcp": true, "quic": true, "splithttp": true,
+	"kcp": true, "mkcp": true, "quic": true, "splithttp": true, "xdrive": true,
 }
 
 // transportCapableProtocols 是 mihomo / sing-box 里**真正带通用传输字段**的出站类型。
@@ -675,6 +675,11 @@ func transportUnsupportedReason(node *formatter.Node) string {
 	t := strings.ToLower(strings.TrimSpace(node.Transport))
 	if t == "" || t == "tcp" || t == "raw" {
 		return ""
+	}
+	// XDRIVE 是 xray 专属传输：链接（vless://）无法携带 xdriveSettings，发出去会退化成
+	// 参数全丢的坏节点；mihomo / sing-box 同样没有对应字段。
+	if t == "xdrive" {
+		return "transport=xdrive"
 	}
 	proto := strings.ToLower(strings.TrimSpace(node.Protocol))
 	if proto == "hysteria" {
