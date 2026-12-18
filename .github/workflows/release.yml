@@ -196,6 +196,28 @@ jobs:
             tervion-agent-linux-amd64 tervion-agent-linux-arm64 > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      - name: 生成 Release 说明（取自 CHANGELOG）
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          tag="$RELEASE_TAG"
+          major_minor=$(echo "$tag" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')
+          python3 - "CHANGELOG/${major_minor}.md" "$tag" <<'PY'
+          import re
+          import sys
+
+          path, tag = sys.argv[1], sys.argv[2]
+          try:
+              text = open(path, encoding="utf-8").read()
+          except FileNotFoundError:
+              sys.exit(f"CHANGELOG file not found: {path}")
+          match = re.search(r"(?ms)^## " + re.escape(tag) + r"[^\n]*\n(.*?)(?=^## |\Z)", text)
+          if not match:
+              sys.exit(f"CHANGELOG section not found for {tag} in {path}")
+          with open("release-notes.md", "w", encoding="utf-8") as f:
+              f.write(match.group(0).strip() + "\n")
+          PY
+
       - name: 发布
         uses: softprops/action-gh-release@v3
         with:
@@ -204,5 +226,7 @@ jobs:
           draft: false
           # 带 -alpha/-beta/-rc 的 tag 自动标记为预发布
           prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
-          generate_release_notes: true
+          # 正文使用 CHANGELOG/<major.minor>.md 对应版本段；不再只生成 PR 列表
+          body_path: release-notes.md
+          generate_release_notes: false
           files: release/*
