@@ -165,7 +165,7 @@ curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.s
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.1.5
+sudo bash install.sh --version v1.2.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 ソースからのビルド
 
 ```bash
-sudo bash install.sh --source --version v1.1.5
+sudo bash install.sh --source --version v1.2.0
 ```
 
 `--source` はリポジトリのクローンを作成し (スクリプトがリポジトリ内にある場合は既存のチェックアウトを使用し)、`make panel` を実行します。ツールチェーンのバージョンは環境ごとに選択されます。
@@ -229,7 +229,7 @@ make panel-linux-arm64
 | 旗 | 説明 |
 |------|-------------|
 | `-d, --dir <PATH>` | インストールディレクトリ、デフォルト `/opt/tervion` |
-| `-v, --version <TAG>` | パネルのバージョン、例: `v1.1.5`;デフォルト `latest` |
+| `-v, --version <TAG>` | パネルのバージョン、例: `v1.2.0`;デフォルト `latest` |
 | `--binary` | GitHub リリース バイナリを使用します (デフォルト) |
 | `--source` | ソースからビルドし、一致する Go / Node を準備する |
 | `--local <FILE>` | ローカルバイナリを使用する(オフラインインストール) |
@@ -1931,4 +1931,4 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 > **ドキュメントのバージョン**: v1.4
 > **最終更新**: 2026-11-27
-> **適用対象**: TERVION v1.1.5
+> **適用対象**: TERVION v1.2.0
