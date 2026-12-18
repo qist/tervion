@@ -41,7 +41,7 @@
         <template #default="{row}"><span style="font-weight:600">{{ row.tag || '-' }}</span></template>
       </el-table-column>
       <el-table-column :label="t('singbox.protocol.endpoint.type')" width="100" align="center">
-        <template #default="{row}"><el-tag size="small">{{ row.type || 'wireguard' }}</el-tag></template>
+        <template #default="{row}"><el-tag size="small">{{ endpointTypeLabel(row.type || 'wireguard') }}</el-tag></template>
       </el-table-column>
       <el-table-column :label="t('singbox.protocol.endpoint.listenPort')" width="90" align="center">
         <template #default="{row}"><span>{{ row.listen_port || '-' }}</span></template>
@@ -83,7 +83,7 @@
           <el-form label-width="150px" label-position="left">
             <el-form-item :label="t('singbox.protocol.endpoint.type')">
               <el-select v-model="rf.type" style="width:100%" @change="onTypeChange">
-                <el-option v-for="tp in ENDPOINT_TYPES" :key="tp" :label="ENDPOINT_TYPE_LABELS[tp] || tp" :value="tp" />
+                <el-option v-for="tp in ENDPOINT_TYPES" :key="tp" :label="endpointTypeLabel(tp)" :value="tp" />
               </el-select>
             </el-form-item>
             <el-form-item :label="t('protoCenter.inbounds.remark')">
@@ -981,10 +981,14 @@
 
             <!-- ===== MASQUE Client ===== -->
             <template v-if="rf.type === 'masque-client'">
-              <el-divider content-position="left">MASQUE Client</el-divider>
-              <!-- 不提供 WARP 一键导入：sing-box 的 masque-client 只能等服务端用 ADDRESS_ASSIGN
-                   下发隧道地址，WARP 边缘不下发 → 会话永远不 ready，出站包被静默丢弃。
-                   WARP 请走 WireGuard 端点，WARP MASQUE 请走 xray 出站。 -->
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.typeLabels.masqueClient') }}</el-divider>
+              <!-- WARP 边缘不下发 ADDRESS_ASSIGN：sing-box 1.15+ 用静态 address
+                   让会话直接进入 ready 状态；mTLS 材料由后端用注册的 P-256 密钥派生。 -->
+              <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+                <el-button size="small" type="primary" @click="importWarpMasque">
+                  ⚡ {{ t('singbox.protocol.endpoint.masque.warpImport') }}
+                </el-button>
+              </div>
               <el-form-item :label="t('singbox.protocol.endpoint.oc.server')">
                 <el-input v-model="rf.server" placeholder="masque.example.com" />
               </el-form-item>
@@ -1144,7 +1148,7 @@
 
             <!-- ===== MASQUE Server ===== -->
             <template v-if="rf.type === 'masque-server'">
-              <el-divider content-position="left">MASQUE Server</el-divider>
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.typeLabels.masqueServer') }}</el-divider>
               <el-form-item :label="t('singbox.protocol.endpoint.ovpn.listen')">
                 <el-input v-model="rf.listen" placeholder="::" />
               </el-form-item>
@@ -1262,7 +1266,7 @@
 
             <!-- ===== IKEv2 Client ===== -->
             <template v-if="rf.type === 'ikev2-client'">
-              <el-divider content-position="left">IKEv2 Client</el-divider>
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.typeLabels.ikev2Client') }}</el-divider>
               <el-form-item :label="t('singbox.protocol.endpoint.oc.server')">
                 <el-input v-model="rf.server" placeholder="vpn.example.com" />
               </el-form-item>
@@ -1429,7 +1433,7 @@
 
             <!-- ===== IKEv2 Server ===== -->
             <template v-if="rf.type === 'ikev2-server'">
-              <el-divider content-position="left">IKEv2 Server</el-divider>
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.typeLabels.ikev2Server') }}</el-divider>
               <el-form-item :label="t('singbox.protocol.endpoint.ovpn.listen')">
                 <el-input v-model="rf.listen" placeholder="::" />
               </el-form-item>
@@ -2057,7 +2061,7 @@ import { useQueryState } from '../../../composables/useQueryState'
 import PaginationBar from '../../../components/PaginationBar.vue'
 import MobileCards from '../../../components/MobileCards.vue'
 import { useIsMobile } from '../../../composables/useIsMobile'
-import { buildEndpoint, parseEndpoint, endpointDefaultsForType, defaultTagForType, TAG_PREFIX_BY_TYPE, ENDPOINT_TYPES, ENDPOINT_TYPE_LABELS, IFACE_NAME_MAX_LEN, sanitizeEndpointConfig } from './singbox/utils/singboxEndpointBuild'
+import { buildEndpoint, parseEndpoint, endpointDefaultsForType, defaultTagForType, TAG_PREFIX_BY_TYPE, ENDPOINT_TYPES, IFACE_NAME_MAX_LEN, sanitizeEndpointConfig } from './singbox/utils/singboxEndpointBuild'
 import EndpointDialFields from './singbox/endpoints/EndpointDialFields.vue'
 import DetourSelect from './singbox/common/DetourSelect.vue'
 import InterfaceSelect from './singbox/common/InterfaceSelect.vue'
@@ -2068,6 +2072,22 @@ import { generateUsername } from './singbox/utils/singboxDefaults'
 import { genRemark } from './utils/nodeNaming'
 import TlsCertProbe from './common/TlsCertProbe.vue'
 import CertPathSelect from './singbox/common/CertPathSelect.vue'
+
+const ENDPOINT_TYPE_KEYS = {
+  wireguard: 'wireguard',
+  tailscale: 'tailscale',
+  openconnect: 'openconnect',
+  'openvpn-client': 'openvpnClient',
+  'openvpn-server': 'openvpnServer',
+  'masque-client': 'masqueClient',
+  'masque-server': 'masqueServer',
+  'ikev2-client': 'ikev2Client',
+  'ikev2-server': 'ikev2Server',
+}
+function endpointTypeLabel(tp) {
+  const key = ENDPOINT_TYPE_KEYS[tp]
+  return key ? t(`singbox.protocol.endpoint.typeLabels.${key}`) : tp
+}
 
 const props = defineProps({ data: Array, serverId: Number })
 const emitFn = defineEmits(['update', 'saved'])
@@ -2088,7 +2108,7 @@ const { isMobile } = useIsMobile()
 
 // 手机端卡片字段（与桌面表格列一一对应；启用开关与编辑/删除在 actions 插槽里）
 const sbEndpointCardFields = computed(() => [
-  { label: t('singbox.protocol.endpoint.type'), text: (row) => row.type || 'wireguard' },
+  { label: t('singbox.protocol.endpoint.type'), text: (row) => endpointTypeLabel(row.type || 'wireguard') },
   { label: t('singbox.protocol.endpoint.listenPort'), text: (row) => row.listen_port || '-' },
   { label: t('singbox.protocol.endpoint.address'), text: (row) => (row.address || []).join?.(', ') || row.address || '-' },
   { label: t('singbox.protocol.endpoint.publicKey'), text: (row) => row.public_key ? row.public_key.substring(0, 20) + '...' : '-' },
@@ -2138,6 +2158,75 @@ async function showAdd() {
     } catch (e) {
       console.error('Generate WG keypair failed:', e)
     }
+  }
+}
+
+
+// importWarpMasque：从已注册的 WARP MASQUE 设备一键填充 masque-client 端点。
+// 静态 address 绕过 WARP 边缘不下发 ADDRESS_ASSIGN 的旧限制（需 sing-box 1.15+）；
+// mTLS 材料由后端按注册的 P-256 私钥与边缘公钥派生（status.masque_*）。
+async function importWarpMasque() {
+  try {
+    const warpBase = `/node-servers/${props.serverId}/warp`
+    let status
+    try { status = await client.get(`${warpBase}/masque/status`, { params: { core_type: 'singbox' } }) } catch { status = null }
+    if (!status || String(status.tunnel_type || '').toLowerCase() !== 'masque') {
+      ElMessage.info(t('protoCenter.outbounds.warpRegistering'))
+      status = await client.post(`${warpBase}/masque/register`, { core_type: 'singbox', remark: 'endpoint-import' })
+    }
+    if (!status || !status.endpoint || !status.masque_client_certificate || !status.masque_client_key) {
+      ElMessage.error(t('protoCenter.outbounds.warpRegisterFailed'))
+      return
+    }
+    const addrs = []
+    if (status.address_ipv4) addrs.push(status.address_ipv4.includes('/') ? status.address_ipv4 : status.address_ipv4 + '/32')
+    if (status.address_ipv6) addrs.push(status.address_ipv6.includes('/') ? status.address_ipv6 : status.address_ipv6 + '/128')
+    if (!addrs.length) {
+      ElMessage.error(t('protoCenter.outbounds.warpRegisterFailed'))
+      return
+    }
+    const ports = String(status.endpoint_ports || '').split(',').map(s => parseInt(s.trim(), 10)).filter(n => n > 0)
+    const endpoint = String(status.endpoint || '')
+    let host = endpoint
+    let port = ports[0] || 443
+    if (endpoint.startsWith('[')) {
+      const idx = endpoint.indexOf(']')
+      host = endpoint.slice(1, idx >= 0 ? idx : endpoint.length)
+      const rest = idx >= 0 ? endpoint.slice(idx + 1) : ''
+      if (rest.startsWith(':') && parseInt(rest.slice(1), 10) > 0) port = parseInt(rest.slice(1), 10)
+    } else if ((endpoint.match(/:/g) || []).length === 1) {
+      const idx = endpoint.lastIndexOf(':')
+      const p = parseInt(endpoint.slice(idx + 1), 10)
+      if (p > 0) { host = endpoint.slice(0, idx); port = p }
+    }
+    rf.tag = 'warp-masque-' + Math.random().toString(36).substring(2, 6)
+    rf.server = host
+    rf.server_port = port
+    rf.protocol = 'connect-ip'
+    rf.path = '/'
+    rf.version = 3
+    rf.mtu = 1280
+    rf.username = ''
+    rf.password = ''
+    rf.headers = []
+    rf.address = addrs
+    rf._addressStr = addrs.join(', ')
+    rf.tls_enabled = true
+    rf.tls_server_name = 'consumer-masque.cloudflareclient.com'
+    rf.tls_insecure = false
+    rf.tls_disable_sni = false
+    rf.tls_alpn = ['h3']
+    rf._tlsAlpnStr = 'h3'
+    rf.tls_certificate = ''
+    rf.tls_certificate_path = ''
+    rf.tls_client_certificate = status.masque_client_certificate || ''
+    rf.tls_client_certificate_path = ''
+    rf.tls_client_key = status.masque_client_key || ''
+    rf.tls_client_key_path = ''
+    rf.tls_certificate_public_key_sha256 = status.masque_certificate_public_key_sha256 || ''
+    ElMessage.success(t('protoCenter.outbounds.warpImportSuccess'))
+  } catch (e) {
+    ElMessage.error(t('protoCenter.outbounds.warpImportFailed') + ': ' + (e.message || e))
   }
 }
 

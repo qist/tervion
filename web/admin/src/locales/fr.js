@@ -2238,10 +2238,10 @@ export default {
       "allCores": "Général",
       "tunnelType": "Type de tunnel",
       "registerType": "Type d'enregistrement",
-      "masqueHint": "Enregistrer un appareil MASQUE (CONNECT-IP) : enregistrement WARP en deux étapes, puis création directe d'un outbound xray masque.",
+      "masqueHint": "Enregistrer un appareil MASQUE (CONNECT-IP) : inscription WARP en deux étapes, puis créer une sortie xray ou un endpoint sing-box.",
       "wireguardHint": "Identifiants WARP WireGuard classiques (curve25519). Les enregistrements existants restent inchangés.",
       "createOutbound": "Créer un outbound",
-      "masqueXrayOnly": "MASQUE n'est actuellement pris en charge que sur xray ; pour sing-box, utilisez WARP (WireGuard)",
+      "masqueCoreHint": "MASQUE prend en charge xray et sing-box (sing-box nécessite 1.15+ avec adresses de tunnel statiques)",
       "outboundTag": "Tag de l'outbound",
       "outboundTagHint": "Référencez ce tag dans les règles de routage pour faire passer le trafic par WARP.",
       "outboundRemark": "Remarque de l'outbound",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = CONNECT étendu (par défaut) ; plain = CONNECT simple sans :protocol/:path",
           "capsuleIncludeContextId": "Inclure le Context ID dans DATAGRAM",
           "capsuleIncludeContextIdHint": "Activé par défaut ; désactivez-le pour les serveurs qui échangent des paquets IP bruts dans les capsules DATAGRAM (les DATAGRAM HTTP/3 natifs incluent toujours le Context ID)",
-          "tunnelAddressHint": "Adresses locales statiques du tunnel en notation CIDR, séparées par des virgules ; laissez vide pour demander des adresses au serveur"
+          "tunnelAddressHint": "Adresses locales statiques du tunnel en notation CIDR, séparées par des virgules ; laissez vide pour demander des adresses au serveur",
+          "warpImport": "Importer WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN Client",
+          "openvpnServer": "OpenVPN Serveur",
+          "masqueClient": "MASQUE Client",
+          "masqueServer": "MASQUE Serveur",
+          "ikev2Client": "IKEv2 Client",
+          "ikev2Server": "IKEv2 Serveur"
         },
         "ikev2": {
           "transport": "Transport",

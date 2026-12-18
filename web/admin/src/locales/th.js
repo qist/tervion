@@ -2238,10 +2238,10 @@ export default {
       "allCores": "ทั่วไป",
       "tunnelType": "ประเภทอุโมงค์",
       "registerType": "ประเภทการลงทะเบียน",
-      "masqueHint": "ลงทะเบียนอุปกรณ์ MASQUE (CONNECT-IP): การลงทะเบียน WARP สองขั้นตอน แล้วสร้าง outbound xray masque ได้ทันที",
+      "masqueHint": "ลงทะเบียนอุปกรณ์ MASQUE (CONNECT-IP): ลงทะเบียน WARP สองขั้นตอน แล้วสร้าง xray outbound หรือ sing-box endpoint",
       "wireguardHint": "ข้อมูลรับรอง WARP WireGuard แบบเดิม (curve25519) ระเบียนที่มีอยู่ไม่เปลี่ยนแปลง",
       "createOutbound": "สร้าง outbound",
-      "masqueXrayOnly": "ปัจจุบัน MASQUE รองรับเฉพาะ xray; สำหรับ sing-box ให้ใช้ WARP (WireGuard)",
+      "masqueCoreHint": "MASQUE รองรับ xray และ sing-box (sing-box ต้องใช้ 1.15+ พร้อมที่อยู่ tunnel แบบคงที่)",
       "outboundTag": "แท็ก outbound",
       "outboundTagHint": "อ้างอิงแท็กนี้ในกฎเส้นทางเพื่อให้ทราฟฟิกผ่าน WARP",
       "outboundRemark": "หมายเหตุ outbound",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = CONNECT แบบขยาย (ค่าเริ่มต้น); plain = CONNECT ปกติโดยไม่มี :protocol/:path",
           "capsuleIncludeContextId": "รวม Context ID ใน DATAGRAM",
           "capsuleIncludeContextIdHint": "เปิดใช้เป็นค่าเริ่มต้น; ปิดสำหรับเซิร์ฟเวอร์ที่ส่งและรับแพ็กเก็ต IP ดิบใน DATAGRAM (DATAGRAM HTTP/3 แบบเนทีฟมี Context ID เสมอ)",
-          "tunnelAddressHint": "ที่อยู่ Tunnel ภายในแบบ CIDR คั่นด้วยเครื่องหมายจุลภาค; ว่างเพื่อขอที่อยู่จากเซิร์ฟเวอร์"
+          "tunnelAddressHint": "ที่อยู่ Tunnel ภายในแบบ CIDR คั่นด้วยเครื่องหมายจุลภาค; ว่างเพื่อขอที่อยู่จากเซิร์ฟเวอร์",
+          "warpImport": "นำเข้า WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN ไคลเอนต์",
+          "openvpnServer": "OpenVPN เซิร์ฟเวอร์",
+          "masqueClient": "MASQUE ไคลเอนต์",
+          "masqueServer": "MASQUE เซิร์ฟเวอร์",
+          "ikev2Client": "IKEv2 ไคลเอนต์",
+          "ikev2Server": "IKEv2 เซิร์ฟเวอร์"
         },
         "ikev2": {
           "transport": "การขนส่ง",

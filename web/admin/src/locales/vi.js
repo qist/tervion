@@ -2238,10 +2238,10 @@ export default {
       "allCores": "Chung",
       "tunnelType": "Loại đường hầm",
       "registerType": "Loại đăng ký",
-      "masqueHint": "Đăng ký thiết bị MASQUE (CONNECT-IP): đăng ký WARP hai bước, sau đó tạo trực tiếp outbound xray masque.",
+      "masqueHint": "Đăng ký thiết bị MASQUE (CONNECT-IP): đăng ký WARP hai bước, sau đó tạo đầu ra xray hoặc endpoint sing-box.",
       "wireguardHint": "Thông tin WARP WireGuard cổ điển (curve25519). Bản ghi hiện có giữ nguyên.",
       "createOutbound": "Tạo outbound",
-      "masqueXrayOnly": "MASQUE hiện chỉ hỗ trợ trên xray; với sing-box hãy dùng WARP (WireGuard)",
+      "masqueCoreHint": "MASQUE hỗ trợ xray và sing-box (sing-box cần 1.15+ với địa chỉ tunnel tĩnh)",
       "outboundTag": "Thẻ outbound",
       "outboundTagHint": "Tham chiếu thẻ này trong quy tắc định tuyến để lưu lượng đi qua WARP.",
       "outboundRemark": "Ghi chú outbound",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = CONNECT mở rộng (mặc định); plain = CONNECT thường không có :protocol/:path",
           "capsuleIncludeContextId": "Kèm Context ID trong DATAGRAM",
           "capsuleIncludeContextIdHint": "Bật mặc định; tắt cho máy chủ gửi/nhận gói IP thô trong capsule DATAGRAM (DATAGRAM HTTP/3 gốc luôn có Context ID)",
-          "tunnelAddressHint": "Địa chỉ tunnel cục bộ tĩnh dạng CIDR, phân tách bằng dấu phẩy; để trống để yêu cầu địa chỉ từ máy chủ"
+          "tunnelAddressHint": "Địa chỉ tunnel cục bộ tĩnh dạng CIDR, phân tách bằng dấu phẩy; để trống để yêu cầu địa chỉ từ máy chủ",
+          "warpImport": "Nhập WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN Máy khách",
+          "openvpnServer": "OpenVPN Máy chủ",
+          "masqueClient": "MASQUE Máy khách",
+          "masqueServer": "MASQUE Máy chủ",
+          "ikev2Client": "IKEv2 Máy khách",
+          "ikev2Server": "IKEv2 Máy chủ"
         },
         "ikev2": {
           "transport": "Giao thức truyền",

@@ -2238,10 +2238,10 @@ export default {
       "allCores": "Genel",
       "tunnelType": "Tünel Türü",
       "registerType": "Kayıt Türü",
-      "masqueHint": "MASQUE (CONNECT-IP) cihazı kaydet: iki adımlı WARP kaydından sonra doğrudan xray masque outbound oluşturun.",
+      "masqueHint": "MASQUE (CONNECT-IP) cihazı kaydet: iki adımlı WARP kaydı, ardından xray outbound veya sing-box endpoint oluştur.",
       "wireguardHint": "Klasik WARP WireGuard kimlik bilgileri (curve25519). Mevcut kayıtlar olduğu gibi kalır.",
       "createOutbound": "Outbound Oluştur",
-      "masqueXrayOnly": "MASQUE şu anda yalnızca xray'de destekleniyor; sing-box için WARP (WireGuard) kullanın",
+      "masqueCoreHint": "MASQUE xray ve sing-box destekler (sing-box için 1.15+ ve statik tünel adresleri gerekir)",
       "outboundTag": "Outbound Etiketi",
       "outboundTagHint": "Trafiğin WARP üzerinden gitmesi için bu etiketi yönlendirme kurallarında kullanın.",
       "outboundRemark": "Outbound Notu",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = Genişletilmiş CONNECT (varsayılan); plain = :protocol/:path olmadan düz CONNECT",
           "capsuleIncludeContextId": "DATAGRAM'da Context ID dahil et",
           "capsuleIncludeContextIdHint": "Varsayılan olarak etkin; DATAGRAM kapsüllerinde ham IP paketleri gönderip alan sunucular için kapatın (yerel HTTP/3 DATAGRAM her zaman Context ID içerir)",
-          "tunnelAddressHint": "Statik yerel tünel adresleri CIDR olarak, virgülle ayrılmış; boş bırakılırsa sunucudan adres istenir"
+          "tunnelAddressHint": "Statik yerel tünel adresleri CIDR olarak, virgülle ayrılmış; boş bırakılırsa sunucudan adres istenir",
+          "warpImport": "WARP MASQUE içe aktar"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN İstemci",
+          "openvpnServer": "OpenVPN Sunucu",
+          "masqueClient": "MASQUE İstemci",
+          "masqueServer": "MASQUE Sunucu",
+          "ikev2Client": "IKEv2 İstemci",
+          "ikev2Server": "IKEv2 Sunucu"
         },
         "ikev2": {
           "transport": "Taşıma",

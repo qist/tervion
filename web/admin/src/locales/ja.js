@@ -2238,10 +2238,10 @@ export default {
       "allCores": "汎用",
       "tunnelType": "トンネル種別",
       "registerType": "登録種別",
-      "masqueHint": "MASQUE（CONNECT-IP）デバイスを登録：WARP の 2 段階登録後、xray masque 出站を直接作成できます。",
+      "masqueHint": "MASQUE（CONNECT-IP）デバイスを登録します。WARP の 2 段階登録後、xray アウトバウンドまたは sing-box エンドポイントを作成できます。",
       "wireguardHint": "従来の WARP WireGuard 認証情報（curve25519）。既存レコードは変更されません。",
       "createOutbound": "出站を作成",
-      "masqueXrayOnly": "MASQUE は現在 xray のみ対応です。sing-box では WARP（WireGuard）を使用してください",
+      "masqueCoreHint": "MASQUE は xray と sing-box に対応しています（sing-box は 1.15+ と静的トンネルアドレスが必要）",
       "outboundTag": "出站タグ",
       "outboundTagHint": "ルーティングルールでこのタグを参照すると WARP 経由になります。",
       "outboundRemark": "出站の備考",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = 拡張 CONNECT（既定）、plain = :protocol/:path なしの通常 CONNECT",
           "capsuleIncludeContextId": "DATAGRAM に Context ID を含める",
           "capsuleIncludeContextIdHint": "既定で有効。DATAGRAM で生 IP パケットを送受信するサーバーでは無効にしてください（ネイティブ HTTP/3 DATAGRAM は常に Context ID を含みます）",
-          "tunnelAddressHint": "静的なローカルトンネルアドレス（CIDR、カンマ区切り）。空欄時はサーバーにアドレス割り当てを要求します"
+          "tunnelAddressHint": "静的なローカルトンネルアドレス（CIDR、カンマ区切り）。空欄時はサーバーにアドレス割り当てを要求します",
+          "warpImport": "WARP MASQUE をインポート"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN クライアント",
+          "openvpnServer": "OpenVPN サーバー",
+          "masqueClient": "MASQUE クライアント",
+          "masqueServer": "MASQUE サーバー",
+          "ikev2Client": "IKEv2 クライアント",
+          "ikev2Server": "IKEv2 サーバー"
         },
         "ikev2": {
           "transport": "トランスポート",

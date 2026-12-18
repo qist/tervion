@@ -24,7 +24,7 @@ type EnsureResult struct {
 // tag 相同也不会互相覆盖；但记录本身必须按 core_type 隔离。
 const (
 	WarpOutboundTag   = "warp-wg"
-	MasqueOutboundTag = "warp-masque" // 仅 xray（sing-box 未来支持时另起 tag）
+	MasqueOutboundTag = "warp-masque" // xray 出站与 sing-box masque-client 端点共用（分表存放）
 )
 
 // EnsureOutbound 确保目标节点上存在指定模式的 WARP 出站，并返回可被路由引用的 tag。
@@ -50,10 +50,7 @@ func (s *Service) EnsureOutbound(ctx context.Context, serverID int64, coreType, 
 		return s.ensureXrayWarp(ctx, serverID)
 	case "singbox":
 		if mode == "masque" {
-			// 扩展点：sing-box 的 masque-client 目前不能用于 WARP（边缘不下发
-			// ADDRESS_ASSIGN）。支持后在这里实现 ensureSingboxMasque，写入
-			// endpoint_configs（masque-client endpoint），不能复用 xray 的出站表。
-			return nil, fmt.Errorf("sing-box 暂不支持 MASQUE 出站（请使用 WARP WireGuard）")
+			return s.ensureSingboxMasque(ctx, serverID)
 		}
 		return s.ensureSingboxWarp(ctx, serverID)
 	default:
@@ -123,8 +120,35 @@ func (s *Service) ensureXrayMasque(ctx context.Context, serverID int64) (*Ensure
 	return &EnsureResult{Tag: res.Tag, Mode: "masque", Created: true}, nil
 }
 
-func (s *Service) ensureSingboxWarp(ctx context.Context, serverID int64) (*EnsureResult, error) {
+// ensureSingboxMasque 确保节点上存在 WARP MASQUE 的 sing-box masque-client 端点。
+// 与 xray 共用 tag 名（存放于不同表 endpoint_configs / outbound_configs）。
+func (s *Service) ensureSingboxMasque(ctx context.Context, serverID int64) (*EnsureResult, error) {
 	if s.endpointRepo == nil {
+		return nil, fmt.Errorf("endpoint repository not configured")
+	}
+	existing, err := s.endpointRepo.List(ctx, serverID, "singbox")
+	if err == nil {
+		for _, ep := range existing {
+			if ep.Tag == MasqueOutboundTag {
+				return &EnsureResult{Tag: ep.Tag, Mode: "masque"}, nil
+			}
+		}
+	}
+	cfg, err := s.activeMasqueConfig(ctx, serverID, "singbox")
+	if err != nil {
+		return nil, err
+	}
+	res, err := s.CreateMasqueOutbound(serverID, cfg.ID, MasqueOutboundInput{
+		Tag:    MasqueOutboundTag,
+		Remark: "WARP MASQUE",
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &EnsureResult{Tag: res.Tag, Mode: "masque", Created: true}, nil
+}
+
+func (s *Service) ensureSingboxWarp(ctx context.Context, serverID int64) (*EnsureResult, error) {	if s.endpointRepo == nil {
 		return nil, fmt.Errorf("endpoint repository not configured")
 	}
 	existing, err := s.endpointRepo.List(ctx, serverID, "singbox")

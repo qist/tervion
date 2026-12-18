@@ -2258,7 +2258,7 @@ export default {
       masqueHint: '注册 MASQUE（CONNECT-IP）设备：WARP 两步注册，完成后可直接创建 xray masque 出站。',
       wireguardHint: '经典 WARP WireGuard 凭据（curve25519），已有记录保持不变。',
       createOutbound: '创建出站',
-      masqueXrayOnly: 'MASQUE 目前仅支持 xray；sing-box 请使用 WARP（WireGuard）',
+      masqueCoreHint: 'MASQUE 支持 xray 与 sing-box（sing-box 需 1.15+，使用静态隧道地址）',
       outboundTag: '出站标签',
       outboundTagHint: '在路由规则里引用该标签即可让流量走 WARP。',
       outboundRemark: '出站备注',
@@ -7276,7 +7276,19 @@ ctx.moduleTitle           — 当前模块标题`,
           "http2ConnectModeHint": "extended = 扩展 CONNECT（默认）；plain = 普通 CONNECT，不带 :protocol/:path",
           "capsuleIncludeContextId": "DATAGRAM 包含 Context ID",
           "capsuleIncludeContextIdHint": "默认启用；服务端在 DATAGRAM 中收发裸 IP 包时请关闭（原生 HTTP/3 DATAGRAM 始终带 Context ID）",
-          "tunnelAddressHint": "静态本地隧道地址（CIDR，逗号分隔）；留空则向服务端请求地址分配"
+          "tunnelAddressHint": "静态本地隧道地址（CIDR，逗号分隔）；留空则向服务端请求地址分配",
+          "warpImport": "一键导入 WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN 客户端",
+          "openvpnServer": "OpenVPN 服务端",
+          "masqueClient": "MASQUE 客户端",
+          "masqueServer": "MASQUE 服务端",
+          "ikev2Client": "IKEv2 客户端",
+          "ikev2Server": "IKEv2 服务端"
         },
         "ikev2": {
           "transport": "传输方式",

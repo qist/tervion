@@ -131,12 +131,13 @@ func newMasqueTestService(t *testing.T) (*Service, *repository.OutboundConfigRep
 	if err != nil {
 		t.Fatalf("open db: %v", err)
 	}
-	if err := db.AutoMigrate(&entity.WarpConfig{}, &entity.OutboundConfig{}); err != nil {
+	if err := db.AutoMigrate(&entity.WarpConfig{}, &entity.OutboundConfig{}, &entity.EndpointConfig{}); err != nil {
 		t.Fatalf("migrate: %v", err)
 	}
 	svc := &Service{
 		repo:         repository.NewWarpRepository(db),
 		outboundRepo: repository.NewOutboundConfigRepository(db),
+		endpointRepo: repository.NewEndpointConfigRepository(db),
 	}
 	return svc, svc.outboundRepo
 }

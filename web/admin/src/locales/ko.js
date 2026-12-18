@@ -2238,10 +2238,10 @@ export default {
       "allCores": "일반",
       "tunnelType": "터널 유형",
       "registerType": "등록 유형",
-      "masqueHint": "MASQUE(CONNECT-IP) 장치 등록: WARP 2단계 등록 후 xray masque 아웃바운드를 바로 만들 수 있습니다.",
+      "masqueHint": "MASQUE(CONNECT-IP) 기기를 등록합니다. WARP 2단계 등록 후 xray 아웃바운드 또는 sing-box 엔드포인트를 만들 수 있습니다.",
       "wireguardHint": "기존 WARP WireGuard 자격 증명(curve25519). 기존 레코드는 그대로 유지됩니다.",
       "createOutbound": "아웃바운드 생성",
-      "masqueXrayOnly": "MASQUE는 현재 xray만 지원합니다. sing-box에서는 WARP(WireGuard)를 사용하세요.",
+      "masqueCoreHint": "MASQUE는 xray와 sing-box를 지원합니다(sing-box는 1.15+ 및 정적 터널 주소 필요)",
       "outboundTag": "아웃바운드 태그",
       "outboundTagHint": "라우팅 규칙에서 이 태그를 참조하면 트래픽이 WARP를 통과합니다.",
       "outboundRemark": "아웃바운드 비고",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = 확장 CONNECT(기본값); plain = :protocol/:path 없는 일반 CONNECT",
           "capsuleIncludeContextId": "DATAGRAM에 Context ID 포함",
           "capsuleIncludeContextIdHint": "기본으로 활성화됩니다. 서버가 DATAGRAM에서 원시 IP 패킷을 주고받으면 비활성화하세요(네이티브 HTTP/3 DATAGRAM은 항상 Context ID를 포함합니다)",
-          "tunnelAddressHint": "정적 로컬 터널 주소(CIDR, 쉼표 구분). 비워두면 서버에 주소 할당을 요청합니다"
+          "tunnelAddressHint": "정적 로컬 터널 주소(CIDR, 쉼표 구분). 비워두면 서버에 주소 할당을 요청합니다",
+          "warpImport": "WARP MASQUE 가져오기"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN 클라이언트",
+          "openvpnServer": "OpenVPN 서버",
+          "masqueClient": "MASQUE 클라이언트",
+          "masqueServer": "MASQUE 서버",
+          "ikev2Client": "IKEv2 클라이언트",
+          "ikev2Server": "IKEv2 서버"
         },
         "ikev2": {
           "transport": "전송 방식",

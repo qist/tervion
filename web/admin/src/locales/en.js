@@ -2258,7 +2258,7 @@ export default {
       masqueHint: 'Register a MASQUE (CONNECT-IP) device: two-step WARP registration, then create an xray masque outbound directly.',
       wireguardHint: 'Classic WARP WireGuard credentials (curve25519). Existing records stay as-is.',
       createOutbound: 'Create Outbound',
-      masqueXrayOnly: 'MASQUE is currently supported on xray only; use WARP (WireGuard) for sing-box',
+      masqueCoreHint: 'MASQUE supports xray and sing-box (sing-box requires 1.15+ with static tunnel addresses)',
       outboundTag: 'Outbound Tag',
       outboundTagHint: 'Reference this tag in routing rules to send traffic through WARP.',
       outboundRemark: 'Outbound Remark',
@@ -7340,7 +7340,19 @@ ctx.moduleTitle           — Current module title`,
           "http2ConnectModeHint": "extended = Extended CONNECT (default); plain = plain CONNECT without :protocol/:path",
           "capsuleIncludeContextId": "DATAGRAM Context ID",
           "capsuleIncludeContextIdHint": "Enabled by default; disable for servers sending raw IP packets in DATAGRAM capsules. Native HTTP/3 datagrams always include the Context ID.",
-          "tunnelAddressHint": "Static local tunnel addresses in CIDR notation, comma-separated; leave empty to request addresses from the server"
+          "tunnelAddressHint": "Static local tunnel addresses in CIDR notation, comma-separated; leave empty to request addresses from the server",
+          "warpImport": "Import WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN Client",
+          "openvpnServer": "OpenVPN Server",
+          "masqueClient": "MASQUE Client",
+          "masqueServer": "MASQUE Server",
+          "ikev2Client": "IKEv2 Client",
+          "ikev2Server": "IKEv2 Server"
         },
         "ikev2": {
           "transport": "Transport",

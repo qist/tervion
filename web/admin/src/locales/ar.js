@@ -2238,10 +2238,10 @@ export default {
       "allCores": "عام",
       "tunnelType": "نوع النفق",
       "registerType": "نوع التسجيل",
-      "masqueHint": "تسجيل جهاز MASQUE (CONNECT-IP): تسجيل WARP بخطوتين ثم إنشاء خروج xray masque مباشرة.",
+      "masqueHint": "تسجيل جهاز MASQUE (CONNECT-IP): تسجيل WARP بخطوتين ثم إنشاء صادر xray أو نقطة نهاية sing-box.",
       "wireguardHint": "بيانات WARP WireGuard الكلاسيكية (curve25519). السجلات الحالية تبقى كما هي.",
       "createOutbound": "إنشاء خروج",
-      "masqueXrayOnly": "MASQUE مدعوم حاليًا على xray فقط؛ استخدم WARP (WireGuard) لـ sing-box",
+      "masqueCoreHint": "يدعم MASQUE كلاً من xray وsing-box (يتطلب sing-box الإصدار 1.15+ مع عناوين نفق ثابتة)",
       "outboundTag": "وسم الخروج",
       "outboundTagHint": "أشِر إلى هذا الوسم في قواعد التوجيه لتمرير الحركة عبر WARP.",
       "outboundRemark": "ملاحظة الخروج",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = CONNECT الموسع (افتراضي)؛ plain = CONNECT عادي بدون :protocol/:path",
           "capsuleIncludeContextId": "تضمين Context ID في DATAGRAM",
           "capsuleIncludeContextIdHint": "مفعّل افتراضيًا؛ عطّله للخوادم التي ترسل وتستقبل حزم IP خام في كبسولات DATAGRAM (DATAGRAM الأصلي في HTTP/3 يتضمن Context ID دائمًا)",
-          "tunnelAddressHint": "عناوين النفق المحلية الثابتة بصيغة CIDR مفصولة بفواصل؛ اتركه فارغًا لطلب العناوين من الخادم"
+          "tunnelAddressHint": "عناوين النفق المحلية الثابتة بصيغة CIDR مفصولة بفواصل؛ اتركه فارغًا لطلب العناوين من الخادم",
+          "warpImport": "استيراد WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN عميل",
+          "openvpnServer": "OpenVPN خادم",
+          "masqueClient": "MASQUE عميل",
+          "masqueServer": "MASQUE خادم",
+          "ikev2Client": "IKEv2 عميل",
+          "ikev2Server": "IKEv2 خادم"
         },
         "ikev2": {
           "transport": "النقل",

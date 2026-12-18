@@ -2238,10 +2238,10 @@ export default {
       "allCores": "一般",
       "tunnelType": "隧道類型",
       "registerType": "註冊類型",
-      "masqueHint": "註冊 MASQUE（CONNECT-IP）裝置：WARP 兩步註冊，完成後可直接建立 xray masque 出站。",
+      "masqueHint": "註冊 MASQUE（CONNECT-IP）裝置：WARP 兩步註冊，完成後可建立 xray 出站或 sing-box 端點。",
       "wireguardHint": "經典 WARP WireGuard 憑證（curve25519），既有紀錄保持不變。",
       "createOutbound": "建立出站",
-      "masqueXrayOnly": "MASQUE 目前僅支援 xray；sing-box 請使用 WARP（WireGuard）",
+      "masqueCoreHint": "MASQUE 支援 xray 與 sing-box（sing-box 需 1.15+，使用靜態通道位址）",
       "outboundTag": "出站標籤",
       "outboundTagHint": "在路由規則引用該標籤即可讓流量走 WARP。",
       "outboundRemark": "出站備註",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = 擴充 CONNECT（預設）；plain = 一般 CONNECT，不帶 :protocol/:path",
           "capsuleIncludeContextId": "DATAGRAM 包含 Context ID",
           "capsuleIncludeContextIdHint": "預設啟用；伺服器在 DATAGRAM 中收發原始 IP 封包時請關閉（原生 HTTP/3 DATAGRAM 永遠帶 Context ID）",
-          "tunnelAddressHint": "靜態本機通道位址（CIDR，逗號分隔）；留空則向伺服器要求位址分配"
+          "tunnelAddressHint": "靜態本機通道位址（CIDR，逗號分隔）；留空則向伺服器要求位址分配",
+          "warpImport": "一鍵匯入 WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN 用戶端",
+          "openvpnServer": "OpenVPN 伺服器",
+          "masqueClient": "MASQUE 用戶端",
+          "masqueServer": "MASQUE 伺服器",
+          "ikev2Client": "IKEv2 用戶端",
+          "ikev2Server": "IKEv2 伺服器"
         },
         "ikev2": {
           "transport": "傳輸方式",

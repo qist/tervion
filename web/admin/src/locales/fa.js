@@ -2238,10 +2238,10 @@ export default {
       "allCores": "عمومی",
       "tunnelType": "نوع تونل",
       "registerType": "نوع ثبت",
-      "masqueHint": "ثبت دستگاه MASQUE (CONNECT-IP): ثبت دو مرحله‌ای WARP، سپس ساخت مستقیم خروجی xray masque.",
+      "masqueHint": "ثبت دستگاه MASQUE (CONNECT-IP): ثبت دو مرحله‌ای WARP و سپس ساخت خروجی xray یا نقطه‌پایان sing-box.",
       "wireguardHint": "اطلاعات کلاسیک WARP WireGuard (curve25519). رکوردهای موجود دست‌نخورده می‌مانند.",
       "createOutbound": "ساخت خروجی",
-      "masqueXrayOnly": "MASQUE فعلاً فقط روی xray پشتیبانی می‌شود؛ برای sing-box از WARP (WireGuard) استفاده کنید",
+      "masqueCoreHint": "MASQUE از xray و sing-box پشتیبانی می‌کند (sing-box به نسخه 1.15+ و آدرس‌های ثابت تونل نیاز دارد)",
       "outboundTag": "برچسب خروجی",
       "outboundTagHint": "این برچسب را در قواعد مسیریابی ارجاع دهید تا ترافیک از WARP عبور کند.",
       "outboundRemark": "توضیح خروجی",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = CONNECT گسترده (پیش‌فرض)؛ plain = CONNECT ساده بدون :protocol/:path",
           "capsuleIncludeContextId": "درج Context ID در DATAGRAM",
           "capsuleIncludeContextIdHint": "به‌طور پیش‌فرض فعال است؛ برای سرورهایی که بسته‌های IP خام را در کپسول‌های DATAGRAM می‌فرستند غیرفعال کنید (DATAGRAM بومی HTTP/3 همیشه Context ID دارد).",
-          "tunnelAddressHint": "آدرس‌های محلی ثابت تونل به‌صورت CIDR با کاما؛ خالی بگذارید تا آدرس از سرور درخواست شود"
+          "tunnelAddressHint": "آدرس‌های محلی ثابت تونل به‌صورت CIDR با کاما؛ خالی بگذارید تا آدرس از سرور درخواست شود",
+          "warpImport": "درون‌ریزی WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN کلاینت",
+          "openvpnServer": "OpenVPN سرور",
+          "masqueClient": "MASQUE کلاینت",
+          "masqueServer": "MASQUE سرور",
+          "ikev2Client": "IKEv2 کلاینت",
+          "ikev2Server": "IKEv2 سرور"
         },
         "ikev2": {
           "transport": "حمل‌ونقل",

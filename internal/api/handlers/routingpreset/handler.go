@@ -191,8 +191,8 @@ func (h *Handler) Import(c *gin.Context) {
 	}
 	mode := strings.ToLower(outbound)
 	createOutbound := mode == "warp" || mode == "masque"
-	if createOutbound && mode == "masque" && coreType != "xray" {
-		response.BadRequest(c, "INVALID_OUTBOUND", "sing-box only supports WARP")
+	if createOutbound && mode == "masque" && coreType != "xray" && coreType != "singbox" {
+		response.BadRequest(c, "INVALID_OUTBOUND", "unsupported core for MASQUE")
 		return
 	}
 

@@ -2238,10 +2238,10 @@ export default {
       "allCores": "Umum",
       "tunnelType": "Tipe Tunnel",
       "registerType": "Tipe Registrasi",
-      "masqueHint": "Daftarkan perangkat MASQUE (CONNECT-IP): registrasi WARP dua langkah, lalu buat outbound xray masque langsung.",
+      "masqueHint": "Daftarkan perangkat MASQUE (CONNECT-IP): registrasi WARP dua langkah, lalu buat outbound xray atau endpoint sing-box.",
       "wireguardHint": "Kredensial WARP WireGuard klasik (curve25519). Data yang ada tidak diubah.",
       "createOutbound": "Buat Outbound",
-      "masqueXrayOnly": "MASQUE saat ini hanya didukung di xray; untuk sing-box gunakan WARP (WireGuard)",
+      "masqueCoreHint": "MASQUE mendukung xray dan sing-box (sing-box memerlukan 1.15+ dengan alamat tunnel statis)",
       "outboundTag": "Tag Outbound",
       "outboundTagHint": "Rujuk tag ini di aturan routing agar traffic lewat WARP.",
       "outboundRemark": "Catatan Outbound",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = Extended CONNECT (default); plain = CONNECT biasa tanpa :protocol/:path",
           "capsuleIncludeContextId": "Sertakan Context ID di DATAGRAM",
           "capsuleIncludeContextIdHint": "Aktif secara default; nonaktifkan untuk server yang mengirim/menerima paket IP mentah di kapsul DATAGRAM (DATAGRAM HTTP/3 native selalu menyertakan Context ID)",
-          "tunnelAddressHint": "Alamat tunnel lokal statis dalam CIDR, dipisahkan koma; kosongkan untuk meminta alamat dari server"
+          "tunnelAddressHint": "Alamat tunnel lokal statis dalam CIDR, dipisahkan koma; kosongkan untuk meminta alamat dari server",
+          "warpImport": "Impor WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN Klien",
+          "openvpnServer": "OpenVPN Server",
+          "masqueClient": "MASQUE Klien",
+          "masqueServer": "MASQUE Server",
+          "ikev2Client": "IKEv2 Klien",
+          "ikev2Server": "IKEv2 Server"
         },
         "ikev2": {
           "transport": "Transport",

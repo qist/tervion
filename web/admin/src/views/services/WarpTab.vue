@@ -42,7 +42,7 @@
             <div style="display:flex;gap:2px;align-items:center;white-space:nowrap">
               <el-button v-if="isMasque(row)" size="small" type="success"
                 :disabled="!canCreateMasqueOutbound(row)"
-                :title="canCreateMasqueOutbound(row) ? '' : t('service.warp.masqueXrayOnly')"
+                :title="canCreateMasqueOutbound(row) ? '' : t('service.warp.masqueCoreHint')"
                 @click="openOutboundDialog(row)">
                 {{ t('service.warp.createOutbound') }}
               </el-button>
@@ -60,7 +60,7 @@
         <template #actions="{ row }">
           <el-button v-if="isMasque(row)" size="small" type="success"
             :disabled="!canCreateMasqueOutbound(row)"
-            :title="canCreateMasqueOutbound(row) ? '' : t('service.warp.masqueXrayOnly')"
+            :title="canCreateMasqueOutbound(row) ? '' : t('service.warp.masqueCoreHint')"
             @click="openOutboundDialog(row)">
             {{ t('service.warp.createOutbound') }}
           </el-button>
@@ -94,10 +94,10 @@
         <el-form-item :label="t('service.warp.coreType')">
           <el-select v-model="registerForm.core_type" style="width:100%" clearable>
             <el-option label="xray" value="xray" />
-            <el-option label="singbox" value="singbox" :disabled="registerForm.type === 'masque'" />
+            <el-option label="singbox" value="singbox" />
             <el-option :label="t('service.warp.allCores')" value="" :disabled="registerForm.type === 'masque'" />
           </el-select>
-          <div v-if="registerForm.type === 'masque'" class="hint">{{ t('service.warp.masqueXrayOnly') }}</div>
+          <div v-if="registerForm.type === 'masque'" class="hint">{{ t('service.warp.masqueCoreHint') }}</div>
         </el-form-item>
         <el-form-item :label="t('service.warp.remark')">
           <el-input v-model="registerForm.remark" :placeholder="t('service.warp.remarkPlaceholder')" />
@@ -186,11 +186,11 @@ function isMasque(row) {
   return String(row?.tunnel_type || '').toLowerCase() === 'masque'
 }
 
-// MASQUE 出站目前只有 xray 实现；sing-box 的记录不允许在此创建（避免写进 xray 出站表）。
+// MASQUE 出站/端点支持 xray（outbound_configs）与 sing-box（endpoint_configs 的 masque-client 端点）。
 // 历史记录 core_type 为空时按 xray 处理，保持兼容。
 function canCreateMasqueOutbound(row) {
   const core = String(row?.core_type || '').toLowerCase()
-  return core === '' || core === 'xray'
+  return core === '' || core === 'xray' || core === 'singbox'
 }
 
 const defaultOutboundTag = computed(() =>
@@ -229,13 +229,15 @@ function openRegisterDialog() {
 }
 
 async function handleRegister() {
-  // MASQUE 记录必须绑定 xray：后端也拒绝其它核心（sing-box 暂不支持 MASQUE）。
+  // MASQUE 记录必须绑定明确核心（xray 或 sing-box）；未选时沿用历史默认 xray。
   if (registerForm.value.type === 'masque') {
-    if (registerForm.value.core_type && registerForm.value.core_type !== 'xray') {
-      ElMessage.warning(t('service.warp.masqueXrayOnly'))
+    const core = String(registerForm.value.core_type || '').toLowerCase()
+    if (!core) {
+      registerForm.value.core_type = 'xray'
+    } else if (core !== 'xray' && core !== 'singbox') {
+      ElMessage.warning(t('service.warp.masqueCoreHint'))
       return
     }
-    registerForm.value.core_type = 'xray'
   }
   registerLoading.value = true
   try {

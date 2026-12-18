@@ -2238,10 +2238,10 @@ export default {
       "allCores": "Geral",
       "tunnelType": "Tipo de túnel",
       "registerType": "Tipo de registo",
-      "masqueHint": "Registar um dispositivo MASQUE (CONNECT-IP): registo WARP em dois passos e depois criar diretamente um outbound xray masque.",
+      "masqueHint": "Registrar um dispositivo MASQUE (CONNECT-IP): registro WARP em duas etapas e depois criar saída xray ou endpoint sing-box.",
       "wireguardHint": "Credenciais WARP WireGuard clássicas (curve25519). Os registos existentes mantêm-se iguais.",
       "createOutbound": "Criar outbound",
-      "masqueXrayOnly": "O MASQUE só é suportado no xray por enquanto; para sing-box use WARP (WireGuard)",
+      "masqueCoreHint": "MASQUE suporta xray e sing-box (sing-box requer 1.15+ com endereços de túnel estáticos)",
       "outboundTag": "Tag do outbound",
       "outboundTagHint": "Referencie esta tag nas regras de encaminhamento para o tráfego passar pelo WARP.",
       "outboundRemark": "Observação do outbound",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = CONNECT estendido (padrão); plain = CONNECT simples sem :protocol/:path",
           "capsuleIncludeContextId": "Incluir Context ID no DATAGRAM",
           "capsuleIncludeContextIdHint": "Ativado por padrão; desative para servidores que enviam e recebem pacotes IP brutos em cápsulas DATAGRAM (DATAGRAM HTTP/3 nativos sempre incluem Context ID)",
-          "tunnelAddressHint": "Endereços locais estáticos do túnel em CIDR, separados por vírgula; deixe vazio para solicitar endereços ao servidor"
+          "tunnelAddressHint": "Endereços locais estáticos do túnel em CIDR, separados por vírgula; deixe vazio para solicitar endereços ao servidor",
+          "warpImport": "Importar WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN Cliente",
+          "openvpnServer": "OpenVPN Servidor",
+          "masqueClient": "MASQUE Cliente",
+          "masqueServer": "MASQUE Servidor",
+          "ikev2Client": "IKEv2 Cliente",
+          "ikev2Server": "IKEv2 Servidor"
         },
         "ikev2": {
           "transport": "Transporte",

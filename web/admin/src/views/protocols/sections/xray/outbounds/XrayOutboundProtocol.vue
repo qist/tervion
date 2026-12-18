@@ -268,8 +268,8 @@ async function importWarpMasque() {
     const coreType = props.coreType || 'xray'
     const warpBase = `/node-servers/${props.serverId}/warp`
     let status = null
-    try { status = await client.get(`${warpBase}/status`, { params: { core_type: coreType } }) } catch { status = null }
-    // status 取的是该核型下最新的 active 记录，可能是旧的 WireGuard 设备 → 不是 masque 就新注册一台。
+    try { status = await client.get(`${warpBase}/masque/status`, { params: { core_type: coreType } }) } catch { status = null }
+    // masque/status 取该核型下最近的 MASQUE 记录，复用已注册设备；没有才新注册一台。
     if (!status || String(status.tunnel_type || '').toLowerCase() !== 'masque') {
       ElMessage.info(t('protoCenter.outbounds.warpRegistering'))
       status = await client.post(`${warpBase}/masque/register`, { core_type: coreType })

@@ -2238,10 +2238,10 @@ export default {
       "allCores": "Общие",
       "tunnelType": "Тип туннеля",
       "registerType": "Тип регистрации",
-      "masqueHint": "Регистрация устройства MASQUE (CONNECT-IP): двухшаговая регистрация WARP, затем можно сразу создать исходящее соединение xray masque.",
+      "masqueHint": "Зарегистрировать устройство MASQUE (CONNECT-IP): двухэтапная регистрация WARP, затем создать исходящий xray или конечную точку sing-box.",
       "wireguardHint": "Классические учётные данные WARP WireGuard (curve25519). Существующие записи не меняются.",
       "createOutbound": "Создать исходящее",
-      "masqueXrayOnly": "MASQUE сейчас поддерживается только на xray; для sing-box используйте WARP (WireGuard)",
+      "masqueCoreHint": "MASQUE поддерживает xray и sing-box (для sing-box нужен 1.15+ со статическими адресами туннеля)",
       "outboundTag": "Тег исходящего",
       "outboundTagHint": "Укажите этот тег в правилах маршрутизации, чтобы трафик шёл через WARP.",
       "outboundRemark": "Примечание исходящего",
@@ -7086,7 +7086,19 @@ export default {
           "http2ConnectModeHint": "extended = расширенный CONNECT (по умолчанию); plain = обычный CONNECT без :protocol/:path",
           "capsuleIncludeContextId": "Включать Context ID в DATAGRAM",
           "capsuleIncludeContextIdHint": "Включено по умолчанию; отключите для серверов, передающих необработанные IP-пакеты в капсулах DATAGRAM (нативные HTTP/3 DATAGRAM всегда содержат Context ID)",
-          "tunnelAddressHint": "Статические локальные адреса туннеля в CIDR через запятую; пусто — запросить адреса у сервера"
+          "tunnelAddressHint": "Статические локальные адреса туннеля в CIDR через запятую; пусто — запросить адреса у сервера",
+          "warpImport": "Импортировать WARP MASQUE"
+        },
+        "typeLabels": {
+          "wireguard": "WireGuard",
+          "tailscale": "Tailscale",
+          "openconnect": "OpenConnect",
+          "openvpnClient": "OpenVPN Клиент",
+          "openvpnServer": "OpenVPN Сервер",
+          "masqueClient": "MASQUE Клиент",
+          "masqueServer": "MASQUE Сервер",
+          "ikev2Client": "IKEv2 Клиент",
+          "ikev2Server": "IKEv2 Сервер"
         },
         "ikev2": {
           "transport": "Транспорт",

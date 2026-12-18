@@ -3352,6 +3352,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 				nodeServersGroup.GET("/:id/warp/status", warpH.Status)
 				nodeServersGroup.POST("/:id/warp/register", warpH.Register)
 				// MASQUE 注册（两步流程）与一键创建出站，和旧 WireGuard 注册并存。
+				nodeServersGroup.GET("/:id/warp/masque/status", warpH.MasqueStatus)
 				nodeServersGroup.POST("/:id/warp/masque/register", warpH.RegisterMasque)
 				nodeServersGroup.POST("/:id/warp/:warpId/masque-outbound", warpH.CreateMasqueOutbound)
 				nodeServersGroup.POST("/:id/warp/generate-config", warpH.GenerateConfig)

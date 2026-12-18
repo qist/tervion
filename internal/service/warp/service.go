@@ -130,6 +130,35 @@ func (s *Service) GetStatus(serverID int64, coreType string) (*WarpStatus, error
 	return s.configToStatus(cfg), nil
 }
 
+// GetMasqueStatus 返回指定节点/核心下最近一条可用的 MASQUE 注册记录，
+// 供出站/端点编辑器做「一键导入 WARP MASQUE」（返回值包含派生的 mTLS 材料）。
+func (s *Service) GetMasqueStatus(serverID int64, coreType string) (*WarpStatus, error) {
+	coreType = strings.ToLower(strings.TrimSpace(coreType))
+	cfgs, err := s.repo.ListByServer(context.Background(), serverID)
+	if err != nil {
+		return &WarpStatus{Status: "not_registered", Registered: false}, nil
+	}
+	var picked *entity.WarpConfig
+	for _, cfg := range cfgs {
+		if !strings.EqualFold(cfg.TunnelType, masqueTunnel) {
+			continue
+		}
+		if coreType != "" && !strings.EqualFold(cfg.CoreType, coreType) {
+			continue
+		}
+		if cfg.PrivateKey == "" || cfg.PublicKey == "" {
+			continue
+		}
+		if picked == nil || cfg.ID > picked.ID {
+			picked = cfg
+		}
+	}
+	if picked == nil {
+		return &WarpStatus{Status: "not_registered", Registered: false}, nil
+	}
+	return s.configToStatus(picked), nil
+}
+
 // ListByServer returns all WARP configs for a specific server.
 func (s *Service) ListByServer(serverID int64) ([]*WarpConfigItem, error) {
 	cfgs, err := s.repo.ListByServer(context.Background(), serverID)
@@ -347,6 +376,7 @@ func (s *Service) configToStatus(cfg *entity.WarpConfig) *WarpStatus {
 		Status:        cfg.Status,
 		Registered:    cfg.Status != "not_registered",
 		CoreType:      cfg.CoreType,
+		Remark:        cfg.Remark,
 		DeviceID:      cfg.DeviceID,
 		AccountID:     cfg.AccountID,
 		AccountType:   cfg.AccountType,

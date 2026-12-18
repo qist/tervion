@@ -100,13 +100,11 @@ type masqueRegisterResponse struct {
 //
 // 旧数据不迁移：KeyType/TunnelType 为空的历史记录继续按 WireGuard 使用。
 func (s *Service) RegisterMasque(serverID int64, coreType, remark string) (*WarpStatus, error) {
-	// MASQUE 记录必须带核心类型：目前只有 xray 有 masque 出站实现，
-	// sing-box 的 masque-client 还不能用于 WARP（边缘不下发 ADDRESS_ASSIGN），
-	// 注册成 sing-box 只会得到一条永远用不上的记录。等 sing-box 支持后，
-	// 放开这里的 singbox 分支并补 ensureSingboxMasque 即可。
+	// MASQUE 记录必须带核心类型：xray 与 sing-box 的凭据/出站形态不同，不能互相复用。
+	// sing-box 侧依赖 1.15+ 的静态 address 绕过 WARP 边缘不下发 ADDRESS_ASSIGN 的问题。
 	coreType = strings.ToLower(strings.TrimSpace(coreType))
-	if coreType != "xray" {
-		return nil, fmt.Errorf("MASQUE 目前仅支持 xray（core_type=%q）；sing-box 请使用 WARP（WireGuard）", coreType)
+	if coreType != "xray" && coreType != "singbox" {
+		return nil, fmt.Errorf("MASQUE 仅支持 xray 或 singbox（core_type=%q）", coreType)
 	}
 
 	reg, err := registerMasqueDevice()
@@ -398,12 +396,13 @@ type MasqueOutboundInput struct {
 	Enabled bool `json:"enabled"`
 }
 
-// MasqueOutboundResult 返回创建好的出站，前端据此提示路由 tag。
+// MasqueOutboundResult 返回创建好的出站/端点，前端据此提示路由 tag。
 type MasqueOutboundResult struct {
-	ID     int64                  `json:"id"`
-	Tag    string                 `json:"tag"`
-	Remark string                 `json:"remark"`
-	Config map[string]interface{} `json:"config"`
+	ID       int64                  `json:"id"`
+	Tag      string                 `json:"tag"`
+	Remark   string                 `json:"remark"`
+	CoreType string                 `json:"core_type,omitempty"`
+	Config   map[string]interface{} `json:"config"`
 }
 
 // BuildMasqueOutboundConfig 用 WARP 注册数据生成 xray masque 出站配置。
@@ -500,8 +499,7 @@ type MasqueClientTLS struct {
 }
 
 // BuildMasqueClientTLS 用已注册的 MASQUE 凭据派生 sing-box 客户端 TLS 材料。
-func BuildMasqueClientTLS(cfg *entity.WarpConfig) (*MasqueClientTLS, error) {
-	if cfg == nil {
+func BuildMasqueClientTLS(cfg *entity.WarpConfig) (*MasqueClientTLS, error) {	if cfg == nil {
 		return nil, fmt.Errorf("warp config not found")
 	}
 	if !strings.EqualFold(cfg.TunnelType, masqueTunnel) {
@@ -557,6 +555,125 @@ func BuildMasqueClientTLS(cfg *entity.WarpConfig) (*MasqueClientTLS, error) {
 	return out, nil
 }
 
+// BuildSingboxMasqueEndpointConfig 用 WARP 注册数据生成 sing-box masque-client 端点配置。
+//
+// WARP 边缘不会主动下发 ADDRESS_ASSIGN；sing-box 1.15+ 支持在端点里配置静态
+// address，客户端配置后不再发送 ADDRESS_REQUEST，直接用该地址进入 ready 状态。
+// 因此这里必须把注册返回的分配地址写进去，否则会话永远不 ready。
+func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundInput) (map[string]interface{}, string, error) {
+	if cfg == nil {
+		return nil, "", fmt.Errorf("warp config not found")
+	}
+	if !strings.EqualFold(cfg.TunnelType, masqueTunnel) {
+		return nil, "", fmt.Errorf("该 WARP 记录不是 MASQUE 设备（tunnel_type=%q），请重新注册 MASQUE", cfg.TunnelType)
+	}
+	if cfg.PrivateKey == "" || cfg.PublicKey == "" || cfg.Endpoint == "" {
+		return nil, "", fmt.Errorf("WARP 记录缺少 MASQUE 凭据（private/public key 或 endpoint）")
+	}
+
+	addresses := make([]string, 0, 2)
+	if cfg.AddressIPv4 != "" {
+		addresses = append(addresses, ensureCIDR(cfg.AddressIPv4, 32))
+	}
+	if cfg.AddressIPv6 != "" {
+		addresses = append(addresses, ensureCIDR(cfg.AddressIPv6, 128))
+	}
+	if len(addresses) == 0 {
+		return nil, "", fmt.Errorf("WARP MASQUE 记录缺少分配地址（sing-box 需要静态 address，请重新注册 MASQUE）")
+	}
+
+	tlsMaterial, err := BuildMasqueClientTLS(cfg)
+	if err != nil {
+		return nil, "", err
+	}
+
+	port := in.Port
+	if port <= 0 {
+		if _, parsedPort := splitHostPortDefault(cfg.Endpoint, "", 0); parsedPort > 0 {
+			port = parsedPort
+		}
+	}
+	if port <= 0 {
+		if ports := splitPorts(cfg.EndpointPorts); len(ports) > 0 {
+			port = ports[0]
+		}
+	}
+	if port <= 0 {
+		port = 443
+	}
+	host, _ := splitHostPortDefault(cfg.Endpoint, "", port)
+	if host == "" {
+		return nil, "", fmt.Errorf("WARP MASQUE endpoint 为空")
+	}
+
+	alpn := make([]string, 0, 2)
+	for _, a := range in.ALPN {
+		a = strings.ToLower(strings.TrimSpace(a))
+		if (a == "h3" || a == "h2") && !containsString(alpn, a) {
+			alpn = append(alpn, a)
+		}
+	}
+	if len(alpn) == 0 {
+		alpn = []string{"h3"}
+	}
+	version := 3
+	chosenALPN := []string{"h3"}
+	if !containsString(alpn, "h3") {
+		version = 2
+		chosenALPN = []string{"h2"}
+	}
+
+	sni := strings.TrimSpace(in.ServerName)
+	if sni == "" {
+		sni = masqueConnectSNI
+	}
+	tag := strings.TrimSpace(in.Tag)
+	if tag == "" {
+		tag = fmt.Sprintf("warp-masque-%d", cfg.ID)
+	}
+
+	ep := map[string]interface{}{
+		"type":        "masque-client",
+		"tag":         tag,
+		"server":      host,
+		"server_port": port,
+		"protocol":    "connect-ip",
+		"path":        "/",
+		"version":     version,
+		"mtu":         1280,
+		"address":     addresses,
+		"tls": map[string]interface{}{
+			"enabled":                       true,
+			"server_name":                   sni,
+			"alpn":                          chosenALPN,
+			"client_certificate":            pemLines(tlsMaterial.ClientCertificate),
+			"client_key":                    pemLines(tlsMaterial.ClientKey),
+			"certificate_public_key_sha256": []string{tlsMaterial.CertificatePublicKeySHA256},
+		},
+	}
+	return ep, tag, nil
+}
+
+func containsString(list []string, target string) bool {
+	for _, item := range list {
+		if item == target {
+			return true
+		}
+	}
+	return false
+}
+
+func pemLines(pemText string) []string {
+	lines := make([]string, 0, 8)
+	for _, line := range strings.Split(strings.ReplaceAll(pemText, "\r\n", "\n"), "\n") {
+		line = strings.TrimRight(line, " \t")
+		if strings.TrimSpace(line) != "" {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
 // parseECPrivateKey 兼容 PEM / base64 两种形态，以及 SEC1（EC PRIVATE KEY）
 // 与 PKCS#8（PRIVATE KEY）两种编码。
 func parseECPrivateKey(s string) (*ecdsa.PrivateKey, error) {
@@ -590,9 +707,6 @@ func parseECPrivateKey(s string) (*ecdsa.PrivateKey, error) {
 // 旧 WireGuard 记录不参与：非 masque 的 WARP 记录会明确报错，调用方继续用
 // 原有「生成 WireGuard 配置」路径。
 func (s *Service) CreateMasqueOutbound(serverID, warpID int64, in MasqueOutboundInput) (*MasqueOutboundResult, error) {
-	if s.outboundRepo == nil {
-		return nil, fmt.Errorf("outbound repository not configured")
-	}
 	cfg, err := s.repo.GetByID(context.Background(), warpID)
 	if err != nil || cfg == nil {
 		return nil, fmt.Errorf("warp config %d not found", warpID)
@@ -600,16 +714,18 @@ func (s *Service) CreateMasqueOutbound(serverID, warpID int64, in MasqueOutbound
 	if cfg.ServerID != serverID {
 		return nil, fmt.Errorf("warp config %d belongs to server %d", warpID, cfg.ServerID)
 	}
-	// 按记录的核心类型分发：MASQUE 出站目前只实现了 xray。
-	// sing-box 未来支持时在这里加 `case "singbox"`，写入 endpoint_configs
-	// （masque-client endpoint），不要复用 xray 的 outbound_configs。
-	switch strings.ToLower(strings.TrimSpace(cfg.CoreType)) {
+	// 按记录的核心类型分发：xray → outbound_configs；sing-box → endpoint_configs。
+	coreType := strings.ToLower(strings.TrimSpace(cfg.CoreType))
+	switch coreType {
 	case "", "xray":
 		// 历史记录（core_type 为空）按 xray 处理。
 	case "singbox":
-		return nil, fmt.Errorf("sing-box 暂不支持 MASQUE 出站（请使用 WARP WireGuard 端点）")
+		return s.createSingboxMasqueEndpoint(cfg, in)
 	default:
 		return nil, fmt.Errorf("unsupported core type for masque: %s", cfg.CoreType)
+	}
+	if s.outboundRepo == nil {
+		return nil, fmt.Errorf("outbound repository not configured")
 	}
 
 	configJSON, tag, err := BuildMasqueOutboundConfig(cfg, in)
@@ -649,11 +765,80 @@ func (s *Service) CreateMasqueOutbound(serverID, warpID int64, in MasqueOutbound
 		return nil, fmt.Errorf("create masque outbound: %w", err)
 	}
 	return &MasqueOutboundResult{
-		ID:     ob.ID,
-		Tag:    tag,
-		Remark: remark,
-		Config: configMap,
+		ID:       ob.ID,
+		Tag:      tag,
+		Remark:   remark,
+		CoreType: "xray",
+		Config:   configMap,
 	}, nil
+}
+
+// createSingboxMasqueEndpoint 把 WARP MASQUE 记录落成 sing-box masque-client 端点。
+func (s *Service) createSingboxMasqueEndpoint(cfg *entity.WarpConfig, in MasqueOutboundInput) (*MasqueOutboundResult, error) {
+	if s.endpointRepo == nil {
+		return nil, fmt.Errorf("endpoint repository not configured")
+	}
+	epConfig, tag, err := BuildSingboxMasqueEndpointConfig(cfg, in)
+	if err != nil {
+		return nil, err
+	}
+	tag = uniqueEndpointTag(s.endpointRepo, cfg.ServerID, tag)
+	epConfig["tag"] = tag
+	remark := strings.TrimSpace(in.Remark)
+	if remark == "" {
+		remark = "WARP MASQUE"
+	}
+	now := time.Now()
+	ep := &entity.EndpointConfig{
+		ServerID:     cfg.ServerID,
+		CoreType:     "singbox",
+		EndpointType: "masque-client",
+		Tag:          tag,
+		Remark:       remark,
+		ConfigJSON:   string(mustJSON(epConfig)),
+		Enabled:      true,
+		CreatedAt:    now,
+		UpdatedAt:    now,
+	}
+	if err := s.endpointRepo.Create(context.Background(), ep); err != nil {
+		return nil, fmt.Errorf("create masque endpoint: %w", err)
+	}
+	return &MasqueOutboundResult{
+		ID:       ep.ID,
+		Tag:      tag,
+		Remark:   remark,
+		CoreType: "singbox",
+		Config:   epConfig,
+	}, nil
+}
+
+// uniqueEndpointTag 在 tag 已存在时追加 -2、-3 …（endpoint_configs 有 server+tag 唯一索引）。
+func uniqueEndpointTag(repo *repository.EndpointConfigRepository, serverID int64, tag string) string {
+	if repo == nil {
+		return tag
+	}
+	exists := func(candidate string) bool {
+		list, err := repo.List(context.Background(), serverID, "singbox")
+		if err != nil {
+			return false
+		}
+		for _, ep := range list {
+			if ep.Tag == candidate {
+				return true
+			}
+		}
+		return false
+	}
+	if !exists(tag) {
+		return tag
+	}
+	for i := 2; i < 100; i++ {
+		candidate := fmt.Sprintf("%s-%d", tag, i)
+		if !exists(candidate) {
+			return candidate
+		}
+	}
+	return fmt.Sprintf("%s-%d", tag, time.Now().Unix())
 }
 
 // uniqueOutboundTag 在 tag 已存在时追加 -2、-3 …。

@@ -104,6 +104,23 @@ func (h *Handler) Status(c *gin.Context) {
 	response.OK(c, status)
 }
 
+// MasqueStatus handles GET /api/v1/node-servers/:id/warp/masque/status?core_type=xray
+// 返回指定核心最近一条 MASQUE 记录（含派生的 sing-box mTLS 材料），供一键导入复用。
+func (h *Handler) MasqueStatus(c *gin.Context) {
+	serverID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.BadRequest(c, "INVALID_ID", "invalid server ID")
+		return
+	}
+	coreType := c.Query("core_type")
+	status, err := h.svc.GetMasqueStatus(serverID, coreType)
+	if err != nil {
+		response.InternalError(c, "STATUS_FAILED", err.Error())
+		return
+	}
+	response.OK(c, status)
+}
+
 // Register handles POST /api/v1/node-servers/:id/warp/register
 // Registers a new WARP config for the specified node server.
 // Body: { "core_type": "xray", "remark": "" }
@@ -217,7 +234,7 @@ func (h *Handler) RegisterMasque(c *gin.Context) {
 }
 
 // CreateMasqueOutbound handles POST /api/v1/node-servers/:id/warp/:warpId/masque-outbound
-// 用已注册的 MASQUE 设备直接创建一条 xray 出站，返回 tag 供路由引用。
+// 用已注册的 MASQUE 设备创建 xray 出站或 sing-box masque-client 端点，返回 tag 供路由引用。
 // Body: { "remark": "", "tag": "", "alpn": ["h3"], "server_name": "", "port": 0 }
 func (h *Handler) CreateMasqueOutbound(c *gin.Context) {
 	serverID, err := strconv.ParseInt(c.Param("id"), 10, 64)
@@ -240,17 +257,21 @@ func (h *Handler) CreateMasqueOutbound(c *gin.Context) {
 		response.InternalError(c, "CREATE_OUTBOUND_FAILED", err.Error())
 		return
 	}
-	// 新出站必须下发到运行中的核心，否则路由选不到它（xray 热下发，不重启）。
-	// 服务端自己下发，不再依赖前端保存后再调 /xray/control/outbound。
-	if h.applier != nil {
-		if raw, merr := json.Marshal(result.Config); merr == nil {
-			ctx, cancel := context.WithTimeout(c.Request.Context(), 15*time.Second)
-			if aerr := h.applier.AddOutbound(ctx, serverID, raw); aerr != nil {
-				log.Printf("warp: hot add masque outbound %q (server=%d) failed, core NOT restarted: %v", result.Tag, serverID, aerr)
+	// 新出站/端点必须下发到运行中的核心，否则路由选不到它：
+	// xray 出站支持进程内热下发（不重启）；sing-box 端点只能重新生成配置并重启核心。
+	if result.CoreType == "singbox" {
+		h.triggerConfigSync(serverID, "singbox")
+	} else {
+		if h.applier != nil {
+			if raw, merr := json.Marshal(result.Config); merr == nil {
+				ctx, cancel := context.WithTimeout(c.Request.Context(), 15*time.Second)
+				if aerr := h.applier.AddOutbound(ctx, serverID, raw); aerr != nil {
+					log.Printf("warp: hot add masque outbound %q (server=%d) failed, core NOT restarted: %v", result.Tag, serverID, aerr)
+				}
+				cancel()
 			}
-			cancel()
 		}
+		h.triggerConfigSync(serverID, "xray")
 	}
-	h.triggerConfigSync(serverID, "xray")
 	response.OK(c, result)
 }
