@@ -2062,6 +2062,7 @@ import PaginationBar from '../../../components/PaginationBar.vue'
 import MobileCards from '../../../components/MobileCards.vue'
 import { useIsMobile } from '../../../composables/useIsMobile'
 import { buildEndpoint, parseEndpoint, endpointDefaultsForType, defaultTagForType, TAG_PREFIX_BY_TYPE, ENDPOINT_TYPES, IFACE_NAME_MAX_LEN, sanitizeEndpointConfig } from './singbox/utils/singboxEndpointBuild'
+import { invalidateOutboundTags } from './singbox/utils/useOutboundTags'
 import EndpointDialFields from './singbox/endpoints/EndpointDialFields.vue'
 import DetourSelect from './singbox/common/DetourSelect.vue'
 import InterfaceSelect from './singbox/common/InterfaceSelect.vue'
@@ -2520,6 +2521,7 @@ async function save() {
     } else {
       await client.post(`${nodeBase.value}/endpoint-configs`, payload)
     }
+    invalidateOutboundTags(props.serverId)
     await restartCore()
     ElMessage.success(t('common.success'))
     dlg.value = false
@@ -2540,9 +2542,11 @@ function handleAction(cmd, row) {
         try {
           if (ep._id) {
             await client.delete(`${nodeBase.value}/endpoint-configs/${ep._id}`)
+            invalidateOutboundTags(props.serverId)
             await restartCore()
           }
           form.splice(i, 1)
+          emitEnabledEndpoints()
           ElMessage.success(t('common.deleteSuccess'))
         } catch (e) {
           ElMessage.error(e?.response?.data?.message || t('common.failed'))
@@ -2567,7 +2571,9 @@ async function toggleEnabled(row) {
       enabled: ep._enabled !== false,
       config_json: cfg,
     })
+    invalidateOutboundTags(props.serverId)
     await restartCore()
+    emitEnabledEndpoints()
   } catch (e) {
     ElMessage.error(e?.response?.data?.message || t('common.failed'))
     ep._enabled = !ep._enabled
@@ -2589,6 +2595,13 @@ async function fetchEndpointConfigs() {
   } catch {
     return []
   }
+}
+
+// 父组件的 fullConfig.endpoints 供路由页出站下拉/预览使用：只同步启用中的端点。
+// 停用状态存在 endpoint_configs.enabled 列，配置对象本身没有 enabled 字段，
+// 若把停用端点也回写进文档，路由下拉会把它当成可用 tag。
+function emitEnabledEndpoints() {
+  emitFn('saved', form.filter(r => r && r.tag && r._enabled !== false).map(r => buildEndpoint(r)))
 }
 
 // 已和端点表对齐过的文档段内容（serverId + JSON），避免每次 load 都重复 PUT
@@ -2667,7 +2680,7 @@ async function loadEndpoints() {
       loaded.add(parsed.tag)
     }
   }
-  emitFn('saved', form.map(r => buildEndpoint(r)))
+  emitEnabledEndpoints()
 }
 
 onMounted(() => {

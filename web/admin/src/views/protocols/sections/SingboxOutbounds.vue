@@ -124,6 +124,7 @@ import { useClientPagination } from '../../../composables/useClientPagination'
 import { useQueryState } from '../../../composables/useQueryState'
 import PaginationBar from '../../../components/PaginationBar.vue'
 import { buildOutbound, parseOutbound, outboundDefaultsForType } from './singbox/utils/singboxBuildOutbound'
+import { invalidateOutboundTags } from './singbox/utils/useOutboundTags'
 import {
   OUTBOUND_TLS_PROTOCOLS, OUTBOUND_TRANSPORT_PROTOCOLS, OUTBOUND_MULTIPLEX_PROTOCOLS, OUTBOUND_SERVER_PROTOCOLS,
 } from './singbox/utils/singboxDefaults'
@@ -276,6 +277,7 @@ const savingOrder = ref(false)
 // 落库 + 同步 + 按需重启核心（sing-box 无热更）。失败时抛给调用方处理。
 async function persistSection() {
   await client.put(`/node-servers/${props.serverId}/protocols/${props.coreType || 'singbox'}/section/outbounds`, form.map(buildSectionItem))
+  invalidateOutboundTags(props.serverId)
   // sing-box 没有 xray 那样的出站 gRPC 热更，配置落库+同步文件后必须重启核心才生效；
   // 核心未运行时跳过（下次启动自然用新配置）
   let restarted = false

@@ -450,11 +450,20 @@ function saveBalancer() {
 function rmBalancer(b) { const i = form.balancers.indexOf(b); form.balancers.splice(i, 1); emit() }
 
 async function loadTags() {
+  // 与地区导入共用后端统一的 tag 列表（已过滤停用出站配置）。
+  let tags = []
   try {
-    const res = await client.get(`/node-servers/${props.serverId}/outbound-configs`, { params: { core_type: props.coreType || 'xray' } })
-    const obs = (res || []).filter(o => o?.enabled !== false)
-    outboundTags.value = [...new Set([...builtinOutboundTags, ...obs.map(o => o.tag).filter(Boolean)])]
+    const res = await client.get(`${nodeBase.value}/routing-presets/outbound-tags`, { params: { core_type: props.coreType || 'xray' } })
+    if (Array.isArray(res?.tags)) tags = res.tags.filter(Boolean)
   } catch {}
+  if (!tags.length) {
+    try {
+      const res = await client.get(`/node-servers/${props.serverId}/outbound-configs`, { params: { core_type: props.coreType || 'xray' } })
+      const obs = (res || []).filter(o => o?.enabled !== false)
+      tags = obs.map(o => o.tag).filter(Boolean)
+    } catch {}
+  }
+  outboundTags.value = [...new Set([...builtinOutboundTags, ...tags])]
   try {
     const ibs = await client.get(`/node-servers/${props.serverId}/inbound-configs`, { params: { core_type: props.coreType || 'xray' } })
     inboundTags.value = (ibs || []).filter(i => i?.enabled !== false).map(i => i.tag).filter(Boolean)

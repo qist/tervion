@@ -8,18 +8,34 @@ export function cachedOutboundTags(serverId) {
   return tagCache.get(serverId) || ['direct', 'block']
 }
 
+export function invalidateOutboundTags(serverId) {
+  if (serverId) tagCache.delete(serverId)
+  else tagCache.clear()
+}
+
 export async function loadOutboundTags(serverId) {
   if (!serverId || tagCache.has(serverId)) return cachedOutboundTags(serverId)
   let tags = ['direct', 'block']
+  let fetched = false
+  // 后端统一接口已排除停用出站、带 `_disabled: true` 的配置段出站与停用端点。
   try {
-    const res = await client.get(`/node-servers/${serverId}/outbound-configs`, { params: { core_type: 'singbox' } })
-    tags = tags.concat((res || []).filter(o => o?.enabled !== false && o?.tag).map(o => o.tag))
+    const res = await client.get(`/node-servers/${serverId}/routing-presets/outbound-tags`, { params: { core_type: 'singbox' } })
+    if (Array.isArray(res?.tags)) {
+      fetched = true
+      tags = tags.concat(res.tags.filter(Boolean))
+    }
   } catch {}
-  try {
-    const eps = await client.get(`/node-servers/${serverId}/endpoint-configs`, { params: { core_type: 'singbox' } })
-    const list = Array.isArray(eps) ? eps : (eps?.items || [])
-    tags = tags.concat(list.filter(e => e?.enabled !== false && e?.tag).map(e => e.tag))
-  } catch {}
+  if (!fetched) {
+    try {
+      const res = await client.get(`/node-servers/${serverId}/outbound-configs`, { params: { core_type: 'singbox' } })
+      tags = tags.concat((res || []).filter(o => o?.enabled !== false && o?.tag).map(o => o.tag))
+    } catch {}
+    try {
+      const eps = await client.get(`/node-servers/${serverId}/endpoint-configs`, { params: { core_type: 'singbox' } })
+      const list = Array.isArray(eps) ? eps : (eps?.items || [])
+      tags = tags.concat(list.filter(e => e?.enabled !== false && e?.tag).map(e => e.tag))
+    } catch {}
+  }
   tags = [...new Set(tags)]
   tagCache.set(serverId, tags)
   return tags

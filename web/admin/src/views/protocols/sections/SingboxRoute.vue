@@ -1003,30 +1003,38 @@ function moveRule(r, dir) {
 
 async function loadTags() {
   let obTags = []
-  // 出站/端点 tag 首选**同一份配置文档**里的 outbounds / endpoints 段 ——
-  // 协议中心的 Outbounds / Endpoints section 直接编辑的就是这两段，
-  // 之前只查独立的 outbound-configs/endpoint-configs API（另一套存储），
-  // 导致「Route Rules 的 Outbound 下拉看不到已创建的出站」。
-  const docObs = props.fullConfig?.outbounds
-  if (Array.isArray(docObs)) obTags = obTags.concat(docObs.map(o => o?.tag).filter(Boolean))
-  const docEps = props.fullConfig?.endpoints
-  if (Array.isArray(docEps)) obTags = obTags.concat(docEps.map(e => e?.tag).filter(Boolean))
-  // API 结果作为补充（历史数据/独立存储），合并去重
+  // 出站/端点 tag 以后端统一的 /routing-presets/outbound-tags 为准：
+  // 后端已排除停用出站配置、带 `_disabled: true` 的配置段出站以及停用端点
+  //（端点编辑器的停用状态在 endpoint_configs.enabled 列，配置段里没有该字段）。
   try {
-    const res = await client.get(`/node-servers/${props.serverId}/outbound-configs`, { params: { core_type: props.coreType || 'singbox' } })
-    const obs = (res || []).filter(o => o?.enabled !== false)
-    obTags = obTags.concat(obs.map(o => o.tag).filter(Boolean))
+    const res = await client.get(`/node-servers/${props.serverId}/routing-presets/outbound-tags`, { params: { core_type: props.coreType || 'singbox' } })
+    if (Array.isArray(res?.tags)) obTags = res.tags.filter(Boolean)
   } catch {}
-  try {
-    const eps = await client.get(`/node-servers/${props.serverId}/endpoint-configs`, { params: { core_type: props.coreType || 'singbox' } })
-    const list = Array.isArray(eps) ? eps : (eps?.items || [])
-    obTags = obTags.concat(list.filter(e => e?.enabled !== false).map(e => e.tag).filter(Boolean))
-  } catch {}
+  // 后端接口不可用时退回本地文档 + 独立表，同样过滤停用项。
+  if (!obTags.length) {
+    const active = item => item && item._disabled !== true && item.enabled !== false && item._enabled !== false && item.tag
+    const docObs = props.fullConfig?.outbounds
+    if (Array.isArray(docObs)) obTags = obTags.concat(docObs.filter(active).map(o => o.tag))
+    const docEps = props.fullConfig?.endpoints
+    if (Array.isArray(docEps)) obTags = obTags.concat(docEps.filter(active).map(e => e.tag))
+    try {
+      const res = await client.get(`/node-servers/${props.serverId}/outbound-configs`, { params: { core_type: props.coreType || 'singbox' } })
+      const obs = (res || []).filter(active)
+      obTags = obTags.concat(obs.map(o => o.tag))
+    } catch {}
+    try {
+      const eps = await client.get(`/node-servers/${props.serverId}/endpoint-configs`, { params: { core_type: props.coreType || 'singbox' } })
+      const list = Array.isArray(eps) ? eps : (eps?.items || [])
+      obTags = obTags.concat(list.filter(active).map(e => e.tag))
+    } catch {}
+  }
   outboundTags.value = [...new Set(['direct', 'block', ...obTags])]
-  // 入站 tag 同理：先取配置文档的 inbounds 段，API 结果补充合并
+  // 入站 tag 同理：先取配置文档的 inbounds 段（过滤停用段），API 结果补充合并
   let ibTags = []
   const docIbs = props.fullConfig?.inbounds
-  if (Array.isArray(docIbs)) ibTags = ibTags.concat(docIbs.map(i => i?.tag).filter(Boolean))
+  if (Array.isArray(docIbs)) {
+    ibTags = ibTags.concat(docIbs.filter(i => i && i._disabled !== true && i.enabled !== false && i.tag).map(i => i.tag))
+  }
   try {
     const ibs = await client.get(`/node-servers/${props.serverId}/inbound-configs`, { params: { core_type: props.coreType || 'singbox' } })
     ibTags = ibTags.concat((ibs || []).filter(i => i?.enabled !== false).map(i => i.tag).filter(Boolean))
