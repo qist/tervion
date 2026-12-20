@@ -13,9 +13,8 @@ Al distribuir archivos binarios de este proyecto, conserve este archivo, el proy
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Análisis de configuración Xray, comandos gRPC, definiciones de protocolo |
 | `github.com/xtls/reality` | MPL-2.0 | Soporte de protocolo REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | Vinculado indirectamente a través de xray-core |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | Vinculado indirectamente a través de xray-core (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | Controlador MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (con excepción de enlace estático) | Vinculado indirectamente a través de xray-core / xtls/reality, compilado en el panel y el Agente |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | caché LRU |
 | `github.com/go-acme/lego/v5` | MIT | Emisión de certificado ACME |
 | `github.com/gin-gonic/gin` | MIT | Marco HTTP |
@@ -37,7 +36,7 @@ Al distribuir archivos binarios de este proyecto, conserve este archivo, el proy
 | `github.com/jlaffaye/ftp` | ISC | Carga de copia de seguridad FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | Análisis de configuración YAML |
 
-> ⚠ **Componentes GPL-3.0**: `sing` y `sing-shadowsocks` son GPL-3.0 o posterior. Están vinculados estáticamente al panel y a los binarios del Agente, por lo que **la distribución de binarios requiere proporcionar la fuente correspondiente** (consulte la sección 3 de [LEGAL.md](./LEGAL.md)).
+> ⚠ **Componente LGPL-3.0**: `github.com/juju/ratelimit` usa LGPL-3.0 (con excepción de enlace estático) y se compila en los binarios del panel y del Agente. Al distribuir binarios, conserve los avisos de licencia, proporcione una vía de acceso al código fuente y permita la modificación de la biblioteca. El árbol de dependencias actual no incluye `sing` / `sing-shadowsocks`; las obligaciones GPL solo se aplican al programa `sing-box` distribuido por separado (consulte la sección 3).
 
 ## 2. Dependencias de frontend (compiladas en el binario del panel)
 

@@ -14,25 +14,24 @@ Proxy-Service-Betriebspanel (Panel + Agent + Kundenportal): Verwalten Sie Knoten
 
 ## Lizenz
 
-Dieses Projekt wird unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** veröffentlicht; Den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
+Dieses Projekt wird unter der **MIT + NO CLAUDE License (MITNC-1.0)** veröffentlicht; den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
 
 ```
-Copyright (C) 2026 qist
+Copyright (c) 2026 qist
 ```
 
 ### Kommerzielle Nutzung und kommerzielles Hosting
 
-**Jede Einzelperson oder Organisation kann dieses Projekt für kommerzielle Zwecke nutzen, einschließlich selbst gehosteter Vorgänge, kostenpflichtiger Dienste, SaaS/Hosting/verwalteter Vorgänge sowie Änderung oder Weiterverbreitung, ohne zusätzliche Autorisierung oder Lizenzgebühren.**
+**Jede Einzelperson oder Organisation kann dieses Projekt für kommerzielle Zwecke nutzen, einschließlich selbst gehosteter Vorgänge, kostenpflichtiger Dienste, SaaS/Hosting/verwalteter Vorgänge sowie Änderung oder Weiterverbreitung, ohne zusätzliche Autorisierung oder Lizenzgebühren, mit Ausnahme der unten definierten ausgeschlossenen Parteien.**
 
-Sie müssen die AGPL-3.0-Verpflichtungen einhalten:
+MITNC-1.0-Kernpunkte:
 
-- Stellen Sie den Empfängern beim Verteilen von Binärdateien die vollständige entsprechende Quelle zur Verfügung und bewahren Sie die Urheberrechts- und Lizenzhinweise auf.
-- Wenn Sie eine **modifizierte Version** veröffentlichen und sie Dritten über ein Netzwerk nutzen lassen, müssen Sie diesen Nutzern die entsprechende Quelle der modifizierten Version kostenlos anbieten (AGPL §13);
-- Das Hosten einer unveränderten Kopie löst nicht allein aufgrund des Hostings § 13 aus.
+- MIT-artige Rechte zur Nutzung, Vervielfältigung, Änderung, Zusammenführung, Veröffentlichung, Verteilung, Unterlizenzierung und Veräußerung werden allen außer Excluded Parties (Anthropic, PBC und verbundenen Unternehmen, Bevollmächtigten und automatisierten Systemen) gewährt; Excluded Parties erhalten keine Rechte.
+- Weiterverbreitung und abgeleitete Werke müssen Urheberrechts-, Lizenz- und Ausschlusshinweise bewahren; eine Weitergabe an Excluded Parties ist unzulässig.
+- Komponenten Dritter (einschließlich `juju/ratelimit` unter LGPL-3.0, xray-core unter MPL-2.0 und der separaten `sing-box`-Binärdatei) unterliegen ihren eigenen Lizenzen und sind vom Ausschluss nicht betroffen (siehe [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
 
-Ausführliche Informationen, regionale Compliance-Hinweise und Komponenten von Drittanbietern finden Sie unter:
+Ausführliche Informationen und regionale Compliance-Hinweise finden Sie unter:
 
-- [LEGAL.de.md](./LEGAL.de.md) – rechtliche Hinweise und Compliance-Hinweise (Lizenz, kommerzielle Hosting-Richtlinie, regionale Compliance, Datenschutz, Haftungsausschluss)
+- [LEGAL.de.md](./LEGAL.de.md) – rechtliche Hinweise und Compliance-Hinweise
 - [THIRD_PARTY_LICENSES.de.md](./THIRD_PARTY_LICENSES.de.md) – Komponenten und Lizenzen von Drittanbietern
-
-> Hinweis: Dieses Projekt verweist auf GPL-3.0 oder höher `sing` / `sing-shadowsocks` (über den xray-Kern). Für die Verteilung von Binärdateien müssen außerdem die Verpflichtungen zur Quellverfügbarkeit erfüllt werden.
+> Hinweis: Der aktuelle Abhängigkeitsbaum enthält kein `sing` / `sing-shadowsocks`. Das separat verteilte `sing-box`-Programm steht unter GPL-3.0-or-later; wenn Sie es mitliefern, stellen Sie den entsprechenden Quellcode bereit (siehe [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).

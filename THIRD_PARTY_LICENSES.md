@@ -12,9 +12,8 @@ TERVION 使用了以下开源组件。本文件列出主要组件及许可证，
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Xray 配置解析、gRPC 命令、协议定义 |
 | `github.com/xtls/reality` | MPL-2.0 | REALITY 协议支持 |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | 经 xray-core 间接链接 |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | 经 xray-core 间接链接（Shadowsocks-2022） |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | MySQL 驱动 |
+| `github.com/juju/ratelimit` | **LGPL-3.0**（带静态链接例外） | 经 xray-core / xtls/reality 间接链接，编译进面板与 Agent |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | LRU 缓存 |
 | `github.com/go-acme/lego/v5` | MIT | ACME 证书签发 |
 | `github.com/gin-gonic/gin` | MIT | HTTP 框架 |
@@ -36,7 +35,7 @@ TERVION 使用了以下开源组件。本文件列出主要组件及许可证，
 | `github.com/jlaffaye/ftp` | ISC | FTP 备份上传 |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | YAML 配置解析 |
 
-> ⚠ **GPL-3.0 组件提示**：`sing` 与 `sing-shadowsocks` 采用 GPL-3.0-or-later。它们被静态链接进面板与 Agent 二进制，因此**分发二进制时必须提供 Corresponding Source**（见 [LEGAL.md](./LEGAL.md) 第 3 节）。
+> ⚠ **LGPL-3.0 组件提示**：`github.com/juju/ratelimit` 采用 LGPL-3.0（带静态链接例外），并编译进面板与 Agent 二进制。分发二进制时须保留其许可声明、提供源码获取途径，并允许修改该库；当前依赖树中不含 `sing` / `sing-shadowsocks`。GPL 义务仅适用于随产品分发的独立 `sing-box` 程序（见第 3 节）。
 
 ## 2. 前端依赖（编译进面板二进制）
 

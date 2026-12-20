@@ -13,9 +13,8 @@ When distributing binaries of this project, keep this file, the project `LICENSE
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Xray config parsing, gRPC commands, protocol definitions |
 | `github.com/xtls/reality` | MPL-2.0 | REALITY protocol support |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | Indirectly linked via xray-core |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | Indirectly linked via xray-core (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | MySQL driver |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (with static-linking exception) | Indirectly linked via xray-core / xtls/reality into panel and Agent |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | LRU cache |
 | `github.com/go-acme/lego/v5` | MIT | ACME certificate issuance |
 | `github.com/gin-gonic/gin` | MIT | HTTP framework |
@@ -37,7 +36,7 @@ When distributing binaries of this project, keep this file, the project `LICENSE
 | `github.com/jlaffaye/ftp` | ISC | FTP backup upload |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | YAML config parsing |
 
-> ⚠ **GPL-3.0 components**: `sing` and `sing-shadowsocks` are GPL-3.0-or-later. They are statically linked into the panel and Agent binaries, so **distributing binaries requires providing the Corresponding Source** (see section 3 of [LEGAL.md](./LEGAL.md)).
+> ⚠ **LGPL-3.0 component**: `github.com/juju/ratelimit` is LGPL-3.0 (with a static-linking exception) and is compiled into the panel and Agent binaries. When distributing binaries, retain its license notices, provide a source-access route, and allow modification of the library. The current dependency tree does not include `sing` / `sing-shadowsocks`; GPL obligations apply only to the separately distributed `sing-box` program (see section 3).
 
 ## 2. Frontend dependencies (compiled into the panel binary)
 

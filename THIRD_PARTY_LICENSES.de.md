@@ -13,9 +13,8 @@ Wenn Sie Binärdateien dieses Projekts verteilen, bewahren Sie diese Datei, das 
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Xray-Konfigurationsanalyse, gRPC-Befehle, Protokolldefinitionen |
 | `github.com/xtls/reality` | MPL-2.0 | Unterstützung des REALITY-Protokolls |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | Indirekt verbunden über xray-core |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | Indirekt verknüpft über xray-core (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | MySQL-Treiber |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (mit Ausnahme für statische Verknüpfung) | Indirekt verknüpft über xray-core / xtls/reality, in Panel und Agent kompiliert |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | LRU-Cache |
 | `github.com/go-acme/lego/v5` | MIT | Ausstellung des ACME-Zertifikats |
 | `github.com/gin-gonic/gin` | MIT | HTTP-Framework |
@@ -37,7 +36,7 @@ Wenn Sie Binärdateien dieses Projekts verteilen, bewahren Sie diese Datei, das 
 | `github.com/jlaffaye/ftp` | ISC | FTP Backup-Upload |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | YAML-Konfigurationsanalyse |
 
-> ⚠ **GPL-3.0-Komponenten**: `sing` und `sing-shadowsocks` sind GPL-3.0 oder höher. Sie sind statisch mit den Panel- und Agent-Binärdateien verknüpft, sodass **für die Verteilung von Binärdateien die Bereitstellung der entsprechenden Quelle erforderlich ist** (siehe Abschnitt 3 von [LEGAL.md](./LEGAL.md)).
+> ⚠ **LGPL-3.0-Komponente**: `github.com/juju/ratelimit` steht unter LGPL-3.0 (mit Ausnahme für statische Verknüpfung) und wird in die Panel- und Agent-Binärdateien kompiliert. Bei der Verteilung von Binärdateien müssen die Lizenzhinweise erhalten, ein Quellcode-Zugangsweg bereitgestellt und Änderungen an der Bibliothek ermöglicht werden. Der aktuelle Abhängigkeitsbaum enthält kein `sing` / `sing-shadowsocks`; GPL-Pflichten gelten nur für das separat verteilte `sing-box`-Programm (siehe Abschnitt 3).
 
 ## 2. Frontend-Abhängigkeiten (kompiliert in die Panel-Binärdatei)
 

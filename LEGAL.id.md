@@ -13,46 +13,37 @@
 
 ## 1. Lisensi proyek
 
-TERVION dirilis di bawah **GNU Affero General Public License v3.0 (AGPL-3.0)**; lihat [LICENSE](./LICENSE) untuk teks selengkapnya.
+TERVION dirilis di bawah **MIT + NO CLAUDE License (MITNC-1.0)**; lihat [LICENSE](./LICENSE) untuk teks lengkap.
 
 ```
-Copyright (C) 2026 qist
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published
-by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Copyright (c) 2026 qist
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
 ```
 
-## 2. Penggunaan komersial dan hosting komersial: diperbolehkan secara tegas
+Lisensi ini memberikan hak gaya MIT untuk menggunakan, menyalin, mengubah, menggabungkan, menerbitkan, mendistribusikan, mensublicensikan dan menjual kepada semua orang kecuali Pihak yang Dikecualikan (Anthropic, PBC, afiliasinya, agen dan sistem otomatis). Tidak ada hak cipta, paten atau hak lain yang diberikan kepada Pihak yang Dikecualikan, dan semua hak ekstraksi teks dan data secara tegas dicadangkan.
+## 2. Penggunaan komersial dan hosting komersial: secara eksplisit diizinkan
 
-**Setiap individu atau organisasi dapat menggunakan TERVION untuk tujuan komersial, termasuk namun tidak terbatas pada:**
+**Setiap orang atau organisasi dapat menggunakan TERVION untuk tujuan komersial, termasuk:**
 
-- Hosting mandiri dan penerapan internal;
-- Menjalankan layanan proxy/node berbayar untuk pihak ketiga;
-- Menyediakan SaaS, hosting, operasi terkelola, atau integrasi sistem kepada pihak ketiga dengan biaya tertentu;
-- Pengembangan, penyesuaian, dan distribusi sekunder (termasuk pengiriman dengan perangkat keras atau sebagai bagian dari solusi).
+- hosting mandiri dan penyebaran internal;
+- layanan proxy / node berbayar;
+- SaaS, hosting, operasi terkelola dan integrasi sistem untuk pihak ketiga;
+- modifikasi, kustomisasi dan distribusi (termasuk bersama perangkat keras atau sebagai bagian dari solusi).
 
-**Penggunaan komersial dan hosting komersial di atas tidak memerlukan otorisasi terpisah dan tidak ada biaya lisensi atau bagi hasil.**
+**Kecuali Pihak yang Dikecualikan, tidak diperlukan izin tambahan atau biaya lisensi.**
 
-Satu-satunya kewajiban adalah kewajiban AGPL-3.0 itu sendiri, terutama dua:
+Ketentuan MITNC-1.0 berlaku:
 
-1. **Saat mendistribusikan binari** (§4–§6): berikan Sumber Koresponden kepada penerima (sumber koresponden lengkap), atau penawaran tertulis yang efektif berdasarkan §6; menyimpan pemberitahuan hak cipta dan teks lisensi.
-2. **Saat menyediakan versi modifikasi melalui jaringan** (§13): jika Anda memublikasikan versi modifikasi dan membiarkan pihak ketiga berinteraksi dengannya melalui jaringan, Anda harus **menawarkan kepada pengguna tersebut Sumber Sesuai dari versi modifikasi secara gratis** (misalnya, tautan unduhan/repositori sumber terkemuka di panel).
-
-Catatan tambahan:
-
-- Menyebarkan salinan **yang tidak dimodifikasi** dan melayani pengguna tidak dengan sendirinya memicu kewajiban sumber §13; mendistribusikan biner masih termasuk dalam item 1.
-- Menagih uang tidak dilarang; AGPL mengatur **ketersediaan sumber**, bukan model bisnis. Anda tidak dapat menolak §13 untuk versi modifikasi hanya karena Anda beroperasi secara komersial atau sumber tertutup.
-- Jika Anda menginginkan **lisensi komersial sumber tertutup yang tidak tunduk pada AGPL**, hubungi pemegang hak cipta secara terpisah. Perhatikan bahwa proyek ini menghubungkan komponen GPL-3.0 pihak ketiga (lihat bagian 3); versi sumber tertutup apa pun harus menghapusnya terlebih dahulu.
-
+- Redistribusi dan karya turunan harus mempertahankan pemberitahuan hak cipta, teks lisensi dan klausul pengecualian bagian 2; lisensi tidak boleh diteruskan kepada Pihak yang Dikecualikan.
+- Komponen pihak ketiga (lihat bagian 3) tetap tunduk pada lisensi masing-masing dan tidak terpengaruh oleh pengecualian.
+- Tidak ada hak yang diberikan kepada Pihak yang Dikecualikan dan semua hak ekstraksi teks dan data dicadangkan.
 ## 3. Komponen pihak ketiga dan redistribusi
 
 Komponen pihak ketiga utama dan lisensinya tercantum di [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.id.md).
 
 Catatan khusus:
 
-- Melalui `github.com/xtls/xray-core`, proyek ini secara tidak langsung menghubungkan **GPL-3.0-atau-yang lebih baru** `github.com/sagernet/sing` dan `sing-shadowsocks`. Oleh karena itu **panel distribusi atau binari Agen juga memerlukan pemenuhan kewajiban sumber terkait GPL-3.0**.
+- Pohon dependensi saat ini tidak menautkan `github.com/sagernet/sing` maupun `sing-shadowsocks`. Satu-satunya dependensi sumber dengan copyleft kuat adalah `github.com/juju/ratelimit` (LGPL-3.0 dengan pengecualian tautan statis); saat mendistribusikan biner, pertahankan pemberitahuan lisensinya dan sediakan jalur akses ke sumber.
 - Saat runtime, panel dapat mengunduh atau menjalankan program mandiri seperti Xray-core, sing-box, dan Caddy. Ini **tidak didistribusikan dalam repositori ini**, tetapi jika Anda mengirimkannya bersama kiriman Anda, Anda harus mematuhi lisensinya (terutama GPL-3.0 sing-box: berikan sumber yang sesuai). Hysteria2 dan TUIC adalah protokol yang dibawa oleh sing-box, bukan biner mandiri.
 - Data GeoIP/GeoSite yang dibundel (GeoLite2, `geoip.dat`, `geosite.dat`) tunduk pada lisensi datanya sendiri; verifikasi persyaratan sebelum penggunaan komersial.
 
@@ -87,8 +78,7 @@ Panel dapat menyimpan akun, detail kontak, pesanan, panggilan balik pembayaran, 
 
 ## 6. Penafian
 
-Perangkat lunak ini disediakan “sebagaimana adanya” berdasarkan AGPL-3.0 §§15–17, tanpa jaminan tersurat maupun tersirat, termasuk kelayakan untuk diperdagangkan, kesesuaian untuk tujuan tertentu, dan non-pelanggaran. Pemegang hak cipta tidak bertanggung jawab atas kerugian langsung, tidak langsung, insidental, atau konsekuensial yang timbul dari penggunaan perangkat lunak ini.
-
+Perangkat lunak ini disediakan “apa adanya” di bawah MITNC-1.0, tanpa jaminan tersurat maupun tersirat, termasuk kelayakan untuk diperdagangkan, kesesuaian untuk tujuan tertentu dan non-pelanggaran. Pemegang hak cipta tidak bertanggung jawab atas kerugian langsung, tidak langsung, insidental, atau konsekuensial yang timbul dari penggunaan perangkat lunak ini.
 ## 7. Kontak
 
 - Proyek: <https://github.com/qist/tervion>

@@ -14,25 +14,24 @@ Proxy hizmeti operasyon paneli (Panel + Temsilci + istemci portalı): Düğümle
 
 ## Lisans
 
-Bu proje **GNU Affero Genel Kamu Lisansı v3.0 (AGPL-3.0)** kapsamında yayınlanmıştır; tam metin için bkz. [LICENSE](./LICENSE).
+Bu proje **MIT + NO CLAUDE License (MITNC-1.0)** altında yayımlanmıştır; tam metin için [LICENSE](./LICENSE) dosyasına bakın.
 
 ```
-Copyright (C) 2026 qist
+Copyright (c) 2026 qist
 ```
 
 ### Ticari kullanım ve ticari barındırma
 
-**Herhangi bir kişi veya kuruluş bu projeyi, kendi kendine barındırılan işlemler, ücretli hizmetler, SaaS / barındırma / yönetilen işlemler ve değişiklik veya yeniden dağıtım dahil olmak üzere, ek yetki veya lisans ücreti olmadan ticari amaçlarla kullanabilir.**
+**Herhangi bir kişi veya kuruluş, kendi barındırma, ücretli hizmetler, SaaS / barındırma / yönetilen operasyonlar ve değiştirme veya yeniden dağıtma dahil ticari amaçlarla bu projeyi kullanabilir. Aşağıda açıklanan hariç tutulan taraflar dışında ek yetki veya lisans ücreti gerekmez.**
 
-AGPL-3.0 yükümlülüklerine uymalısınız:
+MITNC-1.0 önemli noktaları:
 
-- İkili dosyaları dağıtırken, alıcılara ilgili kaynağın tamamını sağlayın ve telif hakkı ile lisans bildirimlerini saklayın;
-- **Değiştirilmiş bir sürüm** yayınlarsanız ve üçüncü tarafların bunu bir ağ üzerinden kullanmasına izin verirseniz, bu kullanıcılara değiştirilmiş sürümün ilgili kaynağını ücretsiz olarak sunmalısınız (AGPL §13);
-- Değiştirilmemiş bir kopyanın barındırılması, yalnızca barındırma nedeniyle §13'ü tetiklemez.
+- MIT tarzı kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtma, alt lisanslama ve satma hakları, Hariç Tutulan Taraflar (Anthropic, PBC ve bağlı kuruluşları, acenteleri ve otomatik sistemleri) dışındaki herkese verilir; Hariç Tutulan Taraflara hiçbir hak verilmez.
+- Yeniden dağıtımlar ve türev eserler telif hakkı bildirimini, lisans metnini ve hariç tutma maddesini korumalıdır; lisans Hariç Tutulan Taraflara aktarılamaz.
+- Üçüncü taraf bileşenler (LGPL-3.0 altındaki `juju/ratelimit`, MPL-2.0 altındaki xray-core ve ayrı `sing-box` ikili dosyası dahil) kendi lisanslarına tabi kalır ve hariç tutmadan etkilenmez ([THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) dosyasına bakın).
 
-Tüm ayrıntılar, bölgesel uyumluluk notları ve üçüncü taraf bileşenleri için bkz.:
+Tam ayrıntılar ve bölgesel uyum notları için:
 
-- [LEGAL.tr.md](./LEGAL.tr.md) — yasal ve uyumluluk notları (lisans, ticari barındırma politikası, bölgesel uyumluluk, veri koruma, sorumluluk reddi beyanı)
+- [LEGAL.tr.md](./LEGAL.tr.md) — yasal ve uyum notları
 - [THIRD_PARTY_LICENSES.tr.md](./THIRD_PARTY_LICENSES.tr.md) — üçüncü taraf bileşenler ve lisanslar
-
-> Not: Bu proje, GPL-3.0 veya üstü `sing` / `sing-shadowsocks`'ye (xray çekirdeği aracılığıyla) bağlanır. İkili dosyaları dağıtmak aynı zamanda kaynak kullanılabilirliği yükümlülüklerinin de yerine getirilmesini gerektirir.
+> Not: Mevcut bağımlılık ağacı `sing` / `sing-shadowsocks` içermiyor. Ayrı olarak dağıtılan `sing-box` programı GPL-3.0 veya üstüdür; ürününüzle birlikte gönderirseniz ilgili kaynağı sağlayın (bkz. [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).

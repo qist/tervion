@@ -13,9 +13,8 @@ TERVION は、次のオープンソース コンポーネントを使用しま�
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Xray 構成解析、gRPC コマンド、プロトコル定義 |
 | `github.com/xtls/reality` | MPL-2.0 | REALITY プロトコルのサポート |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | xray-core 経由で間接的にリンク |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | xray コア (Shadowsocks-2022) 経由で間接的にリンク |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | MySQLドライバー |
+| `github.com/juju/ratelimit` | **LGPL-3.0**（静的リンク例外付き） | xray-core / xtls/reality 経由で間接リンクされ、パネルとエージェントにコンパイルされる |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | LRUキャッシュ |
 | `github.com/go-acme/lego/v5` | MIT | ACME 証明書の発行 |
 | `github.com/gin-gonic/gin` | MIT | HTTP フレームワーク |
@@ -37,7 +36,7 @@ TERVION は、次のオープンソース コンポーネントを使用しま�
 | `github.com/jlaffaye/ftp` | ISC | FTP バックアップアップロード |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | YAML 構成の解析 |
 
-> ⚠ **GPL-3.0 コンポーネント**: `sing` および `sing-shadowsocks` は GPL-3.0 以降です。これらはパネルおよびエージェントのバイナリに静的にリンクされているため、**バイナリを配布するには、対応するソースを提供する必要があります** ([LEGAL.md](./LEGAL.md) のセクション 3 を参照)。
+> ⚠ **LGPL-3.0 コンポーネント**: `github.com/juju/ratelimit` は LGPL-3.0（静的リンク例外付き）で、パネルとエージェントのバイナリにコンパイルされます。バイナリを配布する際は、ライセンス表示を保持し、ソースの入手経路を提供し、ライブラリの変更を可能にしてください。現在の依存ツリーに `sing` / `sing-shadowsocks` はありません。GPL の義務は別途配布される `sing-box` プログラムにのみ適用されます（セクション 3 を参照）。
 
 ## 2. フロントエンドの依存関係 (パネルバイナリにコンパイルされる)
 

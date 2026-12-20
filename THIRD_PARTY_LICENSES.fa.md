@@ -13,9 +13,8 @@ TERVION از اجزای منبع باز زیر استفاده می کند. ای�
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | تجزیه پیکربندی Xray، دستورات gRPC، تعاریف پروتکل |
 | `github.com/xtls/reality` | MPL-2.0 | پشتیبانی از پروتکل REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | به طور غیر مستقیم از طریق هسته xray پیوند داده شده است |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | پیوند غیر مستقیم از طریق هسته xray (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | درایور MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (با استثناء پیوند ایستا) | به طور غیرمستقیم از طریق xray-core / xtls/reality پیوند داده شده و در پنل و عامل کامپایل میشود |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | کش LRU |
 | `github.com/go-acme/lego/v5` | MIT | صدور گواهی ACME |
 | `github.com/gin-gonic/gin` | MIT | چارچوب HTTP |
@@ -37,7 +36,7 @@ TERVION از اجزای منبع باز زیر استفاده می کند. ای�
 | `github.com/jlaffaye/ftp` | ISC | آپلود پشتیبان FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | تجزیه پیکربندی YAML |
 
-> ⚠ ** اجزای GPL-3.0**: `sing` و `sing-shadowsocks` GPL-3.0 یا بالاتر هستند. آنها به صورت ایستا به پنل و باینری های عامل مرتبط هستند، بنابراین **توزیع باینری ها مستلزم ارائه منبع مربوطه** است (به بخش 3 از [LEGAL.md](./LEGAL.md) مراجعه کنید).
+> ⚠ **جزء LGPL-3.0**: `github.com/juju/ratelimit` تحت LGPL-3.0 (با استثناء پیوند ایستا) است و در باینریهای پنل و عامل کامپایل میشود. هنگام توزیع باینریها، اعلانهای مجوز را حفظ کنید، مسیر دسترسی به منبع را فراهم کنید و اصلاح کتابخانه را مجاز بدانید. درخت وابستگی فعلی شامل `sing` / `sing-shadowsocks` نیست؛ تعهدات GPL تنها برای برنامه `sing-box` که به صورت جداگانه توزیع میشود اعمال میشود (به بخش 3 مراجعه کنید).
 
 ## 2. وابستگی های Frontend (کامپایل شده در پانل باینری)
 

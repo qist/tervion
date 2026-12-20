@@ -13,9 +13,8 @@ Khi phân phối các tệp nhị phân của dự án này, hãy giữ tệp n�
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Phân tích cú pháp cấu hình Xray, lệnh gRPC, định nghĩa giao thức |
 | `github.com/xtls/reality` | MPL-2.0 | Hỗ trợ giao thức REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | Liên kết gián tiếp qua lõi xray |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | Liên kết gián tiếp qua lõi xray (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | Trình điều khiển MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (với ngoại lệ liên kết tĩnh) | Liên kết gián tiếp qua xray-core / xtls/reality, được biên dịch vào bảng điều khiển và Tác nhân |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | Bộ đệm LRU |
 | `github.com/go-acme/lego/v5` | MIT | Cấp chứng chỉ ACME |
 | `github.com/gin-gonic/gin` | MIT | Khung HTTP |
@@ -37,7 +36,7 @@ Khi phân phối các tệp nhị phân của dự án này, hãy giữ tệp n�
 | `github.com/jlaffaye/ftp` | ISC | Tải lên bản sao lưu FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | Phân tích cấu hình YAML |
 
-> ⚠ **Thành phần GPL-3.0**: `sing` và `sing-shadowsocks` là GPL-3.0 trở lên. Chúng được liên kết tĩnh vào bảng điều khiển và các tệp nhị phân Tác nhân, vì vậy **việc phân phối các tệp nhị phân yêu cầu cung cấp Nguồn tương ứng** (xem phần 3 của [LEGAL.md](./LEGAL.md)).
+> ⚠ **Thành phần LGPL-3.0**: `github.com/juju/ratelimit` dùng LGPL-3.0 (với ngoại lệ liên kết tĩnh) và được biên dịch vào tệp nhị phân của bảng điều khiển và Tác nhân. Khi phân phối tệp nhị phân, hãy giữ thông báo giấy phép, cung cấp đường dẫn truy cập nguồn và cho phép sửa đổi thư viện. Cây phụ thuộc hiện tại không chứa `sing` / `sing-shadowsocks`; nghĩa vụ GPL chỉ áp dụng cho chương trình `sing-box` được phân phối riêng (xem phần 3).
 
 ## 2. Phần phụ thuộc của giao diện người dùng (được biên dịch thành tệp nhị phân của bảng điều khiển)
 

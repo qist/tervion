@@ -13,9 +13,8 @@ TERVION는 다음 오픈 소스 구성 요소를 사용합니다. 이 파일에�
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Xray 구성 구문 분석, gRPC 명령, 프로토콜 정의 |
 | `github.com/xtls/reality` | MPL-2.0 | REALITY 프로토콜 지원 |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | xray-core를 통해 간접적으로 연결됨 |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | xray-core(Shadowsocks-2022)를 통해 간접적으로 연결됨 |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | MySQL 드라이버 |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (정적 링크 예외 포함) | xray-core / xtls/reality를 통해 간접 연결되며 패널과 에이전트에 컴파일됨 |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | LRU 캐시 |
 | `github.com/go-acme/lego/v5` | MIT | ACME 인증서 발급 |
 | `github.com/gin-gonic/gin` | MIT | HTTP 프레임워크 |
@@ -37,7 +36,7 @@ TERVION는 다음 오픈 소스 구성 요소를 사용합니다. 이 파일에�
 | `github.com/jlaffaye/ftp` | ISC | FTP 백업 업로드 |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | YAML 구성 구문 분석 |
 
-> ⚠ **GPL-3.0 구성 요소**: `sing` 및 `sing-shadowsocks`는 GPL-3.0 이상입니다. 이는 패널 및 에이전트 바이너리에 정적으로 연결되므로 **바이너리를 배포하려면 해당 소스를 제공해야 합니다**([LEGAL.md](./LEGAL.md)의 섹션 3 참조).
+> ⚠ **LGPL-3.0 구성 요소**: `github.com/juju/ratelimit`는 LGPL-3.0(정적 링크 예외 포함)이며 패널 및 에이전트 바이너리에 컴파일됩니다. 바이너리를 배포할 때는 라이선스 고지를 유지하고 소스 접근 경로를 제공하며 라이브러리 수정을 허용해야 합니다. 현재 의존성 트리에는 `sing` / `sing-shadowsocks`가 없습니다. GPL 의무는 별도로 배포되는 `sing-box` 프로그램에만 적용됩니다(섹션 3 참조).
 
 ## 2. 프런트엔드 종속성(패널 바이너리로 컴파일됨)
 

@@ -13,9 +13,8 @@ TERVION 使用下列開源元件。該文件列出了主要組件和許可證；
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Xray 設定解析、gRPC 指令、協定定義 |
 | `github.com/xtls/reality` | MPL-2.0 | REALITY協議支持 |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | 透過 xray-core 間接鏈接 |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | 透過 xray-core (Shadowsocks-2022) 間接連結 |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | MySQL驅動器 |
+| `github.com/juju/ratelimit` | **LGPL-3.0**（附靜態連結例外） | 經 xray-core / xtls/reality 間接連結，編譯進面板與 Agent |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | LRU緩存 |
 | `github.com/go-acme/lego/v5` | MIT | ACME證書頒發 |
 | `github.com/gin-gonic/gin` | MIT | HTTP框架 |
@@ -37,7 +36,7 @@ TERVION 使用下列開源元件。該文件列出了主要組件和許可證；
 | `github.com/jlaffaye/ftp` | ISC | FTP 備份上傳 |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | YAML設定解析 |
 
-> ⚠ **GPL-3.0 元件**：`sing` 和 `sing-shadowsocks` 是 GPL-3.0 或更高版本。它們靜態連結到面板和代理二進位檔案中，因此**分發二進位檔案需要提供相應的來源**（請參閱 [LEGAL.md](./LEGAL.md) 的第 3 節）。
+> ⚠ **LGPL-3.0 元件提示**：`github.com/juju/ratelimit` 採用 LGPL-3.0（附靜態連結例外），並編譯進面板與 Agent 二進位檔。分發二進位檔時須保留其授權宣告、提供原始碼取得途徑，並允許修改該程式庫；目前依賴樹中不含 `sing` / `sing-shadowsocks`。GPL 義務僅適用於隨產品分發的獨立 `sing-box` 程式（見第 3 節）。
 
 ## 2. 前端相依性（編譯到面板二進位檔案）
 

@@ -13,9 +13,8 @@ TERVION ใช้ส่วนประกอบโอเพ่นซอร์ส
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | การแยกวิเคราะห์การกำหนดค่า Xray, คำสั่ง gRPC, คำจำกัดความของโปรโตคอล |
 | `github.com/xtls/reality` | MPL-2.0 | รองรับโปรโตคอล REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | เชื่อมโยงทางอ้อมผ่าน xray-core |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | เชื่อมโยงทางอ้อมผ่าน xray-core (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | ไดรเวอร์ MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (พร้อมข้อยกเว้นการลิงก์แบบคงที่) | เชื่อมโยงทางอ้อมผ่าน xray-core / xtls/reality และถูกรวมเข้ากับแผงควบคุมและ Agent |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | แคช LRU |
 | `github.com/go-acme/lego/v5` | MIT | การออกใบรับรอง ACME |
 | `github.com/gin-gonic/gin` | MIT | เฟรมเวิร์ก HTTP |
@@ -37,7 +36,7 @@ TERVION ใช้ส่วนประกอบโอเพ่นซอร์ส
 | `github.com/jlaffaye/ftp` | ISC | การอัพโหลดข้อมูลสำรอง FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | การแยกวิเคราะห์การกำหนดค่า YAML |
 
-> ⚠ **ส่วนประกอบ GPL-3.0**: `sing` และ `sing-shadowsocks` เป็น GPL-3.0 หรือใหม่กว่า ไบนารีเหล่านี้เชื่อมโยงแบบคงที่กับพาเนลและไบนารีของตัวแทน ดังนั้น **การกระจายไบนารีจำเป็นต้องจัดเตรียมแหล่งที่มาที่สอดคล้องกัน** (ดูส่วนที่ 3 ของ [LEGAL.md](./LEGAL.md))
+> ⚠ **ส่วนประกอบ LGPL-3.0**: `github.com/juju/ratelimit` ใช้ LGPL-3.0 (พร้อมข้อยกเว้นการลิงก์แบบคงที่) และถูกรวมเข้ากับไบนารีของแผงควบคุมและ Agent เมื่อแจกจ่ายไบนารี ให้คงประกาศ license จัดเตรียมช่องทางเข้าถึงซอร์สโค้ด และอนุญาตให้ปรับเปลี่ยนไลบรารี ต้นไม้การพึ่งพาปัจจุบันไม่รวม `sing` / `sing-shadowsocks` ภาระหน้าที่ GPL ใช้เฉพาะกับโปรแกรม `sing-box` ที่แจกจ่ายแยกต่างหาก (ดูส่วนที่ 3)
 
 ## 2. การพึ่งพาส่วนหน้า (คอมไพล์ลงในพาเนลไบนารี)
 

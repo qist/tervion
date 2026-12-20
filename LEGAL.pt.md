@@ -13,46 +13,37 @@
 
 ## 1. Licença do projeto
 
-TERVION é lançado sob a **Licença Pública Geral GNU Affero v3.0 (AGPL-3.0)**; consulte [LICENSE](./LICENSE) para obter o texto completo.
+TERVION é publicado sob a **MIT + NO CLAUDE License (MITNC-1.0)**; consulte [LICENSE](./LICENSE) para o texto completo.
 
 ```
-Copyright (C) 2026 qist
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published
-by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Copyright (c) 2026 qist
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
 ```
 
-## 2. Uso comercial e hospedagem comercial: expressamente permitido
+A licença concede direitos de estilo MIT para usar, copiar, modificar, mesclar, publicar, distribuir, sublicenciar e vender a todos, exceto às Partes Excluídas (Anthropic, PBC, suas afiliadas, agentes e sistemas automatizados). Nenhum direito autoral, de patente ou outro é concedido às Partes Excluídas, e todos os direitos de extração de texto e dados ficam expressamente reservados.
+## 2. Uso comercial e hospedagem comercial: explicitamente permitido
 
-**Qualquer indivíduo ou organização pode usar TERVION para fins comerciais, incluindo, mas não limitado a:**
+**Qualquer pessoa ou organização pode usar TERVION para fins comerciais, incluindo:**
 
-- Auto-hospedagem e implantação interna;
-- Executar um serviço pago de proxy/nó para terceiros;
-- Fornecer SaaS, hospedagem, operações gerenciadas ou integração de sistemas a terceiros mediante pagamento de uma taxa;
-- Desenvolvimento secundário, customização e distribuição (incluindo entrega com hardware ou como parte de uma solução).
+- auto-hospedagem e implantação interna;
+- serviços pagos de proxy / nodes;
+- SaaS, hospedagem, operação gerenciada e integração de sistemas para terceiros;
+- modificação, personalização e distribuição (inclusive com hardware ou como parte de uma solução).
 
-**O uso comercial e a hospedagem comercial acima não requerem autorização separada e nenhuma taxa de licença ou divisão de receita.**
+**Exceto pelas Partes Excluídas, nenhuma autorização adicional ou taxa de licença é necessária.**
 
-As únicas obrigações são as da própria AGPL-3.0, principalmente duas:
+Os termos da MITNC-1.0 se aplicam:
 
-1. **Ao distribuir binários** (§4–§6): forneça aos destinatários a Fonte Correspondente (fonte correspondente completa) ou uma oferta efetiva por escrito sob §6; retenha os avisos de direitos autorais e o texto da licença.
-2. **Ao fornecer uma versão modificada através de uma rede** (§13): se você publicar uma versão modificada e permitir que terceiros interajam com ela através de uma rede, você deverá **oferecer a esses usuários a fonte correspondente da versão modificada gratuitamente** (por exemplo, um link de download/repositório da fonte em destaque no painel).
-
-Notas adicionais:
-
-- A implantação de uma cópia **não modificada** e o atendimento aos usuários não aciona, por si só, a obrigação de fonte §13; a distribuição de binários ainda se enquadra no item 1.
-- Não é proibido cobrar dinheiro; A AGPL rege a **disponibilidade da fonte**, não o modelo de negócios. Você não pode recusar o §13 para uma versão modificada simplesmente porque opera comercialmente ou com código fechado.
-- Se você deseja uma **licença comercial de código fechado não sujeita à AGPL**, entre em contato com o detentor dos direitos autorais separadamente. Observe que este projeto vincula componentes GPL-3.0 de terceiros (consulte a seção 3); qualquer versão de código fechado deve removê-los primeiro.
-
+- Redistribuições e obras derivadas devem manter o aviso de direitos autorais, o texto da licença e a cláusula de exclusão da seção 2; nenhuma licença pode ser transferida às Partes Excluídas.
+- Componentes de terceiros (consulte a seção 3) permanecem sob suas próprias licenças e não são afetados pela exclusão.
+- Nenhum direito é concedido às Partes Excluídas e todos os direitos de extração de texto e dados ficam reservados.
 ## 3. Componentes de terceiros e redistribuição
 
 Os principais componentes de terceiros e suas licenças estão listados em [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.pt.md).
 
 Notas especiais:
 
-- Por meio do `github.com/xtls/xray-core`, este projeto vincula indiretamente **GPL-3.0 ou posterior** `github.com/sagernet/sing` e `sing-shadowsocks`. Portanto **a distribuição de binários do painel ou do Agente também requer o cumprimento das obrigações de fonte correspondente da GPL-3.0**.
+- A árvore de dependências atual não vincula `github.com/sagernet/sing` nem `sing-shadowsocks`. A única dependência de código-fonte com copyleft forte é `github.com/juju/ratelimit` (LGPL-3.0 com exceção de vinculação estática); ao distribuir binários, mantenha os avisos de licença e um caminho de acesso ao código-fonte.
 - Em tempo de execução, o painel pode baixar ou invocar programas independentes, como Xray-core, sing-box e Caddy. Eles **não são distribuídos neste repositório**, mas se você enviá-los com seus produtos, você deve cumprir suas licenças (especialmente a GPL-3.0 do sing-box: forneça sua fonte correspondente). Hysteria2 e TUIC são protocolos transportados por sing-box, não binários independentes.
 - Os dados GeoIP/GeoSite agrupados (GeoLite2, `geoip.dat`, `geosite.dat`) estão sujeitos às suas próprias licenças de dados; verifique os termos antes do uso comercial.
 
@@ -87,8 +78,7 @@ O painel pode armazenar contas, detalhes de contato, pedidos, retornos de pagame
 
 ## 6. Isenção de responsabilidade
 
-Este software é fornecido “como está” de acordo com AGPL-3.0 §§15–17, sem qualquer garantia expressa ou implícita, incluindo comercialização, adequação a uma finalidade específica e não violação. O detentor dos direitos autorais não é responsável por danos diretos, indiretos, incidentais ou consequenciais decorrentes do uso deste software.
-
+Este software é fornecido “como está” sob a MITNC-1.0, sem qualquer garantia expressa ou implícita, incluindo comercialidade, adequação a uma finalidade específica e não infração. O titular dos direitos autorais não é responsável por danos diretos, indiretos, incidentais ou consequentes decorrentes do uso deste software.
 ## 7. Contato
 
 - Projeto: <https://github.com/qist/tervion>

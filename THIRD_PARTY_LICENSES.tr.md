@@ -13,9 +13,8 @@ Bu projenin ikili dosyalarını dağıtırken bu dosyayı, `LICENSE` projesini v
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Xray yapılandırma ayrıştırma, gRPC komutları, protokol tanımları |
 | `github.com/xtls/reality` | MPL-2.0 | REALITY protokol desteği |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | xray-core aracılığıyla dolaylı olarak bağlantılı |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | xray-core (Shadowsocks-2022) aracılığıyla dolaylı olarak bağlantılı |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | MySQL sürücüsü |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (statik bağlama istisnasıyla) | xray-core / xtls/reality aracılığıyla dolaylı bağlı, panele ve Aracı'ya derlenir |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | LRU önbelleği |
 | `github.com/go-acme/lego/v5` | MIT | ACME sertifika verilmesi |
 | `github.com/gin-gonic/gin` | MIT | HTTP çerçevesi |
@@ -37,7 +36,7 @@ Bu projenin ikili dosyalarını dağıtırken bu dosyayı, `LICENSE` projesini v
 | `github.com/jlaffaye/ftp` | ISC | FTP yedekleme yüklemesi |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | YAML yapılandırma ayrıştırma |
 
-> ⚠ **GPL-3.0 bileşenleri**: `sing` ve `sing-shadowsocks`, GPL-3.0 veya üzeridir. Bunlar panele ve Aracı ikili dosyalarına statik olarak bağlıdırlar, dolayısıyla **ikili dosyaları dağıtmak Karşılık Gelen Kaynağın sağlanmasını gerektirir** (bkz. [LEGAL.md](./LEGAL.md)'nin 3. bölümü).
+> ⚠ **LGPL-3.0 bileşeni**: `github.com/juju/ratelimit`, LGPL-3.0 (statik bağlama istisnasıyla) altındadır ve panel ve Aracı ikili dosyalarına derlenir. İkili dosyaları dağıtırken lisans bildirimlerini koruyun, kaynak erişim yolu sağlayın ve kitaplığın değiştirilmesine izin verin. Mevcut bağımlılık ağacı `sing` / `sing-shadowsocks` içermiyor; GPL yükümlülükleri yalnızca ayrı olarak dağıtılan `sing-box` programı için geçerlidir (bkz. bölüm 3).
 
 ## 2. Ön uç bağımlılıkları (panel ikili dosyasında derlenir)
 

@@ -14,25 +14,24 @@ Panel operasi layanan proxy (Panel + Agen + portal klien): mengelola node dan Ag
 
 ## Lisensi
 
-Proyek ini dirilis di bawah **GNU Affero General Public License v3.0 (AGPL-3.0)**; lihat [LICENSE](./LICENSE) untuk teks selengkapnya.
+Proyek ini dirilis di bawah **MIT + NO CLAUDE License (MITNC-1.0)**; lihat [LICENSE](./LICENSE) untuk teks lengkap.
 
 ```
-Copyright (C) 2026 qist
+Copyright (c) 2026 qist
 ```
 
 ### Penggunaan komersial dan hosting komersial
 
-**Setiap individu atau organisasi dapat menggunakan proyek ini untuk tujuan komersial, termasuk operasi yang dihosting sendiri, layanan berbayar, SaaS/hosting/operasi terkelola, dan modifikasi atau distribusi ulang, tanpa biaya otorisasi atau lisensi tambahan.**
+**Setiap orang atau organisasi dapat menggunakan proyek ini untuk tujuan komersial, termasuk operasi mandiri, layanan berbayar, SaaS / hosting / operasi terkelola, serta modifikasi atau redistribusi, tanpa izin tambahan atau biaya lisensi, kecuali pihak yang dikecualikan di bawah ini.**
 
-Anda harus mematuhi kewajiban AGPL-3.0:
+Poin utama MITNC-1.0:
 
-- Saat mendistribusikan biner, berikan sumber lengkap yang sesuai kepada penerima dan simpan pemberitahuan hak cipta dan lisensi;
-- Jika Anda memublikasikan **versi modifikasi** dan mengizinkan pihak ketiga menggunakannya melalui jaringan, Anda harus menawarkan kepada pengguna tersebut sumber terkait dari versi modifikasi tersebut secara gratis (AGPL §13);
-- Menghosting salinan yang tidak dimodifikasi tidak memicu §13 hanya karena hostingnya.
+- Hak gaya MIT untuk menggunakan, menyalin, mengubah, menggabungkan, menerbitkan, mendistribusikan, mensublicensikan dan menjual diberikan kepada semua orang kecuali Pihak yang Dikecualikan (Anthropic, PBC dan afiliasinya, agen dan sistem otomatis); tidak ada hak yang diberikan kepada Pihak yang Dikecualikan.
+- Redistribusi dan karya turunan harus mempertahankan pemberitahuan hak cipta, teks lisensi dan klausul pengecualian; lisensi tidak boleh diteruskan kepada Pihak yang Dikecualikan.
+- Komponen pihak ketiga (termasuk `juju/ratelimit` dengan LGPL-3.0, xray-core dengan MPL-2.0 dan biner `sing-box` yang terpisah) tetap tunduk pada lisensi masing-masing dan tidak terpengaruh oleh pengecualian (lihat [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
 
-Untuk rincian selengkapnya, catatan kepatuhan regional dan komponen pihak ketiga, lihat:
+Untuk detail lengkap dan catatan kepatuhan wilayah, lihat:
 
-- [LEGAL.id.md](./LEGAL.id.md) — catatan hukum dan kepatuhan (lisensi, kebijakan hosting komersial, kepatuhan regional, perlindungan data, penafian)
+- [LEGAL.id.md](./LEGAL.id.md) — catatan hukum dan kepatuhan
 - [THIRD_PARTY_LICENSES.id.md](./THIRD_PARTY_LICENSES.id.md) — komponen dan lisensi pihak ketiga
-
-> Catatan: proyek ini terhubung dengan GPL-3.0-atau-yang lebih baru `sing` / `sing-shadowsocks` (melalui xray-core). Mendistribusikan biner juga memerlukan pemenuhan kewajiban ketersediaan sumbernya.
+> Catatan: pohon dependensi saat ini tidak menyertakan `sing` / `sing-shadowsocks`. Program `sing-box` yang didistribusikan terpisah menggunakan GPL-3.0 atau lebih baru; jika Anda mengirimkannya bersama produk, sertakan sumber yang sesuai (lihat [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).

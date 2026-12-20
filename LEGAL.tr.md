@@ -13,46 +13,37 @@
 
 ## 1. Proje lisansı
 
-TERVION, **GNU Affero Genel Kamu Lisansı v3.0 (AGPL-3.0)** kapsamında yayımlanmıştır; tam metin için bkz. [LICENSE](./LICENSE).
+TERVION, **MIT + NO CLAUDE License (MITNC-1.0)** altında yayımlanmıştır; tam metin için [LICENSE](./LICENSE) dosyasına bakın.
 
 ```
-Copyright (C) 2026 qist
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published
-by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Copyright (c) 2026 qist
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
 ```
 
-## 2. Ticari kullanım ve ticari barındırma: açıkça izin verilir
+Bu lisans, kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtma, alt lisanslama ve satma MIT tarzı haklarını, Hariç Tutulan Taraflar (Anthropic, PBC, bağlı kuruluşları, acenteleri ve otomatik sistemleri) dışındaki herkese verir. Hariç Tutulan Taraflara telif hakkı, patent veya başka bir hak verilmez ve metin ile veri madenciliği hakları açıkça saklı tutulur.
+## 2. Ticari kullanım ve ticari barındırma: açıkça izin verildi
 
-**Herhangi bir kişi veya kuruluş TERVION'yi aşağıdakiler dahil ancak bunlarla sınırlı olmamak üzere ticari amaçlarla kullanabilir:**
+**Herhangi bir kişi veya kuruluş TERVION'u aşağıdaki ticari amaçlarla kullanabilir:**
 
-- Kendi kendine barındırma ve dahili dağıtım;
-- Üçüncü taraflar için ücretli bir proxy/düğüm hizmeti çalıştırmak;
-- Ücret karşılığında üçüncü taraflara SaaS, barındırma, yönetilen operasyonlar veya sistem entegrasyonu sağlamak;
-- İkincil geliştirme, özelleştirme ve dağıtım (donanımla birlikte veya bir çözümün parçası olarak teslimat dahil).
+- kendi barındırma ve dahili dağıtım;
+- ücretli proxy / node hizmetleri;
+- üçüncü taraflara SaaS, barındırma, yönetilen operasyon ve sistem entegrasyonu sağlama;
+- değiştirme, özelleştirme ve dağıtma (donanımla birlikte veya bir çözümün parçası olarak dahil).
 
-**Yukarıdaki ticari kullanım ve ticari barındırma ayrı bir yetkilendirme, lisans ücreti veya gelir paylaşımı gerektirmez.**
+**Hariç Tutulan Taraflar dışında ek yetki veya lisans ücreti gerekmez.**
 
-Tek yükümlülük AGPL-3.0'ın kendisidir, esas olarak iki tanesi:
+MITNC-1.0 koşulları uygulanır:
 
-1. **İkili dosyaları dağıtırken** (§4–§6): alıcılara İlgili Kaynağı (ilgili kaynağın tamamını) veya §6 uyarınca etkili bir yazılı teklif sağlayın; telif hakkı bildirimlerini ve lisans metnini saklayın.
-2. **Ağ üzerinden değiştirilmiş bir sürüm sağlarken** (§13): Değiştirilmiş bir sürüm yayınlarsanız ve üçüncü tarafların ağ üzerinden onunla etkileşime girmesine izin verirseniz, **bu kullanıcılara değiştirilmiş sürümün İlgili Kaynağını ücretsiz olarak sunmalısınız** (örneğin, panelde belirgin bir kaynak indirme/depo bağlantısı).
-
-Ek notlar:
-
-- **Değiştirilmemiş** bir kopyanın dağıtılması ve kullanıcılara sunulması tek başına §13 kaynak yükümlülüğünü tetiklemez; ikili dosyaları dağıtmak hala 1. maddenin kapsamına giriyor.
-- Para istemek yasak değildir; AGPL, iş modelini değil, **kaynak kullanılabilirliğini** yönetir. Sırf ticari olarak veya kapalı kaynakla çalıştığınız için §13'ün değiştirilmiş bir versiyonunu reddedemezsiniz.
-- **AGPL'ye tabi olmayan kapalı kaynaklı bir ticari lisans** istiyorsanız telif hakkı sahibiyle ayrıca iletişime geçin. Bu projenin üçüncü taraf GPL-3.0 bileşenlerini birbirine bağladığını unutmayın (bkz. bölüm 3); herhangi bir kapalı kaynak sürümünün öncelikle bunları kaldırması gerekir.
-
+- Yeniden dağıtımlar ve türev eserler telif hakkı bildirimini, lisans metnini ve bölüm 2 hariç tutma maddesini korumalıdır; lisans Hariç Tutulan Taraflara aktarılamaz.
+- Üçüncü taraf bileşenler (bölüm 3) kendi lisanslarına tabi kalmaya devam eder ve hariç tutmadan etkilenmez.
+- Hariç Tutulan Taraflara hiçbir hak verilmez ve metin ile veri madenciliği hakları saklı tutulur.
 ## 3. Üçüncü taraf bileşenler ve yeniden dağıtım
 
 Ana üçüncü taraf bileşenleri ve lisansları [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.tr.md)'de listelenmiştir.
 
 Özel notlar:
 
-- Bu proje, `github.com/xtls/xray-core` aracılığıyla dolaylı olarak **GPL-3.0-veya üstü** `github.com/sagernet/sing` ve `sing-shadowsocks`'yi birbirine bağlar. Bu nedenle **panel veya Aracı ikili dosyalarının dağıtımı aynı zamanda GPL-3.0'ın karşılık gelen kaynak yükümlülüklerinin de yerine getirilmesini gerektirir**.
+- Mevcut bağımlılık ağacı `github.com/sagernet/sing` veya `sing-shadowsocks`'yu bağlamıyor. Güçlü copyleft içeren tek kaynak bağımlılık `github.com/juju/ratelimit`'tir (statik bağlama istisnasıyla LGPL-3.0); ikili dosyaları dağıtırken lisans bildirimlerini ve kaynak erişim yolunu koruyun.
 - Çalışma zamanında panel, Xray-core, sing-box ve Caddy gibi bağımsız programları indirebilir veya çağırabilir. Bunlar **bu depoda dağıtılmaz**, ancak bunları teslimatlarınızla birlikte gönderirseniz lisanslarına uymanız gerekir (özellikle sing-box'nin GPL-3.0'ı: ilgili kaynağı sağlayın). Hysteria2 ve TUIC, bağımsız ikili dosyalar değil, sing-box tarafından taşınan protokollerdir.
 - Paketlenmiş GeoIP/GeoSite verileri (GeoLite2, `geoip.dat`, `geosite.dat`) kendi veri lisanslarına tabidir; Ticari kullanımdan önce şartları doğrulayın.
 
@@ -85,10 +76,9 @@ Panel, hesapları, iletişim ayrıntılarını, siparişleri, ödeme geri aramal
 - Veritabanlarına, yedeklemelere, sertifika özel anahtarlarına ve ödeme kimlik bilgilerine erişim kontrolü ve şifreleme uygulayın;
 - Sınır ötesi dağıtım sırasında sınır ötesi veri aktarımı değerlendirmelerini tamamlayın.
 
-## 6. Sorumluluk reddi beyanı
+## 6. Sorumluluk reddi
 
-Bu yazılım, AGPL-3.0 §§15–17 kapsamında, ticarete elverişlilik, belirli bir amaca uygunluk ve ihlal etmeme dahil olmak üzere herhangi bir açık veya zımni garanti olmaksızın "olduğu gibi" sağlanmaktadır. Telif hakkı sahibi, bu yazılımın kullanımından kaynaklanan doğrudan, dolaylı, tesadüfi veya sonuç olarak ortaya çıkan zararlardan sorumlu değildir.
-
+Bu yazılım MITNC-1.0 kapsamında “olduğu gibi” sağlanır; ticari uygunluk, belirli bir amaca uygunluk ve ihlal etmeme dahil açık veya zımni hiçbir garanti yoktur. Telif hakkı sahibi, bu yazılımın kullanımından doğan doğrudan, dolaylı, rastgele veya sonuçsal zararlardan sorumlu değildir.
 ## 7. İletişim
 
 - Proje: <https://github.com/qist/tervion>

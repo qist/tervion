@@ -14,25 +14,24 @@
 
 ## 授權條款
 
-本專案以 **GNU Affero General Public License v3.0（AGPL-3.0）** 發佈，全文見 [LICENSE](./LICENSE)。
+本專案以 **MIT + NO CLAUDE License (MITNC-1.0)** 發布，全文見 [LICENSE](./LICENSE)。
 
 ```
-Copyright (C) 2026 qist
+Copyright (c) 2026 qist
 ```
 
 ### 商業使用與商業託管
 
-**允許任何個人或組織將本專案用於商業目的，包括自建營運、收費服務、SaaS / 託管 / 代維運，以及二次開發與分發；無需另行授權或支付授權費。**
+**允許任何個人或組織將本專案用於商業目的，包括自建運營、收費服務、SaaS / 託管 / 代運維，以及二次開發與分發；除下述排除對象外，無需另行授權或支付許可費。**
 
-需要遵守 AGPL-3.0 的義務：
+MITNC-1.0 要點：
 
-- 分發二進位檔時，向接收者提供完整的對應原始碼並保留著作權/授權聲明；
-- 如果發佈了**修改版**並讓第三方透過網路使用，需向這些使用者免費提供修改版的對應原始碼（AGPL §13）；
-- 未修改地原樣託管不因託管行為觸發 §13。
+- 除 Excluded Party（Anthropic, PBC 及其關聯方、代理與自動化系統）外，授予 MIT 式使用、複製、修改、合併、發布、分發、再許可和銷售權利；對 Excluded Party 不授予任何權利。
+- 再分發或衍生作品須保留版權聲明、許可文本和排除條款；不得向 Excluded Party 傳遞許可。
+- 第三方元件（含 LGPL-3.0 的 `juju/ratelimit`、MPL-2.0 的 xray-core 等，以及獨立 `sing-box` 二進位檔）適用各自許可證，不受排除條款影響，見 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
 
-完整說明、地區合規提示、第三方元件授權見：
+完整說明、地區合規提示見：
 
-- [LEGAL.zh-TW.md](./LEGAL.zh-TW.md) — 法律與合規說明（授權、商業託管政策、地區合規、資料保護、免責聲明）
-- [THIRD_PARTY_LICENSES.zh-TW.md](./THIRD_PARTY_LICENSES.zh-TW.md) — 第三方元件與授權
-
-> 注意：本專案連結了 GPL-3.0-or-later 的 `sing` / `sing-shadowsocks`（經 xray-core），分發二進位檔時還需滿足其原始碼提供義務。
+- [LEGAL.md](./LEGAL.md) — 法律與合規說明
+- [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) — 第三方元件與許可證
+> 注意：目前依賴樹中不含 `sing` / `sing-shadowsocks`。隨產品分發的獨立 `sing-box` 程式採用 GPL-3.0-or-later；若一併分發，需提供對應原始碼，見 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。

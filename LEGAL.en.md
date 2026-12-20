@@ -11,46 +11,37 @@
 
 ## 1. Project license
 
-TERVION is released under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; see [LICENSE](./LICENSE) for the full text.
+TERVION is released under the **MIT + NO CLAUDE License (MITNC-1.0)**; see [LICENSE](./LICENSE) for the full text.
 
 ```
-Copyright (C) 2026 qist
-
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License as published
-by the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Copyright (c) 2026 qist
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
 ```
 
-## 2. Commercial use and commercial hosting: expressly allowed
+The license grants MIT-style rights to use, copy, modify, merge, publish, distribute, sublicense and sell to everyone except Excluded Parties (Anthropic, PBC, its affiliates, agents and automated systems). No copyright, patent or other rights are granted to Excluded Parties, and all text-and-data-mining rights are expressly reserved.
+## 2. Commercial use and commercial hosting: explicitly permitted
 
-**Any individual or organization may use TERVION for commercial purposes, including but not limited to:**
+**Any individual or organization may use TERVION for commercial purposes, including:**
 
-- Self-hosting and internal deployment;
-- Running a paid proxy/node service for third parties;
-- Providing SaaS, hosting, managed operations or systems integration to third parties for a fee;
-- Secondary development, customization and distribution (including delivery with hardware or as part of a solution).
+- self-hosting and internal deployment;
+- paid proxy / node operation services;
+- SaaS, hosting, managed operations and system integration for third parties;
+- modification, customization and distribution (including with hardware or as part of a solution).
 
-**The above commercial use and commercial hosting require no separate authorization and no license fee or revenue share.**
+**Except for Excluded Parties, no additional authorization or license fee is required.**
 
-The only obligations are those of AGPL-3.0 itself, mainly two:
+The MITNC-1.0 terms apply:
 
-1. **When distributing binaries** (§4–§6): provide recipients with the Corresponding Source (complete corresponding source), or an effective written offer under §6; retain copyright notices and the license text.
-2. **When providing a modified version over a network** (§13): if you publish a modified version and let third parties interact with it over a network, you must **offer those users the Corresponding Source of the modified version free of charge** (for example, a prominent source download/repository link in the panel).
-
-Additional notes:
-
-- Deploying an **unmodified** copy and serving users does not, by itself, trigger the §13 source obligation; distributing binaries still falls under item 1.
-- Charging money is not prohibited; AGPL governs **source availability**, not the business model. You cannot refuse §13 for a modified version simply because you operate commercially or closed-source.
-- If you want a **closed-source commercial license not subject to AGPL**, contact the copyright holder separately. Note that this project links third-party GPL-3.0 components (see section 3); any closed-source version must remove them first.
-
+- Redistributions and derivative works must retain the copyright notice, license text and Section 2 exclusion; no license may be passed through to Excluded Parties.
+- Third-party components (see section 3) remain under their own licenses and are not affected by the exclusion.
+- No rights are granted to Excluded Parties, and all text-and-data-mining rights are reserved.
 ## 3. Third-party components and redistribution
 
 The main third-party components and their licenses are listed in [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
 
 Special notes:
 
-- Through `github.com/xtls/xray-core`, this project indirectly links **GPL-3.0-or-later** `github.com/sagernet/sing` and `sing-shadowsocks`. Therefore **distributing panel or Agent binaries also requires satisfying GPL-3.0's corresponding-source obligations**.
+- The current dependency tree does not link `github.com/sagernet/sing` or `sing-shadowsocks`. The only strong-copyleft source dependency is `github.com/juju/ratelimit` (LGPL-3.0 with a static-linking exception); retain its license notices and a source-access route when distributing binaries.
 - At runtime the panel may download or invoke standalone programs such as Xray-core, sing-box and Caddy. These are **not distributed in this repository**, but if you ship them with your deliverables you must comply with their licenses (especially sing-box's GPL-3.0: provide its corresponding source). Hysteria2 and TUIC are protocols carried by sing-box, not standalone binaries.
 - Bundled GeoIP/GeoSite data (GeoLite2, `geoip.dat`, `geosite.dat`) is subject to its own data licenses; verify the terms before commercial use.
 
@@ -85,8 +76,7 @@ The panel may store accounts, contact details, orders, payment callbacks, subscr
 
 ## 6. Disclaimer
 
-This software is provided “as is” under AGPL-3.0 §§15–17, without any express or implied warranty, including merchantability, fitness for a particular purpose and non-infringement. The copyright holder is not liable for direct, indirect, incidental or consequential damages arising from use of this software.
-
+This software is provided “as is” under MITNC-1.0, without any express or implied warranty, including but not limited to merchantability, fitness for a particular purpose and non-infringement. The copyright holder is not liable for direct, indirect, incidental or consequential damages arising from use of this software.
 ## 7. Contact
 
 - Project: <https://github.com/qist/tervion>

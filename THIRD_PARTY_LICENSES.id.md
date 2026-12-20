@@ -13,9 +13,8 @@ Saat mendistribusikan biner proyek ini, simpan file ini, proyek `LICENSE`, dan p
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Penguraian konfigurasi Xray, perintah gRPC, definisi protokol |
 | `github.com/xtls/reality` | MPL-2.0 | Dukungan protokol REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | Terhubung secara tidak langsung melalui xray-core |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | Terhubung secara tidak langsung melalui xray-core (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | Pengemudi MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (dengan pengecualian tautan statis) | Terhubung secara tidak langsung melalui xray-core / xtls/reality, dikompilasi ke dalam panel dan Agen |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | cache LRU |
 | `github.com/go-acme/lego/v5` | MIT | Penerbitan sertifikat ACME |
 | `github.com/gin-gonic/gin` | MIT | Kerangka kerja HTTP |
@@ -37,7 +36,7 @@ Saat mendistribusikan biner proyek ini, simpan file ini, proyek `LICENSE`, dan p
 | `github.com/jlaffaye/ftp` | ISC | Unggahan cadangan FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | Penguraian konfigurasi YAML |
 
-> ⚠ **Komponen GPL-3.0**: `sing` dan `sing-shadowsocks` adalah GPL-3.0-atau-yang lebih baru. Mereka ditautkan secara statis ke dalam biner panel dan Agen, jadi **mendistribusikan binari memerlukan penyediaan Sumber yang Sesuai** (lihat bagian 3 dari [LEGAL.md](./LEGAL.md)).
+> ⚠ **Komponen LGPL-3.0**: `github.com/juju/ratelimit` menggunakan LGPL-3.0 (dengan pengecualian tautan statis) dan dikompilasi ke dalam biner panel dan Agen. Saat mendistribusikan biner, pertahankan pemberitahuan lisensi, sediakan jalur akses ke sumber, dan izinkan modifikasi pustaka. Pohon dependensi saat ini tidak menyertakan `sing` / `sing-shadowsocks`; kewajiban GPL hanya berlaku untuk program `sing-box` yang didistribusikan terpisah (lihat bagian 3).
 
 ## 2. Ketergantungan frontend (dikompilasi ke dalam biner panel)
 

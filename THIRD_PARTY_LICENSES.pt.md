@@ -13,9 +13,8 @@ Ao distribuir binários deste projeto, mantenha este arquivo, o projeto `LICENSE
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Análise de configuração Xray, comandos gRPC, definições de protocolo |
 | `github.com/xtls/reality` | MPL-2.0 | Suporte ao protocolo REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | Vinculado indiretamente via xray-core |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | Vinculado indiretamente via núcleo xray (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | Driver MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (com exceção de vinculação estática) | Vinculado indiretamente via xray-core / xtls/reality, compilado no painel e no Agente |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | Cache LRU |
 | `github.com/go-acme/lego/v5` | MIT | Emissão do certificado ACME |
 | `github.com/gin-gonic/gin` | MIT | Estrutura HTTP |
@@ -37,7 +36,7 @@ Ao distribuir binários deste projeto, mantenha este arquivo, o projeto `LICENSE
 | `github.com/jlaffaye/ftp` | ISC | Carregamento de backup FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | Análise de configuração YAML |
 
-> ⚠ **Componentes GPL-3.0**: `sing` e `sing-shadowsocks` são GPL-3.0 ou posterior. Eles estão estaticamente vinculados aos binários do painel e do agente, portanto, **a distribuição de binários requer o fornecimento da fonte correspondente** (consulte a seção 3 de [LEGAL.md](./LEGAL.md)).
+> ⚠ **Componente LGPL-3.0**: `github.com/juju/ratelimit` usa LGPL-3.0 (com exceção de vinculação estática) e é compilado nos binários do painel e do Agente. Ao distribuir binários, mantenha os avisos de licença, forneça um caminho de acesso ao código-fonte e permita a modificação da biblioteca. A árvore de dependências atual não inclui `sing` / `sing-shadowsocks`; as obrigações GPL aplicam-se apenas ao programa `sing-box` distribuído separadamente (consulte a seção 3).
 
 ## 2. Dependências de frontend (compiladas no binário do painel)
 

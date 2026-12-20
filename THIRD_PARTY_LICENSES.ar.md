@@ -13,9 +13,8 @@
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | تحليل تكوين Xray وأوامر gRPC وتعريفات البروتوكول |
 | `github.com/xtls/reality` | MPL-2.0 | دعم بروتوكول REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | مرتبط بشكل غير مباشر عبر xray-core |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | مرتبط بشكل غير مباشر عبر xray-core (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | سائق MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (مع استثناء الربط الثابت) | مرتبط بشكل غير مباشر عبر xray-core / xtls/reality، ومُجمّع في اللوحة والوكيل |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | ذاكرة التخزين المؤقت LRU |
 | `github.com/go-acme/lego/v5` | MIT | إصدار شهادة ACME |
 | `github.com/gin-gonic/gin` | MIT | إطار HTTP |
@@ -37,7 +36,7 @@
 | `github.com/jlaffaye/ftp` | ISC | تحميل النسخة الاحتياطية FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | تحليل التكوين YAML |
 
-> ⚠ **مكونات GPL-3.0**: `sing` و`sing-shadowsocks` هما GPL-3.0 أو أحدث. ويتم ربطها بشكل ثابت باللوحة وثنائيات الوكيل، لذا **يتطلب توزيع الثنائيات توفير المصدر المقابل** (راجع القسم 3 من [LEGAL.md](./LEGAL.md)).
+> ⚠ **مكوّن LGPL-3.0**: `github.com/juju/ratelimit` يستخدم LGPL-3.0 (مع استثناء الربط الثابت) ويُجمّع في ثنائيات اللوحة والوكيل. عند توزيع الثنائيات، احتفظ بإشعارات الترخيص، ووفر مسارًا للوصول إلى المصدر، واسمح بتعديل المكتبة. لا تتضمن شجرة التبعيات الحالية `sing` / `sing-shadowsocks`؛ وتنطبق التزامات GPL فقط على برنامج `sing-box` الموزّع بشكل منفصل (راجع القسم 3).
 
 ## 2. تبعيات الواجهة الأمامية (المترجمة في اللوحة الثنائية)
 

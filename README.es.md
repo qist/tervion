@@ -14,25 +14,24 @@ Panel de operaciones del servicio proxy (Panel + Agente + portal de clientes): a
 
 ## Licencia
 
-Este proyecto se publica bajo la **Licencia pública general GNU Affero v3.0 (AGPL-3.0)**; consulte [LICENSE](./LICENSE) para obtener el texto completo.
+Este proyecto se publica bajo la **MIT + NO CLAUDE License (MITNC-1.0)**; consulte [LICENSE](./LICENSE) para obtener el texto completo.
 
 ```
-Copyright (C) 2026 qist
+Copyright (c) 2026 qist
 ```
 
-### Uso comercial y alojamiento comercial.
+### Uso comercial y alojamiento comercial
 
-**Cualquier individuo u organización puede utilizar este proyecto con fines comerciales, incluidas operaciones autohospedadas, servicios pagos, SaaS/alojamiento/operaciones administradas y modificación o redistribución, sin autorización ni tarifas de licencia adicionales.**
+**Cualquier persona u organización puede utilizar este proyecto con fines comerciales, incluidas operaciones autohospedadas, servicios de pago, SaaS / alojamiento / operación gestionada, y modificación o redistribución, sin autorización adicional ni tarifas de licencia, salvo las partes excluidas descritas a continuación.**
 
-Deberás cumplir con las obligaciones AGPL-3.0:
+Puntos clave de MITNC-1.0:
 
-- Al distribuir archivos binarios, proporcione a los destinatarios la fuente correspondiente completa y conserve los avisos de licencia y derechos de autor;
-- Si publica una **versión modificada** y permite que terceros la utilicen a través de una red, debe ofrecer a esos usuarios la fuente correspondiente de la versión modificada de forma gratuita (AGPL §13);
-- Alojar una copia no modificada no activa el artículo 13 simplemente por el alojamiento.
+- Se conceden derechos de estilo MIT para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y vender a todos salvo las Partes Excluidas (Anthropic, PBC y sus afiliados, agentes y sistemas automatizados); no se conceden derechos a las Partes Excluidas.
+- Las redistribuciones y obras derivadas deben conservar el aviso de copyright, el texto de la licencia y la cláusula de exclusión; no se puede transferir la licencia a las Partes Excluidas.
+- Los componentes de terceros (incluidos `juju/ratelimit` bajo LGPL-3.0, xray-core bajo MPL-2.0 y el binario independiente `sing-box`) siguen bajo sus propias licencias y no se ven afectados por la exclusión (consulte [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
 
-Para obtener detalles completos, notas de cumplimiento regional y componentes de terceros, consulte:
+Para obtener detalles completos y notas de cumplimiento regional, consulte:
 
-- [LEGAL.es.md](./LEGAL.es.md): notas legales y de cumplimiento (licencia, política de alojamiento comercial, cumplimiento regional, protección de datos, descargo de responsabilidad)
-- [THIRD_PARTY_LICENSES.es.md](./THIRD_PARTY_LICENSES.es.md): componentes y licencias de terceros
-
-> Nota: este proyecto se vincula con GPL-3.0 o posterior `sing` / `sing-shadowsocks` (a través de xray-core). La distribución de binarios también requiere satisfacer sus obligaciones de disponibilidad de fuente.
+- [LEGAL.es.md](./LEGAL.es.md) — notas legales y de cumplimiento
+- [THIRD_PARTY_LICENSES.es.md](./THIRD_PARTY_LICENSES.es.md) — componentes y licencias de terceros
+> Nota: el árbol de dependencias actual no incluye `sing` / `sing-shadowsocks`. El programa `sing-box` que se distribuye por separado usa GPL-3.0 o posterior; si lo incluye en su entrega, proporcione el código fuente correspondiente (consulte [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).

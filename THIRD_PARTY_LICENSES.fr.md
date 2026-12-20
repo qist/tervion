@@ -13,9 +13,8 @@ Lors de la distribution des binaires de ce projet, conservez ce fichier, le proj
 |---|---|---|
 | `github.com/xtls/xray-core` | MPL-2.0 | Analyse de la configuration Xray, commandes gRPC, définitions de protocole |
 | `github.com/xtls/reality` | MPL-2.0 | Prise en charge du protocole REALITY |
-| `github.com/sagernet/sing` | **GPL-3.0-or-later** | Lié indirectement via le noyau xray |
-| `github.com/sagernet/sing-shadowsocks` | **GPL-3.0-or-later** | Lié indirectement via le noyau xray (Shadowsocks-2022) |
 | `github.com/go-sql-driver/mysql` | MPL-2.0 | Pilote MySQL |
+| `github.com/juju/ratelimit` | **LGPL-3.0** (avec exception de liaison statique) | Lié indirectement via xray-core / xtls/reality, compilé dans le panneau et l'agent |
 | `github.com/hashicorp/golang-lru/v2` | MPL-2.0 | Cache LRU |
 | `github.com/go-acme/lego/v5` | MIT | Délivrance du certificat ACME |
 | `github.com/gin-gonic/gin` | MIT | Cadre HTTP |
@@ -37,7 +36,7 @@ Lors de la distribution des binaires de ce projet, conservez ce fichier, le proj
 | `github.com/jlaffaye/ftp` | ISC | Téléchargement de sauvegarde FTP |
 | `gopkg.in/yaml.v3` | MIT / Apache-2.0 | Analyse de la configuration YAML |
 
-> ⚠ **Composants GPL-3.0** : `sing` et `sing-shadowsocks` sont GPL-3.0 ou version ultérieure. Ils sont liés statiquement aux binaires du panneau et de l'agent, donc **la distribution des binaires nécessite de fournir la source correspondante** (voir la section 3 de [LEGAL.md](./LEGAL.md)).
+> ⚠ **Composant LGPL-3.0** : `github.com/juju/ratelimit` est sous LGPL-3.0 (avec exception de liaison statique) et est compilé dans les binaires du panneau et de l'agent. Lors de la distribution de binaires, conservez les mentions de licence, fournissez un moyen d'accéder à la source et permettez la modification de la bibliothèque. L'arbre de dépendances actuel ne contient pas `sing` / `sing-shadowsocks` ; les obligations GPL ne s'appliquent qu'au programme `sing-box` distribué séparément (voir section 3).
 
 ## 2. Dépendances frontend (compilées dans le binaire du panneau)
 

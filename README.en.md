@@ -35,25 +35,24 @@ Proxy service operations panel (Panel + Agent + client portal): manage nodes and
 
 ## License
 
-This project is released under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; see [LICENSE](./LICENSE) for the full text.
+This project is released under the **MIT + NO CLAUDE License (MITNC-1.0)**; see [LICENSE](./LICENSE) for the full text.
 
 ```
-Copyright (C) 2026 qist
+Copyright (c) 2026 qist
 ```
 
 ### Commercial use and commercial hosting
 
-**Any individual or organization may use this project for commercial purposes, including self-hosted operations, paid services, SaaS / hosting / managed operations, and modification or redistribution, without additional authorization or license fees.**
+**Any individual or organization may use this project for commercial purposes, including self-hosted operations, paid services, SaaS / hosting / managed operations, and modification or redistribution, without additional authorization or license fees, except for the excluded parties described below.**
 
-You must comply with the AGPL-3.0 obligations:
+MITNC-1.0 key points:
 
-- When distributing binaries, provide recipients with the complete corresponding source and retain the copyright and license notices;
-- If you publish a **modified version** and let third parties use it over a network, you must offer those users the corresponding source of the modified version free of charge (AGPL §13);
-- Hosting an unmodified copy does not trigger §13 merely because of the hosting.
+- MIT-style rights to use, copy, modify, merge, publish, distribute, sublicense and sell are granted to everyone except Excluded Parties (Anthropic, PBC and its affiliates, agents and automated systems); no rights are granted to Excluded Parties.
+- Redistributions and derivative works must retain the copyright notice, license text and exclusion clause; no license may be passed through to Excluded Parties.
+- Third-party components (including LGPL-3.0 `juju/ratelimit`, MPL-2.0 xray-core and the standalone `sing-box` binary) remain under their own licenses and are not affected by the exclusion (see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
 
-For full details, regional compliance notes and third-party components, see:
+For full details and regional compliance notes, see:
 
-- [LEGAL.en.md](./LEGAL.en.md) — legal and compliance notes (license, commercial hosting policy, regional compliance, data protection, disclaimer)
+- [LEGAL.en.md](./LEGAL.en.md) — legal and compliance notes
 - [THIRD_PARTY_LICENSES.en.md](./THIRD_PARTY_LICENSES.en.md) — third-party components and licenses
-
-> Note: this project links against GPL-3.0-or-later `sing` / `sing-shadowsocks` (via xray-core). Distributing binaries also requires satisfying their source-availability obligations.
+> Note: the current dependency tree does not include `sing` / `sing-shadowsocks`. The separately distributed `sing-box` binary is GPL-3.0-or-later; if you ship it, provide its corresponding source (see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
