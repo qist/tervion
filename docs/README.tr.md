@@ -26,6 +26,7 @@ Tasarım belgeleri dahili materyallerdir (temel fikri mülkiyet) ve bu depoyla *
 ## Diğer işlem kılavuzları
 
 - [AGENT-UPGRADE.tr.md](./AGENT-UPGRADE.tr.md) — Agent yükseltme kılavuzu: panel üzerinden çevrimiçi yükseltme, kendi derlemeniz / diğer platformlar, manuel değiştirme
+- [MCP.en.md](./MCP.en.md) — MCP ve yapay zeka yönetim erişimi (İngilizce; ayrıca bkz. [USER-GUIDE.tr.md](./USER-GUIDE.tr.md) bölüm 27)
 - `cert-google-eab.md` — Google EAB sertifika verilmesi *(Çince)*
 - `oauth-google-verification.md` — Google OAuth doğrulaması *(Çince)*
 - `notification-templates.md` — bildirim şablonu değişkenleri *(Çince)*
@@ -37,6 +38,7 @@ Tasarım belgeleri dahili materyallerdir (temel fikri mülkiyet) ve bu depoyla *
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

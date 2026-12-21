@@ -63,6 +63,8 @@ func main() {
 		runResetInit(os.Args[2:])
 	case "admin":
 		runAdmin(os.Args[2:])
+	case "mcp":
+		runMCP(os.Args[2:])
 	case "version", "--version", "-v", "-V":
 		fmt.Printf("tervion %s\n", Version)
 	case "help", "--help", "-h":
@@ -85,6 +87,7 @@ Commands:
   init      Non-interactive first-boot initialization (CLI)
   reset-init  Reset first-boot initialization state (destructive, keeps data)
   migrate   Run database migrations
+  mcp       Run read-only MCP server over stdio for AI clients (--server/--token)
   version   Print version
   help      Show this help
 

@@ -26,6 +26,7 @@ func Models() []interface{} {
 	return []interface{}{
 		// User & Auth
 		&entity.User{},
+		&entity.APIToken{},
 		&entity.WebAuthnCredential{},
 		&entity.RecoveryCode{},
 

@@ -26,6 +26,7 @@
 ## سایر راهنماهای عملیات
 
 - [AGENT-UPGRADE.fa.md](./AGENT-UPGRADE.fa.md) — راهنمای ارتقای Agent: ارتقای آنلاین از پنل، ساخت شخصی / پلتفرم‌های دیگر، جایگزینی دستی
+- [MCP.en.md](./MCP.en.md) — دسترسی مدیریت با MCP و هوش مصنوعی (انگلیسی؛ همچنین به [USER-GUIDE.fa.md](./USER-GUIDE.fa.md) بخش 27 مراجعه کنید)
 - `cert-google-eab.md` — Google EAB صدور گواهی *(چینی)*
 - `oauth-google-verification.md` — Google تأیید OAuth *(چینی)*
 - `notification-templates.md` — متغیرهای الگوی اعلان *(چینی)*
@@ -37,6 +38,7 @@
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

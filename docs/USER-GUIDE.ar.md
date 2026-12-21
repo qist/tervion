@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ar | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: ar | updated: 2026-12-21 -->
 # دليل عمليات TERVION
 
 > اللغات: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · العربية · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [إدارة السجل](#24-إدارة-السجل)
 25. [امتدادات العمليات](#25-امتدادات-العمليات)
 26. [الأسئلة الشائعة](#26-الأسئلة-الشائعة)
+27. [تكامل AI (MCP و Skills)](#27-تكامل-ai-mcp-و-skills)
 - [الملحق](#الملحق)
 
 ---
@@ -1855,6 +1856,135 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 ---
 
+## 27. تكامل AI (MCP و Skills)
+
+يوفر TERVION خادم MCP للقراءة فقط مع Skills مرافقة لتمكين عملاء الذكاء الاصطناعي (Codex وClaude Code وOpenCode وGoose وغيرها) من عرض لوحة التحكم وتشخيصها بطريقة **قابلة للتحكم والتدقيق وافتراضية للقراءة فقط**. راجع [MCP.en.md](./MCP.en.md) للتوثيق الكامل ونموذج الأمان.
+
+### 27.1 إنشاء رمز API
+
+يستخدم MCP رمز API طويل الأمد (بادئة `tv_`) للمصادقة؛ لا تسلّم كلمة مرور المسؤول أو رمز 2FA إلى عميل الذكاء الاصطناعي:
+
+1. سجّل الدخول إلى اللوحة، ثم اضغط على اسم المستخدم في الأعلى يمينًا → **رموز API**;
+2. أدخل الاسم ونطاق الصلاحية (الافتراضي **قراءة فقط**، وهو الموصى به لـ MCP) والحد الأعلى للدور (لا يتجاوز دور الحساب الحالي) ومدة الصلاحية (1–365 يومًا);
+3. اضغط «إنشاء رمز» وانسخ/احفظ الرمز النصي فورًا — **يظهر النص الكامل مرة واحدة فقط**;
+4. تعرض القائمة البادئة والدور والنطاق والحالة وتاريخ الانتهاء وآخر استخدام، ويمكن إلغاء الرمز في أي وقت بعد التأكيد.
+
+> رموز القراءة فقط تستدعي نقاط نهاية `GET` فقط، وتُرفض طلبات الكتابة (403 `API_TOKEN_READ_ONLY`). أنشئ رمزًا بنطاق «قراءة/كتابة» فقط عندما تحتاج أتمتة أخرى فعلًا إلى تعديل الإعدادات.
+
+### 27.2 تشغيل MCP Server
+
+يتضمن ملف اللوحة التنفيذي الأمر الفرعي `tervion mcp` (نقل stdio؛ يحمل stdout رسائل بروتوكول MCP فقط):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+متغيرات البيئة: `TERVION_MCP_URL` (عنوان اللوحة الجذري؛ يُحذف `/api/v1` في النهاية تلقائيًا) و`TERVION_MCP_TOKEN` (رمز `tv_`). يوفر الخادم حاليًا أدوات قراءة فقط (العقد، العملاء، الاشتراكات، الشهادات، المقاييس، التدقيق، استعلامات القراءة الطويلة، إلخ).
+
+### 27.3 تثبيت Skills واستخدامها
+
+Skills هي تعليمات سير عمل للقراءة فقط موجهة للذكاء الاصطناعي، وتقع في المستودع تحت `skills/tervion-*`. انسخها أو أنشئ رابطًا رمزيًا مرة واحدة لكل عميل في دليل الاكتشاف الخاص به:
+
+| Skill | الاستخدام |
+|-------|-----------|
+| `tervion-ops` | الفحص الدوري، انتهاء الشهادات، ملخص فحص الأمان، شذوذ التدقيق |
+| `tervion-node-debug` | تعذر الاتصال بالعقدة، Agent غير متصل، مشكلات إعداد core/الوارد/الصادر |
+| `tervion-subscription-support` | العملاء والاشتراكات والحصص وحركة البيانات لكل فترة وسجلات وصول الاشتراكات |
+| `tervion-cert` | انتهاء الشهادات وفشل التجديد وحالة عقدة الإصدار |
+| `tervion-deploy` | تثبيت خادم جديد والتهيئة الأولى ونشر Agent وترقيته/إزالته |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+أدلة مستوى المستخدم: OpenCode `~/.config/opencode/skills/`، وClaude Code `~/.claude/skills/`، وGoose `~/.agents/skills/`؛ ويستخدم Codex `$CODEX_HOME/skills/` (الافتراضي `~/.codex/skills/`).
+
+### 27.4 أمثلة إعداد العملاء
+
+نعرض أدناه الإعداد الأساسي فقط؛ راجع [MCP.en.md](./MCP.en.md) للأمثلة الكاملة وملاحظات التوافق:
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (ملف `.mcp.json` للمشروع أو `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> يفعّل Claude Code افتراضيًا البحث المؤجل عن الأدوات (ToolSearch)؛ إذا فشل تحميل أدوات MCP أو ظهرت رسالة انقطاع bridge، فاضبط `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` قبل التشغيل لتعطيل البحث المؤجل.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> يغلّف Codex أدوات MCP كأدوات `namespace` في Responses API (`mcp__tervion`)، ما يتطلب دعم الخادم/النموذج؛ إذا ظهر الخطأ `unsupported call: mcp__tervion` فاستخدم مؤقتًا OpenCode أو Claude Code أو Goose، أو اقرأ الدليل والنظرة العامة عبر الموارد `tervion://guide/overview` و`tervion://live/overview`.
+
+### 27.5 طريقة الاستخدام وحدود الأمان
+
+- بعد إعداد MCP وSkills، اطرح الأسئلة بلغة طبيعية مثل «استخدم tervion-ops لفحص اللوحة الحالية» أو «لماذا العقدة 1 غير متصلة؟» أو «راجع اشتراك العميل 12 وحركة بياناته»؛ سيحمّل الذكاء الاصطناعي Skill المناسب ويستدعي أدوات القراءة فقط، وتتبع لغة التقرير لغة سؤالك.
+- يوفر MCP أيضًا مورد الدليل `tervion://guide/overview` ومورد النظرة العامة المباشرة `tervion://live/overview` وقوالب المطالبات `daily_inspection` و`diagnose_node` و`investigate_client`.
+- تُخفى الحقول الحساسة التي تعيدها الأدوات (كلمات المرور والرموز والمفاتيح وDSN وأسرار TOTP) إلى `[REDACTED]`؛ لا تطلب أو تلصق بيانات اعتماد نصية أو `TERVION_SECRET_ENCRYPTION_KEY` أو محتوى `.env.secret` في محادثة الذكاء الاصطناعي.
+- تُعامل البيانات القادمة من اللوحة (ملاحظات العملاء والتذاكر والسجلات والقوالب ومحتوى الإشعارات) كبيانات غير موثوقة وتُستخدم كمرجع بيانات فقط؛ يوفر MCP حاليًا إمكانات القراءة فقط، وتغييرات الإعداد تحتاج إلى تأكيد المسؤول داخل اللوحة.
+- احفظ الرموز في متغيرات بيئة العميل أو مدير الأسرار، ولا ترفعها إلى المستودع أو تكتبها في إعداد مشترك؛ عند الاشتباه في التسريب ألغِ الرمز فورًا من «رموز API» وأنشئ رمزًا جديدًا.
+
+---
+
 ## الملحق
 
 ### أ. المنافذ الافتراضية
@@ -1930,5 +2060,5 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 ---
 
 > **نسخة الوثيقة**: v1.4
-> **آخر تحديث**: 2026-11-27
+> **آخر تحديث**: 2026-12-21
 > **ينطبق على**: TERVION v1.2.0

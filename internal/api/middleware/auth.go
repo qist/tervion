@@ -2,6 +2,8 @@ package middleware
 
 import (
 	"context"
+	"errors"
+	"net/http"
 	"strings"
 	"time"
 
@@ -9,10 +11,25 @@ import (
 
 	"github.com/qist/tervion/internal/api/response"
 	"github.com/qist/tervion/internal/auth/jwt"
+	apitoken "github.com/qist/tervion/internal/service/apitoken"
 	authsvc "github.com/qist/tervion/internal/service/auth"
 )
 
 var jwtHandler *jwt.JWT
+
+// APITokenAuthenticator validates long-lived API tokens (tv_ prefix) used by
+// automation / MCP clients instead of a 24h admin JWT.
+type APITokenAuthenticator interface {
+	Authenticate(ctx context.Context, raw string) (*apitoken.Principal, error)
+}
+
+var apiTokenAuthenticator APITokenAuthenticator
+
+// SetAPITokenAuthenticator installs the API token validator (called when the
+// router is assembled).
+func SetAPITokenAuthenticator(a APITokenAuthenticator) {
+	apiTokenAuthenticator = a
+}
 
 // TokenVersionProvider 提供"用户当前的令牌版本"，用于让**登出/踢下线立即生效**
 // （JWT 本身无状态，只靠过期时间的话，被窃取的 token 在有效期内一直可用 —— 审计 v5 M8）。
@@ -162,6 +179,51 @@ func AuthRequired() gin.HandlerFunc {
 		if tokenStr == authHeader {
 			response.Unauthorized(c, "INVALID_TOKEN_FORMAT", "authorization header must start with Bearer")
 			c.Abort()
+			return
+		}
+
+		// ⓪ 长期 API Token（tv_ 前缀，供 MCP / 自动化客户端使用）：
+		// 与管理员 JWT 走同一套 RBAC（RequireRole），但额外受令牌自身的
+		// read / write 作用域约束 —— 只读令牌只能发安全方法（GET/HEAD/OPTIONS）。
+		if apitoken.IsAPIToken(tokenStr) {
+			if apiTokenAuthenticator == nil {
+				response.Unauthorized(c, "API_TOKEN_NOT_CONFIGURED", "api token authentication is not configured")
+				c.Abort()
+				return
+			}
+			principal, err := apiTokenAuthenticator.Authenticate(c.Request.Context(), tokenStr)
+			if err != nil {
+				if errors.Is(err, apitoken.ErrForbidden) {
+					response.Forbidden(c, "API_TOKEN_FORBIDDEN", err.Error())
+					c.Abort()
+					return
+				}
+				code := "INVALID_API_TOKEN"
+				switch {
+				case errors.Is(err, apitoken.ErrExpired):
+					code = "API_TOKEN_EXPIRED"
+				case errors.Is(err, apitoken.ErrRevoked):
+					code = "API_TOKEN_REVOKED"
+				}
+				response.Unauthorized(c, code, err.Error())
+				c.Abort()
+				return
+			}
+			if principal.Scope != apitoken.ScopeWrite {
+				switch c.Request.Method {
+				case http.MethodGet, http.MethodHead, http.MethodOptions:
+				default:
+					response.Forbidden(c, "API_TOKEN_READ_ONLY", "read-only api token cannot perform write operations")
+					c.Abort()
+					return
+				}
+			}
+			c.Set("user_id", principal.UserID)
+			c.Set("username", principal.Username)
+			c.Set("role", principal.Role)
+			c.Set("api_token_id", principal.TokenID)
+			c.Set("api_token_scope", principal.Scope)
+			c.Next()
 			return
 		}
 

@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: vi | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: vi | updated: 2026-12-21 -->
 # Hướng dẫn vận hành TERVION
 
 > Ngôn ngữ: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · Tiếng Việt · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [Quản lý nhật ký](#24-quản-lý-nhật-ký)
 25. [Tiện ích mở rộng hoạt động](#25-tiện-ích-mở-rộng-hoạt-động)
 26. [Câu hỏi thường gặp](#26-câu-hỏi-thường-gặp)
+27. [Truy cập AI (MCP và Skills)](#27-truy-cập-ai-mcp-và-skills)
 - [Phụ lục](#phụ-lục)
 
 ---
@@ -1868,6 +1869,135 @@ Quản lý nhật ký hiển thị nhật ký hệ thống.
 
 ---
 
+## 27. Truy cập AI (MCP và Skills)
+
+TERVION cung cấp MCP Server chỉ đọc cùng các Skills đi kèm để các ứng dụng AI (Codex, Claude Code, OpenCode, Goose, v.v.) có thể xem và chẩn đoán bảng điều khiển theo cách **có kiểm soát, có kiểm toán và mặc định chỉ đọc**. Xem tài liệu đầy đủ và mô hình bảo mật tại [MCP.en.md](./MCP.en.md).
+
+### 27.1 Tạo API Token
+
+MCP xác thực bằng API Token dài hạn (tiền tố `tv_`); không bao giờ đưa mật khẩu quản trị hoặc mã 2FA cho ứng dụng AI:
+
+1. Đăng nhập bảng điều khiển, nhấp vào tên người dùng ở góc trên bên phải → **Token API**;
+2. Điền tên, phạm vi quyền (mặc định **chỉ đọc**, khuyến nghị cho MCP), giới hạn vai trò (không vượt quá vai trò tài khoản hiện tại) và thời hạn (1–365 ngày);
+3. Nhấp "Tạo token" và sao chép/lưu ngay token dạng văn bản — **chỉ hiển thị một lần**;
+4. Danh sách hiển thị tiền tố, vai trò, phạm vi, trạng thái, thời gian hết hạn và lần dùng gần nhất, đồng thời cho phép thu hồi bất cứ lúc nào sau khi xác nhận.
+
+> Token chỉ đọc chỉ gọi được các endpoint `GET`; yêu cầu ghi sẽ bị từ chối (403 `API_TOKEN_READ_ONLY`). Chỉ tạo token phạm vi "Đọc/Ghi" khi tự động hóa khác thực sự cần thay đổi cấu hình.
+
+### 27.2 Khởi chạy MCP Server
+
+Tệp nhị phân của bảng điều khiển có sẵn lệnh con `tervion mcp` (truyền stdio; stdout chỉ mang thông điệp giao thức MCP):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+Biến môi trường: `TERVION_MCP_URL` (địa chỉ gốc của bảng điều khiển; `/api/v1` ở cuối sẽ tự động bị bỏ) và `TERVION_MCP_TOKEN` (token `tv_`). Server hiện chỉ cung cấp công cụ chỉ đọc (nút, khách hàng, gói đăng ký, chứng chỉ, chỉ số, kiểm toán, truy vấn đọc mở rộng, v.v.).
+
+### 27.3 Cài đặt và sử dụng Skills
+
+Skills là hướng dẫn quy trình chỉ đọc dành cho AI, nằm trong kho mã nguồn tại `skills/tervion-*`. Với mỗi ứng dụng, hãy sao chép hoặc tạo liên kết tượng trưng một lần vào thư mục phát hiện của nó:
+
+| Skill | Mục đích |
+|-------|----------|
+| `tervion-ops` | Kiểm tra định kỳ, hết hạn chứng chỉ, tổng hợp kiểm tra bảo mật, bất thường kiểm toán |
+| `tervion-node-debug` | Nút không kết nối được, Agent ngoại tuyến, lỗi cấu hình core/inbound/outbound |
+| `tervion-subscription-support` | Khách hàng, gói đăng ký, hạn mức, lưu lượng theo kỳ và nhật ký truy cập gói đăng ký |
+| `tervion-cert` | Hết hạn chứng chỉ, lỗi gia hạn và trạng thái nút cấp chứng chỉ |
+| `tervion-deploy` | Cài đặt máy chủ mới, khởi tạo ban đầu, triển khai và nâng cấp/gỡ cài đặt Agent |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+Thư mục cấp người dùng: OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/`; Codex dùng `$CODEX_HOME/skills/` (mặc định `~/.codex/skills/`).
+
+### 27.4 Ví dụ cấu hình máy khách
+
+Dưới đây chỉ nêu cấu hình cốt lõi; xem ví dụ đầy đủ và ghi chú tương thích tại [MCP.en.md](./MCP.en.md):
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` của dự án hoặc `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code bật tìm kiếm công cụ trì hoãn (ToolSearch) theo mặc định; nếu công cụ MCP không tải được hoặc báo bridge mất kết nối, hãy đặt `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` trước khi khởi chạy để tắt tìm kiếm công cụ trì hoãn.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex đóng gói công cụ MCP thành công cụ `namespace` của API Responses (`mcp__tervion`), cần máy chủ/mô hình hỗ trợ; nếu gọi bị lỗi `unsupported call: mcp__tervion`, hãy tạm dùng OpenCode, Claude Code hoặc Goose, hoặc đọc hướng dẫn và tổng quan qua tài nguyên `tervion://guide/overview` và `tervion://live/overview`.
+
+### 27.5 Cách sử dụng và ranh giới bảo mật
+
+- Sau khi cấu hình MCP và Skills, chỉ cần hỏi bằng ngôn ngữ tự nhiên, ví dụ "dùng tervion-ops kiểm tra bảng điều khiển hiện tại", "vì sao nút 1 ngoại tuyến?", "kiểm tra gói đăng ký và lưu lượng của khách hàng 12"; AI sẽ tải Skill phù hợp, gọi công cụ chỉ đọc và ngôn ngữ báo cáo theo ngôn ngữ câu hỏi của bạn.
+- MCP cũng cung cấp tài nguyên hướng dẫn `tervion://guide/overview`, tài nguyên tổng quan trực tiếp `tervion://live/overview`, và các mẫu prompt `daily_inspection`, `diagnose_node`, `investigate_client`.
+- Các trường nhạy cảm mà công cụ trả về (mật khẩu, token, khóa, DSN, bí mật TOTP, v.v.) đã được che thành `[REDACTED]`; không yêu cầu hoặc dán thông tin xác thực dạng văn bản, `TERVION_SECRET_ENCRYPTION_KEY` hoặc nội dung `.env.secret` vào AI.
+- Dữ liệu đến từ bảng điều khiển (ghi chú khách hàng, phiếu yêu cầu, nhật ký, mẫu, nội dung thông báo, v.v.) được coi là dữ liệu không đáng tin cậy và chỉ trích dẫn làm dữ liệu; MCP hiện chỉ cung cấp khả năng đọc, thay đổi cấu hình vẫn cần quản trị viên xác nhận trong bảng điều khiển.
+- Lưu token trong biến môi trường hoặc trình quản lý bí mật của ứng dụng; không commit vào kho mã hoặc ghi vào cấu hình chia sẻ. Nếu nghi bị lộ, hãy thu hồi ngay trong "Token API" và tạo token mới.
+
+---
+
 ## Phụ lục
 
 ### A. Cổng mặc định
@@ -1944,5 +2074,5 @@ Bảng nhị phân hỗ trợ các lệnh con này (không có đối số nào 
 ---
 
 > **Phiên bản tài liệu**: v1.4
-> **Cập nhật lần cuối**: 2026-11-27
+> **Cập nhật lần cuối**: 2026-12-21
 > **Áp dụng cho**: TERVION v1.2.0

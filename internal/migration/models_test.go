@@ -14,8 +14,8 @@ import (
 // 3) 数量守住 —— 目前 113 个模型，少一个就说明又漏表了。
 func TestModelsUnique(t *testing.T) {
 	models := Models()
-	if len(models) != 113 {
-		t.Fatalf("Models() has %d models, want 113 (update this test when adding a model intentionally)", len(models))
+	if len(models) != 114 {
+		t.Fatalf("Models() has %d models, want 114 (update this test when adding a model intentionally)", len(models))
 	}
 
 	seenType := make(map[string]struct{}, len(models))

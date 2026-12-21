@@ -56,6 +56,7 @@
               <el-dropdown-item command="password">{{ t('auth.changePassword') }}</el-dropdown-item>
               <el-dropdown-item command="twofa">{{ twofaStatus.enabled ? t('auth.twofaDisableMenu') : t('auth.twofaEnableMenu') }}</el-dropdown-item>
               <el-dropdown-item command="passkey">{{ t('auth.passkeyManage') }}</el-dropdown-item>
+              <el-dropdown-item command="apitokens">{{ t('auth.apiTokens') }}</el-dropdown-item>
               <el-dropdown-item command="logout" divided>{{ t('auth.logout') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -179,6 +180,90 @@
       </template>
     </template>
   </el-dialog>
+
+  <!-- API 令牌管理 Dialog -->
+  <el-dialog v-model="apiTokensVisible" :title="t('auth.apiTokens')" width="min(900px, 96vw)">
+    <div style="font-size:13px;color:var(--el-text-color-secondary);line-height:1.7;margin-bottom:12px">
+      {{ t('auth.apiTokensHint') }}
+    </div>
+
+    <el-alert v-if="createdApiToken" type="success" :closable="false" show-icon style="margin-bottom:14px">
+      <template #title>{{ t('auth.apiTokenCreatedTitle') }}</template>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <el-input :model-value="createdApiToken" readonly style="flex:1;min-width:240px;font-family:monospace">
+          <template #append>
+            <el-button @click="copyApiToken">{{ t('common.copy') }}</el-button>
+          </template>
+        </el-input>
+        <el-button @click="dismissCreatedToken">{{ t('auth.apiTokenSaved') }}</el-button>
+      </div>
+      <div style="font-size:12px;color:#e6a23c;margin-top:6px">{{ t('auth.apiTokenCreatedHint') }}</div>
+    </el-alert>
+
+    <el-form :inline="true" @submit.prevent>
+      <el-form-item :label="t('auth.apiTokenName')">
+        <el-input v-model="apiTokenForm.name" maxlength="100" :placeholder="t('auth.apiTokenNamePlaceholder')" style="width:190px" />
+      </el-form-item>
+      <el-form-item :label="t('auth.apiTokenScope')">
+        <el-select v-model="apiTokenForm.scope" style="width:120px">
+          <el-option :label="t('auth.apiTokenScopeRead')" value="read" />
+          <el-option :label="t('auth.apiTokenScopeWrite')" value="write" />
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="t('auth.apiTokenRole')">
+        <el-select v-model="apiTokenForm.role" style="width:140px">
+          <el-option v-for="r in apiTokenRoleOptions" :key="r" :label="t(`user.roles.${roleI18nKey(r)}`)" :value="r" />
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="t('auth.apiTokenExpires')">
+        <el-input-number v-model="apiTokenForm.expires_in_days" :min="1" :max="365" :step="1" style="width:130px" />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" :loading="apiTokenCreating" @click="handleCreateApiToken">{{ t('auth.apiTokenCreate') }}</el-button>
+      </el-form-item>
+    </el-form>
+    <div style="font-size:12px;color:#909399;line-height:1.6;margin:-6px 0 12px">
+      {{ t('auth.apiTokenScopeHint') }}
+    </div>
+
+    <div class="table-scroll">
+      <el-table :data="apiTokenList" v-loading="apiTokenLoading" style="width:100%" :empty-text="t('auth.apiTokenEmpty')">
+        <el-table-column :label="t('auth.apiTokenName')" min-width="170">
+          <template #default="{ row }">
+            <div>{{ row.name }}</div>
+            <div style="font-family:monospace;font-size:12px;color:#909399">{{ row.token_prefix }}…</div>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('auth.apiTokenRole')" width="110">
+          <template #default="{ row }">{{ t(`user.roles.${roleI18nKey(row.role)}`) }}</template>
+        </el-table-column>
+        <el-table-column :label="t('auth.apiTokenScope')" width="95">
+          <template #default="{ row }">
+            <el-tag size="small" :type="row.scope === 'write' ? 'warning' : 'info'">
+              {{ row.scope === 'write' ? t('auth.apiTokenScopeWrite') : t('auth.apiTokenScopeRead') }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('common.status')" width="100">
+          <template #default="{ row }">
+            <el-tag size="small" :type="apiTokenStatusType(row)">{{ apiTokenStatusLabel(row) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('auth.apiTokenExpiresAt')" width="170">
+          <template #default="{ row }">{{ formatTime(row.expires_at) }}</template>
+        </el-table-column>
+        <el-table-column :label="t('auth.apiTokenLastUsed')" width="170">
+          <template #default="{ row }">{{ row.last_used_at ? formatTime(row.last_used_at) : '-' }}</template>
+        </el-table-column>
+        <el-table-column :label="t('common.action')" width="90" fixed="right">
+          <template #default="{ row }">
+            <el-button v-if="!row.revoked_at" link type="danger" @click="handleRevokeApiToken(row)">{{ t('auth.apiTokenRevoke') }}</el-button>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -190,7 +275,7 @@ import { useAuthStore } from '../store/auth'
 import LangFlag from '../components/LangFlag.vue'
 import { setLocale, availableLocales } from '../locales'
 import { useTheme } from '../composables/useTheme'
-import { hasRole } from '../utils/permission'
+import { hasRole, ROLE_RANK } from '../utils/permission'
 import QRCode from 'qrcode'
 import { getPasskeyStatus, listPasskeys, deletePasskey, passkeyRegisterBegin, passkeyRegisterFinish } from '../api/passkey'
 import {
@@ -200,6 +285,7 @@ import {
   twofaDisable as apiTwofaDisable,
   twofaRegenerateRecovery as apiTwofaRegenerate,
 } from '../api/twofa'
+import { listAPITokens, createAPIToken, revokeAPIToken } from '../api/apitoken'
 import { createCredential, hasWebAuthn } from '../utils/webauthn'
 
 const { t, locale } = useI18n()
@@ -468,6 +554,110 @@ async function handleDeletePasskey(row) {
   } catch (e) { ElMessage.error(t('common.failed')) }
 }
 
+// API 令牌管理状态
+const apiTokensVisible = ref(false)
+const apiTokenList = ref([])
+const apiTokenLoading = ref(false)
+const apiTokenCreating = ref(false)
+const createdApiToken = ref('')
+const apiTokenForm = ref({ name: '', scope: 'read', role: 'viewer', expires_in_days: 90 })
+const apiTokenRoleOptions = computed(() => {
+  const curRank = ROLE_RANK[authStore.role] || 0
+  return ['viewer', 'operator', 'admin', 'super_admin'].filter(r => ROLE_RANK[r] <= curRank)
+})
+
+function roleI18nKey(role) {
+  return ({ super_admin: 'superAdmin', admin: 'admin', operator: 'operator', viewer: 'viewer' })[role] || 'viewer'
+}
+
+async function openApiTokensDialog() {
+  apiTokensVisible.value = true
+  createdApiToken.value = ''
+  apiTokenForm.value = { name: '', scope: 'read', role: 'viewer', expires_in_days: 90 }
+  await loadApiTokens()
+}
+
+async function loadApiTokens() {
+  apiTokenLoading.value = true
+  try {
+    const res = await listAPITokens()
+    apiTokenList.value = res?.items || []
+  } catch (e) {
+    apiTokenList.value = []
+  } finally {
+    apiTokenLoading.value = false
+  }
+}
+
+async function handleCreateApiToken() {
+  const name = apiTokenForm.value.name.trim()
+  if (!name) {
+    ElMessage.error(t('auth.apiTokenNameRequired'))
+    return
+  }
+  apiTokenCreating.value = true
+  try {
+    const res = await createAPIToken({
+      name,
+      scope: apiTokenForm.value.scope,
+      role: apiTokenForm.value.role,
+      expires_in_days: apiTokenForm.value.expires_in_days,
+    })
+    createdApiToken.value = res?.plaintext || ''
+    apiTokenForm.value.name = ''
+    ElMessage.success(t('auth.apiTokenCreatedMsg'))
+    await loadApiTokens()
+  } catch (e) {
+    // 错误提示由 axios 拦截器统一处理
+  } finally {
+    apiTokenCreating.value = false
+  }
+}
+
+async function copyApiToken() {
+  try {
+    await navigator.clipboard.writeText(createdApiToken.value)
+    ElMessage.success(t('common.copySuccess'))
+  } catch (e) {
+    ElMessage.warning(createdApiToken.value)
+  }
+}
+
+function dismissCreatedToken() {
+  createdApiToken.value = ''
+}
+
+async function handleRevokeApiToken(row) {
+  try {
+    await ElMessageBox.confirm(t('auth.apiTokenRevokeConfirm', { name: row.name }), t('common.tip'), { type: 'warning' })
+  } catch (e) {
+    return
+  }
+  try {
+    await revokeAPIToken(row.id)
+    ElMessage.success(t('auth.apiTokenRevokedMsg'))
+    await loadApiTokens()
+  } catch (e) {
+    ElMessage.error(t('common.failed'))
+  }
+}
+
+function apiTokenExpiredAt(row) {
+  return row.expires_at && new Date(row.expires_at).getTime() <= Date.now()
+}
+
+function apiTokenStatusType(row) {
+  if (row.revoked_at) return 'danger'
+  if (apiTokenExpiredAt(row)) return 'info'
+  return 'success'
+}
+
+function apiTokenStatusLabel(row) {
+  if (row.revoked_at) return t('auth.apiTokenRevoked')
+  if (apiTokenExpiredAt(row)) return t('auth.apiTokenExpired')
+  return t('auth.apiTokenActive')
+}
+
 function changeLocale(code) { setLocale(code) }
 function handleCommand(cmd) {
   if (cmd === 'logout') {
@@ -480,6 +670,8 @@ function handleCommand(cmd) {
     openPasskeyDialog()
   } else if (cmd === 'twofa') {
     openTwofaDialog()
+  } else if (cmd === 'apitokens') {
+    openApiTokensDialog()
   }
 }
 

@@ -26,6 +26,7 @@ Dokumen desain adalah materi internal (kekayaan intelektual inti) dan **tidak di
 ## Panduan pengoperasian lainnya
 
 - [AGENT-UPGRADE.id.md](./AGENT-UPGRADE.id.md) — Panduan upgrade Agent: upgrade online melalui panel, build sendiri / platform lain, penggantian manual
+- [MCP.en.md](./MCP.en.md) — Akses manajemen MCP dan AI (bahasa Inggris; lihat juga [USER-GUIDE.id.md](./USER-GUIDE.id.md) bagian 27)
 - `cert-google-eab.md` — Google EAB penerbitan sertifikat *(Cina)*
 - `oauth-google-verification.md` — Google Verifikasi OAuth *(Bahasa Mandarin)*
 - `notification-templates.md` — variabel template notifikasi *(Bahasa Mandarin)*
@@ -37,6 +38,7 @@ Dokumen desain adalah materi internal (kekayaan intelektual inti) dan **tidak di
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

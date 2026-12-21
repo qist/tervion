@@ -123,6 +123,16 @@ func AuditWrites() gin.HandlerFunc {
 		if status >= 400 {
 			result = "failure"
 		}
+		metadata := map[string]any{
+			"method": method,
+			"route":  route,
+			"path":   c.Request.URL.Path,
+			"status": status,
+		}
+		if tokenID, ok := c.Get("api_token_id"); ok {
+			metadata["auth_type"] = "api_token"
+			metadata["api_token_id"] = tokenID
+		}
 		audit.Record(audit.Event{
 			Category:  category,
 			EventType: event,
@@ -130,12 +140,7 @@ func AuditWrites() gin.HandlerFunc {
 			RemoteIP:  c.ClientIP(),
 			Result:    result,
 			Reason:    truncateReason(fmt.Sprintf("%s %s -> %d", method, c.Request.URL.Path, status)),
-			Metadata: map[string]any{
-				"method": method,
-				"route":  route,
-				"path":   c.Request.URL.Path,
-				"status": status,
-			},
+			Metadata:  metadata,
 		})
 	}
 }

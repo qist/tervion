@@ -26,6 +26,7 @@ Tài liệu thiết kế là tài liệu nội bộ (sở hữu trí tuệ cốt
 ## Hướng dẫn hoạt động khác
 
 - [AGENT-UPGRADE.vi.md](./AGENT-UPGRADE.vi.md) — Hướng dẫn nâng cấp Agent: nâng cấp trực tuyến qua bảng điều khiển, tự biên dịch / nền tảng khác, thay thế thủ công
+- [MCP.en.md](./MCP.en.md) — Truy cập quản trị bằng MCP và AI (tiếng Anh; xem thêm [USER-GUIDE.vi.md](./USER-GUIDE.vi.md) mục 27)
 - `cert-google-eab.md` — Phát hành chứng chỉ Google EAB *(tiếng Trung)*
 - `oauth-google-verification.md` — Xác minh OAuth Google *(tiếng Trung)*
 - `notification-templates.md` — biến mẫu thông báo *(tiếng Trung)*
@@ -37,6 +38,7 @@ Tài liệu thiết kế là tài liệu nội bộ (sở hữu trí tuệ cốt
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

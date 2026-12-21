@@ -25,6 +25,7 @@ import (
 
 	extNodeHandler "github.com/qist/tervion/internal/api/handlers"
 	agentHandler "github.com/qist/tervion/internal/api/handlers/agent"
+	apiTokenHandler "github.com/qist/tervion/internal/api/handlers/apitoken"
 	authHandler "github.com/qist/tervion/internal/api/handlers/auth"
 	backupsHandler "github.com/qist/tervion/internal/api/handlers/backups"
 	chainlinkHandler "github.com/qist/tervion/internal/api/handlers/chainlink"
@@ -78,6 +79,7 @@ import (
 	"github.com/qist/tervion/internal/runtime/firewall"
 	"github.com/qist/tervion/internal/runtime/healthcheck"
 	"github.com/qist/tervion/internal/runtime/process"
+	apitokenSvc "github.com/qist/tervion/internal/service/apitoken"
 	"github.com/qist/tervion/internal/service/audit"
 	authService "github.com/qist/tervion/internal/service/auth"
 	backupService "github.com/qist/tervion/internal/service/backup"
@@ -746,6 +748,10 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 
 	// Initialize services
 	authSvc := authService.NewService(userRepo, jwtSecret)
+	// 长期 API Token（tv_ 前缀，供 MCP / 自动化使用）：鉴权中间件按令牌哈希校验，
+	// 并把身份（user_id / username / role / scope）写进上下文后继续走 RBAC。
+	apiTokenSvc := apitokenSvc.NewService(repository.NewAPITokenRepository(database))
+	middleware.SetAPITokenAuthenticator(apiTokenSvc)
 	// 让鉴权中间件能校验令牌版本（登出即吊销旧 token，M8）
 	middleware.SetTokenVersionProvider(userRepo)
 	// 一次性短时票据（M10）：SSE/下载这类无法自定义 Header 的场景用它替代 URL 里的长期 token
@@ -1274,6 +1280,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 	// 2FA（TOTP）服务：登录两步验证 + 绑定/关闭/恢复码管理。
 	twoFASvc := twofaSvc.NewService(userRepo, repository.NewRecoveryCodeRepository(database), "TERVION Panel")
 	authH := authHandler.NewHandler(authSvc, twoFASvc)
+	apiTokenH := apiTokenHandler.NewHandler(apiTokenSvc)
 	twofaH := twofaHandler.NewHandler(twoFASvc, authSvc)
 	// Passkey（WebAuthn 通行密钥）：注册/登录/白名单管理。
 	// RP 显示名用面板品牌名，浏览器授权弹窗展示给用户。
@@ -1907,6 +1914,10 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 			authSelfGroup.POST("/logout", authH.Logout)
 			// 签发一次性短时票据（M10）：日志 SSE 流与备份下载用它，避免把长期 token 放进 URL
 			authSelfGroup.POST("/ticket", authH.IssueTicket)
+			// 长期 API Token（供 MCP / 自动化使用）：创建时明文只返回一次，库中只存哈希。
+			authSelfGroup.GET("/api-tokens", apiTokenH.List)
+			authSelfGroup.POST("/api-tokens", apiTokenH.Create)
+			authSelfGroup.DELETE("/api-tokens/:id", apiTokenH.Revoke)
 			// 2FA 管理：绑定/启用/关闭/恢复码/状态（已登录用户管理自己）
 			authSelfGroup.GET("/2fa/status", twofaH.Status)
 			authSelfGroup.POST("/2fa/setup", twofaH.Setup)

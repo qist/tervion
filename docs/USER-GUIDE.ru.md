@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ru | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: ru | updated: 2026-12-21 -->
 # TERVION Руководство по эксплуатации
 
 > Языки: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · Русский · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [Управление журналами](#24-управление-журналами)
 25. [Расширения операций](#25-расширения-операций)
 26. [Часто задаваемые вопросы](#26-часто-задаваемые-вопросы)
+27. [Доступ ИИ (MCP и Skills)](#27-доступ-ии-mcp-и-skills)
 - [Приложение](#приложение)
 
 ---
@@ -1869,6 +1870,135 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 - Откройте `http://<portal-domain>:<portal-port>` напрямую, чтобы проверить сам механизм портала.
 - Проверьте конфигурацию обратного прокси
 - Проверьте логи портала
+
+---
+
+## 27. Доступ ИИ (MCP и Skills)
+
+TERVION предоставляет MCP Server только для чтения и сопутствующие Skills, чтобы ИИ-клиенты (Codex, Claude Code, OpenCode, Goose и др.) могли **контролируемо, с аудитом и по умолчанию только читать** данные и диагностировать панель. Полная документация и модель безопасности: [MCP.en.md](./MCP.en.md).
+
+### 27.1 Создание API-токена
+
+MCP аутентифицируется долгоживущим API-токеном (префикс `tv_`). Никогда не передавайте ИИ-клиенту пароль администратора или код 2FA:
+
+1. Войдите в панель, нажмите на имя пользователя в правом верхнем углу → **API-токены**;
+2. Укажите название, область (по умолчанию **только чтение**, рекомендуется для MCP), ограничение роли (не выше роли текущего аккаунта) и срок действия (1–365 дней);
+3. Нажмите «Создать токен» и сразу скопируйте/сохраните открытый токен — **он показывается только один раз**;
+4. В списке видны префикс, роль, область, статус, срок действия и последнее использование; токен можно отозвать в любой момент после подтверждения.
+
+> Токен только для чтения может вызывать только `GET`-эндпоинты; запросы на запись отклоняются (403 `API_TOKEN_READ_ONLY`). Создавайте токен с областью «Чтение/запись» только если другой автоматизации действительно нужно изменять настройки.
+
+### 27.2 Запуск MCP Server
+
+В бинарный файл панели встроена подкоманда `tervion mcp` (транспорт stdio; stdout несёт только сообщения протокола MCP):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+Переменные окружения: `TERVION_MCP_URL` (корневой URL панели; завершающий `/api/v1` удаляется автоматически) и `TERVION_MCP_TOKEN` (токен `tv_`). Сейчас Server предоставляет только инструменты чтения (узлы, клиенты, подписки, сертификаты, метрики, аудит, длинные запросы чтения и т. п.).
+
+### 27.3 Установка и использование Skills
+
+Skills — это инструкции рабочих процессов только для чтения для ИИ, расположенные в репозитории в `skills/tervion-*`. Для каждого клиента один раз скопируйте их или создайте символические ссылки в каталоге обнаружения:
+
+| Skill | Назначение |
+|-------|------------|
+| `tervion-ops` | Плановый осмотр, сроки сертификатов, сводка проверки безопасности, аномалии аудита |
+| `tervion-node-debug` | Узел недоступен, Agent офлайн, ошибки конфигурации core/inbound/outbound |
+| `tervion-subscription-support` | Клиенты, подписки, лимиты, трафик по периодам и журналы доступа подписок |
+| `tervion-cert` | Сроки сертификатов, ошибки продления и состояние узла-эмитента |
+| `tervion-deploy` | Развёртывание нового сервера, первичная настройка, развёртывание и обновление/удаление Agent |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+Каталоги пользовательского уровня: OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/`; Codex использует `$CODEX_HOME/skills/` (по умолчанию `~/.codex/skills/`).
+
+### 27.4 Примеры настройки клиентов
+
+Ниже приведена только основная конфигурация; полные примеры и примечания по совместимости см. в [MCP.en.md](./MCP.en.md):
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` проекта или `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code по умолчанию включает отложенный поиск инструментов (ToolSearch); если инструменты MCP не загружаются или появляется сообщение о разрыве bridge, перед запуском задайте `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`, чтобы отключить отложенный поиск.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex оборачивает инструменты MCP как `namespace`-инструменты Responses API (`mcp__tervion`), что требует поддержки со стороны сервера/модели; если вызов возвращает `unsupported call: mcp__tervion`, пока используйте OpenCode, Claude Code или Goose либо читайте руководство и обзор через ресурсы `tervion://guide/overview` и `tervion://live/overview`.
+
+### 27.5 Использование и границы безопасности
+
+- После настройки MCP и Skills просто задавайте вопросы обычным языком, например «проверь текущую панель с помощью tervion-ops», «почему узел 1 офлайн?», «проверь подписку и трафик клиента 12»; ИИ загрузит нужный Skill, вызовет инструменты чтения, а язык отчёта будет соответствовать языку вопроса.
+- MCP также предоставляет ресурс руководства `tervion://guide/overview`, ресурс живой сводки `tervion://live/overview` и шаблоны запросов `daily_inspection`, `diagnose_node`, `investigate_client`.
+- Чувствительные поля, возвращаемые инструментами (пароли, токены, ключи, DSN, секреты TOTP и т. п.), заменяются на `[REDACTED]`; никогда не просите и не вставляйте в чат с ИИ открытые учётные данные, `TERVION_SECRET_ENCRYPTION_KEY` или содержимое `.env.secret`.
+- Данные из панели (заметки клиентов, тикеты, журналы, шаблоны, содержимое уведомлений и т. п.) считаются недоверенными и используются только как данные; MCP сейчас даёт только чтение, а изменения конфигурации по-прежнему требуют подтверждения администратора в панели.
+- Храните токены в переменных окружения или менеджере секретов клиента; не коммитьте их в репозиторий и не пишите в общую конфигурацию. При подозрении на утечку немедленно отзовите токен в «API-токены» и создайте новый.
 
 ---
 

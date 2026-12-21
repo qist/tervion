@@ -26,6 +26,7 @@
 ## أدلة العمليات الأخرى
 
 - [AGENT-UPGRADE.ar.md](./AGENT-UPGRADE.ar.md) — دليل ترقية Agent: الترقية عبر الإنترنت من اللوحة، البناء الذاتي / المنصات الأخرى، الاستبدال اليدوي
+- [MCP.en.md](./MCP.en.md) — إدارة الوصول عبر MCP والذكاء الاصطناعي (بالإنجليزية؛ انظر أيضًا [USER-GUIDE.ar.md](./USER-GUIDE.ar.md) القسم 27)
 - `cert-google-eab.md` — إصدار شهادة Google EAB *(الصينية)*
 - `oauth-google-verification.md` — Google التحقق من OAuth *(الصينية)*
 - `notification-templates.md` — متغيرات قالب الإشعارات *(الصينية)*
@@ -37,6 +38,7 @@
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

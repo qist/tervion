@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: fr | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: fr | updated: 2026-12-21 -->
 # Guide d'utilisation TERVION
 
 > Langues : [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · Français · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [Gestion des journaux](#24-gestion-des-journaux)
 25. [Extensions d'opérations](#25-extensions-dopérations)
 26. [FAQ](#26-faq)
+27. [Accès IA (MCP et Skills)](#27-accès-ia-mcp-et-skills)
 - [Annexe](#annexe)
 
 ---
@@ -1874,6 +1875,135 @@ La gestion des journaux affiche les journaux système.
 
 ---
 
+## 27. Accès IA (MCP et Skills)
+
+TERVION fournit un serveur MCP en lecture seule et des Skills associés pour que les clients IA (Codex, Claude Code, OpenCode, Goose, etc.) puissent consulter et diagnostiquer le panneau de manière **contrôlée, auditable et en lecture seule par défaut**. Documentation complète et modèle de sécurité : [MCP.en.md](./MCP.en.md).
+
+### 27.1 Créer un jeton API
+
+MCP s'authentifie avec un jeton API de longue durée (préfixe `tv_`). Ne transmettez jamais le mot de passe administrateur ni le code 2FA à un client IA :
+
+1. Connectez-vous au panneau, cliquez sur le nom d'utilisateur en haut à droite → **Jetons API** ;
+2. Renseignez le nom, la portée (par défaut **lecture seule**, recommandée pour MCP), le rôle maximal (ne peut dépasser le rôle du compte actuel) et la validité (1–365 jours) ;
+3. Cliquez sur « Créer le jeton » et copiez/enregistrez immédiatement le jeton en clair — **le texte en clair n'est affiché qu'une fois** ;
+4. La liste affiche le préfixe, le rôle, la portée, le statut, la date d'expiration et la dernière utilisation, et permet de révoquer le jeton à tout moment après confirmation.
+
+> Un jeton en lecture seule ne peut appeler que les points de terminaison `GET` ; les requêtes d'écriture sont refusées (403 `API_TOKEN_READ_ONLY`). Ne créez un jeton « Lecture/Écriture » que si une autre automatisation doit réellement modifier la configuration.
+
+### 27.2 Démarrer le serveur MCP
+
+Le binaire du panneau inclut la sous-commande `tervion mcp` (transport stdio ; stdout ne transporte que les messages du protocole MCP) :
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+Variables d'environnement : `TERVION_MCP_URL` (URL racine du panneau ; un `/api/v1` final est supprimé automatiquement) et `TERVION_MCP_TOKEN` (jeton `tv_`). Le serveur n'expose actuellement que des outils en lecture seule (nœuds, clients, abonnements, certificats, métriques, audit, requêtes de lecture diverses, etc.).
+
+### 27.3 Installer et utiliser les Skills
+
+Les Skills sont des instructions de flux de travail en lecture seule pour l'IA, situées dans le dépôt sous `skills/tervion-*`. Pour chaque client, copiez-les ou créez un lien symbolique une fois dans son répertoire de découverte :
+
+| Skill | Usage |
+|-------|-------|
+| `tervion-ops` | Inspection quotidienne, expiration des certificats, synthèse de l'audit de sécurité, anomalies d'audit |
+| `tervion-node-debug` | Nœud injoignable, Agent hors ligne, anomalies de configuration core/entrée/sortie |
+| `tervion-subscription-support` | Clients, abonnements, quotas, trafic par période et journaux d'accès aux abonnements |
+| `tervion-cert` | Expiration des certificats, échecs de renouvellement et état du nœud émetteur |
+| `tervion-deploy` | Déploiement d'un nouveau serveur, initialisation initiale, déploiement et mise à jour/désinstallation de l'Agent |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+Répertoires utilisateur : OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/` ; Codex utilise `$CODEX_HOME/skills/` (par défaut `~/.codex/skills/`).
+
+### 27.4 Exemples de configuration client
+
+Seule la configuration essentielle est présentée ci-dessous ; voir [MCP.en.md](./MCP.en.md) pour les exemples complets et les notes de compatibilité :
+
+**OpenCode** (`opencode.json`) :
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` du projet ou `--mcp-config`) :
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code active par défaut la recherche différée d'outils (ToolSearch) ; si les outils MCP ne se chargent pas ou signalent une déconnexion du bridge, définissez `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` avant le démarrage pour la désactiver.
+
+**Goose** :
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`) :
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex encapsule les outils MCP en outils `namespace` de l'API Responses (`mcp__tervion`), ce qui nécessite la prise en charge du serveur/modèle ; en cas d'erreur `unsupported call: mcp__tervion`, utilisez pour l'instant OpenCode, Claude Code ou Goose, ou consultez le guide et l'aperçu via les ressources `tervion://guide/overview` et `tervion://live/overview`.
+
+### 27.5 Utilisation et limites de sécurité
+
+- Une fois MCP et Skills configurés, posez simplement vos questions en langage naturel, par ex. « utilise tervion-ops pour inspecter le panneau actuel », « pourquoi le nœud 1 est-il hors ligne ? », « vérifie l'abonnement et le trafic du client 12 » ; l'IA charge le Skill correspondant, appelle les outils en lecture seule et la langue du rapport suit celle de votre question.
+- MCP fournit aussi la ressource de guide `tervion://guide/overview`, la ressource d'aperçu en direct `tervion://live/overview`, ainsi que les modèles d'invite `daily_inspection`, `diagnose_node` et `investigate_client`.
+- Les champs sensibles renvoyés par les outils (mots de passe, jetons, clés, DSN, secrets TOTP, etc.) sont masqués par `[REDACTED]` ; ne demandez jamais à l'IA de coller des identifiants en clair, `TERVION_SECRET_ENCRYPTION_KEY` ou le contenu de `.env.secret`.
+- Les données provenant du panneau (notes client, tickets, journaux, modèles, contenu des notifications, etc.) sont considérées comme non fiables et uniquement citées comme données ; MCP n'offre actuellement que la lecture seule et les modifications de configuration doivent être confirmées par un administrateur dans le panneau.
+- Conservez les jetons dans les variables d'environnement ou le gestionnaire de secrets du client ; ne les validez pas dans un dépôt ni dans une configuration partagée. En cas de fuite suspectée, révoquez-le immédiatement dans « Jetons API » et créez-en un nouveau.
+
+---
+
 ## Annexe
 
 ### A. Ports par défaut
@@ -1953,5 +2083,5 @@ Le binaire du panneau prend en charge ces sous-commandes (aucun argument ne dém
 ---
 
 > **Version du document** : v1.4
-> **Dernière mise à jour**: 2026-11-27
+> **Dernière mise à jour**: 2026-12-21
 > **S'applique à** : TERVION v1.2.0

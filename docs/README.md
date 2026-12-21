@@ -51,6 +51,7 @@
 ## 其他（运维手册）
 
 - [`AGENT-UPGRADE.md`](./AGENT-UPGRADE.md) — Agent 升级指南：面板在线升级、自编译 / 其它平台、手动替换
+- [`MCP.md`](./MCP.md) — MCP 与 AI 管理接入：API 令牌、`tervion mcp`、Skills 安装与客户端配置
 - `cert-google-eab.md` — Google EAB 证书签发操作手册
 - `oauth-google-verification.md` — Google OAuth 验证
 - `notification-templates.md` — 通知模板说明
@@ -62,6 +63,7 @@
 | README.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |

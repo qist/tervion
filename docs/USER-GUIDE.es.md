@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: es | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: es | updated: 2026-12-21 -->
 # Guía de operaciones TERVION
 
 > Idiomas: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · Español · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [Gestión de registros](#24-gestión-de-registros)
 25. [Extensiones de operaciones](#25-extensiones-de-operaciones)
 26. [Preguntas frecuentes](#26-preguntas-frecuentes)
+27. [Acceso de IA (MCP y Skills)](#27-acceso-de-ia-mcp-y-skills)
 - [Apéndice](#apéndice)
 
 ---
@@ -1873,6 +1874,135 @@ La gestión de registros muestra los registros del sistema.
 
 ---
 
+## 27. Acceso de IA (MCP y Skills)
+
+TERVION ofrece un servidor MCP de solo lectura y Skills complementarios para que los clientes de IA (Codex, Claude Code, OpenCode, Goose, etc.) puedan revisar y diagnosticar el panel de forma **controlada, auditable y de solo lectura por defecto**. Consulte [MCP.en.md](./MCP.en.md) para la documentación completa y el modelo de seguridad.
+
+### 27.1 Crear un token de API
+
+MCP se autentica con un token de API de larga duración (prefijo `tv_`). Nunca entregue la contraseña de administrador ni el código 2FA a un cliente de IA:
+
+1. Inicie sesión en el panel, haga clic en el nombre de usuario (arriba a la derecha) → **Tokens de API**;
+2. Complete nombre, alcance (por defecto **solo lectura**, recomendado para MCP), rol máximo (no puede superar el rol de la cuenta actual) y caducidad (1–365 días);
+3. Haga clic en «Crear token» y copie/guarde el texto en claro de inmediato — **solo se muestra una vez**;
+4. La lista muestra prefijo, rol, alcance, estado, caducidad y último uso, y permite revocar el token en cualquier momento tras confirmarlo.
+
+> Los tokens de solo lectura solo pueden llamar a endpoints `GET`; las peticiones de escritura se rechazan (403 `API_TOKEN_READ_ONLY`). Cree un token de «Lectura/Escritura» solo cuando otra automatización realmente necesite cambiar la configuración.
+
+### 27.2 Iniciar el servidor MCP
+
+El binario del panel incluye el subcomando `tervion mcp` (transporte stdio; stdout solo transporta mensajes del protocolo MCP):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+Variables de entorno: `TERVION_MCP_URL` (URL raíz del panel; un `/api/v1` final se elimina automáticamente) y `TERVION_MCP_TOKEN` (token `tv_`). El servidor actualmente solo expone herramientas de solo lectura (nodos, clientes, suscripciones, certificados, métricas, auditoría, consultas de solo lectura misceláneas, etc.).
+
+### 27.3 Instalar y usar Skills
+
+Los Skills son instrucciones de flujo de trabajo de solo lectura para la IA, ubicadas en el repositorio en `skills/tervion-*`. Para cada cliente, cópielos o enlácelos una vez en su directorio de descubrimiento:
+
+| Skill | Uso |
+|-------|-----|
+| `tervion-ops` | Inspección rutinaria, caducidad de certificados, resumen de auditoría de seguridad, anomalías de auditoría |
+| `tervion-node-debug` | Nodo inaccesible, Agent sin conexión, problemas de configuración del core/entradas/salidas |
+| `tervion-subscription-support` | Clientes, suscripciones, cuotas, tráfico por periodo y registros de acceso de suscripciones |
+| `tervion-cert` | Caducidad de certificados, fallos de renovación y estado del nodo emisor |
+| `tervion-deploy` | Despliegue de un nuevo servidor, inicialización, despliegue y actualización/desinstalación del Agent |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+Directorios de usuario: OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/`; Codex usa `$CODEX_HOME/skills/` (por defecto `~/.codex/skills/`).
+
+### 27.4 Ejemplos de configuración de clientes
+
+Abajo solo se muestra la configuración esencial; consulte [MCP.en.md](./MCP.en.md) para ejemplos completos y notas de compatibilidad:
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` del proyecto o `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code activa por defecto la búsqueda diferida de herramientas (ToolSearch); si las herramientas MCP no cargan o aparece una desconexión del bridge, establezca `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` antes de iniciar para desactivarla.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex envuelve las herramientas MCP como herramientas `namespace` de la API Responses (`mcp__tervion`), lo que requiere soporte del servidor/modelo; si la llamada informa `unsupported call: mcp__tervion`, use por ahora OpenCode, Claude Code o Goose, o lea la guía y el resumen mediante los recursos `tervion://guide/overview` y `tervion://live/overview`.
+
+### 27.5 Uso y límites de seguridad
+
+- Una vez configurados MCP y Skills, pregunte en lenguaje natural, p. ej. «usa tervion-ops para inspeccionar el panel actual», «¿por qué está fuera de línea el nodo 1?», «revisa la suscripción y el tráfico del cliente 12»; la IA carga el Skill correspondiente, llama a herramientas de solo lectura y el idioma del informe sigue el de su pregunta.
+- MCP también ofrece el recurso de guía `tervion://guide/overview`, el recurso de resumen en vivo `tervion://live/overview` y las plantillas de prompt `daily_inspection`, `diagnose_node` e `investigate_client`.
+- Los campos sensibles devueltos por las herramientas (contraseñas, tokens, claves, DSN, secretos TOTP, etc.) se ocultan como `[REDACTED]`; nunca pida ni pegue credenciales en claro, `TERVION_SECRET_ENCRYPTION_KEY` ni el contenido de `.env.secret`.
+- Los datos procedentes del panel (notas de clientes, tickets, registros, plantillas, contenido de notificaciones, etc.) se consideran no confiables y solo se citan como datos; MCP actualmente solo ofrece lectura y los cambios de configuración deben ser confirmados por un administrador en el panel.
+- Guarde los tokens en variables de entorno o en el gestor de secretos del cliente; no los confirme en el repositorio ni en configuración compartida. Si sospecha una filtración, revóquelos de inmediato en «Tokens de API» y cree uno nuevo.
+
+---
+
 ## Apéndice
 
 ### A. Puertos predeterminados
@@ -1950,5 +2080,5 @@ El binario del panel admite estos subcomandos (sin argumentos se inicia el servi
 ---
 
 > **Versión del documento**: v1.4
-> **Última actualización**: 2026-11-27
+> **Última actualización**: 2026-12-21
 > **Se aplica a**: TERVION v1.2.0

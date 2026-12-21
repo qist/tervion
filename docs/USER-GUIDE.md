@@ -34,6 +34,7 @@
 24. [日志管理](#24-日志管理)
 25. [运营扩展](#25-运营扩展)
 26. [常见问题](#26-常见问题)
+27. [AI 接入（MCP 与 Skills）](#27-ai-接入mcp-与-skills)
 
 ---
 
@@ -1936,6 +1937,135 @@ https://<面板域名>/<短码>              # 共用面板端口时（前缀按
 
 ---
 
+## 27. AI 接入（MCP 与 Skills）
+
+TERVION 提供只读 MCP Server 与配套 Skills，让 AI 客户端（Codex、Claude Code、OpenCode、Goose 等）在**可控、可审计、默认只读**的前提下查看和诊断面板。完整说明与安全模型见 [MCP.md](./MCP.md)。
+
+### 27.1 创建 API 令牌
+
+MCP 使用长期 API 令牌（`tv_` 前缀）认证，不要把管理员密码或 2FA 动态码交给 AI 客户端：
+
+1. 登录面板，点击右上角用户名 → **API 令牌**；
+2. 填写名称、权限范围（默认**只读**，MCP 推荐只读）、角色上限（不能超过当前账号角色）与有效期（1–365 天）；
+3. 点击「创建令牌」，立即复制/保存明文令牌——**明文只显示一次**；
+4. 列表中可查看前缀、角色、作用域、状态、到期时间与最近使用时间，并可随时二次确认吊销。
+
+> 只读令牌只能调用 `GET` 接口，写请求会被拒绝（403 `API_TOKEN_READ_ONLY`）；只有在其他自动化确实需要修改配置时，才创建作用域为「读写」的令牌。
+
+### 27.2 启动 MCP Server
+
+面板二进制内置 `tervion mcp` 子命令（stdio 传输，stdout 仅承载 MCP 协议消息）：
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+环境变量：`TERVION_MCP_URL`（面板根地址，末尾 `/api/v1` 会自动去掉）、`TERVION_MCP_TOKEN`（`tv_` 令牌）。当前 Server 仅提供只读工具（节点、客户、订阅、证书、指标、审计、长尾只读查询等）。
+
+### 27.3 安装与使用 Skills
+
+Skills 是给 AI 执行的只读工作流说明，位于仓库 `skills/tervion-*`，每个客户端只需选择自己的发现目录复制或软链一次：
+
+| Skill | 用途 |
+|-------|------|
+| `tervion-ops` | 日常巡检、证书到期、安全体检汇总、审计异常 |
+| `tervion-node-debug` | 节点无法连接、Agent 离线、核心/入站/出站配置异常 |
+| `tervion-subscription-support` | 客户、订阅、配额、按周期流量与订阅访问日志排查 |
+| `tervion-cert` | 证书到期、续期失败与签发节点状态排查 |
+| `tervion-deploy` | 新服务器安装部署、首启初始化、节点 Agent 部署与升级/卸载 |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+OpenCode 用户级目录为 `~/.config/opencode/skills/`，Claude Code 为 `~/.claude/skills/`，Goose 为 `~/.agents/skills/`；Codex 使用 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`）。
+
+### 27.4 客户端配置示例
+
+以下仅列出核心配置，完整示例与兼容性说明见 [MCP.md](./MCP.md)：
+
+**OpenCode**（`opencode.json`）：
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code**（项目 `.mcp.json` 或 `--mcp-config`）：
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code 默认开启延迟工具搜索（ToolSearch）；若 MCP 工具无法加载或提示 bridge 断连，可在启动前设置 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 关闭延迟工具搜索。
+
+**Goose**：
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex**（`~/.codex/config.toml`）：
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex 会把 MCP 工具封装为 Responses API 的 `namespace` 工具（`mcp__tervion`），需要服务端/模型支持；若调用时报 `unsupported call: mcp__tervion`，可暂时使用 OpenCode、Claude Code 或 Goose，或通过资源 `tervion://guide/overview`、`tervion://live/overview` 获取指南与概览。
+
+### 27.5 使用方式与安全边界
+
+- 配置好 MCP 与 Skills 后，直接用自然语言提问即可，如「用 tervion-ops 巡检当前面板」「排查节点 1 为什么离线」「查客户 12 的订阅与流量」；AI 会加载对应 Skill 并调用只读工具，报告语言跟随你的提问语言。
+- MCP 还提供指南资源 `tervion://guide/overview`、实时概览资源 `tervion://live/overview`，以及 `daily_inspection`、`diagnose_node`、`investigate_client` 提示词模板。
+- 工具返回的密码、令牌、密钥、DSN、TOTP 等敏感字段已脱敏为 `[REDACTED]`；不要向 AI 索要或粘贴明文凭据、`TERVION_SECRET_ENCRYPTION_KEY` 或 `.env.secret` 内容。
+- 来自面板的数据（客户备注、工单、日志、模板、通知内容等）视为不可信数据，只作数据引用；当前 MCP 仅提供只读能力，配置变更仍需管理员在面板内确认执行。
+- 令牌请保存在客户端的环境变量/密钥管理中，不要提交到仓库或写进共享配置；怀疑泄露时立即在「API 令牌」中吊销并重新创建。
+
+---
+
 ## 附录
 
 ### A. 默认端口
@@ -1988,5 +2118,5 @@ https://<面板域名>/<短码>              # 共用面板端口时（前缀按
 ---
 
 > **文档版本**: v1.4
-> **最后更新**: 2026-11-27
+> **最后更新**: 2026-12-21
 > **适用版本**: TERVION v1.2.0

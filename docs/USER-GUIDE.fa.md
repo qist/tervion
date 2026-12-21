@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: fa | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: fa | updated: 2026-12-21 -->
 # راهنمای عملیات TERVION
 
 > زبان‌ها: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · فارسی
@@ -36,6 +36,7 @@
 25. [سایت پرتال](#19-سایت-پرتال)
 26. [تنظیمات سیستم](#20-تنظیمات-سیستم)
 - [کنسول عملیات](#21-کنسول-عملیات)
+27. [یکپارچگی AI (MCP و Skills)](#27-یکپارچگی-ai-mcp-و-skills)
 
 ---
 
@@ -1854,6 +1855,135 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 ---
 
+## 27. یکپارچگی AI (MCP و Skills)
+
+TERVION یک MCP Server فقط‌خواندنی همراه با Skills ارائه می‌دهد تا کلاینت‌های هوش مصنوعی (Codex، Claude Code، OpenCode، Goose و غیره) بتوانند پنل را به‌صورت **کنترل‌پذیر، قابل حسابرسی و به‌طور پیش‌فرض فقط‌خواندنی** مشاهده و عیب‌یابی کنند. مستندات کامل و مدل امنیتی را در [MCP.en.md](./MCP.en.md) ببینید.
+
+### 27.1 ایجاد API Token
+
+MCP با API Token طولانی‌مدت (پیشوند `tv_`) احراز هویت می‌کند؛ هرگز رمز مدیر یا کد 2FA را به کلاینت هوش مصنوعی ندهید:
+
+1. وارد پنل شوید، روی نام کاربری در بالا سمت راست کلیک کنید → **توکن‌های API**؛
+2. نام، محدوده دسترسی (پیش‌فرض **فقط‌خواندنی**، توصیه‌شده برای MCP)، سقف نقش (نباید از نقش حساب فعلی بیشتر باشد) و مدت اعتبار (۱ تا ۳۶۵ روز) را وارد کنید؛
+3. روی «ایجاد توکن» کلیک کنید و توکن متنی را فوراً کپی/ذخیره کنید — **متن فقط یک بار نمایش داده می‌شود**؛
+4. فهرست، پیشوند، نقش، محدوده، وضعیت، زمان انقضا و آخرین استفاده را نمایش می‌دهد و امکان ابطال را پس از تأیید در هر زمان فراهم می‌کند.
+
+> توکن‌های فقط‌خواندنی فقط می‌توانند نقاط پایانی `GET` را فراخوانی کنند و درخواست‌های نوشتن رد می‌شوند (403 `API_TOKEN_READ_ONLY`). فقط زمانی توکن با محدوده «خواندن/نوشتن» بسازید که خودکارسازی دیگری واقعاً نیاز به تغییر تنظیمات دارد.
+
+### 27.2 راه‌اندازی MCP Server
+
+فایل اجرایی پنل زیرفرمان `tervion mcp` را در خود دارد (انتقال stdio؛ stdout فقط پیام‌های پروتکل MCP را حمل می‌کند):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+متغیرهای محیطی: `TERVION_MCP_URL` (نشانی ریشه پنل؛ `/api/v1` انتهایی به‌طور خودکار حذف می‌شود) و `TERVION_MCP_TOKEN` (توکن `tv_`). سرور در حال حاضر فقط ابزارهای فقط‌خواندنی ارائه می‌دهد (گره‌ها، مشتریان، اشتراک‌ها، گواهی‌ها، معیارها، حسابرسی، پرس‌وجوهای خواندنی طولانی و غیره).
+
+### 27.3 نصب و استفاده از Skills
+
+Skills دستورالعمل‌های گردش کار فقط‌خواندنی برای هوش مصنوعی هستند و در مخزن در مسیر `skills/tervion-*` قرار دارند. برای هر کلاینت یک بار آن‌ها را در پوشه کشف آن کپی کنید یا پیوند نمادین بسازید:
+
+| Skill | کاربرد |
+|-------|--------|
+| `tervion-ops` | بازرسی دوره‌ای، انقضای گواهی، خلاصه بررسی امنیتی، ناهنجاری‌های حسابرسی |
+| `tervion-node-debug` | عدم دسترسی به گره، آفلاین بودن Agent، خطاهای پیکربندی هسته/ورودی/خروجی |
+| `tervion-subscription-support` | مشتریان، اشتراک‌ها، سهمیه، ترافیک دوره‌ای و گزارش‌های دسترسی اشتراک |
+| `tervion-cert` | انقضای گواهی، خطای تمدید و وضعیت گره صادرکننده |
+| `tervion-deploy` | نصب سرور جدید، راه‌اندازی اولیه، نصب و ارتقا/حذف Agent |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+پوشه‌های سطح کاربر: OpenCode `~/.config/opencode/skills/`، Claude Code `~/.claude/skills/`، Goose `~/.agents/skills/`؛ Codex از `$CODEX_HOME/skills/` (پیش‌فرض `~/.codex/skills/`) استفاده می‌کند.
+
+### 27.4 نمونه‌های پیکربندی کلاینت
+
+در زیر فقط پیکربندی اصلی آمده است؛ نمونه‌های کامل و نکات سازگاری را در [MCP.en.md](./MCP.en.md) ببینید:
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (فایل `.mcp.json` پروژه یا `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code به‌طور پیش‌فرض جست‌وجوی تأخیری ابزارها (ToolSearch) را فعال می‌کند؛ اگر ابزارهای MCP بارگذاری نشدند یا قطع اتصال bridge گزارش شد، پیش از اجرا `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` را تنظیم کنید تا جست‌وجوی تأخیری غیرفعال شود.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex ابزارهای MCP را به‌صورت ابزارهای `namespace` در Responses API (`mcp__tervion`) می‌پیچد که نیازمند پشتیبانی سرور/مدل است؛ اگر فراخوانی خطای `unsupported call: mcp__tervion` داد، فعلاً از OpenCode، Claude Code یا Goose استفاده کنید یا راهنما و نمای کلی را از طریق منابع `tervion://guide/overview` و `tervion://live/overview` بخوانید.
+
+### 27.5 روش استفاده و مرزهای امنیتی
+
+- پس از پیکربندی MCP و Skills، فقط به زبان طبیعی بپرسید؛ مثلاً «با tervion-ops پنل فعلی را بازرسی کن»، «چرا گره ۱ آفلاین است؟»، «اشتراک و ترافیک مشتری ۱۲ را بررسی کن»؛ هوش مصنوعی Skill مربوط را بارگذاری می‌کند، ابزارهای فقط‌خواندنی را فراخوانی می‌کند و زبان گزارش از زبان پرسش شما پیروی می‌کند.
+- MCP همچنین منبع راهنما `tervion://guide/overview`، منبع نمای کلی زنده `tervion://live/overview` و قالب‌های اعلان `daily_inspection`، `diagnose_node` و `investigate_client` را ارائه می‌دهد.
+- فیلدهای حساس بازگشتی از ابزارها (رمزها، توکن‌ها، کلیدها، DSN، اسرار TOTP و غیره) به `[REDACTED]` پوشانده شده‌اند؛ هرگز اطلاعات ورود متنی، `TERVION_SECRET_ENCRYPTION_KEY` یا محتوای `.env.secret` را از هوش مصنوعی نخواهید یا در گفتگو قرار ندهید.
+- داده‌های پنل (یادداشت مشتری، تیکت، لاگ، قالب، محتوای اعلان و غیره) غیرقابل اعتماد تلقی شده و فقط به‌عنوان داده ارجاع می‌شوند؛ MCP در حال حاضر فقط قابلیت خواندن دارد و تغییر پیکربندی همچنان نیازمند تأیید مدیر در پنل است.
+- توکن‌ها را در متغیرهای محیطی یا مدیر اسرار کلاینت نگه دارید و در مخزن یا پیکربندی مشترک قرار ندهید؛ در صورت مشکوک بودن به نشت، فوراً در «توکن‌های API» آن را ابطال و توکن جدید ایجاد کنید.
+
+---
+
 ## ضمیمه
 
 ### A. پورت های پیش فرض
@@ -1930,5 +2060,5 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 ---
 
 > **نسخه سند**: v1.4
-> **آخرین به روز رسانی**: 2026-11-27
+> **آخرین به روز رسانی**: 2026-12-21
 > **قابل استفاده برای**: TERVION v1.2.0

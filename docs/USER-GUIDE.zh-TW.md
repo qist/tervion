@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: zh-TW | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: zh-TW | updated: 2026-12-21 -->
 # TERVION操作指南
 
 > 語言： [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · 繁體中文 · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [日誌管理](#24-日誌管理)
 25. [營運擴展](#25-營運擴展)
 26. [常見問題解答](#26-常見問題解答)
+27. [AI 接入（MCP 與 Skills）](#27-ai-接入mcp-與-skills)
 - [附錄](#附錄)
 
 ---
@@ -1928,6 +1929,135 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 ---
 
+## 27. AI 接入（MCP 與 Skills）
+
+TERVION 提供唯讀 MCP Server 與配套 Skills，讓 AI 用戶端（Codex、Claude Code、OpenCode、Goose 等）在**可控、可稽核、預設唯讀**的前提下檢視與診斷面板。完整說明與安全模型見 [MCP.en.md](./MCP.en.md) 與 [MCP.md](./MCP.md)。
+
+### 27.1 建立 API 權杖
+
+MCP 使用長期 API 權杖（`tv_` 前綴）認證，不要將管理員密碼或 2FA 動態碼交給 AI 用戶端：
+
+1. 登入面板，點擊右上角使用者名稱 → **API 權杖**；
+2. 填寫名稱、權限範圍（預設**唯讀**，MCP 建議唯讀）、角色上限（不能超過目前帳號角色）與有效期（1–365 天）；
+3. 點擊「建立權杖」，立即複製/儲存明文權杖——**明文只顯示一次**；
+4. 清單中可檢視前綴、角色、作用域、狀態、到期時間與最近使用時間，並可隨時二次確認撤銷。
+
+> 唯讀權杖只能呼叫 `GET` 介面，寫入請求會被拒絕（403 `API_TOKEN_READ_ONLY`）；只有在其他自動化確實需要修改設定時，才建立作用域為「讀寫」的權杖。
+
+### 27.2 啟動 MCP Server
+
+面板二進位內建 `tervion mcp` 子命令（stdio 傳輸，stdout 僅承載 MCP 協定訊息）：
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+環境變數：`TERVION_MCP_URL`（面板根位址，結尾 `/api/v1` 會自動去掉）、`TERVION_MCP_TOKEN`（`tv_` 權杖）。目前 Server 僅提供唯讀工具（節點、客戶、訂閱、憑證、指標、稽核、長尾唯讀查詢等）。
+
+### 27.3 安裝與使用 Skills
+
+Skills 是給 AI 執行的唯讀工作流程說明，位於倉庫 `skills/tervion-*`，每個用戶端只需選擇自己的探索目錄複製或軟連結一次：
+
+| Skill | 用途 |
+|-------|------|
+| `tervion-ops` | 日常巡檢、憑證到期、安全體檢彙總、稽核異常 |
+| `tervion-node-debug` | 節點無法連線、Agent 離線、核心/入站/出站設定異常 |
+| `tervion-subscription-support` | 客戶、訂閱、配額、按週期流量與訂閱存取日誌排查 |
+| `tervion-cert` | 憑證到期、續期失敗與簽發節點狀態排查 |
+| `tervion-deploy` | 新伺服器安裝部署、首啟初始化、節點 Agent 部署與升級/卸載 |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+OpenCode 使用者目錄為 `~/.config/opencode/skills/`，Claude Code 為 `~/.claude/skills/`，Goose 為 `~/.agents/skills/`；Codex 使用 `$CODEX_HOME/skills/`（預設 `~/.codex/skills/`）。
+
+### 27.4 用戶端設定範例
+
+以下僅列出核心設定，完整範例與相容性說明見 [MCP.en.md](./MCP.en.md)：
+
+**OpenCode**（`opencode.json`）：
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code**（專案 `.mcp.json` 或 `--mcp-config`）：
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code 預設開啟延遲工具搜尋（ToolSearch）；若 MCP 工具無法載入或提示 bridge 中斷連線，可在啟動前設定 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 關閉延遲工具搜尋。
+
+**Goose**：
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex**（`~/.codex/config.toml`）：
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex 會將 MCP 工具封裝為 Responses API 的 `namespace` 工具（`mcp__tervion`），需要伺服器/模型支援；若呼叫時報 `unsupported call: mcp__tervion`，可暫時使用 OpenCode、Claude Code 或 Goose，或透過資源 `tervion://guide/overview`、`tervion://live/overview` 取得指南與概覽。
+
+### 27.5 使用方式與安全邊界
+
+- 設定好 MCP 與 Skills 後，直接用自然語言提問即可，如「用 tervion-ops 巡檢目前面板」「排查節點 1 為何離線」「查客戶 12 的訂閱與流量」；AI 會載入對應 Skill 並呼叫唯讀工具，報告語言跟隨你的提問語言。
+- MCP 另提供指南資源 `tervion://guide/overview`、即時概覽資源 `tervion://live/overview`，以及 `daily_inspection`、`diagnose_node`、`investigate_client` 提示詞範本。
+- 工具回傳的密碼、權杖、金鑰、DSN、TOTP 等敏感欄位已脫敏為 `[REDACTED]`；不要向 AI 索要或貼上明文憑證、`TERVION_SECRET_ENCRYPTION_KEY` 或 `.env.secret` 內容。
+- 來自面板的資料（客戶備註、工單、日誌、範本、通知內容等）視為不可信資料，只作資料引用；目前 MCP 僅提供唯讀能力，設定變更仍需管理員在面板內確認執行。
+- 權杖請儲存在用戶端的環境變數/密鑰管理中，不要提交到倉庫或寫進共享設定；懷疑洩漏時立即在「API 權杖」中撤銷並重新建立。
+
+---
+
 ## 附錄
 
 ### A. 預設連接埠
@@ -1981,5 +2111,5 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 ---
 
 > **文檔版本**: v1.4
-> **最後更新**: 2026-11-27
+> **最後更新**: 2026-12-21
 > **適用於**: TERVION v1.2.0

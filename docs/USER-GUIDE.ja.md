@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ja | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: ja | updated: 2026-12-21 -->
 # TERVION 操作ガイド
 
 > 言語： [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · 日本語 · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [ログ管理](#24-ログ管理)
 25. [オペレーションの拡張機能](#25-オペレーションの拡張機能)
 26. [よくある質問](#26-よくある質問)
+27. [AI 連携（MCP と Skills）](#27-ai-連携mcp-と-skills)
 - [付録](#付録)
 
 ---
@@ -1855,6 +1856,135 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 ---
 
+## 27. AI 連携（MCP と Skills）
+
+TERVION は読み取り専用の MCP Server と付属の Skills を提供し、AI クライアント（Codex、Claude Code、OpenCode、Goose など）が**制御可能・監査可能・既定で読み取り専用**のままパネルを確認・診断できるようにします。詳細とセキュリティモデルは [MCP.en.md](./MCP.en.md) を参照してください。
+
+### 27.1 API トークンの作成
+
+MCP は長期 API トークン（`tv_` プレフィックス）で認証します。管理者パスワードや 2FA コードを AI クライアントに渡さないでください。
+
+1. パネルにログインし、右上のユーザー名 → **API トークン** をクリック；
+2. 名前、権限範囲（既定は**読み取り専用**、MCP では読み取り専用を推奨）、ロール上限（現在のアカウントのロールを超えられません）、有効期限（1–365 日）を入力；
+3. 「トークンを作成」をクリックし、平文トークンをすぐにコピー/保存 — **平文は一度しか表示されません**；
+4. 一覧でプレフィックス、ロール、スコープ、状態、有効期限、最終使用日時を確認でき、確認後にいつでも失効できます。
+
+> 読み取り専用トークンは `GET` エンドポイントのみ呼び出せます。書き込みリクエストは拒否されます（403 `API_TOKEN_READ_ONLY`）。他の自動化が本当に設定を変更する必要がある場合のみ「読み書き」スコープのトークンを作成してください。
+
+### 27.2 MCP Server の起動
+
+パネルバイナリには `tervion mcp` サブコマンドが組み込まれています（stdio トランスポート、stdout は MCP プロトコルメッセージのみ）：
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+環境変数：`TERVION_MCP_URL`（パネルのルート URL。末尾の `/api/v1` は自動的に除去）、`TERVION_MCP_TOKEN`（`tv_` トークン）。現在の Server は読み取り専用ツールのみ提供します（ノード、クライアント、サブスクリプション、証明書、メトリクス、監査、長尾の読み取りクエリなど）。
+
+### 27.3 Skills のインストールと使用
+
+Skills は AI 向けの読み取り専用手順書で、リポジトリの `skills/tervion-*` にあります。クライアントごとに検出ディレクトリへ一度コピーまたはシンボリックリンクします。
+
+| Skill | 用途 |
+|-------|------|
+| `tervion-ops` | 日常点検、証明書期限、セキュリティチェック概要、監査異常 |
+| `tervion-node-debug` | ノード接続不可、Agent オフライン、コア/インバウンド/アウトバウンド設定異常 |
+| `tervion-subscription-support` | クライアント、サブスクリプション、クォータ、期間別トラフィック、アクセスログ調査 |
+| `tervion-cert` | 証明書期限、更新失敗、発行ノード状態の調査 |
+| `tervion-deploy` | 新サーバーの導入、初回セットアップ、ノード Agent の導入と更新/アンインストール |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+ユーザー単位のディレクトリ：OpenCode は `~/.config/opencode/skills/`、Claude Code は `~/.claude/skills/`、Goose は `~/.agents/skills/`、Codex は `$CODEX_HOME/skills/`（既定 `~/.codex/skills/`）。
+
+### 27.4 クライアント設定例
+
+以下は最小構成のみです。完全な例と互換性の注意は [MCP.en.md](./MCP.en.md) を参照してください。
+
+**OpenCode**（`opencode.json`）：
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code**（プロジェクトの `.mcp.json` または `--mcp-config`）：
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code は既定で遅延ツール検索（ToolSearch）を有効にします。MCP ツールが読み込めない、または bridge 切断が出る場合は、起動前に `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` を設定して遅延ツール検索を無効にしてください。
+
+**Goose**：
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex**（`~/.codex/config.toml`）：
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex は MCP ツールを Responses API の `namespace` ツール（`mcp__tervion`）としてラップするため、サーバー/モデルの対応が必要です。呼び出しが `unsupported call: mcp__tervion` となる場合は、当面 OpenCode、Claude Code、Goose を使うか、リソース `tervion://guide/overview`・`tervion://live/overview` でガイドと概要を取得してください。
+
+### 27.5 使い方とセキュリティ境界
+
+- MCP と Skills を設定したら、自然言語で質問するだけです（例：「tervion-ops で現在のパネルを点検して」「ノード 1 がオフラインな理由は」「クライアント 12 のサブスクリプションと通信量を確認して」）。AI は対応する Skill を読み込み、読み取り専用ツールを呼び出し、レポートの言語は質問の言語に従います。
+- MCP はガイドリソース `tervion://guide/overview`、ライブ概要リソース `tervion://live/overview`、およびプロンプトテンプレート `daily_inspection`、`diagnose_node`、`investigate_client` も提供します。
+- ツールが返すパスワード、トークン、鍵、DSN、TOTP などの機密フィールドは `[REDACTED]` に置換されています。平文の認証情報、`TERVION_SECRET_ENCRYPTION_KEY`、`.env.secret` の内容を AI に要求したり貼り付けたりしないでください。
+- パネル由来のデータ（クライアントのメモ、チケット、ログ、テンプレート、通知内容など）は信頼できないデータとして扱い、データとして参照するだけにします。現在の MCP は読み取り専用のみで、設定変更は管理者がパネル内で確認して実行する必要があります。
+- トークンはクライアントの環境変数/シークレット管理に保存し、リポジトリや共有設定に書かないでください。漏洩の疑いがある場合は「API トークン」で直ちに失効させ、新規作成してください。
+
+---
+
 ## 付録
 
 ### A. デフォルトのポート
@@ -1930,5 +2060,5 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 ---
 
 > **ドキュメントのバージョン**: v1.4
-> **最終更新**: 2026-11-27
+> **最終更新**: 2026-12-21
 > **適用対象**: TERVION v1.2.0

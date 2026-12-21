@@ -15,7 +15,7 @@ import time
 
 import requests
 
-ROOT = '/opt/tervion'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 LOCALE_NAMES = {
     'zh-CN': '简体中文',
@@ -382,6 +382,7 @@ def main():
         'docs/oauth-google-verification',
         'docs/notification-templates',
         'docs/AGENT-UPGRADE',
+        'docs/MCP',
     ]
     if args.only:
         files = [f for f in files if args.only in f]

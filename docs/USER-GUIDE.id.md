@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: id | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: id | updated: 2026-12-21 -->
 # Panduan Pengoperasian TERVION
 
 > Bahasa: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · Bahasa Indonesia · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [Manajemen catatan](#24-manajemen-catatan)
 25. [Ekstensi operasi](#25-ekstensi-operasi)
 26. [Pertanyaan Umum](#26-pertanyaan-umum)
+27. [Akses AI (MCP dan Skills)](#27-akses-ai-mcp-dan-skills)
 - [Lampiran](#lampiran)
 
 ---
@@ -1872,6 +1873,135 @@ Manajemen log menunjukkan log sistem.
 
 ---
 
+## 27. Akses AI (MCP dan Skills)
+
+TERVION menyediakan MCP Server hanya-baca dan Skills pendamping agar klien AI (Codex, Claude Code, OpenCode, Goose, dll.) dapat memeriksa dan mendiagnosis panel secara **terkendali, dapat diaudit, dan hanya-baca secara default**. Lihat [MCP.en.md](./MCP.en.md) untuk dokumentasi lengkap dan model keamanan.
+
+### 27.1 Membuat token API
+
+MCP menggunakan token API berumur panjang (prefix `tv_`) untuk autentikasi; jangan pernah memberikan kata sandi administrator atau kode 2FA kepada klien AI:
+
+1. Masuk ke panel, klik menu nama pengguna di kanan atas → **Token API**;
+2. Isi nama, cakupan (default **hanya-baca**, disarankan untuk MCP), batas peran (tidak boleh melebihi peran akun saat ini), dan masa berlaku (1–365 hari);
+3. Klik "Buat token" dan segera salin/simpan token teks biasa — **teks biasa hanya ditampilkan sekali**;
+4. Daftar menampilkan prefix, peran, cakupan, status, waktu kedaluwarsa, dan penggunaan terakhir, serta memungkinkan pencabutan kapan saja setelah konfirmasi.
+
+> Token hanya-baca hanya dapat memanggil endpoint `GET`; permintaan tulis ditolak (403 `API_TOKEN_READ_ONLY`). Buat token cakupan "Baca/Tulis" hanya jika otomasi lain benar-benar perlu mengubah pengaturan.
+
+### 27.2 Menjalankan MCP Server
+
+Biner panel menyertakan subperintah `tervion mcp` (transport stdio; stdout hanya membawa pesan protokol MCP):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+Variabel lingkungan: `TERVION_MCP_URL` (URL root panel; `/api/v1` di akhir dihapus otomatis) dan `TERVION_MCP_TOKEN` (token `tv_`). Server saat ini hanya menyediakan alat hanya-baca (node, klien, langganan, sertifikat, metrik, audit, kueri baca panjang, dll.).
+
+### 27.3 Memasang dan menggunakan Skills
+
+Skills adalah instruksi alur kerja hanya-baca untuk AI, terletak di repositori bawah `skills/tervion-*`. Untuk setiap klien, salin atau buat tautan simbolik sekali ke direktori penemuannya:
+
+| Skill | Kegunaan |
+|-------|----------|
+| `tervion-ops` | Pemeriksaan rutin, kedaluwarsa sertifikat, ringkasan pemeriksaan keamanan, anomali audit |
+| `tervion-node-debug` | Node tidak dapat dijangkau, Agent offline, masalah konfigurasi core/inbound/outbound |
+| `tervion-subscription-support` | Klien, langganan, kuota, lalu lintas per periode, dan log akses langganan |
+| `tervion-cert` | Kedaluwarsa sertifikat, kegagalan perpanjangan, dan status node penerbit |
+| `tervion-deploy` | Pemasangan server baru, inisialisasi awal, pemasangan dan peningkatan/uninstal Agent |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+Direktori tingkat pengguna: OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/`; Codex menggunakan `$CODEX_HOME/skills/` (default `~/.codex/skills/`).
+
+### 27.4 Contoh konfigurasi klien
+
+Di bawah hanya konfigurasi inti; lihat [MCP.en.md](./MCP.en.md) untuk contoh lengkap dan catatan kompatibilitas:
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` proyek atau `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code mengaktifkan pencarian alat tertunda (ToolSearch) secara default; jika alat MCP gagal dimuat atau muncul pesan bridge terputus, setel `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` sebelum memulai untuk menonaktifkannya.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex membungkus alat MCP sebagai alat `namespace` Responses API (`mcp__tervion`), yang memerlukan dukungan server/model; jika pemanggilan melaporkan `unsupported call: mcp__tervion`, gunakan OpenCode, Claude Code, atau Goose untuk sementara, atau baca panduan dan ikhtisar melalui resource `tervion://guide/overview` dan `tervion://live/overview`.
+
+### 27.5 Cara penggunaan dan batas keamanan
+
+- Setelah MCP dan Skills dikonfigurasi, cukup bertanya dengan bahasa alami, mis. "gunakan tervion-ops untuk memeriksa panel saat ini", "mengapa node 1 offline?", atau "periksa langganan dan lalu lintas klien 12"; AI memuat Skill yang sesuai, memanggil alat hanya-baca, dan bahasa laporan mengikuti bahasa pertanyaan Anda.
+- MCP juga menyediakan resource panduan `tervion://guide/overview`, resource ikhtisar langsung `tervion://live/overview`, serta templat prompt `daily_inspection`, `diagnose_node`, dan `investigate_client`.
+- Field sensitif yang dikembalikan alat (kata sandi, token, kunci, DSN, rahasia TOTP, dll.) disamarkan menjadi `[REDACTED]`; jangan meminta atau menempelkan kredensial teks biasa, `TERVION_SECRET_ENCRYPTION_KEY`, atau isi `.env.secret` ke AI.
+- Data dari panel (catatan klien, tiket, log, templat, isi notifikasi, dll.) diperlakukan sebagai data tidak tepercaya dan hanya dikutip sebagai data; MCP saat ini hanya menyediakan kemampuan baca, dan perubahan konfigurasi tetap memerlukan konfirmasi administrator di panel.
+- Simpan token di variabel lingkungan atau pengelola rahasia klien; jangan commit ke repositori atau tulis di konfigurasi bersama. Jika dicurigai bocor, segera cabut di "Token API" dan buat yang baru.
+
+---
+
 ## Lampiran
 
 ### A. Port bawaan
@@ -1949,5 +2079,5 @@ Biner panel mendukung subperintah ini (tidak ada argumen yang memulai server):
 ---
 
 > **Versi dokumen**: v1.4
-> **Terakhir diperbarui**: 2026-11-27
+> **Terakhir diperbarui**: 2026-12-21
 > **Berlaku untuk**: TERVION v1.2.0

@@ -26,6 +26,7 @@ Les documents de conception sont des documents internes (propriété intellectue
 ## Autres guides d'opérations
 
 - [AGENT-UPGRADE.fr.md](./AGENT-UPGRADE.fr.md) — Guide de mise à niveau de l'Agent : mise à niveau en ligne via le panneau, auto-compilation / autres plateformes, remplacement manuel
+- [MCP.en.md](./MCP.en.md) — Accès à la gestion via MCP et IA (anglais ; voir aussi [USER-GUIDE.fr.md](./USER-GUIDE.fr.md) section 27)
 - `cert-google-eab.md` — Délivrance du certificat Google EAB *(chinois)*
 - `oauth-google-verification.md` — Google Vérification OAuth *(Chinois)*
 - `notification-templates.md` — variables du modèle de notification *(chinois)*
@@ -37,6 +38,7 @@ Les documents de conception sont des documents internes (propriété intellectue
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

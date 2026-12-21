@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: th | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: th | updated: 2026-12-21 -->
 # คู่มือการใช้งาน TERVION
 
 > ภาษา: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · ไทย · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [การจัดการบันทึก](#24-การจดการบนทก)
 25. [ส่วนขยายการดำเนินงาน](#25-สวนขยายการดำเนนงาน)
 26. [คำถามที่พบบ่อย](#26-คำถามทพบบอย)
+27. [การเข้าถึง AI (MCP และ Skills)](#27-การเขาถง-ai-mcp-และ-skills)
 - [ภาคผนวก](#ภาคผนวก)
 
 ---
@@ -1854,6 +1855,135 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 ---
 
+## 27. การเข้าถึง AI (MCP และ Skills)
+
+TERVION มี MCP Server แบบอ่านอย่างเดียวและ Skills ประกอบ เพื่อให้ไคลเอนต์ AI (Codex, Claude Code, OpenCode, Goose ฯลฯ) ตรวจสอบและวินิจฉัยแผงควบคุมได้อย่าง**ควบคุมได้ ตรวจสอบย้อนหลังได้ และอ่านอย่างเดียวโดยค่าเริ่มต้น** ดูเอกสารและโมเดลความปลอดภัยฉบับเต็มที่ [MCP.en.md](./MCP.en.md)
+
+### 27.1 สร้าง API Token
+
+MCP ใช้ API Token อายุยาว (คำนำหน้า `tv_`) ในการยืนยันตัวตน อย่าให้รหัสผ่านผู้ดูแลระบบหรือรหัส 2FA แก่ไคลเอนต์ AI:
+
+1. เข้าสู่ระบบแผงควบคุม คลิกชื่อผู้ใช้ที่มุมขวาบน → **โทเค็น API**;
+2. กรอกชื่อ ขอบเขตสิทธิ์ (ค่าเริ่มต้น**อ่านอย่างเดียว** แนะนำสำหรับ MCP) ขีดจำกัดบทบาท (ต้องไม่เกินบทบาทบัญชีปัจจุบัน) และอายุใช้งาน (1–365 วัน);
+3. คลิก "สร้างโทเค็น" แล้วคัดลอก/บันทึกโทเค็นข้อความธรรมดาทันที — **แสดงเพียงครั้งเดียว**;
+4. รายการแสดงคำนำหน้า บทบาท ขอบเขต สถานะ เวลาหมดอายุ และการใช้งานล่าสุด และสามารถเพิกถอนได้ทุกเมื่อหลังยืนยัน
+
+> โทเค็นอ่านอย่างเดียวเรียกได้เฉพาะ endpoint `GET` คำขอเขียนจะถูกปฏิเสธ (403 `API_TOKEN_READ_ONLY`) สร้างโทเค็น "อ่าน/เขียน" เฉพาะเมื่อระบบอัตโนมัติอื่นจำเป็นต้องเปลี่ยนการตั้งค่าจริง ๆ เท่านั้น
+
+### 27.2 เริ่ม MCP Server
+
+ไบนารีแผงควบคุมมีคำสั่งย่อย `tervion mcp` ในตัว (ส่งผ่าน stdio; stdout มีเฉพาะข้อความโปรโตคอล MCP):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+ตัวแปรสภาพแวดล้อม: `TERVION_MCP_URL` (URL รากของแผงควบคุม ส่วนท้าย `/api/v1` จะถูกลบอัตโนมัติ) และ `TERVION_MCP_TOKEN` (โทเค็น `tv_`) ปัจจุบัน Server มีเฉพาะเครื่องมือแบบอ่านอย่างเดียว (โหนด ลูกค้า การสมัครสมาชิก ใบรับรอง เมตริก การตรวจสอบ และการสืบค้นแบบอ่านอื่น ๆ)
+
+### 27.3 ติดตั้งและใช้งาน Skills
+
+Skills คือคำแนะนำเวิร์กโฟลว์แบบอ่านอย่างเดียวสำหรับ AI อยู่ในที่เก็บโค้ดใต้ `skills/tervion-*` สำหรับไคลเอนต์แต่ละตัว ให้คัดลอกหรือสร้างลิงก์สัญลักษณ์ไปยังไดเรกทอรีที่ค้นพบเพียงครั้งเดียว:
+
+| Skill | การใช้งาน |
+|-------|-----------|
+| `tervion-ops` | ตรวจสอบประจำวัน การหมดอายุใบรับรอง สรุปการตรวจความปลอดภัย ความผิดปกติจากการตรวจสอบ |
+| `tervion-node-debug` | โหนดเชื่อมต่อไม่ได้ Agent ออฟไลน์ ปัญหาการตั้งค่า core/inbound/outbound |
+| `tervion-subscription-support` | ลูกค้า การสมัครสมาชิก โควตา ปริมาณการใช้งานตามรอบ และบันทึกการเข้าถึงการสมัครสมาชิก |
+| `tervion-cert` | การหมดอายุใบรับรอง การต่ออายุล้มเหลว และสถานะโหนดที่ออกใบรับรอง |
+| `tervion-deploy` | การติดตั้งเซิร์ฟเวอร์ใหม่ การตั้งค่าเริ่มต้น การติดตั้งและอัปเกรด/ถอน Agent |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+ไดเรกทอรีระดับผู้ใช้: OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/`; Codex ใช้ `$CODEX_HOME/skills/` (ค่าเริ่มต้น `~/.codex/skills/`)
+
+### 27.4 ตัวอย่างการตั้งค่าไคลเอนต์
+
+ด้านล่างแสดงเฉพาะการตั้งค่าหลัก ดูตัวอย่างเต็มและหมายเหตุความเข้ากันได้ที่ [MCP.en.md](./MCP.en.md):
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (`.mcp.json` ของโปรเจกต์ หรือ `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code เปิดใช้การค้นหาเครื่องมือแบบหน่วง (ToolSearch) โดยค่าเริ่มต้น หากเครื่องมือ MCP โหลดไม่ได้หรือแจ้ง bridge หลุด ให้ตั้งค่า `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` ก่อนเริ่มเพื่อปิดการค้นหาเครื่องมือแบบหน่วง
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex ห่อเครื่องมือ MCP เป็นเครื่องมือ `namespace` ของ Responses API (`mcp__tervion`) ซึ่งต้องได้รับการสนับสนุนจากเซิร์ฟเวอร์/โมเดล หากเรียกแล้วแจ้ง `unsupported call: mcp__tervion` ให้ใช้ OpenCode, Claude Code หรือ Goose ไปก่อน หรืออ่านคู่มือและภาพรวมผ่าน resource `tervion://guide/overview` และ `tervion://live/overview`
+
+### 27.5 วิธีใช้งานและขอบเขตความปลอดภัย
+
+- เมื่อตั้งค่า MCP และ Skills แล้ว เพียงถามด้วยภาษาธรรมชาติ เช่น "ใช้ tervion-ops ตรวจสอบแผงควบคุมปัจจุบัน" "ทำไมโหนด 1 ออฟไลน์" "ตรวจสอบการสมัครสมาชิกและปริมาณการใช้งานของลูกค้า 12" AI จะโหลด Skill ที่เกี่ยวข้อง เรียกเครื่องมือแบบอ่านอย่างเดียว และภาษาของรายงานจะเป็นไปตามภาษาที่คุณถาม
+- MCP ยังมี resource คู่มือ `tervion://guide/overview`, resource ภาพรวมแบบเรียลไทม์ `tervion://live/overview` และเทมเพลตพรอมป์ `daily_inspection`, `diagnose_node`, `investigate_client`
+- ฟิลด์ที่ละเอียดอ่อน เช่น รหัสผ่าน โทเค็น คีย์ DSN และ TOTP ที่เครื่องมือส่งกลับจะถูกทำให้เป็น `[REDACTED]`; อย่าขอหรือวางข้อมูลรับรองข้อความธรรมดา `TERVION_SECRET_ENCRYPTION_KEY` หรือเนื้อหา `.env.secret` ลงในแชท AI
+- ข้อมูลจากแผงควบคุม (บันทึกลูกค้า ตั๋ว บันทึก เทมเพลต เนื้อหาการแจ้งเตือน ฯลฯ) ถือเป็นข้อมูลที่ไม่น่าเชื่อถือและอ้างอิงเป็นข้อมูลเท่านั้น ปัจจุบัน MCP ให้ความสามารถอ่านอย่างเดียว การเปลี่ยนแปลงการตั้งค่ายังต้องให้ผู้ดูแลยืนยันในแผงควบคุม
+- เก็บโทเค็นไว้ในตัวแปรสภาพแวดล้อมหรือตัวจัดการความลับของไคลเอนต์ อย่า commit ลงที่เก็บโค้ดหรือเขียนในไฟล์ตั้งค่าที่แชร์กัน หากสงสัยว่ารั่วไหล ให้เพิกถอนทันทีใน "โทเค็น API" แล้วสร้างใหม่
+
+---
+
 ## ภาคผนวก
 
 ### A. พอร์ตเริ่มต้น
@@ -1929,5 +2059,5 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 ---
 
 > **เวอร์ชันเอกสาร**: v1.4
-> **อัปเดตล่าสุด**: 2026-11-27
+> **อัปเดตล่าสุด**: 2026-12-21
 > **ใช้กับ**: TERVION v1.2.0

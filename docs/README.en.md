@@ -26,6 +26,7 @@ Design documents are internal materials (core intellectual property) and are **n
 ## Other operations guides
 
 - [AGENT-UPGRADE.en.md](./AGENT-UPGRADE.en.md) — Agent upgrade guide: panel online upgrade, self-built / other platforms, manual replacement
+- [MCP.en.md](./MCP.en.md) — MCP and AI management access: API tokens, `tervion mcp`, Skills installation and client configuration
 - `cert-google-eab.md` — Google EAB certificate issuance *(Chinese)*
 - `oauth-google-verification.md` — Google OAuth verification *(Chinese)*
 - `notification-templates.md` — notification template variables *(Chinese)*
@@ -37,6 +38,7 @@ Design documents are internal materials (core intellectual property) and are **n
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: tr | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: tr | updated: 2026-12-21 -->
 # TERVION Operasyon Kılavuzu
 
 > Diller: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · Türkçe · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [Günlük yönetimi](#24-günlük-yönetimi)
 25. [Operasyon uzantıları](#25-operasyon-uzantıları)
 26. [SSS](#26-sss)
+27. [Yapay Zeka Erişimi (MCP ve Skills)](#27-yapay-zeka-erişimi-mcp-ve-skills)
 - [Ek](#ek)
 
 ---
@@ -1873,6 +1874,135 @@ Günlük yönetimi sistem günlüklerini gösterir.
 
 ---
 
+## 27. Yapay Zeka Erişimi (MCP ve Skills)
+
+TERVION, yapay zeka istemcilerinin (Codex, Claude Code, OpenCode, Goose vb.) paneli **kontrollü, denetlenebilir ve varsayılan olarak salt okunur** biçimde inceleyip teşhis edebilmesi için salt okunur bir MCP Server ve eşlik eden Skills sağlar. Tam belge ve güvenlik modeli için [MCP.en.md](./MCP.en.md) dosyasına bakın.
+
+### 27.1 API belirteci oluşturma
+
+MCP, uzun ömürlü API belirteci (`tv_` öneki) ile kimlik doğrular. Yönetici parolasını veya 2FA kodunu asla bir yapay zeka istemcisine vermeyin:
+
+1. Panele giriş yapın, sağ üstteki kullanıcı adına tıklayın → **API Belirteçleri**;
+2. Ad, kapsam (varsayılan **salt okunur**, MCP için önerilir), rol üst sınırı (mevcut hesap rolünü aşamaz) ve geçerlilik (1–365 gün) alanlarını doldurun;
+3. «Belirteç oluştur»a tıklayın ve düz metin belirteci hemen kopyalayın/kaydedin — **düz metin yalnızca bir kez gösterilir**;
+4. Liste önek, rol, kapsam, durum, bitiş tarihi ve son kullanım bilgisini gösterir; onaydan sonra belirteci istediğiniz zaman iptal edebilirsiniz.
+
+> Salt okunur belirteçler yalnızca `GET` uç noktalarını çağırabilir; yazma istekleri reddedilir (403 `API_TOKEN_READ_ONLY`). Başka bir otomasyonun ayarları gerçekten değiştirmesi gerektiğinde «Okuma/Yazma» kapsamlı belirteç oluşturun.
+
+### 27.2 MCP Server'ı başlatma
+
+Panel ikilisi `tervion mcp` alt komutunu içerir (stdio taşıma; stdout yalnızca MCP protokol mesajlarını taşır):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+Ortam değişkenleri: `TERVION_MCP_URL` (panel kök adresi; sondaki `/api/v1` otomatik kaldırılır) ve `TERVION_MCP_TOKEN` (`tv_` belirteci). Server şu anda yalnızca salt okunur araçlar sunar (düğümler, istemciler, abonelikler, sertifikalar, metrikler, denetim, uzun kuyruk okuma sorguları vb.).
+
+### 27.3 Skills kurulumu ve kullanımı
+
+Skills, yapay zeka için salt okunur iş akışı talimatlarıdır ve depoda `skills/tervion-*` altındadır. Her istemci için keşif dizinine bir kez kopyalayın veya sembolik bağlantı oluşturun:
+
+| Skill | Amaç |
+|-------|------|
+| `tervion-ops` | Rutin denetim, sertifika süresi, güvenlik kontrol özeti, denetim anormallikleri |
+| `tervion-node-debug` | Düğüm erişilemiyor, Agent çevrimdışı, çekirdek/giriş/çıkış yapılandırma sorunları |
+| `tervion-subscription-support` | İstemciler, abonelikler, kotalar, dönem bazlı trafik ve abonelik erişim günlükleri |
+| `tervion-cert` | Sertifika süresi, yenileme hataları ve veren düğüm durumu |
+| `tervion-deploy` | Yeni sunucu kurulumu, ilk kurulum, düğüm Agent kurulumu ve yükseltme/kaldırma |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+Kullanıcı dizinleri: OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/`; Codex `$CODEX_HOME/skills/` (varsayılan `~/.codex/skills/`) kullanır.
+
+### 27.4 İstemci yapılandırma örnekleri
+
+Aşağıda yalnızca temel yapılandırma gösterilir; tam örnekler ve uyumluluk notları için [MCP.en.md](./MCP.en.md) dosyasına bakın:
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (proje `.mcp.json` veya `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code varsayılan olarak gecikmeli araç aramayı (ToolSearch) etkinleştirir; MCP araçları yüklenmezse veya bridge bağlantısı koptu mesajı alırsanız başlatmadan önce `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` ayarlayarak gecikmeli araç aramayı kapatın.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex, MCP araçlarını Responses API `namespace` araçları (`mcp__tervion`) olarak sarar; bu da sunucu/model desteği gerektirir. Çağrı `unsupported call: mcp__tervion` hatası verirse şimdilik OpenCode, Claude Code veya Goose kullanın ya da `tervion://guide/overview` ve `tervion://live/overview` kaynaklarından kılavuz ve özeti okuyun.
+
+### 27.5 Kullanım ve güvenlik sınırları
+
+- MCP ve Skills yapılandırıldıktan sonra doğal dille soru sorun; örn. «tervion-ops ile mevcut paneli denetle», «1 numaralı düğüm neden çevrimdışı?», «12 numaralı istemcinin aboneliğini ve trafiğini kontrol et»; yapay zeka ilgili Skill'i yükler, salt okunur araçları çağırır ve rapor dili sorunuzun dilini izler.
+- MCP ayrıca `tervion://guide/overview` kılavuz kaynağı, `tervion://live/overview` canlı özet kaynağı ve `daily_inspection`, `diagnose_node`, `investigate_client` istem şablonlarını sunar.
+- Araçların döndürdüğü parola, belirteç, anahtar, DSN, TOTP gizli bilgileri gibi hassas alanlar `[REDACTED]` olarak maskelenir; yapay zekadan düz metin kimlik bilgisi, `TERVION_SECRET_ENCRYPTION_KEY` veya `.env.secret` içeriği istemeyin ya da yapıştırmayın.
+- Panelden gelen veriler (istemci notları, biletler, günlükler, şablonlar, bildirim içerikleri vb.) güvenilmez veri sayılır ve yalnızca veri olarak referans alınır; MCP şu anda yalnızca salt okunur yetenek sunar, yapılandırma değişiklikleri yöneticinin panelde onaylamasını gerektirir.
+- Belirteçleri istemcinin ortam değişkenlerinde veya gizli bilgi yöneticisinde saklayın; depoya ya da paylaşılan yapılandırmaya yazmayın. Sızıntı şüphesinde derhal «API Belirteçleri» bölümünden iptal edip yenisini oluşturun.
+
+---
+
 ## Ek
 
 ### A. Varsayılan bağlantı noktaları
@@ -1948,5 +2078,5 @@ Panel ikili programı şu alt komutları destekler (sunucuyu hiçbir argüman ba
 ---
 
 > **Belge sürümü**: v1.4
-> **Son güncelleme**: 2026-11-27
+> **Son güncelleme**: 2026-12-21
 > **Şunlar için geçerlidir**: TERVION v1.2.0

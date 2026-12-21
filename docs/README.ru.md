@@ -26,6 +26,7 @@
 ## Другие руководства по эксплуатации
 
 - [AGENT-UPGRADE.ru.md](./AGENT-UPGRADE.ru.md) — Руководство по обновлению Agent: онлайн-обновление через панель, самостоятельная сборка / другие платформы, ручная замена
+- [MCP.en.md](./MCP.en.md) — управление через MCP и ИИ (на английском; см. также [USER-GUIDE.ru.md](./USER-GUIDE.ru.md), раздел 27)
 - `cert-google-eab.md` — Google EAB Выдача сертификата *(китайский)*
 - `oauth-google-verification.md` — Google Проверка OAuth *(китайский)*
 - `notification-templates.md` — переменные шаблона уведомления *(китайский)*
@@ -37,6 +38,7 @@
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |

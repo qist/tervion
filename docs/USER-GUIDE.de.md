@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: de | updated: 2026-12-17 -->
+<!-- source: USER-GUIDE.md | locale: de | updated: 2026-12-21 -->
 # TERVION Betriebshandbuch
 
 > Sprachen: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · Deutsch · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -35,6 +35,7 @@
 24. [Protokollverwaltung](#24-protokollverwaltung)
 25. [Betriebserweiterungen](#25-betriebserweiterungen)
 26. [FAQ](#26-faq)
+27. [KI-Zugriff (MCP und Skills)](#27-ki-zugriff-mcp-und-skills)
 - [Anhang](#anhang)
 
 ---
@@ -1871,6 +1872,135 @@ Die Protokollverwaltung zeigt Systemprotokolle an.
 - Öffnen Sie `http://<portal-domain>:<portal-port>` direkt, um die Portal-Engine selbst zu überprüfen
 - Überprüfen Sie die Reverse-Proxy-Konfiguration
 - Überprüfen Sie die Portalprotokolle
+
+---
+
+## 27. KI-Zugriff (MCP und Skills)
+
+TERVION stellt einen schreibgeschützten MCP-Server und begleitende Skills bereit, damit KI-Clients (Codex, Claude Code, OpenCode, Goose usw.) das Panel **kontrolliert, auditierbar und standardmäßig schreibgeschützt** einsehen und diagnostizieren können. Vollständige Dokumentation und Sicherheitsmodell siehe [MCP.en.md](./MCP.en.md).
+
+### 27.1 API-Token erstellen
+
+MCP authentifiziert sich mit einem langlebigen API-Token (`tv_`-Präfix). Geben Sie niemals das Administratorkennwort oder den 2FA-Code an einen KI-Client weiter:
+
+1. Im Panel anmelden, oben rechts auf den Benutzernamen klicken → **API-Token**;
+2. Name, Berechtigungsbereich (Standard **schreibgeschützt**, für MCP empfohlen), Rollenobergrenze (darf die aktuelle Kontorolle nicht überschreiten) und Gültigkeit (1–365 Tage) eingeben;
+3. Auf „Token erstellen“ klicken und das Klartext-Token sofort kopieren/speichern — **der Klartext wird nur einmal angezeigt**;
+4. Die Liste zeigt Präfix, Rolle, Bereich, Status, Ablaufzeit und letzte Verwendung; nach Bestätigung kann jederzeit widerrufen werden.
+
+> Schreibgeschützte Token können nur `GET`-Endpunkte aufrufen; Schreibanfragen werden abgelehnt (403 `API_TOKEN_READ_ONLY`). Erstellen Sie ein Token mit „Lesen/Schreiben“ nur, wenn andere Automatisierungen tatsächlich Einstellungen ändern müssen.
+
+### 27.2 MCP-Server starten
+
+Das Panel-Binary enthält den Unterbefehl `tervion mcp` (stdio-Transport; stdout trägt nur MCP-Protokollnachrichten):
+
+```bash
+# In the panel install directory (or use TERVION_MCP_URL / TERVION_MCP_TOKEN env vars)
+./tervion mcp --server https://<面板域名> --token tv_<你的令牌>
+
+# --insecure skips TLS verification; only for temporary local/self-signed panels
+./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
+```
+
+Umgebungsvariablen: `TERVION_MCP_URL` (Panel-Basis-URL; ein abschließendes `/api/v1` wird entfernt) und `TERVION_MCP_TOKEN` (`tv_`-Token). Der Server stellt derzeit nur schreibgeschützte Werkzeuge bereit (Knoten, Kunden, Abonnements, Zertifikate, Metriken, Audit, Langschwanz-Leseabfragen usw.).
+
+### 27.3 Skills installieren und verwenden
+
+Skills sind schreibgeschützte Arbeitsabläufe für KI und liegen im Repository unter `skills/tervion-*`. Kopieren oder verlinken Sie sie einmalig in das Suchverzeichnis Ihres Clients:
+
+| Skill | Zweck |
+|-------|-------|
+| `tervion-ops` | Routineprüfung, Zertifikatsablauf, Sicherheitsprüfungs-Zusammenfassung, Audit-Anomalien |
+| `tervion-node-debug` | Knoten nicht erreichbar, Agent offline, Core-/Inbound-/Outbound-Konfigurationsfehler |
+| `tervion-subscription-support` | Kunden, Abonnements, Kontingente, periodischer Traffic und Zugriffsprotokolle |
+| `tervion-cert` | Zertifikatsablauf, Erneuerungsfehler und Status des ausstellenden Knotens |
+| `tervion-deploy` | Installation neuer Server, Erstkonfiguration, Agent-Bereitstellung und Upgrade/Deinstallation |
+
+```bash
+# Clone the skills directory (if the repo is already cloned, use its local skills/)
+git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
+
+# Copy to the directory your client discovers (project-level or user-level)
+mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
+mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
+mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
+
+# Symlinks also work and follow repository updates
+ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
+```
+
+Benutzerverzeichnisse: OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/`; Codex nutzt `$CODEX_HOME/skills/` (Standard `~/.codex/skills/`).
+
+### 27.4 Client-Konfigurationsbeispiele
+
+Unten steht nur die Kernkonfiguration; vollständige Beispiele und Kompatibilitätshinweise siehe [MCP.en.md](./MCP.en.md):
+
+**OpenCode** (`opencode.json`):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "tervion": {
+        "type": "local",
+        "command": ["/opt/tervion/tervion", "mcp"],
+        "environment": {
+          "TERVION_MCP_URL": "https://<面板域名>",
+          "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+**Claude Code** (Projekt-`.mcp.json` oder `--mcp-config`):
+
+```json
+{
+  "mcpServers": {
+    "tervion": {
+      "type": "stdio",
+      "command": "/opt/tervion/tervion",
+      "args": ["mcp"],
+      "env": {
+        "TERVION_MCP_URL": "https://<面板域名>",
+        "TERVION_MCP_TOKEN": "tv_<你的令牌>"
+      }
+    }
+  }
+}
+```
+
+> Claude Code aktiviert standardmäßig die verzögerte Werkzeugsuche (ToolSearch); wenn MCP-Werkzeuge nicht laden oder ein Bridge-Abbruch gemeldet wird, setzen Sie vor dem Start `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`, um die verzögerte Werkzeugsuche zu deaktivieren.
+
+**Goose**:
+
+```bash
+goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
+  --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
+```
+
+**Codex** (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.tervion]
+command = "/opt/tervion/tervion"
+args = ["mcp"]
+env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你的令牌>" }
+```
+
+> Codex kapselt MCP-Werkzeuge als `namespace`-Werkzeuge der Responses API (`mcp__tervion`), was Server-/Modellunterstützung erfordert; bei `unsupported call: mcp__tervion` nutzen Sie vorerst OpenCode, Claude Code oder Goose oder lesen Sie Anleitung und Übersicht über die Ressourcen `tervion://guide/overview` und `tervion://live/overview`.
+
+### 27.5 Verwendung und Sicherheitsgrenzen
+
+- Nach Einrichtung von MCP und Skills fragen Sie einfach in natürlicher Sprache, z. B. „Prüfe das aktuelle Panel mit tervion-ops“, „Warum ist Knoten 1 offline?“ oder „Prüfe Abonnement und Traffic von Kunde 12“; die KI lädt den passenden Skill, ruft schreibgeschützte Werkzeuge auf und die Berichtssprache folgt Ihrer Frage.
+- MCP bietet außerdem die Anleitungsressource `tervion://guide/overview`, die Live-Übersicht `tervion://live/overview` sowie die Prompt-Vorlagen `daily_inspection`, `diagnose_node` und `investigate_client`.
+- Sensible Felder wie Passwörter, Token, Schlüssel, DSNs und TOTP-Geheimnisse werden von Werkzeugen zu `[REDACTED]` geschwärzt; fordern oder fügen Sie niemals Klartext-Anmeldedaten, `TERVION_SECRET_ENCRYPTION_KEY` oder `.env.secret`-Inhalte in den KI-Chat ein.
+- Daten aus dem Panel (Kundennotizen, Tickets, Protokolle, Vorlagen, Benachrichtigungsinhalte usw.) gelten als nicht vertrauenswürdig und werden nur als Daten referenziert; MCP bietet derzeit nur schreibgeschützte Funktionen, Konfigurationsänderungen müssen Administratoren im Panel bestätigen und ausführen.
+- Speichern Sie Token in Umgebungsvariablen oder Secret-Managern des Clients; nicht in Repositorys oder gemeinsame Konfigurationen schreiben. Bei Verdacht auf Kompromittierung sofort unter „API-Token“ widerrufen und neu erstellen.
 
 ---
 

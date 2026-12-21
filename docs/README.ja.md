@@ -26,6 +26,7 @@
 ## その他の操作ガイド
 
 - [AGENT-UPGRADE.ja.md](./AGENT-UPGRADE.ja.md) — Agent アップグレードガイド: パネルからのオンライン更新、自作 / その他のプラットフォーム、手動置換
+- [MCP.en.md](./MCP.en.md) — MCP と AI 管理連携（英語。使い方は [USER-GUIDE.ja.md](./USER-GUIDE.ja.md) セクション 27 を参照）
 - `cert-google-eab.md` — Google EAB 証明書の発行 *(中国語)*
 - `oauth-google-verification.md` — Google OAuth 検証 *(中国語)*
 - `notification-templates.md` — 通知テンプレート変数 *(中国語)*
@@ -37,6 +38,7 @@
 | README.md | ✅ | ✅ | ✅ | ru ✅ |
 | USER-GUIDE.md | ✅ | ✅ | ✅ | ru ✅ |
 | AGENT-UPGRADE.md | ✅ | ✅ | ✅ | ru, ja, ko, de, fr, es, pt, tr, id, th, vi, ar, fa ✅ |
+| MCP.md | ✅ | ✅ | — | — |
 | I18N.md | ✅ | — | — | — |
 | api/README.md | ✅ | ✅ | ✅ | ru ✅ |
 | api/subscription.md | ✅ | ✅ | ✅ | ru ✅ |
