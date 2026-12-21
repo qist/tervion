@@ -166,7 +166,7 @@ curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.s
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.2.0
+sudo bash install.sh --version v1.3.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -186,7 +186,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 Сборка из исходного кода
 
 ```bash
-sudo bash install.sh --source --version v1.2.0
+sudo bash install.sh --source --version v1.3.0
 ```
 
 `--source` клонирует репозиторий (или использует существующую проверку, когда в нем находится скрипт) и запускает `make panel`. Версии Toolchain выбираются для каждой среды:
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | Флаг | Описание |
 |------|-------------|
 | `-d, --dir <PATH>` | Каталог установки, по умолчанию `/opt/tervion` |
-| `-v, --version <TAG>` | Панельная версия, напр. `v1.2.0`; по умолчанию `latest` |
+| `-v, --version <TAG>` | Панельная версия, напр. `v1.3.0`; по умолчанию `latest` |
 | `--binary` | Используйте двоичный файл выпуска GitHub (по умолчанию). |
 | `--source` | Сборка из исходного кода и подготовка соответствующего Go/Node. |
 | `--local <FILE>` | Используйте локальный двоичный файл (автономная установка) |
@@ -2119,4 +2119,4 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 
 > **Версия документа**: v1.4
 > **Последнее обновление**: 27 ноября 2026 г.
-> **Применимо к**: TERVION v1.2.0
+> **Применимо к**: TERVION v1.3.0
