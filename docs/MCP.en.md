@@ -141,10 +141,12 @@ On 2026-12-21, common clients were tested against an isolated panel (Skills + MC
 | OpenCode v2 | `.opencode/skills/<name>/SKILL.md` | `mcp.servers.<name>` in `opencode.json` (`type: "local"`) | Passed: loaded `tervion-ops` and completed an inspection via multiple MCP tools |
 | Claude Code 2.1+ | `.claude/skills/<name>/SKILL.md` | `.mcp.json` or `--mcp-config` | Passed: loaded the Skill and called MCP tools; set `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` to disable deferred tool search (otherwise the ToolSearch/tool_reference flow may fail to load MCP tools behind non-Anthropic gateways or with some models) |
 | Goose 1.63+ | `.agents/skills/<name>/SKILL.md` (or `~/.agents/skills`) | `extensions` in `config.yaml` or `--with-extension` | Passed: loaded the Skill, called 11 MCP tools in a row and produced an inspection report |
+| DeepSeek Harness (dsh) 0.3.0-rc.1+ | `.dsh/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md` (user-level `$DSH_HOME/skills`, `~/.agents/skills`) | Insert `@deepseek-ai/dsh-mcp-client` (`transport: stdio`, `serverName: tervion`) in the profile's `cordis.patch.yml`; for a custom gateway use `providers` under `@deepseek-ai/dsh-llm-pi-ai` (`api: openai-completions`) | Passed: loaded `tervion-ops` and called 11 `mcp__tervion__*` tools in a row, all succeeded, producing an inspection report |
 | Codex CLI 0.177+ | `$CODEX_HOME/skills/<name>/SKILL.md` | `[mcp_servers.tervion]` in `$CODEX_HOME/config.toml` | Partial: MCP connection, `list_mcp_resources` / `read_mcp_resource` and Skill reading worked; Codex wraps MCP tools as Responses API `namespace` tools (`mcp__tervion`), and through the local Janus gateway the model could not call the sub-tools (`unsupported call: mcp__tervion`). Use a server/model combination that supports Responses API namespace tools, or wait for Codex to offer a flattened MCP tool switch |
 
 General tips:
 - For Claude Code / Goose, the Skill directory can simply symlink to this repository's `skills/tervion-*` directories.
+- dsh (DeepSeek Harness) Skill roots (`.dsh/skills`, `.agents/skills`, `$DSH_HOME/skills`) can likewise copy or symlink this repository's `skills/tervion-*`; see section 27 of the operations guide for a profile configuration example.
 - If a client only exposes `resources/read` without injecting MCP tools into the model, you can still read `tervion://guide/overview` and `tervion://live/overview` for the usage guide and live overview.
 - `--insecure` is only for temporary local self-signed testing; use a trusted certificate in production.
 

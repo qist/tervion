@@ -1924,13 +1924,14 @@ git clone --depth 1 https://github.com/qist/tervion.git /opt/tervion-src
 mkdir -p .opencode/skills   && cp -r /opt/tervion-src/skills/tervion-* .opencode/skills/      # OpenCode
 mkdir -p .claude/skills     && cp -r /opt/tervion-src/skills/tervion-* .claude/skills/        # Claude Code
 mkdir -p .agents/skills     && cp -r /opt/tervion-src/skills/tervion-* .agents/skills/        # Goose
+mkdir -p .dsh/skills        && cp -r /opt/tervion-src/skills/tervion-* .dsh/skills/           # dsh (DeepSeek Harness)
 mkdir -p ~/.codex/skills    && cp -r /opt/tervion-src/skills/tervion-* ~/.codex/skills/       # Codex
 
 # Symlinks also work and follow repository updates
 ln -s /opt/tervion-src/skills/tervion-ops ~/.claude/skills/tervion-ops
 ```
 
-Répertoires utilisateur : OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/` ; Codex utilise `$CODEX_HOME/skills/` (par défaut `~/.codex/skills/`).
+Répertoires utilisateur : OpenCode `~/.config/opencode/skills/`, Claude Code `~/.claude/skills/`, Goose `~/.agents/skills/` ; Codex utilise `$CODEX_HOME/skills/` (par défaut `~/.codex/skills/`) ; dsh utilise `$DSH_HOME/skills/` (par défaut `~/.dsh/skills/`) ou `~/.agents/skills/`.
 
 ### 27.4 Exemples de configuration client
 
@@ -1982,6 +1983,44 @@ Seule la configuration essentielle est présentée ci-dessous ; voir [MCP.en.md]
 goose run --with-extension "tervion:TERVION_MCP_URL=https://<面板域名> TERVION_MCP_TOKEN=tv_<你的令牌> /opt/tervion/tervion mcp" \
   --text "使用 tervion-ops 技能对当前面板做一次只读巡检"
 ```
+
+**dsh (DeepSeek Harness, v0.3+)** (le `cordis.patch.yml` du profil, par défaut `$DSH_HOME/profiles/<profile>/`) :
+
+```yaml
+# $DSH_HOME/profiles/<profile>/cordis.patch.yml (default ~/.dsh)
+- id: llm-pi-ai
+  config:
+    providers:
+      my-gateway:
+        displayName: My Gateway
+        apiKeyEnv: GATEWAY_API_KEY
+        api: openai-completions
+        baseURL: https://<网关地址>/v1
+        models:
+          - id: <模型ID>
+            name: <模型名称>
+            contextWindow: 1000000
+            maxTokens: 131072
+            input: [text]
+- id: agent-default-model
+  config:
+    provider: my-gateway
+    model: <模型ID>
+- insert:
+    - id: mcp-tervion
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: tervion
+        transport: stdio
+        command: /opt/tervion/tervion
+        args: ['mcp']
+        env:
+          TERVION_MCP_URL: https://<面板域名>
+          TERVION_MCP_TOKEN: tv_<你的令牌>
+        startupTimeoutMs: 20000
+```
+
+> Exécution : `dsh --profile headless "utilise tervion-ops pour inspecter le panneau actuel"` (les passerelles personnalisées nécessitent `GATEWAY_API_KEY` dans l'environnement) ; les outils MCP sont nommés `mcp__tervion__<tool>` et les Skills sont découverts depuis `.dsh/skills/`, `.agents/skills/` ou `$DSH_HOME/skills/`.
 
 **Codex** (`~/.codex/config.toml`) :
 

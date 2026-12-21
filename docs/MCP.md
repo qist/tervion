@@ -140,10 +140,12 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 | OpenCode v2 | `.opencode/skills/<name>/SKILL.md` | `opencode.json` 的 `mcp.servers.<name>`（`type: "local"`） | 通过：加载 `tervion-ops` 并调用多个 MCP 工具完成巡检 |
 | Claude Code 2.1+ | `.claude/skills/<name>/SKILL.md` | `.mcp.json` 或 `--mcp-config` | 通过：加载 Skill 并调用 MCP 工具；建议设置 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 关闭延迟工具搜索（否则 ToolSearch/tool_reference 流程在非 Anthropic 网关或部分模型下可能无法加载 MCP 工具） |
 | Goose 1.63+ | `.agents/skills/<name>/SKILL.md`（或 `~/.agents/skills`） | `config.yaml` 的 `extensions` 或 `--with-extension` | 通过：加载 Skill 并连续调用 11 个 MCP 工具、产出巡检报告 |
+| DeepSeek Harness (dsh) 0.3.0-rc.1+ | `.dsh/skills/<name>/SKILL.md` 或 `.agents/skills/<name>/SKILL.md`（用户级 `$DSH_HOME/skills`、`~/.agents/skills`） | profile 的 `cordis.patch.yml` 插入 `@deepseek-ai/dsh-mcp-client`（`transport: stdio`、`serverName: tervion`）；自定义网关用 `@deepseek-ai/dsh-llm-pi-ai` 的 `providers`（`api: openai-completions`） | 通过：加载 `tervion-ops` 并连续调用 11 个 `mcp__tervion__*` 工具全部成功，产出巡检报告 |
 | Codex CLI 0.177+ | `$CODEX_HOME/skills/<name>/SKILL.md` | `$CODEX_HOME/config.toml` 的 `[mcp_servers.tervion]` | 部分通过：MCP 连接、`list_mcp_resources` / `read_mcp_resource` 与 Skill 读取正常；Codex 将 MCP 工具封装为 Responses API `namespace` 工具（`mcp__tervion`），经本地 Janus 网关时模型无法正确调用子工具（`unsupported call: mcp__tervion`）。需使用支持 Responses API namespace 工具的服务端/模型组合，或等待 Codex 提供扁平化 MCP 工具开关 |
 
 通用提示：
 - Claude Code / Goose 的 Skill 目录也可以直接软链到本仓库 `skills/tervion-*` 目录。
+- dsh（DeepSeek Harness）的 Skill 目录（`.dsh/skills`、`.agents/skills`、`$DSH_HOME/skills`）同样可直接复制或软链本仓库 `skills/tervion-*`；profile 配置示例见操作手册第 27 节。
 - 如果客户端只暴露 `resources/read`、没有把 MCP tools 注入模型，仍可通过 `tervion://guide/overview` 与 `tervion://live/overview` 获取使用指南与实时概览。
 - `--insecure` 只用于本机自签名临时测试；生产请使用受信任证书。
 
