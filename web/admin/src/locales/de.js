@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE-Eingang erfordert VLESS-Verschlüsselung (decryption nicht \"none\")",
     "xdriveNeedsEncryption": "XDRIVE-Ausgang erfordert VLESS-Verschlüsselung (encryption nicht \"none\")",
     "xdriveNoFlow": "XDRIVE unterstützt kein VLESS flow; bitte flow leeren",
-    "xdriveNeedMux": "XDRIVE-Ausgang erfordert Mux mit nicht-negativer concurrency/xudpConcurrency und xudpProxyUDP443 nicht \"skip\"",
+    "xdriveNeedMux": "XDRIVE-Ausgang erfordert Mux mit nicht-negativer maxInnerConns/xudpMaxInnerConns und xudpProxyUDP443 nicht \"skip\"",
     "allInterfaces": "Alle Schnittstellen",
     "readBufferSizeMb": "Lesepuffergröße (MB)",
     "writeBufferSizeMb": "Schreibpuffergröße (MB)",

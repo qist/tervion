@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE inbound requires VLESS encryption (decryption cannot be none)",
     "xdriveNeedsEncryption": "XDRIVE outbound requires VLESS encryption (encryption cannot be none)",
     "xdriveNoFlow": "XDRIVE transport does not support VLESS flow; clear flow",
-    "xdriveNeedMux": "XDRIVE outbound requires Mux enabled, non-negative concurrency/xudpConcurrency, and xudpProxyUDP443 not set to skip",
+    "xdriveNeedMux": "XDRIVE outbound requires Mux enabled, non-negative maxInnerConns/xudpMaxInnerConns, and xudpProxyUDP443 not set to skip",
     "allInterfaces": "All interfaces",
     "readBufferSizeMb": "Read Buffer Size (MB)",
     "writeBufferSizeMb": "Write Buffer Size (MB)",

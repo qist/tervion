@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE inbound ต้องเปิดการเข้ารหัส VLESS (decryption ต้องไม่เป็น none)",
     "xdriveNeedsEncryption": "XDRIVE outbound ต้องเปิดการเข้ารหัส VLESS (encryption ต้องไม่เป็น none)",
     "xdriveNoFlow": "XDRIVE ไม่รองรับ VLESS flow กรุณาล้าง flow",
-    "xdriveNeedMux": "XDRIVE outbound ต้องเปิด Mux, concurrency/xudpConcurrency ต้องไม่ติดลบ และ xudpProxyUDP443 ต้องไม่ใช่ skip",
+    "xdriveNeedMux": "XDRIVE outbound ต้องเปิด Mux, maxInnerConns/xudpMaxInnerConns ต้องไม่ติดลบ และ xudpProxyUDP443 ต้องไม่ใช่ skip",
     "allInterfaces": "อินเทอร์เฟซทั้งหมด",
     "readBufferSizeMb": "ขนาดบัฟเฟอร์อ่าน (MB)",
     "writeBufferSizeMb": "ขนาดบัฟเฟอร์เขียน (MB)",

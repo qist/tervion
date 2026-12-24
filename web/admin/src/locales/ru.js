@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "Входящий XDRIVE требует шифрование VLESS (decryption не может быть none)",
     "xdriveNeedsEncryption": "Исходящий XDRIVE требует шифрование VLESS (encryption не может быть none)",
     "xdriveNoFlow": "XDRIVE не поддерживает VLESS flow; очистите flow",
-    "xdriveNeedMux": "Исходящий XDRIVE требует включённый Mux, неотрицательные concurrency/xudpConcurrency и xudpProxyUDP443 не skip",
+    "xdriveNeedMux": "Исходящий XDRIVE требует включённый Mux, неотрицательные maxInnerConns/xudpMaxInnerConns и xudpProxyUDP443 не skip",
     "allInterfaces": "Все интерфейсы",
     "readBufferSizeMb": "Размер буфера чтения (МБ)",
     "writeBufferSizeMb": "Размер буфера записи (МБ)",

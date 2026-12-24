@@ -647,10 +647,13 @@ async function loadChainProxy() {
       return tag.startsWith('chain-')
     }).map(ob => {
       let server = '', port = ''
-      const vnext = ob?.settings?.vnext?.[0]
+      const s = ob?.settings || {}
+      // 兼容存量嵌套 vnext/servers 与 Xray 26.12.22+ 扁平 settings
+      const vnext = s.vnext?.[0]
       if (vnext) { server = vnext.address || ''; port = vnext.port || '' }
-      const servers = ob?.settings?.servers?.[0]
+      const servers = s.servers?.[0]
       if (servers) { server = servers.address || ''; port = servers.port || '' }
+      if (!server && s.address) { server = s.address; port = s.port || '' }
       return { ...ob, _server: server, _port: port }
     })
     // Extract chain proxy routing rules (ruleTag starts with 'exit-')

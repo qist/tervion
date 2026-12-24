@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE gelen bağlantı VLESS şifrelemesi gerektirir (decryption none olamaz)",
     "xdriveNeedsEncryption": "XDRIVE giden bağlantı VLESS şifrelemesi gerektirir (encryption none olamaz)",
     "xdriveNoFlow": "XDRIVE VLESS flow desteklemez; flow alanını temizleyin",
-    "xdriveNeedMux": "XDRIVE giden bağlantı Mux açık, negatif olmayan concurrency/xudpConcurrency ve skip olmayan xudpProxyUDP443 gerektirir",
+    "xdriveNeedMux": "XDRIVE giden bağlantı Mux açık, negatif olmayan maxInnerConns/xudpMaxInnerConns ve skip olmayan xudpProxyUDP443 gerektirir",
     "allInterfaces": "Tüm arayüzler",
     "readBufferSizeMb": "Okuma tamponu boyutu (MB)",
     "writeBufferSizeMb": "Yazma tamponu boyutu (MB)",

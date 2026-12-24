@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE 인바운드는 VLESS 암호화가 필요합니다(decryption을 none으로 설정 불가)",
     "xdriveNeedsEncryption": "XDRIVE 아웃바운드는 VLESS 암호화가 필요합니다(encryption을 none으로 설정 불가)",
     "xdriveNoFlow": "XDRIVE는 VLESS flow를 지원하지 않습니다. flow를 비우세요",
-    "xdriveNeedMux": "XDRIVE 아웃바운드는 Mux 활성화, 음수 아닌 concurrency/xudpConcurrency, xudpProxyUDP443이 skip이 아니어야 합니다",
+    "xdriveNeedMux": "XDRIVE 아웃바운드는 Mux 활성화, 음수 아닌 maxInnerConns/xudpMaxInnerConns, xudpProxyUDP443이 skip이 아니어야 합니다",
     "allInterfaces": "모든 인터페이스",
     "readBufferSizeMb": "읽기 버퍼 크기(MB)",
     "writeBufferSizeMb": "쓰기 버퍼 크기(MB)",

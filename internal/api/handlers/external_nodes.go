@@ -525,39 +525,66 @@ func parseJSONToProxyMaps(data string) ([]map[string]interface{}, error) {
 	return proxyMaps, nil
 }
 
+// xrayOutboundEndpoint 兼容 xray 嵌套（vnext/servers）与 v26.12.22+ 扁平 settings
+// 两种出站形状，返回 address/port 以及承载 id/flow/password/method 的 map。
+func xrayOutboundEndpoint(settings map[string]interface{}) (string, int, map[string]interface{}) {
+	if settings == nil {
+		return "", 0, nil
+	}
+	switch {
+	case protocolEndpointVnext(settings):
+		vnext, _ := settings["vnext"].([]interface{})
+		v, _ := vnext[0].(map[string]interface{})
+		if v == nil {
+			return "", 0, nil
+		}
+		address, _ := v["address"].(string)
+		users, _ := v["users"].([]interface{})
+		var user map[string]interface{}
+		if len(users) > 0 {
+			user, _ = users[0].(map[string]interface{})
+		}
+		return address, getInt(v, "port"), user
+	case protocolEndpointServers(settings):
+		servers, _ := settings["servers"].([]interface{})
+		s, _ := servers[0].(map[string]interface{})
+		if s == nil {
+			return "", 0, nil
+		}
+		address, _ := s["address"].(string)
+		return address, getInt(s, "port"), s
+	default:
+		// 扁平格式：address/port/凭据全在 settings 层
+		address, _ := settings["address"].(string)
+		return address, getInt(settings, "port"), settings
+	}
+}
+
+func protocolEndpointVnext(settings map[string]interface{}) bool {
+	vnext, ok := settings["vnext"].([]interface{})
+	return ok && len(vnext) > 0
+}
+
+func protocolEndpointServers(settings map[string]interface{}) bool {
+	servers, ok := settings["servers"].([]interface{})
+	return ok && len(servers) > 0
+}
+
 func outboundMapToURI(ob map[string]interface{}) string {
 	protocol, _ := ob["protocol"].(string)
 	tag, _ := ob["tag"].(string)
 	settings, _ := ob["settings"].(map[string]interface{})
 	ss, _ := ob["streamSettings"].(map[string]interface{})
 
-	getFirstUser := func(arr []interface{}) map[string]interface{} {
-		if len(arr) == 0 {
-			return nil
-		}
-		u, _ := arr[0].(map[string]interface{})
-		return u
-	}
+	address, port, cred := xrayOutboundEndpoint(settings)
 
 	switch protocol {
 	case "vless":
-		vnext, ok := settings["vnext"].([]interface{})
-		if !ok || len(vnext) == 0 {
+		if cred == nil {
 			return ""
 		}
-		v, _ := vnext[0].(map[string]interface{})
-		address, _ := v["address"].(string)
-		port := 0
-		if p, ok := v["port"].(float64); ok {
-			port = int(p)
-		}
-		users, _ := v["users"].([]interface{})
-		user := getFirstUser(users)
-		if user == nil {
-			return ""
-		}
-		uuid, _ := user["id"].(string)
-		flow, _ := user["flow"].(string)
+		uuid, _ := cred["id"].(string)
+		flow, _ := cred["flow"].(string)
 		uri := fmt.Sprintf("vless://%s@%s:%d", uuid, address, port)
 		params := []string{}
 		if flow != "" {
@@ -581,22 +608,10 @@ func outboundMapToURI(ob map[string]interface{}) string {
 		return uri
 
 	case "vmess":
-		vnext, ok := settings["vnext"].([]interface{})
-		if !ok || len(vnext) == 0 {
+		if cred == nil {
 			return ""
 		}
-		v, _ := vnext[0].(map[string]interface{})
-		address, _ := v["address"].(string)
-		port := 0
-		if p, ok := v["port"].(float64); ok {
-			port = int(p)
-		}
-		users, _ := v["users"].([]interface{})
-		user := getFirstUser(users)
-		if user == nil {
-			return ""
-		}
-		uuid, _ := user["id"].(string)
+		uuid, _ := cred["id"].(string)
 		uri := fmt.Sprintf("vmess://%s@%s:%d", uuid, address, port)
 		params := []string{}
 		if ss != nil {
@@ -611,34 +626,14 @@ func outboundMapToURI(ob map[string]interface{}) string {
 		return uri
 
 	case "trojan":
-		servers, ok := settings["servers"].([]interface{})
-		if !ok || len(servers) == 0 {
-			return ""
-		}
-		s, _ := servers[0].(map[string]interface{})
-		address, _ := s["address"].(string)
-		port := 0
-		if p, ok := s["port"].(float64); ok {
-			port = int(p)
-		}
-		password, _ := s["password"].(string)
+		password, _ := cred["password"].(string)
 		uri := fmt.Sprintf("trojan://%s@%s:%d", urlEncode(password), address, port)
 		uri += "#" + tag
 		return uri
 
 	case "shadowsocks":
-		servers, ok := settings["servers"].([]interface{})
-		if !ok || len(servers) == 0 {
-			return ""
-		}
-		s, _ := servers[0].(map[string]interface{})
-		address, _ := s["address"].(string)
-		port := 0
-		if p, ok := s["port"].(float64); ok {
-			port = int(p)
-		}
-		password, _ := s["password"].(string)
-		method, _ := s["method"].(string)
+		password, _ := cred["password"].(string)
+		method, _ := cred["method"].(string)
 		if method == "" {
 			method = "aes-256-gcm"
 		}

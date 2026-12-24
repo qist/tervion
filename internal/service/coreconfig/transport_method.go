@@ -27,6 +27,10 @@ import (
 // transportMethodMinVersion 是 xray 开始支持 streamSettings.method 的版本。
 var transportMethodMinVersion = [3]int{26, 7, 11}
 
+// flatOutboundMinVersion 是 xray 强制要求代理出站使用扁平 settings 的版本
+// （v26.12.22 / #7505 移除嵌套 vnext/servers，#7599 给出明确迁移报错）。
+var flatOutboundMinVersion = [3]int{26, 12, 22}
+
 var coreVersionPattern = regexp.MustCompile(`(\d+)\.(\d+)\.(\d+)`)
 
 // CoreVersionProvider 返回指定服务器上某核心的实际版本字符串
@@ -58,11 +62,20 @@ func resolveCoreVersion(opts PrepareFullConfigOptions) string {
 // SupportsTransportMethod 判断某个 xray 版本是否支持 `streamSettings.method`。
 // 解析不出数字（空串 / "unknown"）时返回 false，按旧核心处理。
 func SupportsTransportMethod(version string) bool {
+	return coreVersionAtLeast(version, transportMethodMinVersion)
+}
+
+// SupportsFlatOutbounds 判断某个 xray 版本是否要求代理出站使用扁平 settings。
+// 解析不出版本时返回 false（按旧核心输出嵌套格式，保证旧核心不退化）。
+func SupportsFlatOutbounds(version string) bool {
+	return coreVersionAtLeast(version, flatOutboundMinVersion)
+}
+
+func coreVersionAtLeast(version string, want [3]int) bool {
 	major, minor, patch, ok := parseCoreVersion(version)
 	if !ok {
 		return false
 	}
-	want := transportMethodMinVersion
 	if major != want[0] {
 		return major > want[0]
 	}

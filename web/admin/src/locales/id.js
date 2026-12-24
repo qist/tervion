@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE inbound memerlukan enkripsi VLESS (decryption tidak boleh none)",
     "xdriveNeedsEncryption": "XDRIVE outbound memerlukan enkripsi VLESS (encryption tidak boleh none)",
     "xdriveNoFlow": "XDRIVE tidak mendukung VLESS flow; kosongkan flow",
-    "xdriveNeedMux": "XDRIVE outbound memerlukan Mux aktif, concurrency/xudpConcurrency tidak negatif, dan xudpProxyUDP443 bukan skip",
+    "xdriveNeedMux": "XDRIVE outbound memerlukan Mux aktif, maxInnerConns/xudpMaxInnerConns tidak negatif, dan xudpProxyUDP443 bukan skip",
     "allInterfaces": "Semua antarmuka",
     "readBufferSizeMb": "Ukuran buffer baca (MB)",
     "writeBufferSizeMb": "Ukuran buffer tulis (MB)",

@@ -281,10 +281,10 @@
               </el-form-item>
               <template v-if="rf._muxEnabled">
                 <el-form-item :label="t('xrayIn.xdriveMuxConcurrency')">
-                  <el-input-number v-model="rf._muxConcurrency" :min="-1" @change="emit" />
+                  <el-input-number v-model="rf._muxConcurrency" :min="0" @change="emit" />
                 </el-form-item>
                 <el-form-item :label="t('xrayIn.xdriveMuxXudpConcurrency')">
-                  <el-input-number v-model="rf._muxXudpConcurrency" :min="-1" @change="emit" />
+                  <el-input-number v-model="rf._muxXudpConcurrency" :min="0" @change="emit" />
                 </el-form-item>
                 <el-form-item :label="t('xrayIn.xdriveMuxXudpProxyUDP443')">
                   <el-select v-model="rf._muxXudpProxyUDP443" style="width:100%" @change="emit">
@@ -1395,6 +1395,7 @@ function getDefaultOutbound() {
     _masqueHeaders: [], _masqueRemoteDNSStr: '',
     _masqueWarpEnabled: false, _masqueWarpPrivateKey: '', _masqueWarpPublicKey: '', _masqueWarpAddressStr: '',
     _muxEnabled: false, _muxConcurrency: 8, _muxXudpConcurrency: 8, _muxXudpProxyUDP443: 'reject',
+    _muxMaxReuseTimes: 0, _muxXudpMaxReuseTimes: 0,
     _xdrive: defaultXdriveSettings(),
     _raw: { headerType: 'none', request: { version: '1.1', method: 'GET', _pathsStr: '/', _headers: [] }, response: { version: '1.1', status: '200', reason: 'OK', _headers: [] } },
     _kcpMtu: 1350, _kcpTti: 50, _kcpUplinkCapacity: 5, _kcpDownlinkCapacity: 20, _kcpCongestion: false, _kcpReadBufferSize: 2, _kcpWriteBufferSize: 2,
@@ -1437,9 +1438,13 @@ function getDefaultOutbound() {
 
 function parseOutbound(ob) {
   const ss = ob.streamSettings || {}
-  const vnext = ob.settings && ob.settings.vnext && ob.settings.vnext[0] ? ob.settings.vnext[0] : {}
-  const srv = ob.settings && ob.settings.servers && ob.settings.servers[0] ? ob.settings.servers[0] : {}
-  const user0 = vnext.users && vnext.users[0] ? vnext.users[0] : {}
+  const s = ob.settings || {}
+  const vnext = s.vnext && s.vnext[0] ? s.vnext[0] : {}
+  const srv = s.servers && s.servers[0] ? s.servers[0] : {}
+  // Xray 26.12.22+ 扁平出站：address/port/id/flow/encryption/security 直接在 settings 下；
+  // 同时兼容存量嵌套 vnext/servers，两种形状解析结果一致。
+  const flatProxy = s.address !== undefined && s.port !== undefined
+  const user0 = flatProxy ? s : (vnext.users && vnext.users[0] ? vnext.users[0] : {})
   const tls = ss.tlsSettings || {}
   const reality = ss.realitySettings || {}
   const realitySettings = (reality.settings || [])[0] || {}
@@ -1450,8 +1455,8 @@ function parseOutbound(ob) {
     tag: ob.tag || '', protocol: ob.protocol || 'freedom',
     _sendThrough: ob.sendThrough || '', _targetStrategy: ob.targetStrategy || '',
     _xudpConcurrency: ob.xudpConcurrency || 0, _xudpProxyUDP443: ob.xudpProxyUDP443 || '',
-    _server: vnext.address || srv.address || (ob.settings && ob.settings.address) || '',
-    _port: vnext.port || srv.port || (ob.settings && ob.settings.port) || 443,
+    _server: flatProxy ? s.address : (vnext.address || srv.address || s.address || ''),
+    _port: flatProxy ? s.port : (vnext.port || srv.port || s.port || 443),
     _uuid: user0.id || '',
     _flow: user0.flow || '',
     _security: user0.security || 'auto',
@@ -1466,8 +1471,8 @@ function parseOutbound(ob) {
     _vlessReverseSniffingIpsExcluded: ((ob.settings && ob.settings.reverse && ob.settings.reverse.sniffing && ob.settings.reverse.sniffing.ipsExcluded) || []).join('\n'),
     _password: srv.password || (ob.settings && ob.settings.password) || (ob.settings && ob.settings.pass) || '',
     _username: srv.users && srv.users[0] ? srv.users[0].user || '' : (ob.settings && ob.settings.user) || '',
-    _email: (ob.settings && ob.settings.email) || '',
-    _level: (ob.settings && ob.settings.level) || 0,
+    _email: user0.email || s.email || '',
+    _level: user0.level || s.level || 0,
     _ssMethod: (ob.settings && ob.settings.method) || '2022-blake3-aes-256-gcm',
     _freedomAdvanced: !!(ob.settings && (ob.settings.domainStrategy || ob.settings.redirect || ob.settings.fragment || ob.settings.noises || ob.settings.finalRules)),
     _domainStrategy: (ob.settings && ob.settings.domainStrategy) || 'AsIs',
@@ -1511,12 +1516,23 @@ function parseOutbound(ob) {
     _masqueWarpPrivateKey: (ss.masqueSettings && ss.masqueSettings.warp && ss.masqueSettings.warp.privateKey) || '',
     _masqueWarpPublicKey: (ss.masqueSettings && ss.masqueSettings.warp && ss.masqueSettings.warp.publicKey) || '',
     _masqueWarpAddressStr: ((ss.masqueSettings && ss.masqueSettings.warp && ss.masqueSettings.warp.address) || []).join('\n'),
-    _muxEnabled: !!(ob.mux && ob.mux.enabled),
-    _muxConcurrency: ob.mux && ob.mux.concurrency !== undefined ? ob.mux.concurrency : 8,
-    _muxXudpConcurrency: ob.mux && ob.mux.xudpConcurrency !== undefined ? ob.mux.xudpConcurrency : 8,
-    _muxXudpProxyUDP443: (ob.mux && ob.mux.xudpProxyUDP443) || 'reject',
+    // 新核心 Mux 在 settings.multiplex（v26.12.22+：maxInnerConns/xudpMaxInnerConns，
+    // 两个池都为 0 即关闭）；旧核心在顶层 mux（enabled=true）。历史草稿里的
+    // concurrency/xudpConcurrency 也兼容读取。
+    _muxEnabled: s.multiplex
+      ? (Number(s.multiplex.maxInnerConns ?? s.multiplex.concurrency ?? 0) > 0 || Number(s.multiplex.xudpMaxInnerConns ?? s.multiplex.xudpConcurrency ?? 0) > 0)
+      : !!(ob.mux && ob.mux.enabled),
+    _muxConcurrency: (s.multiplex && (s.multiplex.maxInnerConns !== undefined || s.multiplex.concurrency !== undefined)
+      ? (s.multiplex.maxInnerConns !== undefined ? s.multiplex.maxInnerConns : s.multiplex.concurrency)
+      : (ob.mux && ob.mux.concurrency !== undefined ? ob.mux.concurrency : 8)),
+    _muxXudpConcurrency: (s.multiplex && (s.multiplex.xudpMaxInnerConns !== undefined || s.multiplex.xudpConcurrency !== undefined)
+      ? (s.multiplex.xudpMaxInnerConns !== undefined ? s.multiplex.xudpMaxInnerConns : s.multiplex.xudpConcurrency)
+      : (ob.mux && ob.mux.xudpConcurrency !== undefined ? ob.mux.xudpConcurrency : 8)),
+    _muxXudpProxyUDP443: (s.multiplex && s.multiplex.xudpProxyUDP443) || (ob.mux && ob.mux.xudpProxyUDP443) || 'reject',
+    _muxMaxReuseTimes: (s.multiplex && s.multiplex.maxReuseTimes !== undefined) ? s.multiplex.maxReuseTimes : 0,
+    _muxXudpMaxReuseTimes: (s.multiplex && s.multiplex.xudpMaxReuseTimes !== undefined) ? s.multiplex.xudpMaxReuseTimes : 0,
     _xdrive: parseXdriveSettings(ss.xdriveSettings || {}),
-    _network: ss.network || 'raw',
+    _network: ss.method || ss.network || 'raw',
     _securityMode: ss.security || 'none',
     _raw: parseRawSettings(ss.rawSettings),
     _kcpMtu: (ss.kcpSettings && ss.kcpSettings.mtu) || 1350,
@@ -1696,21 +1712,44 @@ function buildOutbound(ob) {
   if (ob._xudpConcurrency) result.xudpConcurrency = Number(ob._xudpConcurrency)
   if (ob._xudpProxyUDP443) result.xudpProxyUDP443 = ob._xudpProxyUDP443
   if (ob._muxEnabled && ['vmess', 'vless', 'trojan', 'shadowsocks'].includes(ob.protocol)) {
-    const mux = { enabled: true }
     const conc = Number(ob._muxConcurrency)
-    if (Number.isFinite(conc) && conc !== 0) mux.concurrency = Math.trunc(conc)
     const xudpConc = Number(ob._muxXudpConcurrency)
-    if (Number.isFinite(xudpConc) && xudpConc !== 0) mux.xudpConcurrency = Math.trunc(xudpConc)
-    if (ob._muxXudpProxyUDP443) mux.xudpProxyUDP443 = ob._muxXudpProxyUDP443
-    result.mux = mux
+    const proxy = ob._muxXudpProxyUDP443 || 'reject'
+    // Xray 26.12.22+ 出站 Mux 只认 settings.multiplex（vless/vmess）的新字段名；
+    // 旧核心由后端按版本回退为顶层 mux（enabled=true + concurrency/xudpConcurrency）。
+    // trojan/shadowsocks 仍只保留旧顶层 mux（新核心忽略）。
+    if (['vmess', 'vless'].includes(ob.protocol)) {
+      const multiplex = {}
+      if (Number.isFinite(conc)) multiplex.maxInnerConns = Math.max(0, Math.trunc(conc))
+      if (Number.isFinite(xudpConc)) multiplex.xudpMaxInnerConns = Math.max(0, Math.trunc(xudpConc))
+      const reuse = Number(ob._muxMaxReuseTimes)
+      if (Number.isFinite(reuse) && reuse > 0) multiplex.maxReuseTimes = Math.trunc(reuse)
+      const xudpReuse = Number(ob._muxXudpMaxReuseTimes)
+      if (Number.isFinite(xudpReuse) && xudpReuse > 0) multiplex.xudpMaxReuseTimes = Math.trunc(xudpReuse)
+      multiplex.xudpProxyUDP443 = proxy
+      result.settings.multiplex = multiplex
+    } else {
+      const mux = { enabled: true }
+      if (Number.isFinite(conc) && conc > 0) mux.concurrency = Math.trunc(conc)
+      if (Number.isFinite(xudpConc) && xudpConc > 0) mux.xudpConcurrency = Math.trunc(xudpConc)
+      mux.xudpProxyUDP443 = proxy
+      result.mux = mux
+    }
   }
   if (['vmess', 'vless'].includes(ob.protocol)) {
-    const user = ob.protocol === 'vmess'
-      ? { id: ob._uuid, alterId: 0, security: ob._security || 'auto' }
-      : { id: ob._uuid, encryption: ob._vlessEncryption || 'none', flow: ob._network === 'xdrive' ? '' : ob._flow }
-    if (ob._level) user.level = ob._level
-    if (ob._email) user.email = ob._email
-    result.settings.vnext = [{ address: ob._server, port: ob._port, users: [user] }]
+    // Xray 26.12.22+ 扁平出站：id/flow/encryption/security 直接在 settings 下；
+    // 旧核心由后端按版本回退为 settings.vnext。
+    result.settings.address = ob._server
+    result.settings.port = ob._port
+    result.settings.id = ob._uuid
+    if (ob.protocol === 'vmess') {
+      result.settings.security = ob._security || 'auto'
+    } else {
+      result.settings.encryption = ob._vlessEncryption || 'none'
+      if (ob._network !== 'xdrive' && ob._flow) result.settings.flow = ob._flow
+    }
+    if (ob._level) result.settings.level = ob._level
+    if (ob._email) result.settings.email = ob._email
     // VLESS reverse proxy
     if (ob.protocol === 'vless' && ob._vlessReverseEnabled) {
       const reverse = {}
@@ -2702,10 +2741,13 @@ async function loadChainOutbounds() {
       return tag.startsWith('chain-')
     }).map(ob => {
       let server = '', port = ''
-      const vnext = ob?.settings?.vnext?.[0]
+      const s = ob?.settings || {}
+      // 兼容存量嵌套 vnext/servers 与 Xray 26.12.22+ 扁平 settings
+      const vnext = s.vnext?.[0]
       if (vnext) { server = vnext.address || ''; port = vnext.port || '' }
-      const servers = ob?.settings?.servers?.[0]
+      const servers = s.servers?.[0]
       if (servers) { server = servers.address || ''; port = servers.port || '' }
+      if (!server && s.address) { server = s.address; port = s.port || '' }
       return { ...ob, _server: server, _port: port }
     })
   } catch {

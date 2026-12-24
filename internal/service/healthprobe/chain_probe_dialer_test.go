@@ -384,3 +384,81 @@ func TestBuildDialerOnlyConfig(t *testing.T) {
 		t.Fatal("未知核心应报错")
 	}
 }
+
+// 临时探测配置不走 PrepareFullConfig，必须按目标 xray 版本归一：
+// v26.12.22+ 出站只能是扁平 settings（嵌套 vnext/servers 会直接拒绝启动），
+// 旧版本/未知版本保持嵌套结构。
+func TestNormalizeTemporaryXrayConfigByVersion(t *testing.T) {
+	targets := chainTestTargets()
+
+	newConf, err := buildChainProbeConfig("xray", chainTestExitProxy(), targets, []int{0, 1}, []int{22001, 22002}, "")
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	normalizeTemporaryXrayConfig(newConf, "xray", "Xray 26.12.22 (Xray-core/linux-64)")
+	outs, _ := newConf["outbounds"].([]interface{})
+	if len(outs) != 3 {
+		t.Fatalf("want 3 outbounds, got %d", len(outs))
+	}
+	for i, raw := range outs {
+		ob, _ := raw.(map[string]interface{})
+		settings, _ := ob["settings"].(map[string]interface{})
+		if _, has := settings["vnext"]; has {
+			t.Fatalf("outbound %d 仍为嵌套 vnext: %#v", i, settings)
+		}
+		if _, has := settings["servers"]; has {
+			t.Fatalf("outbound %d 仍为嵌套 servers: %#v", i, settings)
+		}
+		if settings["address"] == nil || settings["port"] == nil {
+			t.Fatalf("outbound %d 缺少扁平 address/port: %#v", i, settings)
+		}
+		if i == 2 && settings["id"] != "exit-uuid" {
+			t.Fatalf("exit 出站扁平 id = %v, want exit-uuid", settings["id"])
+		}
+		ss, _ := ob["streamSettings"].(map[string]interface{})
+		if _, hasNet := ss["network"]; hasNet {
+			t.Fatalf("outbound %d 新版本不应再写 network: %#v", i, ss)
+		}
+		if ss["method"] == nil {
+			t.Fatalf("outbound %d 新版本应写 method: %#v", i, ss)
+		}
+	}
+
+	oldConf, err := buildChainProbeConfig("xray", chainTestExitProxy(), targets, []int{0}, []int{22003}, "")
+	if err != nil {
+		t.Fatalf("build old: %v", err)
+	}
+	normalizeTemporaryXrayConfig(oldConf, "xray", "Xray 26.6.27")
+	oldOb, _ := oldConf["outbounds"].([]interface{})[0].(map[string]interface{})
+	oldSettings, _ := oldOb["settings"].(map[string]interface{})
+	if _, has := oldSettings["vnext"]; !has {
+		t.Fatalf("旧版本必须保留嵌套 vnext: %#v", oldSettings)
+	}
+	if _, has := oldSettings["address"]; has {
+		t.Fatalf("旧版本不应写扁平 address: %#v", oldSettings)
+	}
+	oldSS, _ := oldOb["streamSettings"].(map[string]interface{})
+	if oldSS["network"] == nil {
+		t.Fatalf("旧版本必须保留 network: %#v", oldSS)
+	}
+	if _, has := oldSS["method"]; has {
+		t.Fatalf("旧版本不应写 method: %#v", oldSS)
+	}
+}
+
+// 出口语义探测（单节点临时核心）同样要按目标 xray 版本转扁平。
+func TestNormalizeTemporaryXrayDialerOnlyConfig(t *testing.T) {
+	conf, err := buildDialerOnlyConfig("xray", chainTestExitProxy(), "")
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	normalizeTemporaryXrayConfig(conf, "xray", "v26.12.22")
+	ob, _ := conf["outbounds"].([]interface{})[0].(map[string]interface{})
+	settings, _ := ob["settings"].(map[string]interface{})
+	if _, has := settings["vnext"]; has {
+		t.Fatalf("仍为嵌套 vnext: %#v", settings)
+	}
+	if settings["address"] != "exit.example.com" || settings["id"] != "exit-uuid" {
+		t.Fatalf("扁平 settings 不对: %#v", settings)
+	}
+}

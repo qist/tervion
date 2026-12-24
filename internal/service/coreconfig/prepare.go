@@ -395,8 +395,11 @@ func PrepareFullConfig(opts PrepareFullConfigOptions) ([]byte, error) {
 	// 编辑器产出不到 → 这里按 balancer 的 selector 统一补。
 	if opts.CoreType != "singbox" {
 		ensureObservatoryForLeastLoad(fullConfig)
-		// xray 26.7.11+ 用 method（network 被静默忽略），旧核心只认 network。
-		ApplyTransportMethodAlias(fullConfig, resolveCoreVersion(opts))
+		coreVersion := resolveCoreVersion(opts)
+		// 按目标核心版本迁移参数：network ↔ method（26.7.11）、
+		// 嵌套 vnext/servers ↔ 扁平 settings 与 mux ↔ settings.multiplex（26.12.22）。
+		ApplyTransportMethodAlias(fullConfig, coreVersion)
+		NormalizeXrayOutbounds(fullConfig, coreVersion)
 	}
 
 	data, err := json.MarshalIndent(fullConfig, "", "  ")
@@ -2663,98 +2666,100 @@ func convertChainOutboundsToSingbox(outbounds []interface{}) []interface{} {
 		protocol, _ := m["protocol"].(string)
 		tag, _ := m["tag"].(string)
 		settings, _ := m["settings"].(map[string]interface{})
+		flat := xrayChainFlatSettings(settings)
 
 		sb := map[string]interface{}{
 			"tag":  tag,
 			"type": protocol,
 		}
 
-		// Extract server/port/uuid/password from xray settings
+		// Extract server/port/uuid/password from xray settings（兼容嵌套与扁平两种形状）
 		switch protocol {
 		case "vless", "vmess":
-			if vnext, ok := settings["vnext"].([]interface{}); ok && len(vnext) > 0 {
-				if first, ok := vnext[0].(map[string]interface{}); ok {
-					sb["server"] = first["address"]
-					sb["server_port"] = first["port"]
-					if users, ok := first["users"].([]interface{}); ok && len(users) > 0 {
-						if user, ok := users[0].(map[string]interface{}); ok {
-							sb["uuid"] = user["id"]
-							// vless 的 flow（xtls-rprx-vision）必须带进 sing-box 出站 ✗ ——
-							// 面板默认给 vless 用户写 vision，出口按 vision 握手；出站缺 flow
-							// 时 `sing-box check` 不报错、运行期却永远连不上（静默失效）。
-							if v, ok := user["flow"].(string); ok && v != "" {
-								sb["flow"] = v
-							}
-							if protocol == "vmess" {
-								// ⚠ VMess 的 `security: auto` 在 sing-box 上会选到服务端不接受的
-								// 加密方式：握手能完成，但请求一发出对端就断开（实测 curl 35）。
-								// Xray 在 amd64 上 auto = aes-128-gcm，服务端按这个工作 →
-								// 转换时显式落成 aes-128-gcm；用户显式配置的值原样保留。
-								sec, _ := user["security"].(string)
-								if sec == "" || strings.EqualFold(sec, "auto") {
-									sec = "aes-128-gcm"
-								}
-								sb["security"] = sec
-								switch v := user["alterId"].(type) {
-								case float64:
-									sb["alter_id"] = int(v)
-								case int:
-									sb["alter_id"] = v
-								}
-							}
-						}
+			if flat != nil {
+				if v, ok := flat["address"]; ok {
+					sb["server"] = v
+				}
+				if v, ok := flat["port"]; ok {
+					sb["server_port"] = v
+				}
+				if v, ok := flat["id"]; ok {
+					sb["uuid"] = v
+				}
+				// vless 的 flow（xtls-rprx-vision）必须带进 sing-box 出站 ✗ ——
+				// 面板默认给 vless 用户写 vision，出口按 vision 握手；出站缺 flow
+				// 时 `sing-box check` 不报错、运行期却永远连不上（静默失效）。
+				if v, ok := flat["flow"].(string); ok && v != "" {
+					sb["flow"] = v
+				}
+				if protocol == "vmess" {
+					// ⚠ VMess 的 `security: auto` 在 sing-box 上会选到服务端不接受的
+					// 加密方式：握手能完成，但请求一发出对端就断开（实测 curl 35）。
+					// Xray 在 amd64 上 auto = aes-128-gcm，服务端按这个工作 →
+					// 转换时显式落成 aes-128-gcm；用户显式配置的值原样保留。
+					sec, _ := flat["security"].(string)
+					if sec == "" || strings.EqualFold(sec, "auto") {
+						sec = "aes-128-gcm"
+					}
+					sb["security"] = sec
+					switch v := flat["alterId"].(type) {
+					case float64:
+						sb["alter_id"] = int(v)
+					case int:
+						sb["alter_id"] = v
 					}
 				}
 			}
-		case "trojan":
-			if servers, ok := settings["servers"].([]interface{}); ok && len(servers) > 0 {
-				if first, ok := servers[0].(map[string]interface{}); ok {
-					sb["server"] = first["address"]
-					sb["server_port"] = first["port"]
-					sb["password"] = first["password"]
+		case "trojan", "shadowsocks":
+			if flat != nil {
+				if v, ok := flat["address"]; ok {
+					sb["server"] = v
 				}
-			}
-		case "shadowsocks":
-			if servers, ok := settings["servers"].([]interface{}); ok && len(servers) > 0 {
-				if first, ok := servers[0].(map[string]interface{}); ok {
-					sb["server"] = first["address"]
-					sb["server_port"] = first["port"]
-					sb["password"] = first["password"]
-					sb["method"] = first["method"]
+				if v, ok := flat["port"]; ok {
+					sb["server_port"] = v
+				}
+				if v, ok := flat["password"]; ok {
+					sb["password"] = v
+				}
+				if protocol == "shadowsocks" {
+					if v, ok := flat["method"]; ok {
+						sb["method"] = v
+					}
 				}
 			}
 		case "hysteria2":
-			// 链式中间形状：settings.servers[0] = {address, port, password, obfs?, serverPorts?}
+			// 链式中间形状：{address, port, password, obfs?, serverPorts?}
 			// （由 agent.buildOutboundFromExitInbound 针对"出口已有 hy2 入站"生成；
 			//   外部 hy2 节点则由 agent.buildExternalOutbound 生成）
-			if servers, ok := settings["servers"].([]interface{}); ok && len(servers) > 0 {
-				if first, ok := servers[0].(map[string]interface{}); ok {
-					sb["server"] = first["address"]
-					// 端口：`serverPorts`（端口跳跃）优先 —— 此时**不要**再写 server_port ✗：
-					// mihomo 的 port 常为 0，写 `server_port: 0` 不会被 `sing-box check` 拦下
-					// （core 不校验端口范围 ✗），但运行期连不上 —— 正是"静默失效"✗。
-					if ports, ok := first["serverPorts"].([]interface{}); ok && len(ports) > 0 {
-						sb["server_ports"] = ports
-					} else if v, ok := first["port"]; ok && !isZeroPort(v) {
-						sb["server_port"] = v
-					}
-					sb["password"] = first["password"]
-					if obfs, ok := first["obfs"].(map[string]interface{}); ok && len(obfs) > 0 {
-						sb["obfs"] = obfs
-					}
+			if flat != nil {
+				if v, ok := flat["address"]; ok {
+					sb["server"] = v
+				}
+				// 端口：`serverPorts`（端口跳跃）优先 —— 此时**不要**再写 server_port ✗：
+				// mihomo 的 port 常为 0，写 `server_port: 0` 不会被 `sing-box check` 拦下
+				// （core 不校验端口范围 ✗），但运行期连不上 —— 正是"静默失效"✗。
+				if ports, ok := flat["serverPorts"].([]interface{}); ok && len(ports) > 0 {
+					sb["server_ports"] = ports
+				} else if v, ok := flat["port"]; ok && !isZeroPort(v) {
+					sb["server_port"] = v
+				}
+				if v, ok := flat["password"]; ok {
+					sb["password"] = v
+				}
+				if obfs, ok := flat["obfs"].(map[string]interface{}); ok && len(obfs) > 0 {
+					sb["obfs"] = obfs
 				}
 			}
 		default:
-			// Fall back: try vnext format
-			if vnext, ok := settings["vnext"].([]interface{}); ok && len(vnext) > 0 {
-				if first, ok := vnext[0].(map[string]interface{}); ok {
-					sb["server"] = first["address"]
-					sb["server_port"] = first["port"]
-					if users, ok := first["users"].([]interface{}); ok && len(users) > 0 {
-						if user, ok := users[0].(map[string]interface{}); ok {
-							sb["uuid"] = user["id"]
-						}
-					}
+			if flat != nil {
+				if v, ok := flat["address"]; ok {
+					sb["server"] = v
+				}
+				if v, ok := flat["port"]; ok {
+					sb["server_port"] = v
+				}
+				if v, ok := flat["id"]; ok {
+					sb["uuid"] = v
 				}
 			}
 		}

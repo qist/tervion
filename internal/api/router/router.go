@@ -790,8 +790,8 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 	// 面板拼装配置时写入未知字段（如 dns.servers[].address、route 规则的 strategy）
 	// 在 sing-box 上会直接 FATAL，纯 JSON 语法检查发现不了。
 	coreConfigSvc.SetBinaryValidator(binariesSvc.NewValidator(binaryResolver))
-	// 按目标核心版本决定传输字段写 network 还是 method（xray 26.7.11 起才认 method，
-	// 更旧的版本会静默忽略 method 并退化成裸 TCP）。
+	// 按目标核心版本迁移 xray 参数：network ↔ method（26.7.11）、
+	// 嵌套 vnext/servers ↔ 扁平 settings 与 mux ↔ settings.multiplex（26.12.22）。
 	coreconfigSvc.SetCoreVersionProvider(func(ctx context.Context, serverID int64, coreType string) string {
 		if sharedNodeMgr != nil && !sharedNodeMgr.IsLocalServer(serverID) {
 			_, bins, err := sharedNodeMgr.GetRemoteState(ctx, serverID)

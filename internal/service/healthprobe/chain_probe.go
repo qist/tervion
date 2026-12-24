@@ -680,6 +680,7 @@ func (p *Prober) checkChainKind(ctx context.Context, cfg ChainConfig, kind strin
 		if cerr != nil {
 			return sum, cerr
 		}
+		normalizeTemporaryXrayConfig(conf, dialer, p.dialerCoreVersion(ctx, dialer, cfg.AgentID))
 		raw, merr := json.Marshal(conf)
 		if merr != nil {
 			return sum, merr

@@ -130,22 +130,15 @@ func TestXrayFormatterVlessPerUserEncryption(t *testing.T) {
 			UUID: "11111111-1111-1111-1111-111111111111", Encryption: enc,
 		})
 		settings, _ := ob["settings"].(map[string]interface{})
-		vnext, _ := settings["vnext"].([]interface{})
-		if len(vnext) == 0 {
-			t.Fatal("vnext 缺失")
-		}
-		entry, _ := vnext[0].(map[string]interface{})
-		users, _ := entry["users"].([]interface{})
-		if len(users) == 0 {
-			t.Fatalf("users 缺失: %#v", entry["users"])
-		}
-		user, _ := users[0].(map[string]interface{})
 		want := enc
 		if want == "" {
 			want = "none"
 		}
-		if user["encryption"] != want {
-			t.Errorf("encryption=%q 时 user.encryption = %v, want %q", enc, user["encryption"], want)
+		if settings["encryption"] != want {
+			t.Errorf("encryption=%q 时 settings.encryption = %v, want %q", enc, settings["encryption"], want)
+		}
+		if settings["address"] != "1.2.3.4" || settings["port"] == nil || settings["id"] == nil {
+			t.Errorf("扁平出站缺 address/port/id: %#v", settings)
 		}
 	}
 }
@@ -235,8 +228,8 @@ func mustJSON(t *testing.T, v interface{}) string {
 }
 
 // xray 出站的 settings 不能是空对象 —— 之前只处理 vless/vmess/trojan/hysteria2，
-// ss / socks / http / mixed 一律写成 `settings: {}`，客户端会以
-// `"servers" should have one and only one member` 拒绝加载**整份**配置。
+// ss / socks / http / mixed 一律写成 `settings: {}`；v26.12.22 起改为扁平格式后
+// 缺 address/port 会让客户端直接拒绝加载**整份**配置。
 func TestXrayFormatterSettingsForServersProtocols(t *testing.T) {
 	for _, c := range []struct {
 		node     Node
@@ -253,19 +246,13 @@ func TestXrayFormatterSettingsForServersProtocols(t *testing.T) {
 			t.Errorf("%s: protocol = %v, want %s", c.node.Name, ob["protocol"], c.wantProt)
 		}
 		settings, _ := ob["settings"].(map[string]interface{})
-		servers, _ := settings["servers"].([]interface{})
-		if len(servers) != 1 {
-			t.Fatalf("%s: settings.servers 应恰好 1 条（空 settings 会让 xray 拒载整份配置）: %#v",
-				c.node.Name, ob["settings"])
-		}
-		server, _ := servers[0].(map[string]interface{})
-		if server["address"] != "1.2.3.4" || server["port"] == nil {
-			t.Errorf("%s: servers[0] 缺 address/port: %v", c.node.Name, server)
+		if settings["address"] != "1.2.3.4" || settings["port"] == nil {
+			t.Errorf("%s: 扁平 settings 缺 address/port: %v", c.node.Name, settings)
 		}
 		if c.node.Protocol == "shadowsocks" {
 			// 字段名是 method（不是 mihomo 的 cipher；写错报 unknown cipher method）
-			if server["method"] != "2022-blake3-aes-128-gcm" || server["password"] != "pw" {
-				t.Errorf("ss: servers[0] 应带 method/password: %v", server)
+			if settings["method"] != "2022-blake3-aes-128-gcm" || settings["password"] != "pw" {
+				t.Errorf("ss: 扁平 settings 应带 method/password: %v", settings)
 			}
 		}
 	}
@@ -395,24 +382,25 @@ func TestXrayFormatterXDrive(t *testing.T) {
 	if xs["service"] != "local" || xs["remoteFolder"] != "/tmp/xdrive" {
 		t.Fatalf("xdriveSettings 未透传: %v", xs)
 	}
-	mux, _ := ob["mux"].(map[string]interface{})
-	if mux["enabled"] != true {
-		t.Fatalf("xdrive 出站必须带 mux: %v", ob["mux"])
-	}
 	settings, _ := ob["settings"].(map[string]interface{})
-	vnext, _ := settings["vnext"].([]interface{})
-	if len(vnext) != 1 {
-		t.Fatalf("vnext = %v", settings["vnext"])
+	mux, _ := settings["multiplex"].(map[string]interface{})
+	if v, ok := mux["maxInnerConns"].(float64); !ok || v < 128 {
+		t.Fatalf("xdrive 出站必须在 settings.multiplex 开启 mux(maxInnerConns>=128): %v", settings["multiplex"])
 	}
-	users, _ := vnext[0].(map[string]interface{})["users"].([]interface{})
-	if len(users) != 1 {
-		t.Fatalf("users = %v", vnext[0])
+	if mux["xudpProxyUDP443"] != "reject" {
+		t.Fatalf("xdrive settings.multiplex.xudpProxyUDP443 = %v, want reject", mux["xudpProxyUDP443"])
 	}
-	u, _ := users[0].(map[string]interface{})
-	if _, has := u["flow"]; has {
-		t.Fatalf("xdrive 不应输出 flow: %v", u)
+	legacy, _ := ob["mux"].(map[string]interface{})
+	if legacy["enabled"] != true {
+		t.Fatalf("xdrive 出站应同时写旧版顶层 mux(enabled=true) 兼容 v26.11.x: %v", ob["mux"])
 	}
-	if u["encryption"] != "mlkem768x25519plus.native.1rtt.test" {
-		t.Fatalf("encryption = %v", u["encryption"])
+	if v, ok := legacy["concurrency"].(float64); !ok || v < 128 {
+		t.Fatalf("xdrive 旧版 mux.concurrency = %v, want >=128", legacy["concurrency"])
+	}
+	if _, has := settings["flow"]; has {
+		t.Fatalf("xdrive 不应输出 flow: %v", settings)
+	}
+	if settings["encryption"] != "mlkem768x25519plus.native.1rtt.test" {
+		t.Fatalf("encryption = %v", settings["encryption"])
 	}
 }

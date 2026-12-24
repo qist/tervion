@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE インバウンドには VLESS 暗号化が必要です（decryption を none にできません）",
     "xdriveNeedsEncryption": "XDRIVE アウトバウンドには VLESS 暗号化が必要です（encryption を none にできません）",
     "xdriveNoFlow": "XDRIVE は VLESS flow に対応していません。flow を空にしてください",
-    "xdriveNeedMux": "XDRIVE アウトバウンドは Mux 有効、concurrency/xudpConcurrency が非負、xudpProxyUDP443 が skip 以外である必要があります",
+    "xdriveNeedMux": "XDRIVE アウトバウンドは Mux 有効、maxInnerConns/xudpMaxInnerConns が非負、xudpProxyUDP443 が skip 以外である必要があります",
     "allInterfaces": "すべてのインターフェース",
     "readBufferSizeMb": "読み取りバッファサイズ (MB)",
     "writeBufferSizeMb": "書き込みバッファサイズ (MB)",

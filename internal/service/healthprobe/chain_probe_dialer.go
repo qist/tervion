@@ -461,6 +461,42 @@ func buildChainProbeMihomoConfig(exitProxy map[string]interface{}, targets []Cha
 	}, nil
 }
 
+// localCoreVersion 返回面板本机某核心的版本（拿不到返回空串）。
+func (p *Prober) localCoreVersion(coreType string) string {
+	if p == nil || p.resolver == nil {
+		return ""
+	}
+	return strings.TrimSpace(p.resolver.Version(coreType))
+}
+
+// dialerCoreVersion 返回执行节点上拨号核心的版本；agentID<=0 查面板本机。
+// 查不到返回空串，后续按旧核心处理（嵌套出站 / network 字段），保证旧核心不退化。
+func (p *Prober) dialerCoreVersion(ctx context.Context, dialer string, agentID int64) string {
+	if agentID <= 0 {
+		return p.localCoreVersion(dialer)
+	}
+	info, err := p.AgentDialers(ctx, agentID)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(info.Versions[dialer])
+}
+
+// normalizeTemporaryXrayConfig 按目标执行环境的 xray 版本归一临时探测配置。
+// 临时探针配置不走 PrepareFullConfig，但同样会喂给真实 xray 核心：
+//   - >= 26.12.22 必须扁平 settings（嵌套 vnext/servers 会直接报错）；
+//   - >= 26.7.11 streamSettings 用 method（旧核心保留 network）；
+//   - 旧核心/未知版本保持嵌套 vnext/servers。
+//
+// 仅处理 dialer == "xray"；sing-box 配置里的出站是转换前的 xray 中间形状。
+func normalizeTemporaryXrayConfig(conf map[string]interface{}, dialer, coreVersion string) {
+	if conf == nil || dialer != "xray" {
+		return
+	}
+	coreconfig.ApplyTransportMethodAlias(conf, coreVersion)
+	coreconfig.NormalizeXrayOutbounds(conf, coreVersion)
+}
+
 // normalizeProxyMap 把内存里构造的 mihomo proxy map 归一化成 JSON 形状。
 // 链接转换器直接产出 `alpn: []string`、`host: []string` 之类的具体切片，
 // 而出站转换层按 JSON 反序列化的 `[]interface{}` 断言；不归一会静默丢掉
@@ -524,6 +560,7 @@ func (p *Prober) startChainDialer(
 	if err != nil {
 		return nil, noop, "", err
 	}
+	normalizeTemporaryXrayConfig(conf, dialer, p.localCoreVersion(dialer))
 
 	binPath, err := p.resolveBinary(dialer)
 	if err != nil {

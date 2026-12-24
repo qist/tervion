@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE 入站必须启用 VLESS 加密（decryption 不能为 none）",
     "xdriveNeedsEncryption": "XDRIVE 出站必须启用 VLESS 加密（encryption 不能为 none）",
     "xdriveNoFlow": "XDRIVE 传输不支持 VLESS flow，请清空 flow",
-    "xdriveNeedMux": "XDRIVE 出站需要开启 Mux，且 concurrency/xudpConcurrency 不能为负、xudpProxyUDP443 不能为 skip",
+    "xdriveNeedMux": "XDRIVE 出站需要开启 Mux，且 maxInnerConns/xudpMaxInnerConns 不能为负、xudpProxyUDP443 不能为 skip",
     "allInterfaces": "所有网卡",
     "readBufferSizeMb": "读缓冲区大小（MB）",
     "writeBufferSizeMb": "写缓冲区大小（MB）",

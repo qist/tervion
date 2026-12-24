@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "ورودی XDRIVE به رمزنگاری VLESS نیاز دارد (decryption نباید none باشد)",
     "xdriveNeedsEncryption": "خروجی XDRIVE به رمزنگاری VLESS نیاز دارد (encryption نباید none باشد)",
     "xdriveNoFlow": "XDRIVE از VLESS flow پشتیبانی نمی‌کند؛ flow را خالی کنید",
-    "xdriveNeedMux": "خروجی XDRIVE نیاز به Mux فعال، مقادیر نامنفی concurrency/xudpConcurrency و xudpProxyUDP443 غیر از skip دارد",
+    "xdriveNeedMux": "خروجی XDRIVE نیاز به Mux فعال، مقادیر نامنفی maxInnerConns/xudpMaxInnerConns و xudpProxyUDP443 غیر از skip دارد",
     "allInterfaces": "همه رابطها",
     "readBufferSizeMb": "اندازه بافر خواندن (MB)",
     "writeBufferSizeMb": "اندازه بافر نوشتن (MB)",

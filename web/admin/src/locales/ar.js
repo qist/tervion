@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "يتطلب XDRIVE الوارد تشفير VLESS (decryption لا يمكن أن تكون none)",
     "xdriveNeedsEncryption": "يتطلب XDRIVE الصادر تشفير VLESS (encryption لا يمكن أن تكون none)",
     "xdriveNoFlow": "لا يدعم XDRIVE حقل VLESS flow؛ امسح flow",
-    "xdriveNeedMux": "يتطلب XDRIVE الصادر تفعيل Mux وقيمًا غير سالبة لـ concurrency/xudpConcurrency وxudpProxyUDP443 غير skip",
+    "xdriveNeedMux": "يتطلب XDRIVE الصادر تفعيل Mux وقيمًا غير سالبة لـ maxInnerConns/xudpMaxInnerConns وxudpProxyUDP443 غير skip",
     "allInterfaces": "كل الواجهات",
     "readBufferSizeMb": "حجم مخزن القراءة (MB)",
     "writeBufferSizeMb": "حجم مخزن الكتابة (MB)",

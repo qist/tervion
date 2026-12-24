@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE inbound cần mã hóa VLESS (decryption không được là none)",
     "xdriveNeedsEncryption": "XDRIVE outbound cần mã hóa VLESS (encryption không được là none)",
     "xdriveNoFlow": "XDRIVE không hỗ trợ VLESS flow; hãy xóa flow",
-    "xdriveNeedMux": "XDRIVE outbound cần bật Mux, concurrency/xudpConcurrency không âm và xudpProxyUDP443 khác skip",
+    "xdriveNeedMux": "XDRIVE outbound cần bật Mux, maxInnerConns/xudpMaxInnerConns không âm và xudpProxyUDP443 khác skip",
     "allInterfaces": "Tất cả giao diện",
     "readBufferSizeMb": "Kích thước bộ đệm đọc (MB)",
     "writeBufferSizeMb": "Kích thước bộ đệm ghi (MB)",

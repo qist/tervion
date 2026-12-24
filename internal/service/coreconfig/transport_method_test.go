@@ -22,6 +22,25 @@ func TestSupportsTransportMethod(t *testing.T) {
 	}
 }
 
+func TestSupportsFlatOutbounds(t *testing.T) {
+	cases := map[string]bool{
+		"":                        false,
+		"unknown":                 false,
+		"v26.11.9":                false,
+		"Xray 26.12.21":           false,
+		"v26.12.22":               true,
+		"Xray 26.12.22 (Xray...)": true,
+		"v26.12.23":               true,
+		"v27.1.0":                 true,
+		"v1.8.24":                 false,
+	}
+	for v, want := range cases {
+		if got := SupportsFlatOutbounds(v); got != want {
+			t.Fatalf("SupportsFlatOutbounds(%q) = %v, want %v", v, got, want)
+		}
+	}
+}
+
 func newTransportTestConfig() map[string]interface{} {
 	ss := func(network, method string) map[string]interface{} {
 		m := map[string]interface{}{}

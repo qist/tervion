@@ -530,7 +530,7 @@ export default {
     "xdriveNeedsDecryption": "XDRIVE 入站必須啟用 VLESS 加密（decryption 不能為 none）",
     "xdriveNeedsEncryption": "XDRIVE 出站必須啟用 VLESS 加密（encryption 不能為 none）",
     "xdriveNoFlow": "XDRIVE 傳輸不支援 VLESS flow，請清空 flow",
-    "xdriveNeedMux": "XDRIVE 出站需要開啟 Mux，且 concurrency/xudpConcurrency 不能為負、xudpProxyUDP443 不能為 skip",
+    "xdriveNeedMux": "XDRIVE 出站需要開啟 Mux，且 maxInnerConns/xudpMaxInnerConns 不能為負、xudpProxyUDP443 不能為 skip",
     "allInterfaces": "所有網路介面",
     "readBufferSizeMb": "讀取緩衝區大小（MB）",
     "writeBufferSizeMb": "寫入緩衝區大小（MB）",

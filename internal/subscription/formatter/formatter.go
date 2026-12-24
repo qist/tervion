@@ -733,76 +733,58 @@ func (f *XrayFormatter) Format(nodes []Node) ([]byte, error) {
 			"tag":      uniqueNodeTag(node.Name, usedTags),
 		}
 
+		// Xray v26.12.22 起移除所有代理出站的嵌套 settings.vnext[] / settings.servers[]，
+		// 统一扁平：address/port/id/password/method/user/pass 直接写在 settings 下。
+		// 实测扁平格式在 v26.11.9 也通过，可平滑切换；旧嵌套格式会被新核心明确拒载。
 		settings := map[string]interface{}{}
 		switch node.Protocol {
 		case "vless", "vmess":
-			user := map[string]interface{}{
-				"id": node.UUID,
-			}
+			settings["address"] = node.Host
+			settings["port"] = node.Port
+			settings["id"] = node.UUID
 			// Add flow for VLESS with XTLS Vision（XDRIVE 传输不支持 flow）
 			if node.Protocol == "vless" && node.Flow != "" &&
 				!strings.EqualFold(strings.TrimSpace(node.Transport), "xdrive") {
-				user["flow"] = node.Flow
+				settings["flow"] = node.Flow
 			}
-			// Xray 25+ 要求 VLESS 的每个 user **显式**带 encryption（至少 "none"），
-			// 缺了会报 `VLESS users: please add/set "encryption":"none" for every user`
-			// 让**整份**客户端配置加载失败；新版 VLESS 加密串也写在这里（实测放在
-			// user 上或两处都写都被接受，只写 settings 不行）。
+			// Xray 25+ 要求 VLESS 显式带 encryption（至少 "none"），缺了会报
+			// `VLESS users: please add/set "encryption":"none" for every user`。
 			if node.Protocol == "vless" {
 				enc := node.Encryption
 				if enc == "" {
 					enc = "none"
 				}
-				user["encryption"] = enc
-			}
-			settings["vnext"] = []map[string]interface{}{{
-				"address": node.Host,
-				"port":    node.Port,
-				"users":   []map[string]interface{}{user},
-			}}
-			// 兼容旧客户端：同时在 settings 层写一份（Xray 26 实测两处都写也 OK）
-			if node.Protocol == "vless" && node.Encryption != "" && node.Encryption != "none" {
-				settings["encryption"] = node.Encryption
+				settings["encryption"] = enc
 			}
 		case "trojan":
-			settings["servers"] = []map[string]interface{}{{
-				"address":  node.Host,
-				"port":     node.Port,
-				"password": node.Password,
-			}}
+			settings["address"] = node.Host
+			settings["port"] = node.Port
+			settings["password"] = node.Password
 		case "hysteria2":
 			settings["version"] = 2
 			settings["address"] = node.Host
 			settings["port"] = node.Port
-		// shadowsocks / http / socks(mixed)：xray 出站都是 settings.servers[]，
-		// 且 ss 的加密方式字段名是 **method**（不是 mihomo 的 cipher，写错会
-		// `unknown cipher method`）。
-		// 漏掉这些分支时 settings 会是空对象 → xray 以
-		// `"servers" should have one and only one member` 拒绝**整份**客户端配置。
+		// shadowsocks / http / socks(mixed)：扁平 settings 下的 method 字段名是
+		// **method**（不是 mihomo 的 cipher，写错会 `unknown cipher method`）。
 		case "shadowsocks", "shadowsocks2022", "ss":
-			server := map[string]interface{}{
-				"address":  node.Host,
-				"port":     node.Port,
-				"password": node.Password,
-			}
+			settings["address"] = node.Host
+			settings["port"] = node.Port
+			settings["password"] = node.Password
 			if node.Encryption != "" {
-				server["method"] = node.Encryption
+				settings["method"] = node.Encryption
 			}
-			settings["servers"] = []map[string]interface{}{server}
 		case "socks", "socks5", "mixed", "http":
-			server := map[string]interface{}{
-				"address": node.Host,
-				"port":    node.Port,
-			}
+			settings["address"] = node.Host
+			settings["port"] = node.Port
 			user := extraStringField(node.Extra, "username", "user")
 			pass := extraStringField(node.Extra, "password", "pass")
 			if pass == "" {
 				pass = node.Password
 			}
 			if user != "" || pass != "" {
-				server["users"] = []map[string]interface{}{{"user": user, "pass": pass}}
+				settings["user"] = user
+				settings["pass"] = pass
 			}
-			settings["servers"] = []map[string]interface{}{server}
 		case "masque":
 			// MASQUE 出站：settings 只有 address/port/remoteDNS（RFC 9484 CONNECT-IP）。
 			// 认证与 HTTP 参数在 streamSettings.masqueSettings，见下方。
@@ -826,16 +808,27 @@ func (f *XrayFormatter) Format(nodes []Node) ([]byte, error) {
 			// 但把 raw 改写成 tcp 属于"改了用户的协议描述"，用户明确要求保持原样。
 			streamSettings["network"] = strings.ToLower(strings.TrimSpace(node.Transport))
 		}
-		// XDRIVE：xray 只认 VLESS，整段 settings 原样透传；客户端侧必须开启 mux
-		//（见 xray validateXDrive），否则会因缺少 mux 拒绝整个 xray 配置。
+		// XDRIVE：xray 只认 VLESS，整段 settings 原样透传；客户端侧必须在
+		// settings.multiplex 开启 mux（见 xray validateXDrive，XDRIVE 池并发至少 128），
+		// 顶层 mux 在新版已被忽略。
 		if xs, ok := node.Extra["xdrive-settings"].(map[string]interface{}); ok && len(xs) > 0 {
 			streamSettings["network"] = "xdrive"
 			streamSettings["xdriveSettings"] = xs
 		}
 		if node.Protocol == "vless" && strings.EqualFold(strings.TrimSpace(node.Transport), "xdrive") {
+			// v26.12.22+ 的 multiplex schema（旧键 concurrency/xudpConcurrency 会被忽略）。
+			settings["multiplex"] = map[string]interface{}{
+				"maxInnerConns":     128,
+				"xudpMaxInnerConns": 8,
+				"maxReuseTimes":     1024,
+				"xudpMaxReuseTimes": 1024,
+				"xudpProxyUDP443":   "reject",
+			}
+			// v26.11.x 只认顶层 mux（且要求 enabled=true），v26.12.22+ 只认 settings.multiplex
+			// 并把顶层 mux 当弃用警告忽略；两处都写可同时兼容两个版本。
 			ob["mux"] = map[string]interface{}{
 				"enabled":         true,
-				"concurrency":     8,
+				"concurrency":     128,
 				"xudpConcurrency": 8,
 				"xudpProxyUDP443": "reject",
 			}

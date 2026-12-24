@@ -934,6 +934,7 @@ func (p *Prober) startDialerWithProxy(ctx context.Context, dialer string, proxy 
 			"outbounds": []interface{}{xob},
 		}
 		applyInterfaceToAllOutbounds(conf, dialer, iface)
+		normalizeTemporaryXrayConfig(conf, dialer, p.localCoreVersion("xray"))
 		if err := writeJSON(cfgPath, conf); err != nil {
 			cleanupDir()
 			return nil, noop, "", err
@@ -1187,6 +1188,7 @@ func (p *Prober) checkAllWithTemplate(ctx context.Context, cfg Config, res Resul
 			if cerr != nil {
 				return res, cerr
 			}
+			normalizeTemporaryXrayConfig(conf, dialer, p.dialerCoreVersion(ctx, dialer, cfg.AgentID))
 			rawConf, merr := json.Marshal(conf)
 			if merr != nil {
 				return res, merr
@@ -1341,6 +1343,7 @@ func (p *Prober) checkAllExitRemote(ctx context.Context, cfg Config, res Result,
 	if err != nil {
 		return res, err
 	}
+	normalizeTemporaryXrayConfig(conf, dialer, p.dialerCoreVersion(ctx, dialer, cfg.AgentID))
 	rawConf, err := json.Marshal(conf)
 	if err != nil {
 		return res, err
