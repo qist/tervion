@@ -7,51 +7,6 @@ import (
 	"strings"
 )
 
-// readAllowedPrefixes are admin API path prefixes (relative to /api/v1) that
-// the generic panel_api_get tool may reach. Curated read tools cover the
-// common flows; this allowlist is the long-tail escape hatch.
-var readAllowedPrefixes = []string{
-	"/node-servers",
-	"/clients",
-	"/subscriptions",
-	"/plan-templates",
-	"/plan-variants",
-	"/node-groups",
-	"/traffic-packs",
-	"/regions",
-	"/metrics",
-	"/security/audit-events",
-	"/security/subscription-access-logs",
-	"/certificates",
-	"/inbounds-with-server",
-	"/system/stats",
-	"/system/maintenance",
-	"/system/db-stats",
-	"/system/db-pool-stats",
-	"/system/releases",
-	"/system/update-jobs",
-	"/system/node-checkup",
-}
-
-// blockedReadSubstrings block secret-bearing or credential-returning endpoints
-// even when they live under an allowed prefix.
-var blockedReadSubstrings = []string{
-	"/download",
-	"/export",
-	"/install-script",
-	"/bootstrap-cmd",
-	"/bootstrap-token",
-	"/share-links",
-	"/short-links",
-	"/config-file",
-	"/env-config",
-	"/db-config",
-	"/github-config",
-	"/notification-config",
-	"/panel-config",
-	"/ca-cert",
-}
-
 // normalizeAPIPath validates a caller-supplied API path and returns its full
 // form starting with /api/v1/. Query strings and absolute URLs are rejected.
 func normalizeAPIPath(raw string) (string, error) {
@@ -84,16 +39,17 @@ func normalizeAPIPath(raw string) (string, error) {
 	return full, nil
 }
 
-// validateReadPath enforces the generic-tool allowlist and blocklist.
+// validateReadPath enforces the Operation Catalog's generic-tool allowlist and
+// blocklist. Curated tool paths are checked against the same policy at startup.
 func validateReadPath(fullPath string) error {
 	rel := strings.TrimPrefix(fullPath, "/api/v1")
 	lower := strings.ToLower(rel)
-	for _, blocked := range blockedReadSubstrings {
+	for _, blocked := range catalogBlockedSubstrings {
 		if strings.Contains(lower, blocked) {
 			return fmt.Errorf("path %q is blocked for AI tools (sensitive or credential-bearing endpoint)", rel)
 		}
 	}
-	for _, prefix := range readAllowedPrefixes {
+	for _, prefix := range catalogReadPrefixes {
 		if lower == prefix || strings.HasPrefix(lower, prefix+"/") {
 			return nil
 		}

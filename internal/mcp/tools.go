@@ -72,12 +72,16 @@ type apiGetInput struct {
 	Query map[string]string `json:"query,omitempty" jsonschema:"optional query string parameters"`
 }
 
-// addReadTool registers a read-only tool with SDK schema inference and
-// validation. Handlers return raw data; errors are surfaced as tool errors.
-func addReadTool[In any](s *sdk.Server, name, description string, h func(context.Context, In) (any, error)) {
+// addReadTool registers a catalog-backed read-only tool with SDK schema
+// inference and validation. Handlers return raw data; errors are tool errors.
+func addReadTool[In any](s *sdk.Server, opID, description string, h func(context.Context, In) (any, error)) {
+	op := mustOperation(opID)
+	if op.Grade != GradeRead || op.Method != http.MethodGet || op.Tool == "" {
+		panic("mcp: tool is not a catalog read operation: " + opID)
+	}
 	openWorld := false
 	sdk.AddTool(s, &sdk.Tool{
-		Name:        name,
+		Name:        op.Tool,
 		Description: description,
 		Annotations: &sdk.ToolAnnotations{
 			ReadOnlyHint:   true,
@@ -114,40 +118,20 @@ func setStrQuery(q map[string]string, key, v string) {
 	}
 }
 
-func nodeSubPath(id int64, suffix string) (string, error) {
-	if id <= 0 {
-		return "", fmt.Errorf("id must be a positive integer")
-	}
-	return fmt.Sprintf("/api/v1/node-servers/%d%s", id, suffix), nil
-}
-
-func clientSubPath(id int64, suffix string) (string, error) {
-	if id <= 0 {
-		return "", fmt.Errorf("id must be a positive integer")
-	}
-	return fmt.Sprintf("/api/v1/clients/%d%s", id, suffix), nil
-}
-
-func subscriptionSubPath(id int64, suffix string) (string, error) {
-	if id <= 0 {
-		return "", fmt.Errorf("id must be a positive integer")
-	}
-	return fmt.Sprintf("/api/v1/subscriptions/%d%s", id, suffix), nil
-}
-
 // overview fetches system stats plus the node dashboard. A viewer-scoped token
 // may be denied /system/stats (admin-only); partial results are kept and the
 // error is reported per section.
 func (c *Client) overview(ctx context.Context) (any, error) {
+	paths := operationPaths("get_panel_overview")
 	out := map[string]any{}
 	var sysErr, dashErr error
-	if v, err := c.Do(ctx, http.MethodGet, "/api/v1/system/stats", nil, nil); err == nil {
+	if v, err := c.Do(ctx, http.MethodGet, paths[0], nil, nil); err == nil {
 		out["system"] = v
 	} else {
 		sysErr = err
 		out["system_error"] = err.Error()
 	}
-	if v, err := c.Do(ctx, http.MethodGet, "/api/v1/node-servers/dashboard", nil, nil); err == nil {
+	if v, err := c.Do(ctx, http.MethodGet, paths[1], nil, nil); err == nil {
 		out["nodes_dashboard"] = v
 	} else {
 		dashErr = err
@@ -160,15 +144,16 @@ func (c *Client) overview(ctx context.Context) (any, error) {
 }
 
 func (c *Client) dbStats(ctx context.Context) (any, error) {
+	paths := operationPaths("get_database_stats")
 	out := map[string]any{}
 	var errs []string
-	if v, err := c.Do(ctx, http.MethodGet, "/api/v1/system/db-stats", nil, nil); err == nil {
+	if v, err := c.Do(ctx, http.MethodGet, paths[0], nil, nil); err == nil {
 		out["db_stats"] = v
 	} else {
 		out["db_stats_error"] = err.Error()
 		errs = append(errs, err.Error())
 	}
-	if v, err := c.Do(ctx, http.MethodGet, "/api/v1/system/db-pool-stats", nil, nil); err == nil {
+	if v, err := c.Do(ctx, http.MethodGet, paths[1], nil, nil); err == nil {
 		out["db_pool_stats"] = v
 	} else {
 		out["db_pool_stats_error"] = err.Error()
@@ -194,13 +179,13 @@ func registerTools(s *sdk.Server, c *Client) {
 			setStrQuery(q, "node_type", in.NodeType)
 			setIntQuery(q, "limit", in.Limit)
 			setIntQuery(q, "offset", in.Offset)
-			return c.Do(ctx, http.MethodGet, "/api/v1/node-servers", q, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("list_nodes"), q, nil)
 		})
 
 	addReadTool(s, "get_node",
 		"Get one node server's details (address, role, status, configuration summary, latest resource usage).",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := nodeSubPath(in.ID, "")
+			path, err := expandOperationPath("get_node", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -210,7 +195,7 @@ func registerTools(s *sdk.Server, c *Client) {
 	addReadTool(s, "get_node_status",
 		"Get the live connection/runtime status of one node server (Agent connection, cores, process state).",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := nodeSubPath(in.ID, "/status")
+			path, err := expandOperationPath("get_node_status", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -220,7 +205,7 @@ func registerTools(s *sdk.Server, c *Client) {
 	addReadTool(s, "get_node_checkup",
 		"Get the latest security checkup report for one node server (advisory findings and hardening suggestions).",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := nodeSubPath(in.ID, "/checkup")
+			path, err := expandOperationPath("get_node_checkup", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -230,25 +215,25 @@ func registerTools(s *sdk.Server, c *Client) {
 	addReadTool(s, "get_node_checkup_summary",
 		"Get the aggregated security checkup summary across all node servers.",
 		func(ctx context.Context, _ emptyInput) (any, error) {
-			return c.Do(ctx, http.MethodGet, "/api/v1/node-servers/checkup/summary", nil, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("get_node_checkup_summary"), nil, nil)
 		})
 
 	addReadTool(s, "get_dashboard_status",
 		"Get the node servers dashboard summary (counts, online/offline, traffic and health overview).",
 		func(ctx context.Context, _ emptyInput) (any, error) {
-			return c.Do(ctx, http.MethodGet, "/api/v1/node-servers/dashboard", nil, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("get_dashboard_status"), nil, nil)
 		})
 
 	addReadTool(s, "get_node_online_summary",
 		"Get the online users summary across node servers (online counts and entry distribution).",
 		func(ctx context.Context, _ emptyInput) (any, error) {
-			return c.Do(ctx, http.MethodGet, "/api/v1/node-servers/online-summary", nil, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("get_node_online_summary"), nil, nil)
 		})
 
 	addReadTool(s, "list_node_inbounds",
 		"List inbound configurations of one node server (protocol, listen port, transport, TLS/REALITY settings).",
 		func(ctx context.Context, in listInboundsInput) (any, error) {
-			path, err := nodeSubPath(in.ID, "/inbound-configs")
+			path, err := expandOperationPath("list_node_inbounds", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -260,7 +245,7 @@ func registerTools(s *sdk.Server, c *Client) {
 	addReadTool(s, "list_node_outbounds",
 		"List outbound configurations of one node server (direct, proxy, chain, WARP, etc.).",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := nodeSubPath(in.ID, "/outbound-configs")
+			path, err := expandOperationPath("list_node_outbounds", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -277,13 +262,13 @@ func registerTools(s *sdk.Server, c *Client) {
 			setStrQuery(q, "status", in.Status)
 			setIntQuery(q, "limit", in.Limit)
 			setIntQuery(q, "offset", in.Offset)
-			return c.Do(ctx, http.MethodGet, "/api/v1/clients", q, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("list_clients"), q, nil)
 		})
 
 	addReadTool(s, "get_client",
 		"Get one client's details (email, status, plan, quota usage, expiry, balance-related summary).",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := clientSubPath(in.ID, "")
+			path, err := expandOperationPath("get_client", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -293,7 +278,7 @@ func registerTools(s *sdk.Server, c *Client) {
 	addReadTool(s, "get_client_orders",
 		"List plan orders belonging to one client.",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := clientSubPath(in.ID, "/orders")
+			path, err := expandOperationPath("get_client_orders", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -303,7 +288,7 @@ func registerTools(s *sdk.Server, c *Client) {
 	addReadTool(s, "get_client_traffic_periods",
 		"Get a client's per-billing-period traffic statistics (purchase-cycle usage).",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := clientSubPath(in.ID, "/traffic-periods")
+			path, err := expandOperationPath("get_client_traffic_periods", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -317,13 +302,13 @@ func registerTools(s *sdk.Server, c *Client) {
 			setStrQuery(q, "status", in.Status)
 			setIntQuery(q, "limit", in.Limit)
 			setIntQuery(q, "offset", in.Offset)
-			return c.Do(ctx, http.MethodGet, "/api/v1/subscriptions", q, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("list_subscriptions"), q, nil)
 		})
 
 	addReadTool(s, "get_subscription",
 		"Get one subscription's details (format, quota, usage, expiry, security mode). Token values are redacted.",
 		func(ctx context.Context, in nodeIDInput) (any, error) {
-			path, err := subscriptionSubPath(in.ID, "")
+			path, err := expandOperationPath("get_subscription", in.ID)
 			if err != nil {
 				return nil, err
 			}
@@ -336,25 +321,25 @@ func registerTools(s *sdk.Server, c *Client) {
 			q := map[string]string{}
 			setIntQuery(q, "limit", in.Limit)
 			setIntQuery(q, "offset", in.Offset)
-			return c.Do(ctx, http.MethodGet, "/api/v1/certificates", q, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("list_certificates"), q, nil)
 		})
 
 	addReadTool(s, "get_metrics_overview",
 		"Get the admin metrics overview (traffic, clients, nodes, certificates and security counters).",
 		func(ctx context.Context, _ emptyInput) (any, error) {
-			return c.Do(ctx, http.MethodGet, "/api/v1/metrics/overview", nil, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("get_metrics_overview"), nil, nil)
 		})
 
 	addReadTool(s, "get_node_metrics",
 		"Get node-level metrics (resource usage, connection/traffic time series summary).",
 		func(ctx context.Context, _ emptyInput) (any, error) {
-			return c.Do(ctx, http.MethodGet, "/api/v1/metrics/nodes", nil, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("get_node_metrics"), nil, nil)
 		})
 
 	addReadTool(s, "get_certificate_metrics",
 		"Get certificate metrics (counts by status and upcoming expirations).",
 		func(ctx context.Context, _ emptyInput) (any, error) {
-			return c.Do(ctx, http.MethodGet, "/api/v1/metrics/certificates", nil, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("get_certificate_metrics"), nil, nil)
 		})
 
 	addReadTool(s, "list_audit_events",
@@ -367,7 +352,7 @@ func registerTools(s *sdk.Server, c *Client) {
 			setStrQuery(q, "email", in.Email)
 			setIntQuery(q, "limit", in.Limit)
 			setIntQuery(q, "offset", in.Offset)
-			return c.Do(ctx, http.MethodGet, "/api/v1/security/audit-events", q, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("list_audit_events"), q, nil)
 		})
 
 	addReadTool(s, "list_subscription_access_logs",
@@ -381,13 +366,13 @@ func registerTools(s *sdk.Server, c *Client) {
 			setStrQuery(q, "email", in.Email)
 			setIntQuery(q, "limit", in.Limit)
 			setIntQuery(q, "offset", in.Offset)
-			return c.Do(ctx, http.MethodGet, "/api/v1/security/subscription-access-logs", q, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("list_subscription_access_logs"), q, nil)
 		})
 
 	addReadTool(s, "get_system_maintenance",
 		"Get whether maintenance mode is enabled, its message and source.",
 		func(ctx context.Context, _ emptyInput) (any, error) {
-			return c.Do(ctx, http.MethodGet, "/api/v1/system/maintenance", nil, nil)
+			return c.Do(ctx, http.MethodGet, operationPath("get_system_maintenance"), nil, nil)
 		})
 
 	addReadTool(s, "get_database_stats",

@@ -40,6 +40,9 @@ const overviewGuide = `# TERVION MCP 使用指南
 // NewServer builds the TERVION MCP server with its read-only tools, resources
 // and prompt templates.
 func NewServer(client *Client, version string) *sdk.Server {
+	if err := ValidateCatalog(); err != nil {
+		panic("mcp: invalid operation catalog: " + err.Error())
+	}
 	srv := sdk.NewServer(&sdk.Implementation{
 		Name:        "tervion",
 		Title:       "TERVION Panel",
