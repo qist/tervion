@@ -40,17 +40,19 @@ func (ServiceIPBan) TableName() string { return "service_ip_bans" }
 
 // SecurityAuditEvent is the GORM model for audit events.
 type SecurityAuditEvent struct {
-	ID           int64     `json:"id" gorm:"primaryKey;autoIncrement"`
-	Category     string    `json:"category" gorm:"size:32;not null"`
-	EventType    string    `json:"event_type" gorm:"size:64;not null"`
-	ServiceID    *int64    `json:"service_id"`
-	EndpointID   *int64    `json:"endpoint_id"`
-	UserID       *int64    `json:"user_id"`
-	RemoteIP     string    `json:"remote_ip" gorm:"size:64"`
-	Result       string    `json:"result" gorm:"size:32"`
-	Reason       string    `json:"reason" gorm:"size:255"`
-	MetadataJSON string    `json:"metadata_json" gorm:"type:longtext"`
-	CreatedAt    time.Time `json:"created_at" gorm:"index;not null"`
+	ID             int64     `json:"id" gorm:"primaryKey;autoIncrement"`
+	Category       string    `json:"category" gorm:"size:32;not null"`
+	EventType      string    `json:"event_type" gorm:"size:64;not null"`
+	ServiceID      *int64    `json:"service_id"`
+	EndpointID     *int64    `json:"endpoint_id"`
+	UserID         *int64    `json:"user_id"`
+	APITokenID     *int64    `json:"api_token_id" gorm:"index"`
+	MCPOperationID string    `json:"mcp_operation_id" gorm:"size:64"`
+	RemoteIP       string    `json:"remote_ip" gorm:"size:64"`
+	Result         string    `json:"result" gorm:"size:32"`
+	Reason         string    `json:"reason" gorm:"size:255"`
+	MetadataJSON   string    `json:"metadata_json" gorm:"type:longtext"`
+	CreatedAt      time.Time `json:"created_at" gorm:"index;not null"`
 }
 
 func (SecurityAuditEvent) TableName() string { return "security_audit_events" }

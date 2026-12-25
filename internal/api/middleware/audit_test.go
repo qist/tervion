@@ -2,8 +2,17 @@ package middleware
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/qist/sqlite"
+	"gorm.io/gorm"
+
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/service/audit"
 )
 
 // 管理写操作审计：分类与动作名从路由模板推导，必须是可读的 `分类_动作`。
@@ -26,6 +35,8 @@ func TestAuditEventFor(t *testing.T) {
 		{http.MethodPost, "/api/v1/backups/upload-restore", "system", "system_upload_restore"},
 		{http.MethodDelete, "/api/v1/certificates/:id", "system", "system_delete"},
 		{http.MethodPost, "/api/v1/users", "admin", "admin_create"},
+		{http.MethodPost, "/api/v1/node-servers/:id/sync", "system", "system_sync"},
+		{http.MethodPost, "/api/v1/runtime/apply", "system", "system_apply"},
 		// 未知前缀 → admin 兜底
 		{http.MethodPost, "/api/v1/whatever", "admin", "admin_create"},
 	}
@@ -37,13 +48,12 @@ func TestAuditEventFor(t *testing.T) {
 	}
 }
 
-// 已有专门日志的路径不能再写进安全审计，避免两套表重复/被高频上报写爆。
+// 高频/认证/回调类路径不写安全审计；管理写面（含 node-servers/runtime）必须留痕。
 func TestAuditWriteExempt(t *testing.T) {
 	exempt := []string{
 		"/api/v1/auth/login",
 		"/api/v1/client-auth/login",
 		"/api/v1/agent/report",
-		"/api/v1/node-servers/:id/sync",
 		"/api/v1/security/audit-events",
 	}
 	for _, route := range exempt {
@@ -59,11 +69,114 @@ func TestAuditWriteExempt(t *testing.T) {
 		}
 	}
 	// 正常业务写操作不能被误排除
-	for _, route := range []string{"/api/v1/clients", "/api/v1/plan-templates", "/api/v1/backups/:id/restore"} {
+	for _, route := range []string{
+		"/api/v1/clients", "/api/v1/plan-templates", "/api/v1/backups/:id/restore",
+		"/api/v1/node-servers/:id/sync", "/api/v1/runtime/apply",
+	} {
 		for _, p := range auditWriteExemptPrefixes {
 			if strings.HasPrefix(route, p) {
 				t.Errorf("%s 不应被排除（命中 %s）", route, p)
 			}
 		}
+	}
+}
+
+func setupAuditTestDB(t *testing.T) *gorm.DB {
+	t.Helper()
+	db, err := gorm.Open(sqlite.Open(":memory:"), &gorm.Config{})
+	if err != nil {
+		t.Skipf("内存 SQLite 不可用（跳过）：%v", err)
+	}
+	// 审计写入在 goroutine 中异步执行：限制单连接，避免连接池开新连接得到空内存库。
+	sqlDB, err := db.DB()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sqlDB.SetMaxOpenConns(1)
+	if err := db.AutoMigrate(&entity.SecurityAuditEvent{}, &entity.NodeAuditLog{}); err != nil {
+		t.Fatal(err)
+	}
+	audit.Register(db)
+	t.Cleanup(func() { audit.Register(nil) })
+	return db
+}
+
+func waitAuditRows[T any](t *testing.T, db *gorm.DB, want int) []T {
+	t.Helper()
+	var rows []T
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		db.Find(&rows)
+		if len(rows) >= want {
+			return rows
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("审计写入超时：期望 >=%d 行，实际 %d 行", want, len(rows))
+	return rows
+}
+
+// 管理写操作（含原豁免的 node-servers/runtime）必须把令牌 ID 落到顶层列，便于按令牌追责。
+func TestAuditWritesRecordsAPITokenID(t *testing.T) {
+	db := setupAuditTestDB(t)
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.Use(func(c *gin.Context) {
+		c.Set("user_id", int64(7))
+		c.Set("api_token_id", int64(42))
+		c.Set("mcp_operation_id", "client.suspend")
+		c.Next()
+	})
+	r.Use(AuditWrites())
+	paths := []string{
+		"/api/v1/node-servers/1/sync",
+		"/api/v1/runtime/apply",
+		"/api/v1/clients/1/suspend",
+	}
+	r.POST("/api/v1/node-servers/:id/sync", func(c *gin.Context) { c.Status(http.StatusOK) })
+	r.POST("/api/v1/runtime/apply", func(c *gin.Context) { c.Status(http.StatusOK) })
+	r.POST("/api/v1/clients/:id/suspend", func(c *gin.Context) { c.Status(http.StatusOK) })
+	for _, p := range paths {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodPost, p, nil))
+		if w.Code != http.StatusOK {
+			t.Fatalf("POST %s => %d", p, w.Code)
+		}
+	}
+	events := waitAuditRows[entity.SecurityAuditEvent](t, db, len(paths))
+	if len(events) != len(paths) {
+		t.Fatalf("期望 %d 条审计事件，实际 %d 条", len(paths), len(events))
+	}
+	for _, ev := range events {
+		if ev.APITokenID == nil || *ev.APITokenID != 42 {
+			t.Errorf("event %s 缺少 api_token_id: %v", ev.EventType, ev.APITokenID)
+		}
+		if ev.MCPOperationID != "client.suspend" {
+			t.Errorf("event %s 缺少 mcp_operation_id: %q", ev.EventType, ev.MCPOperationID)
+		}
+	}
+}
+
+// 节点语义审计（node_audit_logs）同样要归因到具体 API 令牌。
+func TestRecordNodeFromCtxRecordsAPITokenID(t *testing.T) {
+	db := setupAuditTestDB(t)
+	gin.SetMode(gin.TestMode)
+	c, _ := gin.CreateTestContext(httptest.NewRecorder())
+	c.Request = httptest.NewRequest(http.MethodPost, "/api/v1/node-servers/1/sync", nil)
+	c.Set("user_id", int64(7))
+	c.Set("api_token_id", int64(42))
+	c.Set("mcp_operation_id", "node.sync")
+	audit.RecordNodeFromCtx(c, 1, "sync_data", "", true, "")
+
+	rows := waitAuditRows[entity.NodeAuditLog](t, db, 1)
+	row := rows[0]
+	if row.AdminID != 7 {
+		t.Errorf("AdminID = %d, want 7", row.AdminID)
+	}
+	if row.APITokenID == nil || *row.APITokenID != 42 {
+		t.Errorf("APITokenID = %v, want 42", row.APITokenID)
+	}
+	if row.MCPOperationID != "node.sync" {
+		t.Errorf("MCPOperationID = %q, want node.sync", row.MCPOperationID)
 	}
 }

@@ -15,16 +15,16 @@ import (
 //   - /auth：登录/登出/2FA 已有更细的语义化事件（admin_login 等）
 //   - /client-auth：客户端自助行为，不属于管理端审计
 //   - /agent：节点上报/心跳，高频写会把审计表写爆
-//   - /node-servers：写操作走 node_audit_logs（节点操作日志），避免两张表重复
-//   - /security、/runtime、/metrics、/node-audit-logs：审计/任务查询本身
+//   - /security、/metrics、/node-audit-logs：审计/指标查询本身（无写路由）
 //   - /charge-callback*、/public：外部回调
+//
+// 注意：/node-servers 与 /runtime 不再豁免——两者是最大的管理写面，
+// 必须统一留痕并归因到 api_token_id（节点语义明细仍另写 node_audit_logs）。
 var auditWriteExemptPrefixes = []string{
 	"/api/v1/auth",
 	"/api/v1/client-auth",
 	"/api/v1/agent",
-	"/api/v1/node-servers",
 	"/api/v1/security",
-	"/api/v1/runtime",
 	"/api/v1/metrics",
 	"/api/v1/node-audit-logs",
 	"/api/v1/charge-callback",
@@ -49,6 +49,8 @@ var auditCategoryRules = []struct{ prefix, category string }{
 	{"/api/v1/users", "admin"},
 	{"/api/v1/roles", "admin"},
 	{"/api/v1/system", "system"},
+	{"/api/v1/node-servers", "system"},
+	{"/api/v1/runtime", "system"},
 	{"/api/v1/settings", "system"},
 	{"/api/v1/waf", "system"},
 	{"/api/v1/backups", "system"},
@@ -129,24 +131,31 @@ func AuditWrites() gin.HandlerFunc {
 			"path":   c.Request.URL.Path,
 			"status": status,
 		}
-		if tokenID, ok := c.Get("api_token_id"); ok {
+		tokenID := auditInt64(c, "api_token_id")
+		if tokenID != 0 {
 			metadata["auth_type"] = "api_token"
 			metadata["api_token_id"] = tokenID
 		}
 		audit.Record(audit.Event{
-			Category:  category,
-			EventType: event,
-			UserID:    auditUserID(c),
-			RemoteIP:  c.ClientIP(),
-			Result:    result,
-			Reason:    truncateReason(fmt.Sprintf("%s %s -> %d", method, c.Request.URL.Path, status)),
-			Metadata:  metadata,
+			Category:       category,
+			EventType:      event,
+			UserID:         auditUserID(c),
+			APITokenID:     tokenID,
+			MCPOperationID: c.GetString("mcp_operation_id"),
+			RemoteIP:       c.ClientIP(),
+			Result:         result,
+			Reason:         truncateReason(fmt.Sprintf("%s %s -> %d", method, c.Request.URL.Path, status)),
+			Metadata:       metadata,
 		})
 	}
 }
 
 func auditUserID(c *gin.Context) int64 {
-	v, ok := c.Get("user_id")
+	return auditInt64(c, "user_id")
+}
+
+func auditInt64(c *gin.Context, key string) int64 {
+	v, ok := c.Get(key)
 	if !ok {
 		return 0
 	}
