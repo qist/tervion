@@ -38,8 +38,9 @@ func apiTokenOperationAllowlist(c *gin.Context) ([]string, bool) {
 //     403 API_TOKEN_OPERATION_DENIED before reaching the handler.
 //   - X-Tervion-MCP-Operation-ID, when supplied, must equal the matched catalog
 //     operation ID (otherwise 403 API_TOKEN_OPERATION_MISMATCH).
-//   - On success the matched catalog operation ID is stored as
-//     "mcp_operation_id" so AuditWrites attributes the write to that operation.
+//   - Once a request matches a registered A/B write operation, its operation ID
+//     is stored as "mcp_operation_id" before the allowlist/header checks, so
+//     AuditWrites attributes both successful and denied writes to that operation.
 func TokenOperationGuard() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		allowlist, isAPIToken := apiTokenOperationAllowlist(c)
@@ -63,6 +64,7 @@ func TokenOperationGuard() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
+		c.Set("mcp_operation_id", op.ID)
 		if !operationAllowlistContains(allowlist, op.ID) {
 			response.Forbidden(c, "API_TOKEN_OPERATION_DENIED",
 				"api token operation_allowlist does not include "+op.ID)
@@ -75,8 +77,18 @@ func TokenOperationGuard() gin.HandlerFunc {
 			c.Abort()
 			return
 		}
-		c.Set("mcp_operation_id", op.ID)
 		c.Next()
+	}
+}
+
+// attributeMatchedWriteOperation records the matched Operation Catalog write
+// operation on the context, mirroring TokenOperationGuard. It is used when an
+// authenticated API token is rejected before the guard runs (read-only write),
+// so the attempted write is still attributed in the audit log.
+func attributeMatchedWriteOperation(c *gin.Context) {
+	op, matched := operation.MatchWrite(c.Request.Method, c.Request.URL.Path)
+	if matched && operation.IsWriteOperation(op.ID) {
+		c.Set("mcp_operation_id", op.ID)
 	}
 }
 

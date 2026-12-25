@@ -222,3 +222,44 @@ func TestTokenOperationGuardReadTokenStillBlockedByAuth(t *testing.T) {
 		t.Fatalf("read token write reached handler: %v", *hits)
 	}
 }
+
+func TestTokenOperationGuardAttributesDeniedMatchedOperation(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	old := apiTokenAuthenticator
+	SetAPITokenAuthenticator(&stubAPITokenAuth{principals: map[string]*apitoken.Principal{
+		"tv_suspend": {
+			TokenID: 21, UserID: 7, Username: "ops", Role: "operator",
+			Scope: apitoken.ScopeWrite, OperationAllowlist: []string{"client.suspend"},
+		},
+	}})
+	t.Cleanup(func() { SetAPITokenAuthenticator(old) })
+
+	var seen []string
+	r := gin.New()
+	r.Use(func(c *gin.Context) {
+		c.Next()
+		seen = append(seen, c.GetString("mcp_operation_id"))
+	})
+	r.Use(AuthRequired(), TokenOperationGuard())
+	hits := 0
+	handler := func(c *gin.Context) { hits++; c.Status(http.StatusOK) }
+	r.POST("/api/v1/clients/:id/restore", handler)
+	r.POST("/api/v1/clients/:id/reset-usage", handler)
+
+	// Matched A-grade write denied by allowlist still carries its catalog op ID.
+	w := operationReq(r, http.MethodPost, "/api/v1/clients/5/restore", "tv_suspend", "")
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_OPERATION_DENIED" {
+		t.Fatalf("restore: want 403 API_TOKEN_OPERATION_DENIED, got %d %s", w.Code, w.Body.String())
+	}
+	// Unmatched C-grade write must not get any operation attribution.
+	w = operationReq(r, http.MethodPost, "/api/v1/clients/5/reset-usage", "tv_suspend", "")
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_OPERATION_DENIED" {
+		t.Fatalf("reset-usage: want 403 API_TOKEN_OPERATION_DENIED, got %d %s", w.Code, w.Body.String())
+	}
+	if len(seen) != 2 || seen[0] != "client.restore" || seen[1] != "" {
+		t.Fatalf("denied operation attribution = %q, want [client.restore \"\"]", seen)
+	}
+	if hits != 0 {
+		t.Fatalf("denied writes reached handler %d times", hits)
+	}
+}

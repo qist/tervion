@@ -209,21 +209,23 @@ func AuthRequired() gin.HandlerFunc {
 				c.Abort()
 				return
 			}
-			if principal.Scope != apitoken.ScopeWrite {
-				switch c.Request.Method {
-				case http.MethodGet, http.MethodHead, http.MethodOptions:
-				default:
-					response.Forbidden(c, "API_TOKEN_READ_ONLY", "read-only api token cannot perform write operations")
-					c.Abort()
-					return
-				}
-			}
 			c.Set("user_id", principal.UserID)
 			c.Set("username", principal.Username)
 			c.Set("role", principal.Role)
 			c.Set("api_token_id", principal.TokenID)
 			c.Set("api_token_scope", principal.Scope)
 			c.Set("api_token_operation_allowlist", principal.OperationAllowlist)
+			if principal.Scope != apitoken.ScopeWrite {
+				switch c.Request.Method {
+				case http.MethodGet, http.MethodHead, http.MethodOptions:
+				default:
+					attributeMatchedWriteOperation(c)
+					response.Forbidden(c, "API_TOKEN_READ_ONLY", "read-only api token cannot perform write operations")
+					recordWriteAudit(c)
+					c.Abort()
+					return
+				}
+			}
 			c.Next()
 			return
 		}

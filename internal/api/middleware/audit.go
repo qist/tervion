@@ -109,54 +109,70 @@ func AuditWrites() gin.HandlerFunc {
 		}
 
 		c.Next()
+		recordWriteAudit(c)
+	}
+}
 
-		route := c.FullPath()
-		if route == "" {
+// recordWriteAudit records the outcome of an admin write request. AuditWrites
+// calls it after the handler chain; AuthRequired calls it when a read-only API
+// token write is rejected before reaching AuditWrites, so the denied attempt is
+// still recorded with its token and matched operation attribution.
+func recordWriteAudit(c *gin.Context) {
+	if c.GetBool("write_audit_recorded") {
+		return
+	}
+	method := c.Request.Method
+	if method != http.MethodPost && method != http.MethodPut &&
+		method != http.MethodPatch && method != http.MethodDelete {
+		return
+	}
+	route := c.FullPath()
+	if route == "" {
+		return
+	}
+	for _, p := range auditWriteExemptPrefixes {
+		if strings.HasPrefix(route, p) {
 			return
 		}
-		for _, p := range auditWriteExemptPrefixes {
-			if strings.HasPrefix(route, p) {
-				return
-			}
-		}
-
-		category, event := auditEventFor(method, route)
-		status := c.Writer.Status()
-		result := "success"
-		if status >= 400 {
-			result = "failure"
-		}
-		metadata := map[string]any{
-			"method": method,
-			"route":  route,
-			"path":   c.Request.URL.Path,
-			"status": status,
-		}
-		tokenID := auditInt64(c, "api_token_id")
-		if tokenID != 0 {
-			metadata["auth_type"] = "api_token"
-			metadata["api_token_id"] = tokenID
-		}
-		opID := c.GetString("mcp_operation_id")
-		if opID != "" {
-			metadata["mcp_operation_id"] = opID
-			metadata["dry_run"] = false
-			if op, ok := operation.ByID(opID); ok {
-				metadata["risk"] = string(op.Grade)
-			}
-		}
-		audit.Record(audit.Event{
-			Category:       category,
-			EventType:      event,
-			UserID:         auditUserID(c),
-			APITokenID:     tokenID,
-			MCPOperationID: opID,
-			RemoteIP:       c.ClientIP(),
-			Result:         result,
-			Reason:         truncateReason(fmt.Sprintf("%s %s -> %d", method, c.Request.URL.Path, status)),
-			Metadata:       metadata,
-		})
 	}
+	c.Set("write_audit_recorded", true)
+
+	category, event := auditEventFor(method, route)
+	status := c.Writer.Status()
+	result := "success"
+	if status >= 400 {
+		result = "failure"
+	}
+	metadata := map[string]any{
+		"method": method,
+		"route":  route,
+		"path":   c.Request.URL.Path,
+		"status": status,
+	}
+	tokenID := auditInt64(c, "api_token_id")
+	if tokenID != 0 {
+		metadata["auth_type"] = "api_token"
+		metadata["api_token_id"] = tokenID
+	}
+	opID := c.GetString("mcp_operation_id")
+	if opID != "" {
+		metadata["mcp_operation_id"] = opID
+		metadata["dry_run"] = false
+		if op, ok := operation.ByID(opID); ok {
+			metadata["risk"] = string(op.Grade)
+		}
+	}
+	audit.Record(audit.Event{
+		Category:       category,
+		EventType:      event,
+		UserID:         auditUserID(c),
+		APITokenID:     tokenID,
+		MCPOperationID: opID,
+		RemoteIP:       c.ClientIP(),
+		Result:         result,
+		Reason:         truncateReason(fmt.Sprintf("%s %s -> %d", method, c.Request.URL.Path, status)),
+		Metadata:       metadata,
+	})
 }
 
 func auditUserID(c *gin.Context) int64 {

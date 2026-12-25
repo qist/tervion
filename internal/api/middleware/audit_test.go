@@ -13,6 +13,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/qist/tervion/internal/model/entity"
+	apitoken "github.com/qist/tervion/internal/service/apitoken"
 	"github.com/qist/tervion/internal/service/audit"
 )
 
@@ -165,6 +166,91 @@ func TestAuditWritesRecordsAPITokenID(t *testing.T) {
 		}
 		if meta["mcp_operation_id"] != "client.suspend" || meta["risk"] != "A" || meta["dry_run"] != false {
 			t.Errorf("event %s metadata 缺少操作归因: %v", ev.EventType, meta)
+		}
+	}
+}
+
+// 只读令牌与 allowlist 拒绝的写请求必须留痕，并带上令牌/操作归因。
+func TestDeniedScopedTokenWritesAuditedWithAttribution(t *testing.T) {
+	db := setupAuditTestDB(t)
+	gin.SetMode(gin.TestMode)
+	old := apiTokenAuthenticator
+	SetAPITokenAuthenticator(&stubAPITokenAuth{principals: map[string]*apitoken.Principal{
+		"tv_read": {
+			TokenID: 31, UserID: 7, Username: "ops", Role: "operator",
+			Scope: apitoken.ScopeRead,
+		},
+		"tv_suspend": {
+			TokenID: 32, UserID: 7, Username: "ops", Role: "operator",
+			Scope: apitoken.ScopeWrite, OperationAllowlist: []string{"client.suspend"},
+		},
+	}})
+	t.Cleanup(func() { SetAPITokenAuthenticator(old) })
+
+	r := gin.New()
+	r.Use(AuthRequired(), AuditWrites(), TokenOperationGuard())
+	hits := 0
+	handler := func(c *gin.Context) { hits++; c.Status(http.StatusOK) }
+	r.POST("/api/v1/clients/:id/suspend", handler)
+	r.POST("/api/v1/clients/:id/restore", handler)
+	r.POST("/api/v1/clients/:id/reset-usage", handler)
+
+	cases := []struct {
+		token, path, code string
+	}{
+		{"tv_read", "/api/v1/clients/5/suspend", "API_TOKEN_READ_ONLY"},
+		{"tv_suspend", "/api/v1/clients/5/restore", "API_TOKEN_OPERATION_DENIED"},
+		{"tv_suspend", "/api/v1/clients/5/reset-usage", "API_TOKEN_OPERATION_DENIED"},
+	}
+	for _, tc := range cases {
+		w := operationReq(r, http.MethodPost, tc.path, tc.token, "")
+		if w.Code != http.StatusForbidden || errorCode(t, w) != tc.code {
+			t.Fatalf("%s: want 403 %s, got %d %s", tc.path, tc.code, w.Code, w.Body.String())
+		}
+	}
+	if hits != 0 {
+		t.Fatalf("denied writes reached handler %d times", hits)
+	}
+
+	rows := waitAuditRows[entity.SecurityAuditEvent](t, db, len(cases))
+	if len(rows) != len(cases) {
+		t.Fatalf("期望 %d 条审计事件，实际 %d 条", len(cases), len(rows))
+	}
+	type want struct {
+		tokenID int64
+		opID    string
+	}
+	wants := map[string]want{
+		"client_suspend":     {31, "client.suspend"},
+		"client_restore":     {32, "client.restore"},
+		"client_reset_usage": {32, ""},
+	}
+	for _, ev := range rows {
+		w, ok := wants[ev.EventType]
+		if !ok {
+			t.Errorf("unexpected audit event_type %q", ev.EventType)
+			continue
+		}
+		if ev.Result != "failure" || ev.APITokenID == nil || *ev.APITokenID != w.tokenID {
+			t.Errorf("%s: result/token = %q/%v, want failure/%d", ev.EventType, ev.Result, ev.APITokenID, w.tokenID)
+		}
+		if ev.MCPOperationID != w.opID {
+			t.Errorf("%s: mcp_operation_id = %q, want %q", ev.EventType, ev.MCPOperationID, w.opID)
+		}
+		var meta map[string]any
+		if err := json.Unmarshal([]byte(ev.MetadataJSON), &meta); err != nil {
+			t.Errorf("%s: metadata_json parse: %v", ev.EventType, err)
+			continue
+		}
+		if meta["status"] != float64(http.StatusForbidden) || meta["api_token_id"] != float64(w.tokenID) {
+			t.Errorf("%s: metadata status/token = %v/%v", ev.EventType, meta["status"], meta["api_token_id"])
+		}
+		if w.opID == "" {
+			if _, exists := meta["mcp_operation_id"]; exists {
+				t.Errorf("%s: unmatched write must not carry mcp_operation_id: %v", ev.EventType, meta)
+			}
+		} else if meta["mcp_operation_id"] != w.opID || meta["risk"] != "A" {
+			t.Errorf("%s: metadata operation attribution = %v", ev.EventType, meta)
 		}
 	}
 }
