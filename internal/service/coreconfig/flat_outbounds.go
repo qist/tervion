@@ -240,7 +240,7 @@ func normalizeFlatMultiplex(multiplex map[string]interface{}, xdrive bool) {
 				v = 0
 			}
 			multiplex[key] = v
-		} else if _, has := multiplex[key]; has {
+		} else {
 			delete(multiplex, key)
 		}
 	}
