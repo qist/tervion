@@ -2,9 +2,10 @@ package mcp
 
 import (
 	"errors"
-	"fmt"
 	"path"
 	"strings"
+
+	"github.com/qist/tervion/internal/operation"
 )
 
 // normalizeAPIPath validates a caller-supplied API path and returns its full
@@ -42,17 +43,5 @@ func normalizeAPIPath(raw string) (string, error) {
 // validateReadPath enforces the Operation Catalog's generic-tool allowlist and
 // blocklist. Curated tool paths are checked against the same policy at startup.
 func validateReadPath(fullPath string) error {
-	rel := strings.TrimPrefix(fullPath, "/api/v1")
-	lower := strings.ToLower(rel)
-	for _, blocked := range catalogBlockedSubstrings {
-		if strings.Contains(lower, blocked) {
-			return fmt.Errorf("path %q is blocked for AI tools (sensitive or credential-bearing endpoint)", rel)
-		}
-	}
-	for _, prefix := range catalogReadPrefixes {
-		if lower == prefix || strings.HasPrefix(lower, prefix+"/") {
-			return nil
-		}
-	}
-	return fmt.Errorf("path %q is not in the MCP read allowlist", rel)
+	return operation.ValidateReadPath(fullPath)
 }

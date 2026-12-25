@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "Dernière utilisation",
     "apiTokenRevoke": "Révoquer",
     "apiTokenRevokeConfirm": "Révoquer le jeton « {name} » ? Les clients qui l’utilisent perdront l’accès immédiatement.",
-    "apiTokenRevokedMsg": "Jeton révoqué"
+    "apiTokenRevokedMsg": "Jeton révoqué",
+    "apiTokenOperationAllowlist": "Liste blanche des opérations d'écriture",
+    "apiTokenOperationAllowlistPlaceholder": "Vide = écriture sans restriction",
+    "apiTokenOperationAllowlistHint": "S'applique uniquement aux jetons lecture/écriture : seules les opérations d'écriture réversibles de niveau A listées sont autorisées ; toute autre écriture (y compris les opérations de niveau C : variables d'environnement, base de données, restauration de sauvegarde) est refusée par le panneau.",
+    "apiTokenOperationAllowlistUnrestricted": "Sans restriction",
+    "apiTokenOperationSuspend": "Suspendre le client (client.suspend)",
+    "apiTokenOperationRestore": "Restaurer le client (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Échec de l'application au runtime Xray",

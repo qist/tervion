@@ -1,0 +1,358 @@
+// Package operation is TERVION's Operation Catalog: the single source of
+// truth for MCP tool names, panel API paths, risk grades, and the allowlist
+// used by panel-side token authorization middleware.
+package operation
+
+import (
+	"fmt"
+	"net/http"
+	"strconv"
+	"strings"
+)
+
+// Grade is the Operation Catalog risk tier.
+//
+//	read: read-only diagnostics, allowed with scope=read
+//	A:    reversible single-object write, plan_change -> confirm_change -> audit review
+//	B:    write requiring out-of-band approval before confirm
+//	C:    permanently hard-denied (env, database, secrets, restart, update,
+//	      restore, export, funds, and any write not explicitly registered as A/B)
+type Grade string
+
+const (
+	GradeRead Grade = "read"
+	GradeA    Grade = "A"
+	GradeB    Grade = "B"
+	GradeC    Grade = "C"
+)
+
+// Operation is one entry in the Operation Catalog, the single source of truth
+// for MCP tool names, panel API paths, and risk grades.
+type Operation struct {
+	ID          string   // unique operation ID; read operations use their MCP tool name
+	Tool        string   // MCP tool name; empty for panel-only operations
+	Method      string   // HTTP method
+	Paths       []string // /api/v1 path templates; ":id" expands to an object ID
+	Grade       Grade
+	Generic     bool   // true for panel_api_get (caller supplies path under read prefixes)
+	MinRole     string // minimum admin role for write operations
+	Destructive bool   // MCP DestructiveHint for write operations
+	Idempotent  bool   // MCP IdempotentHint for write operations
+	Summary     string // human-readable action summary for write operations
+	InspectPath string // read-only path template used to snapshot before/after state
+}
+
+// readOperations covers every curated read-only MCP tool (25 in total).
+var readOperations = []Operation{
+	{ID: "get_panel_overview", Tool: "get_panel_overview", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/system/stats", "/api/v1/node-servers/dashboard"}},
+	{ID: "list_nodes", Tool: "list_nodes", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers"}},
+	{ID: "get_node", Tool: "get_node", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/:id"}},
+	{ID: "get_node_status", Tool: "get_node_status", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/:id/status"}},
+	{ID: "get_node_checkup", Tool: "get_node_checkup", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/:id/checkup"}},
+	{ID: "get_node_checkup_summary", Tool: "get_node_checkup_summary", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/checkup/summary"}},
+	{ID: "get_dashboard_status", Tool: "get_dashboard_status", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/dashboard"}},
+	{ID: "get_node_online_summary", Tool: "get_node_online_summary", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/online-summary"}},
+	{ID: "list_node_inbounds", Tool: "list_node_inbounds", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/:id/inbound-configs"}},
+	{ID: "list_node_outbounds", Tool: "list_node_outbounds", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/node-servers/:id/outbound-configs"}},
+	{ID: "list_clients", Tool: "list_clients", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/clients"}},
+	{ID: "get_client", Tool: "get_client", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/clients/:id"}},
+	{ID: "get_client_orders", Tool: "get_client_orders", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/clients/:id/orders"}},
+	{ID: "get_client_traffic_periods", Tool: "get_client_traffic_periods", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/clients/:id/traffic-periods"}},
+	{ID: "list_subscriptions", Tool: "list_subscriptions", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/subscriptions"}},
+	{ID: "get_subscription", Tool: "get_subscription", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/subscriptions/:id"}},
+	{ID: "list_certificates", Tool: "list_certificates", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/certificates"}},
+	{ID: "get_metrics_overview", Tool: "get_metrics_overview", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/metrics/overview"}},
+	{ID: "get_node_metrics", Tool: "get_node_metrics", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/metrics/nodes"}},
+	{ID: "get_certificate_metrics", Tool: "get_certificate_metrics", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/metrics/certificates"}},
+	{ID: "list_audit_events", Tool: "list_audit_events", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/security/audit-events"}},
+	{ID: "list_subscription_access_logs", Tool: "list_subscription_access_logs", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/security/subscription-access-logs"}},
+	{ID: "get_system_maintenance", Tool: "get_system_maintenance", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/system/maintenance"}},
+	{ID: "get_database_stats", Tool: "get_database_stats", Method: http.MethodGet, Grade: GradeRead,
+		Paths: []string{"/api/v1/system/db-stats", "/api/v1/system/db-pool-stats"}},
+	{ID: "panel_api_get", Tool: "panel_api_get", Method: http.MethodGet, Grade: GradeRead, Generic: true},
+}
+
+// writeOperations lists the only writes permitted to be exposed to AI tools.
+// Everything absent is GradeC by default (fail-closed), so C-level paths such
+// as env/database/secrets/restart/update/restore/export/funds never reach the panel.
+var writeOperations = []Operation{
+	{ID: "client.suspend", Method: http.MethodPost, Grade: GradeA,
+		Paths:       []string{"/api/v1/clients/:id/suspend"},
+		MinRole:     "operator",
+		Destructive: false,
+		Idempotent:  true,
+		Summary:     "Suspend client",
+		InspectPath: "/api/v1/clients/:id"},
+	{ID: "client.restore", Method: http.MethodPost, Grade: GradeA,
+		Paths:       []string{"/api/v1/clients/:id/restore"},
+		MinRole:     "operator",
+		Destructive: false,
+		Idempotent:  true,
+		Summary:     "Restore client",
+		InspectPath: "/api/v1/clients/:id"},
+}
+
+var catalog = func() []Operation {
+	out := make([]Operation, 0, len(readOperations)+len(writeOperations))
+	out = append(out, readOperations...)
+	out = append(out, writeOperations...)
+	return out
+}()
+
+var catalogByID = func() map[string]Operation {
+	m := make(map[string]Operation, len(catalog))
+	for _, op := range catalog {
+		m[op.ID] = op
+	}
+	return m
+}()
+
+// catalogReadPrefixes are admin API path prefixes (relative to /api/v1) that
+// the generic panel_api_get tool may reach. The curated read tools above cover
+// the common flows; this allowlist is the long-tail escape hatch.
+var catalogReadPrefixes = []string{
+	"/node-servers",
+	"/clients",
+	"/subscriptions",
+	"/plan-templates",
+	"/plan-variants",
+	"/node-groups",
+	"/traffic-packs",
+	"/regions",
+	"/metrics",
+	"/security/audit-events",
+	"/security/subscription-access-logs",
+	"/certificates",
+	"/inbounds-with-server",
+	"/system/stats",
+	"/system/maintenance",
+	"/system/db-stats",
+	"/system/db-pool-stats",
+	"/system/releases",
+	"/system/update-jobs",
+	"/system/node-checkup",
+}
+
+// catalogBlockedSubstrings block secret-bearing or credential-returning endpoints
+// even when they live under an allowed prefix.
+var catalogBlockedSubstrings = []string{
+	"/download",
+	"/export",
+	"/install-script",
+	"/bootstrap-cmd",
+	"/bootstrap-token",
+	"/share-links",
+	"/short-links",
+	"/config-file",
+	"/env-config",
+	"/db-config",
+	"/github-config",
+	"/notification-config",
+	"/panel-config",
+	"/ca-cert",
+}
+
+// ReadOperations returns a copy of the curated read operations.
+func ReadOperations() []Operation {
+	out := make([]Operation, len(readOperations))
+	copy(out, readOperations)
+	return out
+}
+
+// All returns a copy of the full catalog for inspection and auditing.
+func All() []Operation {
+	out := make([]Operation, len(catalog))
+	copy(out, catalog)
+	return out
+}
+
+// ByID returns the catalog entry for id.
+func ByID(id string) (Operation, bool) {
+	op, ok := catalogByID[id]
+	return op, ok
+}
+
+// ValidateReadPath enforces the generic read allowlist and blocklist.
+// Curated tool paths are checked against the same policy at startup.
+func ValidateReadPath(fullPath string) error {
+	rel := strings.TrimPrefix(fullPath, "/api/v1")
+	lower := strings.ToLower(rel)
+	for _, blocked := range catalogBlockedSubstrings {
+		if strings.Contains(lower, blocked) {
+			return fmt.Errorf("path %q is blocked for AI tools (sensitive or credential-bearing endpoint)", rel)
+		}
+	}
+	for _, prefix := range catalogReadPrefixes {
+		if lower == prefix || strings.HasPrefix(lower, prefix+"/") {
+			return nil
+		}
+	}
+	return fmt.Errorf("path %q is not in the MCP read allowlist", rel)
+}
+
+// MatchWrite returns the explicitly registered write operation matching the
+// HTTP method and concrete request path (e.g. /api/v1/clients/42/suspend).
+func MatchWrite(method, fullPath string) (Operation, bool) {
+	lower := strings.ToLower(fullPath)
+	for _, op := range writeOperations {
+		if op.Method != method {
+			continue
+		}
+		for _, tmpl := range op.Paths {
+			if pathMatchesTemplate(lower, strings.ToLower(tmpl)) {
+				return op, true
+			}
+		}
+	}
+	return Operation{}, false
+}
+
+func pathMatchesTemplate(path, tmpl string) bool {
+	if !strings.Contains(tmpl, ":id") {
+		return path == tmpl
+	}
+	prefix, suffix, _ := strings.Cut(tmpl, ":id")
+	if !strings.HasPrefix(path, prefix) || !strings.HasSuffix(path, suffix) {
+		return false
+	}
+	mid := strings.TrimSuffix(strings.TrimPrefix(path, prefix), suffix)
+	if mid == "" {
+		return false
+	}
+	for _, r := range mid {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// ExpandPath substitutes ":id" in one of op's path templates with id (positive).
+func ExpandPath(op Operation, id int64) (string, error) {
+	if id <= 0 {
+		return "", fmt.Errorf("id must be a positive integer")
+	}
+	for _, tmpl := range op.Paths {
+		if strings.Contains(tmpl, ":id") {
+			return strings.Replace(tmpl, ":id", strconv.FormatInt(id, 10), 1), nil
+		}
+	}
+	return "", fmt.Errorf("operation %q does not take an object ID", op.ID)
+}
+
+// ExpandInspectPath resolves the read-only inspect path of a write operation.
+func ExpandInspectPath(op Operation, id int64) (string, error) {
+	if op.InspectPath == "" {
+		return "", fmt.Errorf("operation %q has no inspect path", op.ID)
+	}
+	if !strings.Contains(op.InspectPath, ":id") {
+		return op.InspectPath, nil
+	}
+	if id <= 0 {
+		return "", fmt.Errorf("id must be a positive integer")
+	}
+	return strings.Replace(op.InspectPath, ":id", strconv.FormatInt(id, 10), 1), nil
+}
+
+// IsWriteOperation reports whether id is an explicitly registered write
+// operation that may be granted to a token or planned through MCP.
+func IsWriteOperation(id string) bool {
+	op, ok := catalogByID[id]
+	return ok && (op.Grade == GradeA || op.Grade == GradeB)
+}
+
+// Validate enforces the catalog invariants; called at startup so any drift
+// between read tools, generic allowlist, and risk grades fails fast.
+func Validate() error {
+	seenID := map[string]bool{}
+	seenTool := map[string]bool{}
+	for _, op := range catalog {
+		if op.ID == "" || seenID[op.ID] {
+			return fmt.Errorf("duplicate or empty operation ID %q", op.ID)
+		}
+		seenID[op.ID] = true
+		if op.Method != http.MethodGet && op.Method != http.MethodPost &&
+			op.Method != http.MethodPut && op.Method != http.MethodPatch &&
+			op.Method != http.MethodDelete {
+			return fmt.Errorf("operation %q has invalid method %q", op.ID, op.Method)
+		}
+		if op.Grade == GradeRead {
+			if op.Method != http.MethodGet || op.Tool == "" || seenTool[op.Tool] {
+				return fmt.Errorf("invalid read operation %q (method=%s tool=%q)", op.ID, op.Method, op.Tool)
+			}
+			seenTool[op.Tool] = true
+			if op.Generic {
+				if op.ID != "panel_api_get" || len(op.Paths) != 0 {
+					return fmt.Errorf("invalid generic read operation %q", op.ID)
+				}
+				continue
+			}
+			if len(op.Paths) == 0 {
+				return fmt.Errorf("read operation %q has no paths", op.ID)
+			}
+			for _, p := range op.Paths {
+				if !strings.HasPrefix(p, "/api/v1/") {
+					return fmt.Errorf("read operation %q path %q must start with /api/v1/", op.ID, p)
+				}
+				probe := strings.Replace(p, ":id", "1", 1)
+				if err := ValidateReadPath(probe); err != nil {
+					return fmt.Errorf("read operation %q path %q violates read policy: %w", op.ID, p, err)
+				}
+			}
+		} else {
+			if op.Grade != GradeA && op.Grade != GradeB {
+				return fmt.Errorf("write operation %q must be explicitly graded A or B", op.ID)
+			}
+			if op.Method == http.MethodGet || len(op.Paths) == 0 {
+				return fmt.Errorf("write operation %q has invalid method/paths", op.ID)
+			}
+			if op.Tool != "" {
+				return fmt.Errorf("write operation %q must not register a 1:1 MCP tool", op.ID)
+			}
+			if op.Summary == "" || op.MinRole == "" {
+				return fmt.Errorf("write operation %q needs summary and min role", op.ID)
+			}
+			for _, p := range op.Paths {
+				if !strings.HasPrefix(p, "/api/v1/") {
+					return fmt.Errorf("write operation %q path %q must start with /api/v1/", op.ID, p)
+				}
+			}
+			if op.InspectPath != "" {
+				probe := strings.Replace(op.InspectPath, ":id", "1", 1)
+				if !strings.HasPrefix(probe, "/api/v1/") {
+					return fmt.Errorf("write operation %q inspect path %q must start with /api/v1/", op.ID, op.InspectPath)
+				}
+				if err := ValidateReadPath(probe); err != nil {
+					return fmt.Errorf("write operation %q inspect path %q violates read policy: %w", op.ID, op.InspectPath, err)
+				}
+				if !strings.Contains(op.InspectPath, ":id") {
+					return fmt.Errorf("write operation %q inspect path %q must contain :id", op.ID, op.InspectPath)
+				}
+			}
+		}
+	}
+	return nil
+}

@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "마지막 사용",
     "apiTokenRevoke": "폐기",
     "apiTokenRevokeConfirm": "토큰 \"{name}\"을(를) 폐기하시겠습니까? 해당 토큰을 사용하는 클라이언트는 즉시 접근할 수 없습니다.",
-    "apiTokenRevokedMsg": "토큰이 폐기되었습니다"
+    "apiTokenRevokedMsg": "토큰이 폐기되었습니다",
+    "apiTokenOperationAllowlist": "쓰기 작업 허용 목록",
+    "apiTokenOperationAllowlistPlaceholder": "비워 두면 쓰기 작업 무제한",
+    "apiTokenOperationAllowlistHint": "읽기/쓰기 토큰에만 적용: 목록에 포함된 A 등급 가역 쓰기 작업만 허용되며, 그 외 쓰기 요청(환경 변수, 데이터베이스, 백업 복원 등 C 등급 작업)은 패널에서 즉시 거부됩니다.",
+    "apiTokenOperationAllowlistUnrestricted": "제한 없음",
+    "apiTokenOperationSuspend": "클라이언트 일시 정지 (client.suspend)",
+    "apiTokenOperationRestore": "클라이언트 복원 (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Xray 런타임에 적용하지 못했습니다",

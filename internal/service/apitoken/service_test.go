@@ -181,3 +181,70 @@ func TestListOnlyOwnTokens(t *testing.T) {
 		t.Fatalf("unexpected token list: %+v", mine)
 	}
 }
+
+func TestCreateWithOperationAllowlist(t *testing.T) {
+	svc, gdb := newTestService(t)
+	ctx := context.Background()
+
+	created, err := svc.Create(ctx, 1, "admin", CreateInput{
+		Name: "mcp-write", Role: "operator", Scope: ScopeWrite,
+		OperationAllowlist: []string{" client.suspend ", "client.restore", "client.suspend"},
+	})
+	if err != nil {
+		t.Fatalf("Create with allowlist: %v", err)
+	}
+	if got := strings.Join([]string(created.Token.OperationAllowlist), ","); got != "client.suspend,client.restore" {
+		t.Fatalf("allowlist normalization = %q, want trimmed/deduped", got)
+	}
+	p, err := svc.Authenticate(ctx, created.Plaintext)
+	if err != nil {
+		t.Fatalf("Authenticate: %v", err)
+	}
+	if got := strings.Join(p.OperationAllowlist, ","); got != "client.suspend,client.restore" {
+		t.Fatalf("principal allowlist = %q", got)
+	}
+	var stored entity.APIToken
+	if err := gdb.First(&stored, created.Token.ID).Error; err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join([]string(stored.OperationAllowlist), ","); got != "client.suspend,client.restore" {
+		t.Fatalf("stored allowlist = %q", got)
+	}
+
+	// An empty allowlist on a write token keeps legacy unrestricted behavior.
+	free, err := svc.Create(ctx, 1, "admin", CreateInput{Name: "free", Role: "operator", Scope: ScopeWrite})
+	if err != nil {
+		t.Fatalf("Create without allowlist: %v", err)
+	}
+	p, err = svc.Authenticate(ctx, free.Plaintext)
+	if err != nil {
+		t.Fatalf("Authenticate free: %v", err)
+	}
+	if len(p.OperationAllowlist) != 0 {
+		t.Fatalf("free token allowlist = %v, want empty", p.OperationAllowlist)
+	}
+
+	// Read tokens cannot carry an allowlist.
+	if _, err := svc.Create(ctx, 1, "admin", CreateInput{
+		Role: "operator", Scope: ScopeRead, OperationAllowlist: []string{"client.suspend"},
+	}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("read scope with allowlist should be ErrInvalidInput, got %v", err)
+	}
+
+	badLists := [][]string{
+		{"system.env_config"},
+		{"client.delete"},
+		{"get_client"},
+		{"client.suspend", "system.db_config"},
+		{""},
+		{"  "},
+		{"client.suspend", ""},
+	}
+	for _, bad := range badLists {
+		if _, err := svc.Create(ctx, 1, "admin", CreateInput{
+			Role: "operator", Scope: ScopeWrite, OperationAllowlist: bad,
+		}); !errors.Is(err, ErrInvalidInput) {
+			t.Errorf("allowlist %v should be ErrInvalidInput, got %v", bad, err)
+		}
+	}
+}

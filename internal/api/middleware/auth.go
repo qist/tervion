@@ -223,6 +223,7 @@ func AuthRequired() gin.HandlerFunc {
 			c.Set("role", principal.Role)
 			c.Set("api_token_id", principal.TokenID)
 			c.Set("api_token_scope", principal.Scope)
+			c.Set("api_token_operation_allowlist", principal.OperationAllowlist)
 			c.Next()
 			return
 		}

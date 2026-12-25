@@ -215,6 +215,24 @@
           <el-option v-for="r in apiTokenRoleOptions" :key="r" :label="t(`user.roles.${roleI18nKey(r)}`)" :value="r" />
         </el-select>
       </el-form-item>
+      <el-form-item :label="t('auth.apiTokenOperationAllowlist')">
+        <el-select
+          v-model="apiTokenForm.operation_allowlist"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          :disabled="apiTokenForm.scope !== 'write'"
+          :placeholder="t('auth.apiTokenOperationAllowlistPlaceholder')"
+          style="width:260px"
+        >
+          <el-option
+            v-for="op in apiTokenWriteOperationOptions"
+            :key="op.id"
+            :label="t(op.labelKey)"
+            :value="op.id"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item :label="t('auth.apiTokenExpires')">
         <el-input-number v-model="apiTokenForm.expires_in_days" :min="1" :max="365" :step="1" style="width:130px" />
       </el-form-item>
@@ -223,7 +241,8 @@
       </el-form-item>
     </el-form>
     <div style="font-size:12px;color:#909399;line-height:1.6;margin:-6px 0 12px">
-      {{ t('auth.apiTokenScopeHint') }}
+      <div>{{ t('auth.apiTokenScopeHint') }}</div>
+      <div>{{ t('auth.apiTokenOperationAllowlistHint') }}</div>
     </div>
 
     <div class="table-scroll">
@@ -242,6 +261,17 @@
             <el-tag size="small" :type="row.scope === 'write' ? 'warning' : 'info'">
               {{ row.scope === 'write' ? t('auth.apiTokenScopeWrite') : t('auth.apiTokenScopeRead') }}
             </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('auth.apiTokenOperationAllowlist')" min-width="160">
+          <template #default="{ row }">
+            <template v-if="row.scope === 'write' && row.operation_allowlist?.length">
+              <el-tag v-for="op in row.operation_allowlist" :key="op" size="small" style="margin:2px">
+                {{ apiTokenOperationLabel(op) }}
+              </el-tag>
+            </template>
+            <span v-else-if="row.scope === 'write'" style="color:#909399">{{ t('auth.apiTokenOperationAllowlistUnrestricted') }}</span>
+            <span v-else style="color:#909399">-</span>
           </template>
         </el-table-column>
         <el-table-column :label="t('common.status')" width="100">
@@ -560,11 +590,21 @@ const apiTokenList = ref([])
 const apiTokenLoading = ref(false)
 const apiTokenCreating = ref(false)
 const createdApiToken = ref('')
-const apiTokenForm = ref({ name: '', scope: 'read', role: 'viewer', expires_in_days: 90 })
+// 写操作白名单选项：必须与 internal/operation/catalog.go 的 writeOperations 保持一致。
+const apiTokenWriteOperationOptions = [
+  { id: 'client.suspend', labelKey: 'auth.apiTokenOperationSuspend' },
+  { id: 'client.restore', labelKey: 'auth.apiTokenOperationRestore' },
+]
+const apiTokenForm = ref({ name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [] })
 const apiTokenRoleOptions = computed(() => {
   const curRank = ROLE_RANK[authStore.role] || 0
   return ['viewer', 'operator', 'admin', 'super_admin'].filter(r => ROLE_RANK[r] <= curRank)
 })
+
+function apiTokenOperationLabel(id) {
+  const opt = apiTokenWriteOperationOptions.find(o => o.id === id)
+  return opt ? t(opt.labelKey) : id
+}
 
 function roleI18nKey(role) {
   return ({ super_admin: 'superAdmin', admin: 'admin', operator: 'operator', viewer: 'viewer' })[role] || 'viewer'
@@ -573,7 +613,7 @@ function roleI18nKey(role) {
 async function openApiTokensDialog() {
   apiTokensVisible.value = true
   createdApiToken.value = ''
-  apiTokenForm.value = { name: '', scope: 'read', role: 'viewer', expires_in_days: 90 }
+  apiTokenForm.value = { name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [] }
   await loadApiTokens()
 }
 
@@ -597,14 +637,18 @@ async function handleCreateApiToken() {
   }
   apiTokenCreating.value = true
   try {
+    const scope = apiTokenForm.value.scope
+    const operationAllowlist = scope === 'write' ? [...(apiTokenForm.value.operation_allowlist || [])] : []
     const res = await createAPIToken({
       name,
-      scope: apiTokenForm.value.scope,
+      scope,
       role: apiTokenForm.value.role,
       expires_in_days: apiTokenForm.value.expires_in_days,
+      operation_allowlist: operationAllowlist,
     })
     createdApiToken.value = res?.plaintext || ''
     apiTokenForm.value.name = ''
+    apiTokenForm.value.operation_allowlist = []
     ElMessage.success(t('auth.apiTokenCreatedMsg'))
     await loadApiTokens()
   } catch (e) {

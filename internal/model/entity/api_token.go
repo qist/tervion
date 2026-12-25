@@ -17,11 +17,15 @@ type APIToken struct {
 	TokenPrefix string     `json:"token_prefix" gorm:"size:16;not null"`
 	Role        string     `json:"role" gorm:"size:32;not null;default:viewer"`
 	Scope       string     `json:"scope" gorm:"size:16;not null;default:read"`
-	ExpiresAt   *time.Time `json:"expires_at"`
-	LastUsedAt  *time.Time `json:"last_used_at"`
-	RevokedAt   *time.Time `json:"revoked_at"`
-	CreatedAt   time.Time  `json:"created_at" gorm:"not null"`
-	UpdatedAt   time.Time  `json:"updated_at" gorm:"not null"`
+	// OperationAllowlist restricts which A/B-grade write operations this write
+	// token may call through the panel API (Operation Catalog IDs). Empty means
+	// no restriction (legacy scope=write behavior).
+	OperationAllowlist StringList `json:"operation_allowlist" gorm:"type:longtext"`
+	ExpiresAt          *time.Time `json:"expires_at"`
+	LastUsedAt         *time.Time `json:"last_used_at"`
+	RevokedAt          *time.Time `json:"revoked_at"`
+	CreatedAt          time.Time  `json:"created_at" gorm:"not null"`
+	UpdatedAt          time.Time  `json:"updated_at" gorm:"not null"`
 }
 
 func (APIToken) TableName() string { return "api_tokens" }

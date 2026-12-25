@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "Lần dùng gần nhất",
     "apiTokenRevoke": "Thu hồi",
     "apiTokenRevokeConfirm": "Thu hồi token \"{name}\"? Các ứng dụng đang dùng token này sẽ mất quyền truy cập ngay lập tức.",
-    "apiTokenRevokedMsg": "Đã thu hồi token"
+    "apiTokenRevokedMsg": "Đã thu hồi token",
+    "apiTokenOperationAllowlist": "Danh sách cho phép thao tác ghi",
+    "apiTokenOperationAllowlistPlaceholder": "Để trống = không giới hạn thao tác ghi",
+    "apiTokenOperationAllowlistHint": "Chỉ áp dụng cho token đọc/ghi: chỉ cho phép các thao tác ghi cấp A có thể đảo ngược được liệt kê; mọi thao tác ghi khác (bao gồm thao tác cấp C như biến môi trường, cơ sở dữ liệu, khôi phục bản sao lưu) sẽ bị bảng điều khiển từ chối.",
+    "apiTokenOperationAllowlistUnrestricted": "Không giới hạn",
+    "apiTokenOperationSuspend": "Tạm dừng khách hàng (client.suspend)",
+    "apiTokenOperationRestore": "Khôi phục khách hàng (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Áp dụng vào Xray runtime thất bại",

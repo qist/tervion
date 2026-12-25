@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "آخرین استفاده",
     "apiTokenRevoke": "ابطال",
     "apiTokenRevokeConfirm": "آیا توکن «{name}» ابطال شود؟ کلاینت‌هایی که از آن استفاده می‌کنند بلافاصله دسترسی خود را از دست می‌دهند.",
-    "apiTokenRevokedMsg": "توکن ابطال شد"
+    "apiTokenRevokedMsg": "توکن ابطال شد",
+    "apiTokenOperationAllowlist": "فهرست مجاز عملیات نوشتن",
+    "apiTokenOperationAllowlistPlaceholder": "خالی = بدون محدودیت نوشتن",
+    "apiTokenOperationAllowlistHint": "فقط برای توکن‌های خواندن/نوشتن اعمال می‌شود: تنها عملیات نوشتن برگشت‌پذیر سطح A فهرست‌شده مجاز است؛ هر نوشتن دیگر (از جمله عملیات سطح C مانند متغیرهای محیطی، پایگاه داده، بازیابی پشتیبان) توسط پنل رد می‌شود.",
+    "apiTokenOperationAllowlistUnrestricted": "بدون محدودیت",
+    "apiTokenOperationSuspend": "تعلیق مشتری (client.suspend)",
+    "apiTokenOperationRestore": "بازیابی مشتری (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "اعمال روی محیط اجرای Xray ناموفق بود",

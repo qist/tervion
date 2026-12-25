@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "最終使用",
     "apiTokenRevoke": "失効",
     "apiTokenRevokeConfirm": "トークン「{name}」を失効させますか？使用中のクライアントは直ちにアクセスできなくなります。",
-    "apiTokenRevokedMsg": "トークンを失効しました"
+    "apiTokenRevokedMsg": "トークンを失効しました",
+    "apiTokenOperationAllowlist": "書き込み操作の許可リスト",
+    "apiTokenOperationAllowlistPlaceholder": "空欄 = 書き込み操作を制限しない",
+    "apiTokenOperationAllowlistHint": "読み書きトークンにのみ適用：リストに含まれる A 級の可逆な書き込み操作のみ許可され、その他の書き込み（環境変数・データベース・バックアップ復元などの C 級操作）はパネル側で拒否されます。",
+    "apiTokenOperationAllowlistUnrestricted": "制限なし",
+    "apiTokenOperationSuspend": "クライアントを一時停止 (client.suspend)",
+    "apiTokenOperationRestore": "クライアントを復元 (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Xray ランタイムへの適用に失敗しました",

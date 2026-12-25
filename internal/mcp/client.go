@@ -1,7 +1,7 @@
-// Package mcp implements TERVION's read-only MCP (Model Context Protocol)
-// server. It talks to the panel's admin REST API with a scoped API token
-// (tv_...) so AI clients can inspect and diagnose a deployment without ever
-// handling administrator passwords.
+// Package mcp implements TERVION's MCP (Model Context Protocol) server with
+// catalog-backed read diagnostics and plan/confirm A-grade write tools. It
+// talks to the panel's admin REST API with a scoped API token (tv_...) so AI
+// clients never handle administrator passwords.
 package mcp
 
 import (
@@ -55,6 +55,16 @@ func NewClient(baseURL, token string, insecureSkipVerify bool) *Client {
 // Do issues an authenticated admin API request and returns the redacted,
 // unwrapped `data` payload. HTTP >= 300 and non-zero API codes become errors.
 func (c *Client) Do(ctx context.Context, method, apiPath string, query map[string]string, body any) (any, error) {
+	return c.do(ctx, method, apiPath, query, body, "")
+}
+
+// DoWithOperation is Do plus the Operation Catalog attribution header used by
+// panel-side authorization/audit middleware for AI-driven write operations.
+func (c *Client) DoWithOperation(ctx context.Context, method, apiPath string, query map[string]string, body any, operationID string) (any, error) {
+	return c.do(ctx, method, apiPath, query, body, operationID)
+}
+
+func (c *Client) do(ctx context.Context, method, apiPath string, query map[string]string, body any, operationID string) (any, error) {
 	if c.baseURL == "" {
 		return nil, errors.New("panel URL is not configured (set --server or TERVION_MCP_URL)")
 	}
@@ -87,6 +97,9 @@ func (c *Client) Do(ctx context.Context, method, apiPath string, query map[strin
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
 	req.Header.Set("Accept", "application/json")
+	if operationID != "" {
+		req.Header.Set("X-Tervion-MCP-Operation-ID", operationID)
+	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

@@ -58,10 +58,11 @@ func (h *Handler) Create(c *gin.Context) {
 		Category: "auth", EventType: "api_token_create", UserID: userID,
 		RemoteIP: c.ClientIP(), Result: "success",
 		Metadata: map[string]any{
-			"token_id": created.Token.ID,
-			"name":     created.Token.Name,
-			"role":     created.Token.Role,
-			"scope":    created.Token.Scope,
+			"token_id":            created.Token.ID,
+			"name":                created.Token.Name,
+			"role":                created.Token.Role,
+			"scope":               created.Token.Scope,
+			"operation_allowlist": []string(created.Token.OperationAllowlist),
 		},
 	})
 	c.Header("Cache-Control", "no-store")

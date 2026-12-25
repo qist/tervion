@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -153,6 +154,17 @@ func TestAuditWritesRecordsAPITokenID(t *testing.T) {
 		}
 		if ev.MCPOperationID != "client.suspend" {
 			t.Errorf("event %s 缺少 mcp_operation_id: %q", ev.EventType, ev.MCPOperationID)
+		}
+		var meta map[string]any
+		if err := json.Unmarshal([]byte(ev.MetadataJSON), &meta); err != nil {
+			t.Errorf("event %s metadata_json 解析失败: %v", ev.EventType, err)
+			continue
+		}
+		if meta["auth_type"] != "api_token" || meta["api_token_id"] != float64(42) {
+			t.Errorf("event %s metadata 缺少令牌归因: %v", ev.EventType, meta)
+		}
+		if meta["mcp_operation_id"] != "client.suspend" || meta["risk"] != "A" || meta["dry_run"] != false {
+			t.Errorf("event %s metadata 缺少操作归因: %v", ev.EventType, meta)
 		}
 	}
 }

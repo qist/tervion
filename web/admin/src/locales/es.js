@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "Último uso",
     "apiTokenRevoke": "Revocar",
     "apiTokenRevokeConfirm": "¿Revocar el token «{name}»? Los clientes que lo usen perderán el acceso de inmediato.",
-    "apiTokenRevokedMsg": "Token revocado"
+    "apiTokenRevokedMsg": "Token revocado",
+    "apiTokenOperationAllowlist": "Lista blanca de operaciones de escritura",
+    "apiTokenOperationAllowlistPlaceholder": "Vacío = sin restricción de escritura",
+    "apiTokenOperationAllowlistHint": "Solo se aplica a tokens de lectura/escritura: solo se permiten las operaciones de escritura reversibles de grado A enumeradas; cualquier otra escritura (incluidas operaciones de grado C como variables de entorno, base de datos, restauración de copias) será rechazada por el panel.",
+    "apiTokenOperationAllowlistUnrestricted": "Sin restricción",
+    "apiTokenOperationSuspend": "Suspender cliente (client.suspend)",
+    "apiTokenOperationRestore": "Restaurar cliente (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "No se pudo aplicar al entorno de ejecución de Xray",

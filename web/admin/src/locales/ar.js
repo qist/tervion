@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "آخر استخدام",
     "apiTokenRevoke": "إلغاء",
     "apiTokenRevokeConfirm": "هل تريد إلغاء الرمز \"{name}\"؟ سيفقد العملاء الذين يستخدمونه الوصول فورًا.",
-    "apiTokenRevokedMsg": "تم إلغاء الرمز"
+    "apiTokenRevokedMsg": "تم إلغاء الرمز",
+    "apiTokenOperationAllowlist": "قائمة عمليات الكتابة المسموح بها",
+    "apiTokenOperationAllowlistPlaceholder": "فارغ = دون قيود على الكتابة",
+    "apiTokenOperationAllowlistHint": "يُطبق على رموز القراءة/الكتابة فقط: يُسمح فقط بعمليات الكتابة القابلة للعكس من المستوى A المدرجة؛ أي عملية كتابة أخرى (بما في ذلك عمليات المستوى C مثل متغيرات البيئة وقاعدة البيانات واستعادة النسخ الاحتياطي) سيرفضها اللوحة.",
+    "apiTokenOperationAllowlistUnrestricted": "غير مقيد",
+    "apiTokenOperationSuspend": "تعليق العميل (client.suspend)",
+    "apiTokenOperationRestore": "استعادة العميل (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "فشل التطبيق على بيئة تشغيل Xray",

@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -132,17 +133,22 @@ func TestPathPolicy(t *testing.T) {
 }
 
 type fakePanel struct {
-	mu    sync.Mutex
-	calls []string
-	ts    *httptest.Server
+	mu           sync.Mutex
+	calls        []string
+	writeHeaders []string
+	clientStatus string
+	ts           *httptest.Server
 }
 
 func newFakePanel(t *testing.T) *fakePanel {
 	t.Helper()
-	fp := &fakePanel{}
+	fp := &fakePanel{clientStatus: "active"}
 	fp.ts = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fp.mu.Lock()
 		fp.calls = append(fp.calls, r.Method+" "+r.URL.RequestURI())
+		if r.Method != http.MethodGet {
+			fp.writeHeaders = append(fp.writeHeaders, r.Method+" "+r.URL.Path+" op="+r.Header.Get("X-Tervion-MCP-Operation-ID"))
+		}
 		fp.mu.Unlock()
 
 		w.Header().Set("Content-Type", "application/json")
@@ -160,6 +166,36 @@ func newFakePanel(t *testing.T) *fakePanel {
 			_, _ = io.WriteString(w, `{"data":{"total":1,"nodes":[{"id":1,"name":"n1"}]}}`)
 		case "/api/v1/clients":
 			_, _ = io.WriteString(w, `{"data":{"items":[],"total":0}}`)
+		case "/api/v1/clients/123":
+			if r.Method != http.MethodGet {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			fp.mu.Lock()
+			status := fp.clientStatus
+			fp.mu.Unlock()
+			_, _ = fmt.Fprintf(w, `{"data":{"id":123,"email":"test@example.com","status":%q,"password":"leak"}}`, status)
+		case "/api/v1/clients/123/suspend":
+			if r.Method != http.MethodPost {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			fp.mu.Lock()
+			fp.clientStatus = "suspended"
+			fp.mu.Unlock()
+			_, _ = io.WriteString(w, `{"data":{"message":"client suspended"}}`)
+		case "/api/v1/clients/123/restore":
+			if r.Method != http.MethodPost {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			fp.mu.Lock()
+			fp.clientStatus = "active"
+			fp.mu.Unlock()
+			_, _ = io.WriteString(w, `{"data":{"message":"client restored"}}`)
 		case "/api/v1/node-servers/checkup/summary":
 			_, _ = io.WriteString(w, `{"data":[{"server_id":1,"summary":{"high":1,"warn":3}}]}`)
 		default:
@@ -177,6 +213,20 @@ func (fp *fakePanel) snapshotCalls() []string {
 	out := make([]string, len(fp.calls))
 	copy(out, fp.calls)
 	return out
+}
+
+func (fp *fakePanel) snapshotWriteHeaders() []string {
+	fp.mu.Lock()
+	defer fp.mu.Unlock()
+	out := make([]string, len(fp.writeHeaders))
+	copy(out, fp.writeHeaders)
+	return out
+}
+
+func (fp *fakePanel) currentClientStatus() string {
+	fp.mu.Lock()
+	defer fp.mu.Unlock()
+	return fp.clientStatus
 }
 
 func newTestSession(t *testing.T, fp *fakePanel) *sdk.ClientSession {
@@ -211,7 +261,7 @@ func toolText(t *testing.T, res *sdk.CallToolResult) string {
 	return tc.Text
 }
 
-func TestServerListsReadOnlyTools(t *testing.T) {
+func TestServerToolAnnotations(t *testing.T) {
 	fp := newFakePanel(t)
 	cs := newTestSession(t, fp)
 	res, err := cs.ListTools(context.Background(), nil)
@@ -221,15 +271,34 @@ func TestServerListsReadOnlyTools(t *testing.T) {
 	if len(res.Tools) < 20 {
 		t.Fatalf("expected at least 20 tools, got %d", len(res.Tools))
 	}
+	readTools := map[string]bool{}
+	for _, op := range readOperations {
+		readTools[op.Tool] = true
+	}
+	writeTools := map[string]bool{"plan_change": true, "confirm_change": true}
 	seen := map[string]bool{}
 	for _, tool := range res.Tools {
 		seen[tool.Name] = true
-		if tool.Annotations == nil || !tool.Annotations.ReadOnlyHint {
-			t.Errorf("tool %q must be marked read-only", tool.Name)
+		if tool.Annotations == nil {
+			t.Errorf("tool %q has no annotations", tool.Name)
+			continue
 		}
 		if tool.Description == "" {
 			t.Errorf("tool %q has no description", tool.Name)
 		}
+		if readTools[tool.Name] {
+			if !tool.Annotations.ReadOnlyHint {
+				t.Errorf("read tool %q must be marked read-only", tool.Name)
+			}
+			continue
+		}
+		if writeTools[tool.Name] {
+			if tool.Annotations.ReadOnlyHint {
+				t.Errorf("write tool %q must not be marked read-only", tool.Name)
+			}
+			continue
+		}
+		t.Errorf("unknown tool %q", tool.Name)
 	}
 	for _, want := range []string{
 		"get_panel_overview", "list_nodes", "get_node", "get_node_status", "get_node_checkup",
@@ -237,6 +306,7 @@ func TestServerListsReadOnlyTools(t *testing.T) {
 		"get_client_traffic_periods", "list_subscriptions", "get_subscription", "list_certificates",
 		"get_metrics_overview", "list_audit_events", "list_subscription_access_logs",
 		"get_system_maintenance", "get_database_stats", "panel_api_get",
+		"plan_change", "confirm_change",
 	} {
 		if !seen[want] {
 			t.Errorf("missing tool %q", want)

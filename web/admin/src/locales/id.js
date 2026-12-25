@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "Terakhir digunakan",
     "apiTokenRevoke": "Cabut",
     "apiTokenRevokeConfirm": "Cabut token \"{name}\"? Klien yang menggunakannya akan langsung kehilangan akses.",
-    "apiTokenRevokedMsg": "Token dicabut"
+    "apiTokenRevokedMsg": "Token dicabut",
+    "apiTokenOperationAllowlist": "Daftar izin operasi tulis",
+    "apiTokenOperationAllowlistPlaceholder": "Kosong = tanpa batasan operasi tulis",
+    "apiTokenOperationAllowlistHint": "Hanya berlaku untuk token baca/tulis: hanya operasi tulis reversibel tingkat A yang tercantum yang diizinkan; operasi tulis lain (termasuk operasi tingkat C seperti variabel lingkungan, basis data, pemulihan cadangan) akan ditolak oleh panel.",
+    "apiTokenOperationAllowlistUnrestricted": "Tanpa batasan",
+    "apiTokenOperationSuspend": "Tangguhkan klien (client.suspend)",
+    "apiTokenOperationRestore": "Pulihkan klien (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Gagal menerapkan ke runtime Xray",

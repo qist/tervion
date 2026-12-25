@@ -818,7 +818,13 @@ export default {
     apiTokenLastUsed: 'Last Used',
     apiTokenRevoke: 'Revoke',
     apiTokenRevokeConfirm: 'Revoke token "{name}"? Clients using it will lose access immediately.',
-    apiTokenRevokedMsg: 'Token revoked'
+    apiTokenRevokedMsg: 'Token revoked',
+    apiTokenOperationAllowlist: 'Write operation allowlist',
+    apiTokenOperationAllowlistPlaceholder: 'Empty = unrestricted writes',
+    apiTokenOperationAllowlistHint: 'Applies to Read/Write tokens only: only the listed A-grade reversible write operations are allowed; any other write (including C-grade env, database, backup/restore) is rejected by the panel.',
+    apiTokenOperationAllowlistUnrestricted: 'Unrestricted',
+    apiTokenOperationSuspend: 'Suspend client (client.suspend)',
+    apiTokenOperationRestore: 'Restore client (client.restore)'
   },
   xrayRuntime: {
     applyFailed: 'Failed to apply to Xray runtime',

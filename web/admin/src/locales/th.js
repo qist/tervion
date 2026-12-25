@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "ใช้งานล่าสุด",
     "apiTokenRevoke": "เพิกถอน",
     "apiTokenRevokeConfirm": "เพิกถอนโทเค็น \"{name}\" ใช่หรือไม่ ไคลเอนต์ที่ใช้โทเค็นนี้จะเข้าถึงไม่ได้ทันที",
-    "apiTokenRevokedMsg": "เพิกถอนโทเค็นแล้ว"
+    "apiTokenRevokedMsg": "เพิกถอนโทเค็นแล้ว",
+    "apiTokenOperationAllowlist": "รายการอนุญาตการดำเนินการเขียน",
+    "apiTokenOperationAllowlistPlaceholder": "เว้นว่าง = ไม่จำกัดการเขียน",
+    "apiTokenOperationAllowlistHint": "ใช้เฉพาะกับโทเค็นอ่าน/เขียน: อนุญาตเฉพาะการดำเนินการเขียนระดับ A ที่ย้อนกลับได้ตามรายการเท่านั้น การเขียนอื่นๆ (รวมถึงการดำเนินการระดับ C เช่น ตัวแปรสภาพแวดล้อม ฐานข้อมูล การคืนค่าสำรอง) จะถูกปฏิเสธโดยแผงควบคุม",
+    "apiTokenOperationAllowlistUnrestricted": "ไม่จำกัด",
+    "apiTokenOperationSuspend": "ระงับไคลเอนต์ (client.suspend)",
+    "apiTokenOperationRestore": "คืนสถานะไคลเอนต์ (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "นำไปใช้กับรันไทม์ Xray ไม่สำเร็จ",

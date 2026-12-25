@@ -189,3 +189,49 @@ func TestCreateRejectsRoleEscalationAndCrossUserRevoke(t *testing.T) {
 		t.Fatalf("invalid id: want 400, got %d", w.Code)
 	}
 }
+
+func TestCreateAPITokenWithOperationAllowlist(t *testing.T) {
+	r, _, _ := newTestEnv(t)
+
+	w := doJSON(r, http.MethodPost, "/api-tokens",
+		`{"name":"mcp-write","role":"operator","scope":"write","operation_allowlist":["client.suspend","client.restore","client.suspend"]}`, "admin")
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create with allowlist: want 201, got %d: %s", w.Code, w.Body.String())
+	}
+	var created struct {
+		Data struct {
+			Token struct {
+				Scope              string   `json:"scope"`
+				OperationAllowlist []string `json:"operation_allowlist"`
+			} `json:"token"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if got := strings.Join(created.Data.Token.OperationAllowlist, ","); got != "client.suspend,client.restore" {
+		t.Fatalf("response allowlist = %q", got)
+	}
+
+	// Omitted allowlist serializes as [] (not null).
+	w = doJSON(r, http.MethodPost, "/api-tokens", `{"name":"plain","role":"viewer","scope":"read"}`, "admin")
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create without allowlist: want 201, got %d: %s", w.Code, w.Body.String())
+	}
+	if !strings.Contains(w.Body.String(), `"operation_allowlist":[]`) {
+		t.Fatalf("default allowlist should serialize as []: %s", w.Body.String())
+	}
+
+	// Invalid allowlist entries and read-scope allowlists are rejected.
+	for _, body := range []string{
+		`{"name":"bad","role":"operator","scope":"write","operation_allowlist":["system.env_config"]}`,
+		`{"name":"bad","role":"operator","scope":"write","operation_allowlist":["get_client"]}`,
+		`{"name":"bad","role":"operator","scope":"read","operation_allowlist":["client.suspend"]}`,
+		`{"name":"bad","role":"operator","scope":"write","operation_allowlist":[""]}`,
+	} {
+		w = doJSON(r, http.MethodPost, "/api-tokens", body, "admin")
+		if w.Code != http.StatusBadRequest {
+			t.Errorf("body %s: want 400, got %d: %s", body, w.Code, w.Body.String())
+		}
+	}
+}

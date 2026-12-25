@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "Последнее использование",
     "apiTokenRevoke": "Отозвать",
     "apiTokenRevokeConfirm": "Отозвать токен «{name}»? Клиенты, использующие его, немедленно потеряют доступ.",
-    "apiTokenRevokedMsg": "Токен отозван"
+    "apiTokenRevokedMsg": "Токен отозван",
+    "apiTokenOperationAllowlist": "Белый список операций записи",
+    "apiTokenOperationAllowlistPlaceholder": "Пусто = без ограничений на запись",
+    "apiTokenOperationAllowlistHint": "Действует только для токенов чтения/записи: разрешены только перечисленные обратимые операции записи уровня A; любые другие операции записи (включая операции уровня C: переменные окружения, база данных, восстановление из резервной копии) отклоняются панелью.",
+    "apiTokenOperationAllowlistUnrestricted": "Без ограничений",
+    "apiTokenOperationSuspend": "Приостановить клиента (client.suspend)",
+    "apiTokenOperationRestore": "Восстановить клиента (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Не удалось применить изменения к среде выполнения Xray",

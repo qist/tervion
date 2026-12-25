@@ -818,7 +818,13 @@ export default {
     apiTokenLastUsed: '最近使用',
     apiTokenRevoke: '吊销',
     apiTokenRevokeConfirm: '确定吊销令牌「{name}」吗？使用该令牌的客户端将立即无法访问。',
-    apiTokenRevokedMsg: '令牌已吊销'
+    apiTokenRevokedMsg: '令牌已吊销',
+    apiTokenOperationAllowlist: '写操作白名单',
+    apiTokenOperationAllowlistPlaceholder: '留空 = 不限制写操作',
+    apiTokenOperationAllowlistHint: '仅对读写令牌生效：只允许所列的 A 级可逆写操作；其他写请求（含环境变量、数据库、备份恢复等 C 级操作）会被面板直接拒绝。',
+    apiTokenOperationAllowlistUnrestricted: '未限制',
+    apiTokenOperationSuspend: '暂停客户 (client.suspend)',
+    apiTokenOperationRestore: '恢复客户 (client.restore)'
   },
   xrayRuntime: {
     applyFailed: '应用到 Xray 运行时失败',

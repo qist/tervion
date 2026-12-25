@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/qist/tervion/internal/operation"
 	"github.com/qist/tervion/internal/service/audit"
 )
 
@@ -136,12 +137,20 @@ func AuditWrites() gin.HandlerFunc {
 			metadata["auth_type"] = "api_token"
 			metadata["api_token_id"] = tokenID
 		}
+		opID := c.GetString("mcp_operation_id")
+		if opID != "" {
+			metadata["mcp_operation_id"] = opID
+			metadata["dry_run"] = false
+			if op, ok := operation.ByID(opID); ok {
+				metadata["risk"] = string(op.Grade)
+			}
+		}
 		audit.Record(audit.Event{
 			Category:       category,
 			EventType:      event,
 			UserID:         auditUserID(c),
 			APITokenID:     tokenID,
-			MCPOperationID: c.GetString("mcp_operation_id"),
+			MCPOperationID: opID,
 			RemoteIP:       c.ClientIP(),
 			Result:         result,
 			Reason:         truncateReason(fmt.Sprintf("%s %s -> %d", method, c.Request.URL.Path, status)),

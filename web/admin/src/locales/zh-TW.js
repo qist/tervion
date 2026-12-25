@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "最近使用",
     "apiTokenRevoke": "撤銷",
     "apiTokenRevokeConfirm": "確定撤銷權杖「{name}」嗎？使用該權杖的用戶端將立即無法存取。",
-    "apiTokenRevokedMsg": "權杖已撤銷"
+    "apiTokenRevokedMsg": "權杖已撤銷",
+    "apiTokenOperationAllowlist": "寫操作白名單",
+    "apiTokenOperationAllowlistPlaceholder": "留空 = 不限制寫操作",
+    "apiTokenOperationAllowlistHint": "僅對讀寫權杖生效：只允許所列的 A 級可逆寫操作；其他寫請求（含環境變數、資料庫、備份還原等 C 級操作）會被面板直接拒絕。",
+    "apiTokenOperationAllowlistUnrestricted": "未限制",
+    "apiTokenOperationSuspend": "暫停客戶 (client.suspend)",
+    "apiTokenOperationRestore": "恢復客戶 (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "套用至 Xray 執行階段失敗",

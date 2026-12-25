@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "Son kullanım",
     "apiTokenRevoke": "İptal et",
     "apiTokenRevokeConfirm": "\"{name}\" belirteci iptal edilsin mi? Bu belirteci kullanan istemciler hemen erişimini kaybeder.",
-    "apiTokenRevokedMsg": "Belirteç iptal edildi"
+    "apiTokenRevokedMsg": "Belirteç iptal edildi",
+    "apiTokenOperationAllowlist": "Yazma işlemleri izin listesi",
+    "apiTokenOperationAllowlistPlaceholder": "Boş = yazma işlemlerinde sınırsız",
+    "apiTokenOperationAllowlistHint": "Yalnızca okuma/yazma belirteçleri için geçerlidir: yalnızca listelenen A düzeyi geri alınabilir yazma işlemlerine izin verilir; diğer tüm yazmalar (ortam değişkenleri, veritabanı, yedek geri yükleme gibi C düzeyi işlemler dahil) panel tarafından reddedilir.",
+    "apiTokenOperationAllowlistUnrestricted": "Sınırsız",
+    "apiTokenOperationSuspend": "İstemciyi askıya al (client.suspend)",
+    "apiTokenOperationRestore": "İstemciyi geri yükle (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Xray çalışma zamanına uygulanamadı",

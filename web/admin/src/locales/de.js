@@ -820,7 +820,13 @@ export default {
     "apiTokenLastUsed": "Zuletzt verwendet",
     "apiTokenRevoke": "Widerrufen",
     "apiTokenRevokeConfirm": "Token „{name}“ widerrufen? Clients mit diesem Token verlieren sofort den Zugriff.",
-    "apiTokenRevokedMsg": "Token widerrufen"
+    "apiTokenRevokedMsg": "Token widerrufen",
+    "apiTokenOperationAllowlist": "Schreibvorgänge-Allowlist",
+    "apiTokenOperationAllowlistPlaceholder": "Leer = keine Einschränkung für Schreibvorgänge",
+    "apiTokenOperationAllowlistHint": "Gilt nur für Lese/Schreib-Token: Nur die aufgeführten umkehrbaren A-Schreibvorgänge sind erlaubt; alle anderen Schreibanfragen (einschließlich C-Operationen wie Umgebungsvariablen, Datenbank, Backup-Wiederherstellung) werden vom Panel abgelehnt.",
+    "apiTokenOperationAllowlistUnrestricted": "Uneingeschränkt",
+    "apiTokenOperationSuspend": "Client sperren (client.suspend)",
+    "apiTokenOperationRestore": "Client wiederherstellen (client.restore)"
   },
   "xrayRuntime": {
     "applyFailed": "Anwenden auf die Xray-Laufzeit fehlgeschlagen",

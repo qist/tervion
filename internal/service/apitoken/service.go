@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/operation"
 	"github.com/qist/tervion/internal/store/repository"
 )
 
@@ -52,11 +53,12 @@ func IsAPIToken(raw string) bool {
 
 // Principal is the authenticated identity derived from an API token.
 type Principal struct {
-	TokenID  int64
-	UserID   int64
-	Username string
-	Role     string // effective role = min(token role, current user role)
-	Scope    string // read | write
+	TokenID            int64
+	UserID             int64
+	Username           string
+	Role               string   // effective role = min(token role, current user role)
+	Scope              string   // read | write
+	OperationAllowlist []string // Operation Catalog write-operation IDs; empty = unrestricted
 }
 
 // Service implements API token lifecycle and verification.
@@ -72,10 +74,43 @@ func NewService(repo *repository.APITokenRepository) *Service {
 
 // CreateInput is the request body for creating an API token.
 type CreateInput struct {
-	Name          string `json:"name"`
-	Role          string `json:"role"`
-	Scope         string `json:"scope"`
-	ExpiresInDays *int   `json:"expires_in_days"`
+	Name               string   `json:"name"`
+	Role               string   `json:"role"`
+	Scope              string   `json:"scope"`
+	ExpiresInDays      *int     `json:"expires_in_days"`
+	OperationAllowlist []string `json:"operation_allowlist"`
+}
+
+// normalizeOperationAllowlist trims, de-duplicates, and validates the token's
+// write-operation allowlist against the Operation Catalog. It returns nil for
+// an empty allowlist (unrestricted). Only scope=write tokens may carry entries.
+func normalizeOperationAllowlist(raw []string, scope string) ([]string, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	if scope != ScopeWrite {
+		return nil, fmt.Errorf("%w: operation_allowlist requires scope=write", ErrInvalidInput)
+	}
+	out := make([]string, 0, len(raw))
+	seen := make(map[string]bool, len(raw))
+	for _, entry := range raw {
+		id := strings.TrimSpace(entry)
+		if id == "" {
+			return nil, fmt.Errorf("%w: operation_allowlist contains an empty operation id", ErrInvalidInput)
+		}
+		if !operation.IsWriteOperation(id) {
+			return nil, fmt.Errorf("%w: operation_allowlist contains unsupported write operation %q", ErrInvalidInput, id)
+		}
+		if seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	return out, nil
 }
 
 // Created is returned once on creation and includes the plaintext token.
@@ -120,6 +155,10 @@ func (s *Service) Create(ctx context.Context, userID int64, callerRole string, i
 	if scope != ScopeRead && scope != ScopeWrite {
 		return nil, fmt.Errorf("%w: scope must be read or write", ErrInvalidInput)
 	}
+	allowlist, err := normalizeOperationAllowlist(input.OperationAllowlist, scope)
+	if err != nil {
+		return nil, err
+	}
 
 	days := DefaultExpiryDays
 	if input.ExpiresInDays != nil {
@@ -141,11 +180,12 @@ func (s *Service) Create(ctx context.Context, userID int64, callerRole string, i
 		Name:        name,
 		TokenHash:   hash,
 		TokenPrefix: prefix,
-		Role:        role,
-		Scope:       scope,
-		ExpiresAt:   &expiresAt,
-		CreatedAt:   now,
-		UpdatedAt:   now,
+		Role:               role,
+		Scope:              scope,
+		OperationAllowlist: entity.StringList(allowlist),
+		ExpiresAt:          &expiresAt,
+		CreatedAt:          now,
+		UpdatedAt:          now,
 	}
 	if err := s.repo.Create(ctx, row); err != nil {
 		return nil, err
@@ -205,12 +245,17 @@ func (s *Service) Authenticate(ctx context.Context, raw string) (*Principal, err
 		_ = s.repo.TouchLastUsed(ctx, row.ID, now)
 	}
 
+	var allowlist []string
+	if len(row.OperationAllowlist) > 0 {
+		allowlist = append([]string(nil), row.OperationAllowlist...)
+	}
 	return &Principal{
-		TokenID:  row.ID,
-		UserID:   user.ID,
-		Username: user.Username,
-		Role:     effective,
-		Scope:    row.Scope,
+		TokenID:            row.ID,
+		UserID:             user.ID,
+		Username:           user.Username,
+		Role:               effective,
+		Scope:              row.Scope,
+		OperationAllowlist: allowlist,
 	}, nil
 }
 
