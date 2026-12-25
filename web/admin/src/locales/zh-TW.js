@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "拒絕方式（default=關連線 / drop=直接丟包 / reply=回 ICMP 或 TCP RST）",
       "noDrop": "不立刻斷開此連結（\"靜默攔截\"體驗）；**method=drop 時不能開啟** —— 實測會 FATAL `no_drop is not available in current context`",
       "tlsFragment": "對命中流量做 TLS 分片（抗特徵）；與下面的 Record Fragment **互斥** —— 同時給予核心會拒絕啟動（實測 `tls_fragment and tls_record_fragment are mutually exclusive`）",
+      "tlsFragmentMethod": "beta.2 起支援 segment / disorder / record；舊核心由後端自動轉換為布林分片或 record_fragment。",
       "tlsRecordFragment": "按 TLS 記錄分片；與上面的 TLS Fragment 互斥",
       "fragmentFallbackDelay": "分片失敗後的回退延遲（duration，如 100ms / 1s；非法值核心會拒絕啟動）",
       "ruleNetworkStrategy": "此規則命中的連結用哪一種選路策略（只有 hybrid / fallback 合法）",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "回退延遲"
     },
     "outboundGroup": {
+      addMember: '新增成員',
       "tag": "標籤",
       "tagPlaceholder": "群組標籤",
       "outbounds": "出站",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "QUIC 壅塞控制",
       "insecureConcurrency": "不安全併發數",
       "streamReceiveWindow": "串流接收視窗",
+      connectionReceiveWindow: '連線接收視窗',
+      connectionReceiveWindowHint: 'beta.4 起 HTTP/2 與 QUIC 統一使用；舊核心由後端自動轉換。',
       "extraHeaders": "額外請求標頭",
       "addHeader": "新增請求標頭",
       "quic": "啟用 QUIC",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "對等節點位址",
         "preSharedKey": "預共用金鑰",
         "allowedIPs": "允許的 IP",
+        "allowedIPsHint": "beta.5 起棄用 allowed_ips，改用對端標籤 + Tag Options 選擇；舊核心由後端自動保留 allowed_ips。",
+        "peerTag": "對端標籤",
         "keepAlive": "Keepalive 間隔",
         "reserved": "保留欄位",
         "addPeer": "新增對等節點"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Taildrop 目錄",
           "stateDirectory": "狀態目錄",
           "onDemand": "隨需啟動",
+          "derpRegion": "DERP 區域 ID",
+          "derpRegionHint": "0 = 自動選擇最近區域；與自訂 DERP 伺服器、停用控制 DERP 伺服器互斥",
+          "derpServers": "自訂 DERP 伺服器（JSON）",
+          "derpServersHint": "JSON 陣列，元素為主機名稱字串或包含 server / server_port / stun_port / tls 的物件；與 DERP 區域 ID 互斥。舊核心由後端依版本轉換欄位。",
+          "disableControlDerpServers": "停用控制伺服器的 DERP",
+          "derpDialer": "DERP 撥號選項",
+          "wireguardDialer": "WireGuard 撥號選項",
           "sshDisablePty": "停用 PTY",
           "sshDisableSftp": "停用 SFTP",
           "sshDisableForwarding": "停用連接埠轉送"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "CONNECT 協定 token；留空預設 connect-ip",
           "http2ConnectMode": "HTTP/2 CONNECT 模式",
           "http2ConnectModeHint": "extended = 擴充 CONNECT（預設）；plain = 一般 CONNECT，不帶 :protocol/:path",
-          "capsuleIncludeContextId": "DATAGRAM 包含 Context ID",
-          "capsuleIncludeContextIdHint": "預設啟用；伺服器在 DATAGRAM 中收發原始 IP 封包時請關閉（原生 HTTP/3 DATAGRAM 永遠帶 Context ID）",
+          "disableCapsuleContextId": "停用 DATAGRAM Context ID",
+          "disableCapsuleContextIdHint": "beta.5 起取代 capsule_include_context_id（語義相反）；WARP h2 裸包需啟用。舊核心由後端自動轉換。",
           "tunnelAddressHint": "靜態本機通道位址（CIDR，逗號分隔）；留空則向伺服器要求位址分配",
           "warpImport": "一鍵匯入 WARP MASQUE"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "自訂 DERP 伺服器（JSON）",
           "httpClient": "HTTP 用戶端",
           "keyHint": "32 位元組 base64 金鑰；可用 sing-box generate tailcat-keypair 產生",
-          "derpHint": "預設 DERP Map https://tailcat.dev/derpmap.json（區域 301 nyc / 302 sfo / 303 fra / 304 tok）。derp_servers（JSON 陣列，元素為主機名稱或物件）與 derp_map_url、derp_region、http_client 互斥。",
+          "derpHint": "預設 DERP Map https://tailcat.dev/derpmap.json（區域 301 nyc / 302 sfo / 303 fra / 304 tok）。derp_servers（JSON 陣列，元素為主機名稱或物件；物件欄位為 server / server_port / stun_port / tls，相容舊欄位 host / derp_port / cert_name）與 derp_map_url、derp_region、http_client 互斥。",
           "inboundHint": "Tailcat 入站沒有監聽連接埠，僅透過 DERP 建立通道；users 非空時只接受清單中的用戶端公鑰。",
           "outboundHint": "Tailcat 出站透過 DERP 連線 Tailcat 伺服器，需填寫伺服器公鑰與 Disco 公鑰。"
         }

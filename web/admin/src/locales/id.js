@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "Metode penolakan (default = menutup koneksi / drop = drop secara diam-diam / reply = reply ICMP atau TCP RST)",
       "noDrop": "Jangan langsung menutup koneksi (silent blocking). **Tidak diperbolehkan dengan method=drop** — FATAL inti dengan `no_drop is not available in current context`.",
       "tlsFragment": "Fragmen TLS untuk lalu lintas yang cocok (anti-sidik jari); saling eksklusif dengan Record Fragment di bawah ini — mengaktifkan keduanya membuat inti menolak untuk memulai (`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "segment / disorder / record sejak beta.2; backend mengonversi inti lama.",
       "tlsRecordFragment": "Fragmen berdasarkan catatan TLS; saling eksklusif dengan Fragmen TLS di atas",
       "fragmentFallbackDelay": "Penundaan fallback setelah fragmentasi gagal (misalnya 100ms/1s; nilai yang tidak valid membuat inti menolak untuk memulai)",
       "ruleNetworkStrategy": "Strategi pemilihan antarmuka untuk koneksi yang cocok dengan aturan ini (hanya hybrid/fallback yang valid)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "Penundaan fallback"
     },
     "outboundGroup": {
+      addMember: 'Tambah anggota',
       "tag": "Label",
       "tagPlaceholder": "Label grup",
       "outbounds": "Keluar",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "Kontrol kongesti QUIC",
       "insecureConcurrency": "Konkurensi tidak aman",
       "streamReceiveWindow": "Jendela Penerimaan Stream",
+      connectionReceiveWindow: 'Jendela Terima Koneksi',
+      connectionReceiveWindowHint: 'Dipusatkan untuk HTTP/2 dan QUIC sejak beta.4; backend mengonversi inti lama.',
       "extraHeaders": "Header tambahan",
       "addHeader": "Tambah header",
       "quic": "Aktifkan QUIC",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "Alamat peer",
         "preSharedKey": "Kunci prabagi",
         "allowedIPs": "IP yang diizinkan",
+        "allowedIPsHint": "allowed_ips usang sejak beta.5; gunakan tag peer dengan Tag Options. Backend mempertahankan allowed_ips untuk inti lama.",
+        "peerTag": "Tag Peer",
         "keepAlive": "Interval keepalive",
         "reserved": "Bidang yang dicadangkan",
         "addPeer": "Tambahkan peer"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Direktori Taildrop",
           "stateDirectory": "Direktori status",
           "onDemand": "Mulai sesuai permintaan",
+          "derpRegion": "ID Region DERP",
+          "derpRegionHint": "0 = pilih wilayah terdekat otomatis; bentrok dengan server DERP kustom dan menonaktifkan server DERP kontrol",
+          "derpServers": "Server DERP (JSON)",
+          "derpServersHint": "Array JSON berisi nama host atau objek dengan server / server_port / stun_port / tls; bentrok dengan ID Wilayah DERP. Backend mengonversi field sesuai versi inti.",
+          "disableControlDerpServers": "Nonaktifkan Server DERP Kontrol",
+          "derpDialer": "Dialer DERP",
+          "wireguardDialer": "Dialer WireGuard",
           "sshDisablePty": "Nonaktifkan PTY",
           "sshDisableSftp": "Nonaktifkan SFTP",
           "sshDisableForwarding": "Nonaktifkan penerusan port"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "Token protokol CONNECT; kosong berarti connect-ip",
           "http2ConnectMode": "Mode CONNECT HTTP/2",
           "http2ConnectModeHint": "extended = Extended CONNECT (default); plain = CONNECT biasa tanpa :protocol/:path",
-          "capsuleIncludeContextId": "Sertakan Context ID di DATAGRAM",
-          "capsuleIncludeContextIdHint": "Aktif secara default; nonaktifkan untuk server yang mengirim/menerima paket IP mentah di kapsul DATAGRAM (DATAGRAM HTTP/3 native selalu menyertakan Context ID)",
+          "disableCapsuleContextId": "Nonaktifkan Context ID DATAGRAM",
+          "disableCapsuleContextIdHint": "Menggantikan capsule_include_context_id sejak beta.5 (terbalik). Aktifkan untuk paket mentah WARP h2; backend mengonversi inti lama.",
           "tunnelAddressHint": "Alamat tunnel lokal statis dalam CIDR, dipisahkan koma; kosongkan untuk meminta alamat dari server",
           "warpImport": "Impor WARP MASQUE"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "Server DERP (JSON)",
           "httpClient": "Klien HTTP",
           "keyHint": "Kunci base64 32 byte; buat dengan sing-box generate tailcat-keypair",
-          "derpHint": "Peta default https://tailcat.dev/derpmap.json (region 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (array JSON nama host atau objek) bentrok dengan derp_map_url, derp_region, dan http_client.",
+          "derpHint": "Peta default https://tailcat.dev/derpmap.json (region 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (array JSON nama host atau objek dengan server / server_port / stun_port / tls; field lama host / derp_port / cert_name dikonversi otomatis) bentrok dengan derp_map_url, derp_region, dan http_client.",
           "inboundHint": "Inbound Tailcat tidak memiliki port listen dan hanya terhubung melalui DERP; jika users tidak kosong hanya kunci publik klien yang terdaftar yang diterima.",
           "outboundHint": "Outbound Tailcat terhubung ke server Tailcat melalui DERP; kunci publik server dan kunci Disco wajib diisi."
         }

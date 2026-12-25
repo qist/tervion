@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "Reddetme yöntemi (varsayılan = bağlantıyı kapat / bırak = sessizce bırak / yanıtla = ICMP veya TCP RST'yi yanıtla)",
       "noDrop": "Bağlantıyı hemen kapatmayın (sessiz engelleme). **Method=drop ile izin verilmez** — `no_drop is not available in current context` içeren temel FATAL'lar.",
       "tlsFragment": "Eşleşen trafik için TLS parçasını parçalayın (parmak izi önleme); aşağıdaki Kayıt Parçası ile birbirini dışlayan — her ikisinin de etkinleştirilmesi çekirdeğin başlamayı reddetmesine neden olur (`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "beta.2 itibarıyla segment / disorder / record; eski çekirdekleri arka uç dönüştürür.",
       "tlsRecordFragment": "TLS kaydına göre parça; yukarıdaki TLS Parça ile birbirini dışlayan",
       "fragmentFallbackDelay": "Parçalanma başarısız olduktan sonra geri dönüş gecikmesi (örneğin 100ms / 1s; geçersiz değerler çekirdeğin başlamayı reddetmesine neden olur)",
       "ruleNetworkStrategy": "Bu kuralla eşleşen bağlantılar için arayüz seçim stratejisi (yalnızca karma / yedek geçerlidir)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "Yedek gecikme"
     },
     "outboundGroup": {
+      addMember: 'Üye ekle',
       "tag": "Etiket",
       "tagPlaceholder": "Grup etiketi",
       "outbounds": "Giden",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "QUIC tıkanıklık denetimi",
       "insecureConcurrency": "Güvensiz eşzamanlılık",
       "streamReceiveWindow": "Akış alma penceresi",
+      connectionReceiveWindow: 'Bağlantı Alma Penceresi',
+      connectionReceiveWindowHint: 'beta.4 itibarıyla HTTP/2 ve QUIC için birleştirildi; eski çekirdekleri arka uç dönüştürür.',
       "extraHeaders": "Ek başlıklar",
       "addHeader": "Başlık ekle",
       "quic": "QUIC’i etkinleştir",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "Eş düğüm adresi",
         "preSharedKey": "Ön paylaşımlı anahtar",
         "allowedIPs": "İzin verilen IP'ler",
+        "allowedIPsHint": "allowed_ips beta.5 ile kullanımdan kaldırıldı; Tag Options ile eş etiketi kullanın. Arka uç eski çekirdekler için allowed_ips’i korur.",
+        "peerTag": "Eş Etiketi",
         "keepAlive": "Keepalive aralığı",
         "reserved": "Ayrılmış alan",
         "addPeer": "Eş düğüm ekle"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Taildrop dizini",
           "stateDirectory": "Durum dizini",
           "onDemand": "Talep üzerine başlat",
+          "derpRegion": "DERP Bölge Kimliği",
+          "derpRegionHint": "0 = en yakın bölgeyi otomatik seç; özel DERP sunucuları ve kontrol DERP sunucularını devre dışı bırakma ile birlikte kullanılamaz",
+          "derpServers": "DERP Sunucuları (JSON)",
+          "derpServersHint": "Ana bilgisayar adlarından veya server / server_port / stun_port / tls alanlı nesnelerden oluşan JSON dizisi; DERP Bölge Kimliği ile birlikte kullanılamaz. Arka uç, alanları çekirdek sürümüne göre dönüştürür.",
+          "disableControlDerpServers": "Kontrol DERP Sunucularını Devre Dışı Bırak",
+          "derpDialer": "DERP Arayıcısı",
+          "wireguardDialer": "WireGuard Arayıcısı",
           "sshDisablePty": "PTY’yi devre dışı bırak",
           "sshDisableSftp": "SFTP’yi devre dışı bırak",
           "sshDisableForwarding": "Port yönlendirmeyi devre dışı bırak"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "CONNECT protokol belirteci; boş bırakılırsa connect-ip kullanılır",
           "http2ConnectMode": "HTTP/2 CONNECT Modu",
           "http2ConnectModeHint": "extended = Genişletilmiş CONNECT (varsayılan); plain = :protocol/:path olmadan düz CONNECT",
-          "capsuleIncludeContextId": "DATAGRAM'da Context ID dahil et",
-          "capsuleIncludeContextIdHint": "Varsayılan olarak etkin; DATAGRAM kapsüllerinde ham IP paketleri gönderip alan sunucular için kapatın (yerel HTTP/3 DATAGRAM her zaman Context ID içerir)",
+          "disableCapsuleContextId": "DATAGRAM Context ID’yi devre dışı bırak",
+          "disableCapsuleContextIdHint": "beta.5 itibarıyla capsule_include_context_id yerine geçer (ters anlam). WARP h2 ham paketleri için açın; eski çekirdekleri arka uç dönüştürür.",
           "tunnelAddressHint": "Statik yerel tünel adresleri CIDR olarak, virgülle ayrılmış; boş bırakılırsa sunucudan adres istenir",
           "warpImport": "WARP MASQUE içe aktar"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "DERP Sunucuları (JSON)",
           "httpClient": "HTTP İstemcisi",
           "keyHint": "32 baytlık base64 anahtar; sing-box generate tailcat-keypair ile oluşturun",
-          "derpHint": "Varsayılan harita https://tailcat.dev/derpmap.json (bölgeler 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (ana bilgisayar adı veya nesnelerden oluşan JSON dizisi) derp_map_url, derp_region ve http_client ile birlikte kullanılamaz.",
+          "derpHint": "Varsayılan harita https://tailcat.dev/derpmap.json (bölgeler 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (sunucu / server_port / stun_port / tls alanlı nesneler veya ana bilgisayar adlarından oluşan JSON dizisi; eski host / derp_port / cert_name otomatik dönüştürülür) derp_map_url, derp_region ve http_client ile birlikte kullanılamaz.",
           "inboundHint": "Tailcat gelen bağlantısının dinleme portu yoktur ve yalnızca DERP üzerinden tünel açar; users doluysa yalnızca listedeki istemci genel anahtarları kabul edilir.",
           "outboundHint": "Tailcat giden bağlantısı DERP üzerinden Tailcat sunucusuna bağlanır; sunucu genel anahtarı ve Disco anahtarı gereklidir."
         }

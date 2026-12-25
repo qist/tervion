@@ -5,6 +5,7 @@ import {
 import { inboundDefaultsForType } from '../singboxDefaults'
 import { buildInbound, parseInbound } from '../singboxBuild'
 import { outboundDefaultsForType, buildOutbound, parseOutbound } from '../singboxBuildOutbound'
+import { buildEndpointMeta, buildTagOption, formatTagOption, tagOptionTag } from '../singboxTagOptions'
 
 describe('ikev2-client endpoint', () => {
   it('builds and parses fields', () => {
@@ -108,26 +109,39 @@ describe('ikev2-server endpoint', () => {
 })
 
 describe('masque-client 1.15 fields', () => {
-  it('round-trips protocol / http2_connect_mode / capsule flag / address', () => {
+  it('round-trips protocol / http2_connect_mode / disable_capsule_context_id / address', () => {
     const ep = endpointDefaultsForType('masque-client')
     ep.tag = 'mq-c-test'
     ep.server = 'masque.example.com'
     ep.protocol = 'connect-ip'
     ep.http2_connect_mode = 'plain'
-    ep.capsule_include_context_id = false
+    ep.disable_capsule_context_id = true
     ep._addressStr = '192.0.2.2/32, 2001:db8::2/128'
     ep.address = ['192.0.2.2/32', '2001:db8::2/128']
 
     const cfg = buildEndpoint(ep)
     expect(cfg.protocol).toBe('connect-ip')
     expect(cfg.http2_connect_mode).toBe('plain')
-    expect(cfg.capsule_include_context_id).toBe(false)
+    expect(cfg.disable_capsule_context_id).toBe(true)
+    expect(cfg).not.toHaveProperty('capsule_include_context_id')
     expect(cfg.address).toEqual(['192.0.2.2/32', '2001:db8::2/128'])
 
     const back = parseEndpoint(cfg)
     expect(back.http2_connect_mode).toBe('plain')
-    expect(back.capsule_include_context_id).toBe(false)
+    expect(back.disable_capsule_context_id).toBe(true)
     expect(back._addressStr).toBe('192.0.2.2/32, 2001:db8::2/128')
+  })
+
+  it('converts legacy capsule_include_context_id without leaking it', () => {
+    const ep = endpointDefaultsForType('masque-client')
+    ep.tag = 'mq-c-legacy'
+    ep.capsule_include_context_id = false
+    const cfg = buildEndpoint(ep)
+    expect(cfg.disable_capsule_context_id).toBe(true)
+    expect(cfg).not.toHaveProperty('capsule_include_context_id')
+    const back = parseEndpoint({ type: 'masque-client', capsule_include_context_id: false })
+    expect(back.disable_capsule_context_id).toBe(true)
+    expect(back).not.toHaveProperty('capsule_include_context_id')
   })
 
   it('omits unset capsule flag and empty address', () => {
@@ -135,6 +149,7 @@ describe('masque-client 1.15 fields', () => {
     ep.tag = 'mq-c-default'
     ep.server = 'masque.example.com'
     const cfg = buildEndpoint(ep)
+    expect(cfg).not.toHaveProperty('disable_capsule_context_id')
     expect(cfg).not.toHaveProperty('capsule_include_context_id')
     expect(cfg).not.toHaveProperty('address')
     expect(cfg).not.toHaveProperty('protocol')
@@ -225,5 +240,203 @@ describe('tailcat outbound', () => {
     const cfg = buildOutbound(ob)
     expect(cfg.derp_servers).toEqual(['derp.example.com'])
     expect(cfg).not.toHaveProperty('derp_region')
+  })
+
+  it('accepts beta.5 derp_servers object format', () => {
+    const ob = outboundDefaultsForType('tailcat')
+    ob.tag = 'tc-out-b5'
+    ob._derpServersStr = '[{"server":"derp.example.com","server_port":443,"stun_port":3478,"tls":{"enabled":true}}]'
+    const cfg = buildOutbound(ob)
+    expect(cfg.derp_servers[0].server).toBe('derp.example.com')
+    expect(cfg.derp_servers[0].tls.enabled).toBe(true)
+    const back = parseOutbound(cfg)
+    expect(back._derpServersStr).toContain('"server": "derp.example.com"')
+  })
+})
+
+describe('1.15.0-beta.x normalized fields', () => {
+  it('naive outbound uses connection_receive_window and reads legacy quic window', () => {
+    const ob = outboundDefaultsForType('naive')
+    ob.tag = 'nv-b4'
+    ob.quic = true
+    ob.connection_receive_window = '20MB'
+    const cfg = buildOutbound(ob)
+    expect(cfg.connection_receive_window).toBe('20MB')
+    expect(cfg).not.toHaveProperty('quic_session_receive_window')
+
+    const back = parseOutbound({ type: 'naive', quic: true, quic_session_receive_window: '8MB' })
+    expect(back.connection_receive_window).toBe('8MB')
+  })
+
+  it('outbound TLS fragment uses segment/disorder/record strings', () => {
+    const ob = outboundDefaultsForType('vless')
+    ob.tag = 'vless-b2'
+    ob._tlsEnabled = true
+    ob._tlsFragment = 'disorder'
+    const cfg = buildOutbound(ob)
+    expect(cfg.tls.fragment).toBe('disorder')
+    expect(cfg.tls).not.toHaveProperty('record_fragment')
+
+    const back = parseOutbound({ type: 'vless', tls: { record_fragment: true } })
+    expect(back._tlsFragment).toBe('record')
+  })
+
+  it('wireguard peer tag is preserved', () => {
+    const ep = endpointDefaultsForType('wireguard')
+    ep.tag = 'wg-b5'
+    ep.peers = [{ public_key: 'pub', tag: 'peer-b', _allowedIPsStr: '10.0.0.0/8' }]
+    const cfg = buildEndpoint(ep)
+    expect(cfg.peers[0].tag).toBe('peer-b')
+    expect(parseEndpoint(cfg).peers[0].tag).toBe('peer-b')
+  })
+})
+
+describe('tailscale 1.15.0-beta.5 fields', () => {
+  it('round-trips DERP options, dialers and on_demand', () => {
+    const ep = endpointDefaultsForType('tailscale')
+    ep.tag = 'ts-b5'
+    ep._derpServersStr = '[{"server":"derp.example.com","server_port":443,"stun_port":3478,"tls":{"enabled":true}}]'
+    ep.disable_control_derp_servers = true
+    ep.derp_dialer.detour = 'proxy'
+    ep.derp_dialer._networkType = 'tcp, udp'
+    ep.wireguard_dialer.bind_interface = 'eth0'
+    ep.wireguard_dialer.routing_mark = 100
+    ep.on_demand = true
+
+    const cfg = buildEndpoint(ep)
+    expect(cfg.derp_servers).toHaveLength(1)
+    expect(cfg.derp_servers[0].server).toBe('derp.example.com')
+    expect(cfg.derp_servers[0].tls.enabled).toBe(true)
+    expect(cfg.disable_control_derp_servers).toBe(true)
+    expect(cfg.derp_dialer).toEqual({ detour: 'proxy', network_type: ['tcp', 'udp'] })
+    expect(cfg.wireguard_dialer).toEqual({ bind_interface: 'eth0', routing_mark: 100 })
+    expect(cfg.on_demand).toBe(true)
+    expect(cfg).not.toHaveProperty('derp_region')
+
+    const back = parseEndpoint(cfg)
+    expect(back._derpServersStr).toContain('"server": "derp.example.com"')
+    expect(back.disable_control_derp_servers).toBe(true)
+    expect(back.derp_dialer.detour).toBe('proxy')
+    expect(back.derp_dialer._networkType).toBe('tcp, udp')
+    expect(back.wireguard_dialer.bind_interface).toBe('eth0')
+    expect(back.wireguard_dialer.routing_mark).toBe(100)
+    expect(back.on_demand).toBe(true)
+
+    const rebuilt = buildEndpoint(back)
+    expect(rebuilt.derp_servers).toHaveLength(1)
+    expect(rebuilt.derp_dialer).toEqual({ detour: 'proxy', network_type: ['tcp', 'udp'] })
+    expect(rebuilt.wireguard_dialer).toEqual({ bind_interface: 'eth0', routing_mark: 100 })
+  })
+
+  it('derp_region conflicts with derp_servers and disable flag', () => {
+    const ep = endpointDefaultsForType('tailscale')
+    ep.tag = 'ts-region'
+    ep.derp_region = 301
+    ep.disable_control_derp_servers = true
+    let cfg = buildEndpoint(ep)
+    expect(cfg.derp_region).toBe(301)
+    expect(cfg).not.toHaveProperty('derp_servers')
+    expect(cfg).not.toHaveProperty('disable_control_derp_servers')
+
+    ep._derpServersStr = '["derp.example.com"]'
+    cfg = buildEndpoint(ep)
+    expect(cfg.derp_servers).toEqual(['derp.example.com'])
+    expect(cfg).not.toHaveProperty('derp_region')
+    expect(cfg.disable_control_derp_servers).toBe(true)
+  })
+
+  it('omits unset DERP fields and empty dialers', () => {
+    const ep = endpointDefaultsForType('tailscale')
+    ep.tag = 'ts-empty'
+    const cfg = buildEndpoint(ep)
+    expect(cfg).not.toHaveProperty('derp_region')
+    expect(cfg).not.toHaveProperty('derp_servers')
+    expect(cfg).not.toHaveProperty('disable_control_derp_servers')
+    expect(cfg).not.toHaveProperty('derp_dialer')
+    expect(cfg).not.toHaveProperty('wireguard_dialer')
+  })
+
+  it('preserves Tag Options object in endpoint dialer detour', () => {
+    const ep = endpointDefaultsForType('tailscale')
+    ep.tag = 'ts-dialer'
+    ep.derp_dialer.detour = { tag: 'wg-hub', peer: 'peer-a' }
+    const cfg = buildEndpoint(ep)
+    expect(cfg.derp_dialer.detour).toEqual({ tag: 'wg-hub', peer: 'peer-a' })
+    const back = parseEndpoint(cfg)
+    expect(back.derp_dialer.detour).toEqual({ tag: 'wg-hub', peer: 'peer-a' })
+    expect(buildEndpoint(back).derp_dialer.detour).toEqual({ tag: 'wg-hub', peer: 'peer-a' })
+  })
+})
+
+describe('sing-box 1.15.0-beta.5 Tag Options references', () => {
+  it('round-trips selector/urltest outbounds and default objects', () => {
+    const ob = outboundDefaultsForType('selector')
+    ob.tag = 'sel'
+    const members = [
+      { tag: 'ts-exit', exit_node: '100.64.0.1' },
+      { tag: 'wg-peer', peer: 'peer-a' },
+      'direct',
+    ]
+    ob._outbounds = members
+    ob.default = { tag: 'wg-peer', peer: 'peer-a' }
+    const cfg = buildOutbound(ob)
+    expect(cfg.outbounds).toEqual(members)
+    expect(cfg.default).toEqual({ tag: 'wg-peer', peer: 'peer-a' })
+
+    const parsed = parseOutbound(cfg)
+    expect(parsed._outbounds).toEqual(members)
+    expect(parsed._outboundsStr).toBe('ts-exit, wg-peer, direct')
+    expect(parsed.default).toEqual({ tag: 'wg-peer', peer: 'peer-a' })
+
+    const rebuilt = buildOutbound(parsed)
+    expect(rebuilt.outbounds).toEqual(members)
+    expect(rebuilt.default).toEqual({ tag: 'wg-peer', peer: 'peer-a' })
+  })
+
+  it('keeps legacy _outboundsStr building compatible', () => {
+    const ob = outboundDefaultsForType('urltest')
+    ob.tag = 'auto'
+    ob._outboundsStr = 'a, b'
+    expect(buildOutbound(ob).outbounds).toEqual(['a', 'b'])
+  })
+
+  it('builds/parses tag options with endpoint capabilities', () => {
+    const meta = buildEndpointMeta([
+      { tag: 'ts1', endpoint_type: 'tailscale', config_json: JSON.stringify({ peers: [] }) },
+      { tag: 'wg1', endpoint_type: 'wireguard', config_json: JSON.stringify({ peers: [{ tag: 'peer-a' }, { tag: 'peer-b' }, {}] }) },
+      { tag: 'off', endpoint_type: 'wireguard', enabled: false, config_json: JSON.stringify({ peers: [{ tag: 'x' }] }) },
+    ])
+    expect(meta.ts1).toEqual({ type: 'tailscale', peers: [] })
+    expect(meta.wg1).toEqual({ type: 'wireguard', peers: ['peer-a', 'peer-b'] })
+    expect(meta.off).toBeUndefined()
+
+    expect(tagOptionTag('ts1')).toBe('ts1')
+    expect(tagOptionTag({ tag: 'ts1', exit_node: 'exit-a' })).toBe('ts1')
+    expect(formatTagOption({ tag: 'wg1', peer: 'peer-a' })).toBe('wg1 (peer=peer-a)')
+
+    expect(buildTagOption('ts1', { exit_node: '100.64.0.1' }, meta.ts1))
+      .toEqual({ tag: 'ts1', exit_node: '100.64.0.1' })
+    expect(buildTagOption('ts1', { exit_node: 'exit-a', peer: 'peer-a' }, meta.ts1))
+      .toEqual({ tag: 'ts1', exit_node: 'exit-a' })
+    expect(buildTagOption('wg1', { exit_node: 'exit-a', peer: 'peer-a' }, meta.wg1))
+      .toEqual({ tag: 'wg1', peer: 'peer-a' })
+    expect(buildTagOption('wg1', { peer: '' }, meta.wg1)).toBe('wg1')
+    expect(buildTagOption('direct', { peer: 'peer-a' }, { type: '', peers: [] })).toBe('direct')
+    expect(buildTagOption('', { exit_node: 'x' }, meta.ts1)).toBe('')
+    // 元数据未知（订阅模板）时保留已有选项
+    expect(buildTagOption('custom', { exit_node: 'exit-x' }, null))
+      .toEqual({ tag: 'custom', exit_node: 'exit-x' })
+  })
+
+  it('preserves nested inbound handshake detour objects', () => {
+    const ib = inboundDefaultsForType('shadowtls')
+    ib.tag = 'st'
+    ib._shadowtlsHandshakeServer = 'example.com'
+    ib._shadowtlsHandshakeDetour = { tag: 'wg1', peer: 'peer-a' }
+    const cfg = buildInbound(ib)
+    expect(cfg.handshake.detour).toEqual({ tag: 'wg1', peer: 'peer-a' })
+    const back = parseInbound(cfg)
+    expect(back._shadowtlsHandshakeDetour).toEqual({ tag: 'wg1', peer: 'peer-a' })
+    expect(buildInbound(back).handshake.detour).toEqual({ tag: 'wg1', peer: 'peer-a' })
   })
 })

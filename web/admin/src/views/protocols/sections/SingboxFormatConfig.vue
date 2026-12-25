@@ -18,7 +18,7 @@
         />
       </el-tab-pane>
       <el-tab-pane :label="t('subfmt.cfgDns')" name="dns">
-        <SingboxDns :data="cfg.dns" @update="v => setSection('dns', v)" />
+        <SingboxDns :data="cfg.dns" :server-id="serverId" core-type="singbox" @update="v => setSection('dns', v)" />
       </el-tab-pane>
       <el-tab-pane :label="t('subfmt.cfgLog')" name="log">
         <SingboxLog :data="cfg.log" @update="v => setSection('log', v)" />

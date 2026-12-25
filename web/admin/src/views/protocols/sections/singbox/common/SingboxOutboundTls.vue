@@ -88,7 +88,13 @@
         <el-switch v-model="model._tlsKernelRx" @change="emit" />
       </el-form-item>
       <el-form-item :label="t('singbox.outboundTls.fragment')">
-        <el-switch v-model="model._tlsFragment" @change="emit" />
+        <el-select v-model="model._tlsFragment" style="width:100%" clearable @change="emit">
+          <el-option :label="t('common.defaultOption')" value="" />
+          <el-option label="segment" value="segment" />
+          <el-option label="disorder" value="disorder" />
+          <el-option label="record" value="record" />
+        </el-select>
+        <div class="hint">{{ t('singboxRoute.hint.tlsFragmentMethod') }}</div>
       </el-form-item>
       <el-form-item :label="t('proto2.tlsSpoofFork')">
         <el-input v-model="model._tlsSpoof" :placeholder="t('protoHint.tls.spoofPh')" @change="emit" />
@@ -103,10 +109,6 @@
           <el-option label="wrong-md5" value="wrong-md5" />
           <el-option label="wrong-timestamp" value="wrong-timestamp" />
         </el-select>
-      </el-form-item>
-      <el-form-item :label="t('singboxRoute.tlsRecordFragment')">
-        <el-switch v-model="model._tlsRecordFragment" @change="emit" />
-        <div class="hint">{{ t('protoHint.tls.recordFragment') }}</div>
       </el-form-item>
       <el-form-item :label="t('singboxRoute.fragmentFallbackDelay')">
         <el-input v-model="model._tlsFragmentFallbackDelay" placeholder="500ms" @change="emit" />

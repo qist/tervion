@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "Метод отклонения (по умолчанию = закрыть соединение / удалить = отключить автоматически / ответить = ответить ICMP или TCP RST)",
       "noDrop": "Не закрывайте соединение сразу (тихая блокировка). **Не разрешено с помощью метода=drop** — основные FATAL с `no_drop is not available in current context`.",
       "tlsFragment": "Фрагмент TLS для сопоставленного трафика (защита от отпечатков пальцев); являются взаимоисключающими с фрагментом записи ниже — включение обоих приводит к тому, что ядро ​​отказывается запускаться (`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "segment / disorder / record с beta.2; backend преобразует для старых ядер.",
       "tlsRecordFragment": "Фрагмент по записи TLS; взаимоисключающе с TLS фрагментом выше",
       "fragmentFallbackDelay": "Задержка возврата после сбоя фрагментации (например, 100 мс/1 с; недопустимые значения заставляют ядро ​​отказываться запускаться)",
       "ruleNetworkStrategy": "Стратегия выбора интерфейса для подключений, соответствующих этому правилу (допустимы только гибридные/резервные)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "Задержка резерва"
     },
     "outboundGroup": {
+      addMember: 'Добавить участника',
       "tag": "Метка",
       "tagPlaceholder": "Метка группы",
       "outbounds": "Исходящий",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "Управление перегрузкой QUIC",
       "insecureConcurrency": "Небезопасная параллельность",
       "streamReceiveWindow": "Окно приёма потока",
+      connectionReceiveWindow: 'Окно приёма соединения',
+      connectionReceiveWindowHint: 'Объединено для HTTP/2 и QUIC с beta.4; backend преобразует для старых ядер.',
       "extraHeaders": "Дополнительные заголовки",
       "addHeader": "Добавить заголовок",
       "quic": "Включить QUIC",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "Адрес пира",
         "preSharedKey": "Предварительный общий ключ",
         "allowedIPs": "Разрешённые IP",
+        "allowedIPsHint": "allowed_ips устарел с beta.5; используйте тег пира с Tag Options. Backend сохраняет allowed_ips для старых ядер.",
+        "peerTag": "Тег пира",
         "keepAlive": "Интервал поддержания связи",
         "reserved": "Зарезервированные поля",
         "addPeer": "Добавить пира"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Каталог Taildrop",
           "stateDirectory": "Каталог состояния",
           "onDemand": "Запуск по требованию",
+          "derpRegion": "ID региона DERP",
+          "derpRegionHint": "0 = автоматический выбор ближайшего региона; несовместимо с пользовательскими серверами DERP и отключением серверов DERP управления",
+          "derpServers": "Серверы DERP (JSON)",
+          "derpServersHint": "JSON-массив имён хостов или объектов с полями server / server_port / stun_port / tls; несовместим с ID региона DERP. Сервер преобразует поля в зависимости от версии ядра.",
+          "disableControlDerpServers": "Отключить серверы DERP управления",
+          "derpDialer": "Дайлер DERP",
+          "wireguardDialer": "Дайлер WireGuard",
           "sshDisablePty": "Отключить PTY",
           "sshDisableSftp": "Отключить SFTP",
           "sshDisableForwarding": "Отключить переадресацию"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "Токен протокола CONNECT; пусто — connect-ip",
           "http2ConnectMode": "Режим CONNECT по HTTP/2",
           "http2ConnectModeHint": "extended = расширенный CONNECT (по умолчанию); plain = обычный CONNECT без :protocol/:path",
-          "capsuleIncludeContextId": "Включать Context ID в DATAGRAM",
-          "capsuleIncludeContextIdHint": "Включено по умолчанию; отключите для серверов, передающих необработанные IP-пакеты в капсулах DATAGRAM (нативные HTTP/3 DATAGRAM всегда содержат Context ID)",
+          "disableCapsuleContextId": "Отключить Context ID в DATAGRAM",
+          "disableCapsuleContextIdHint": "Заменяет capsule_include_context_id с beta.5 (инвертировано). Включайте для сырых пакетов WARP h2; backend преобразует для старых ядер.",
           "tunnelAddressHint": "Статические локальные адреса туннеля в CIDR через запятую; пусто — запросить адреса у сервера",
           "warpImport": "Импортировать WARP MASQUE"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "Серверы DERP (JSON)",
           "httpClient": "HTTP-клиент",
           "keyHint": "32-байтовый ключ в base64; создаётся командой sing-box generate tailcat-keypair",
-          "derpHint": "Карта по умолчанию https://tailcat.dev/derpmap.json (регионы 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (JSON-массив имён хостов или объектов) несовместим с derp_map_url, derp_region и http_client.",
+          "derpHint": "Карта по умолчанию https://tailcat.dev/derpmap.json (регионы 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (JSON-массив имён хостов или объектов с server / server_port / stun_port / tls; старые поля host / derp_port / cert_name преобразуются автоматически) несовместим с derp_map_url, derp_region и http_client.",
           "inboundHint": "У входящего Tailcat нет порта прослушивания, подключение идёт только через DERP; при непустом users принимаются только указанные публичные ключи клиентов.",
           "outboundHint": "Исходящий Tailcat подключается к серверу Tailcat через DERP; требуются публичный ключ сервера и Disco-ключ."
         }

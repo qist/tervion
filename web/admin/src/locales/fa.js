@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "روش رد کردن (پیش‌فرض = بستن اتصال / رها کردن = رها کردن بی‌صدا / پاسخ = پاسخ ICMP یا [[0]]] RST)",
       "noDrop": "اتصال را فوراً نبندید (انسداد بی صدا). ** با روش = drop** مجاز نیست - هسته اصلی با `no_drop is not available in current context` مرگبار است.",
       "tlsFragment": "قطعه TLS برای ترافیک همسان (ضد اثرانگشت)؛ با Record Fragment در زیر به طور متقابل انحصاری - فعال کردن هر دو باعث می شود هسته از شروع امتناع کند (`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "segment / disorder / record از beta.2؛ باطن برای هسته‌های قدیمی تبدیل می‌کند.",
       "tlsRecordFragment": "قطعه بر اساس TLS رکورد. متقابلاً با TLS قطعه بالا منحصر به فرد",
       "fragmentFallbackDelay": "تأخیر بازگشتی پس از شکست قطعه سازی (به عنوان مثال 100 میلی ثانیه / 1 ثانیه؛ مقادیر نامعتبر باعث می شود که هسته از شروع به کار خودداری کند)",
       "ruleNetworkStrategy": "استراتژی انتخاب رابط برای اتصالات مطابق با این قانون (فقط ترکیبی / بازگشتی معتبر هستند)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "تأخیر پشتیبان"
     },
     "outboundGroup": {
+      addMember: 'افزودن عضو',
       "tag": "برچسب",
       "tagPlaceholder": "برچسب گروه",
       "outbounds": "خروجی",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "کنترل ازدحام QUIC",
       "insecureConcurrency": "هم‌روندی ناامن",
       "streamReceiveWindow": "پنجره دریافت جریان",
+      connectionReceiveWindow: 'پنجره دریافت اتصال',
+      connectionReceiveWindowHint: 'از beta.4 برای HTTP/2 و QUIC یکپارچه شده؛ باطن برای هسته‌های قدیمی تبدیل می‌کند.',
       "extraHeaders": "سرآیندهای اضافی",
       "addHeader": "افزودن سرآیند",
       "quic": "فعال‌سازی QUIC",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "نشانی همتا",
         "preSharedKey": "کلید پیش‌اشتراکی",
         "allowedIPs": "IP‌های مجاز",
+        "allowedIPsHint": "allowed_ips از beta.5 منسوخ شده؛ از برچسب همتا با Tag Options استفاده کنید. باطن allowed_ips را برای هسته‌های قدیمی حفظ می‌کند.",
+        "peerTag": "برچسب همتا",
         "keepAlive": "بازه زنده‌نگهداری",
         "reserved": "فیلد رزروشده",
         "addPeer": "افزودن همتا"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "پوشه Taildrop",
           "stateDirectory": "پوشه وضعیت",
           "onDemand": "شروع در صورت نیاز",
+          "derpRegion": "شناسه منطقه DERP",
+          "derpRegionHint": "0 = انتخاب خودکار نزدیک‌ترین منطقه؛ با سرورهای DERP سفارشی و غیرفعال‌سازی سرورهای DERP کنترل ناسازگار است",
+          "derpServers": "سرورهای DERP (JSON)",
+          "derpServersHint": "آرایه JSON از نام میزبان یا شیء با فیلدهای server / server_port / stun_port / tls؛ با شناسه منطقه DERP ناسازگار است. بک‌اند فیلدها را بر اساس نسخه هسته تبدیل می‌کند.",
+          "disableControlDerpServers": "غیرفعال‌سازی سرورهای DERP کنترل",
+          "derpDialer": "دیالر DERP",
+          "wireguardDialer": "دیالر WireGuard",
           "sshDisablePty": "غیرفعال‌سازی PTY",
           "sshDisableSftp": "غیرفعال‌سازی SFTP",
           "sshDisableForwarding": "غیرفعال‌سازی ارسال پورت"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "توکن پروتکل CONNECT؛ خالی یعنی connect-ip",
           "http2ConnectMode": "حالت CONNECT روی HTTP/2",
           "http2ConnectModeHint": "extended = CONNECT گسترده (پیش‌فرض)؛ plain = CONNECT ساده بدون :protocol/:path",
-          "capsuleIncludeContextId": "درج Context ID در DATAGRAM",
-          "capsuleIncludeContextIdHint": "به‌طور پیش‌فرض فعال است؛ برای سرورهایی که بسته‌های IP خام را در کپسول‌های DATAGRAM می‌فرستند غیرفعال کنید (DATAGRAM بومی HTTP/3 همیشه Context ID دارد).",
+          "disableCapsuleContextId": "غیرفعال‌سازی Context ID در DATAGRAM",
+          "disableCapsuleContextIdHint": "از beta.5 جایگزین capsule_include_context_id می‌شود (معکوس). برای بسته‌های خام WARP h2 فعال کنید؛ باطن برای هسته‌های قدیمی تبدیل می‌کند.",
           "tunnelAddressHint": "آدرس‌های محلی ثابت تونل به‌صورت CIDR با کاما؛ خالی بگذارید تا آدرس از سرور درخواست شود",
           "warpImport": "درون‌ریزی WARP MASQUE"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "سرورهای DERP (JSON)",
           "httpClient": "کلاینت HTTP",
           "keyHint": "کلید base64 ۳۲ بایتی؛ با sing-box generate tailcat-keypair بسازید",
-          "derpHint": "نقشه پیش‌فرض https://tailcat.dev/derpmap.json (مناطق 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (آرایه JSON از نام میزبان یا شیء) با derp_map_url، derp_region و http_client ناسازگار است.",
+          "derpHint": "نقشه پیش‌فرض https://tailcat.dev/derpmap.json (مناطق 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (آرایه JSON از نام میزبان یا شیء با server / server_port / stun_port / tls؛ فیلدهای قدیمی host / derp_port / cert_name به‌طور خودکار تبدیل می‌شوند) با derp_map_url، derp_region و http_client ناسازگار است.",
           "inboundHint": "ورودی Tailcat پورت شنود ندارد و فقط از طریق DERP تونل می‌سازد؛ اگر users خالی نباشد فقط کلیدهای عمومی فهرست‌شده پذیرفته می‌شوند.",
           "outboundHint": "خروجی Tailcat از طریق DERP به سرور Tailcat متصل می‌شود؛ کلید عمومی سرور و کلید Disco الزامی است."
         }

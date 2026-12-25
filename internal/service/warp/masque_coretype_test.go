@@ -162,8 +162,8 @@ func TestBuildSingboxMasqueEndpointConfig(t *testing.T) {
 	if epH2["version"] != 2 || epH2["server_port"] != 8443 || epH2["http2_connect_mode"] != "plain" {
 		t.Errorf("h2 config = %#v", epH2)
 	}
-	if epH2["capsule_include_context_id"] != false {
-		t.Errorf("h2 capsule_include_context_id = %#v, want false", epH2["capsule_include_context_id"])
+	if epH2["disable_capsule_context_id"] != true {
+		t.Errorf("h2 disable_capsule_context_id = %#v, want true", epH2["disable_capsule_context_id"])
 	}
 	headersH2, _ := epH2["headers"].(map[string]string)
 	if headersH2["Host"] != masqueConnectSNI || headersH2["Cf-Connect-Proto"] != "cf-connect-ip" || headersH2["Pq-Enabled"] != "false" {

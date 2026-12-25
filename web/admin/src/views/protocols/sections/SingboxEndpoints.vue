@@ -172,6 +172,19 @@
               <el-form-item :label="t('singbox.protocol.endpoint.ts.exitNodeAllowLan')">
                 <el-switch v-model="rf.exit_node_allow_lan_access" />
               </el-form-item>
+              <el-divider content-position="left">DERP</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.ts.derpRegion')">
+                <el-input-number v-model="rf.derp_region" :min="0" style="width:100%" />
+                <div class="hint">{{ t('singbox.protocol.endpoint.ts.derpRegionHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ts.derpServers')">
+                <el-input v-model="rf._derpServersStr" type="textarea" :rows="4"
+                  placeholder='["derp.example.com:443", {"server":"derp2.example.com","server_port":443,"stun_port":3478,"tls":{"enabled":true}}]' />
+                <div class="hint">{{ t('singbox.protocol.endpoint.ts.derpServersHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ts.disableControlDerpServers')">
+                <el-switch v-model="rf.disable_control_derp_servers" />
+              </el-form-item>
               <el-form-item :label="t('singbox.protocol.endpoint.ts.advertiseRoutes')">
                 <el-input v-model="rf._advertiseRoutesStr" placeholder="10.0.0.0/8, 192.168.0.0/24" @change="onAdvertiseRoutesChange" />
               </el-form-item>
@@ -229,6 +242,12 @@
                 <el-switch v-model="rf.on_demand" />
               </el-form-item>
               <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.ts.derpDialer')">
+                  <EndpointDialFields :model="rf.derp_dialer" :server-id="serverId" />
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.ts.wireguardDialer')">
+                  <EndpointDialFields :model="rf.wireguard_dialer" :server-id="serverId" />
+                </el-collapse-item>
                 <el-collapse-item :title="t('singbox.protocol.endpoint.masque.dialSection')">
                   <EndpointDialFields :model="rf" :server-id="serverId" />
                 </el-collapse-item>
@@ -1012,12 +1031,12 @@
                 </el-select>
                 <div class="hint">{{ t('singbox.protocol.endpoint.masque.http2ConnectModeHint') }}</div>
               </el-form-item>
-              <el-form-item :label="t('singbox.protocol.endpoint.masque.capsuleIncludeContextId')">
-                <el-select v-model="rf.capsule_include_context_id" style="width:100%" clearable :placeholder="t('common.defaultOption')">
+              <el-form-item :label="t('singbox.protocol.endpoint.masque.disableCapsuleContextId')">
+                <el-select v-model="rf.disable_capsule_context_id" style="width:100%" clearable :placeholder="t('common.defaultOption')">
                   <el-option :label="t('common.enabled')" :value="true" />
                   <el-option :label="t('common.disabled')" :value="false" />
                 </el-select>
-                <div class="hint">{{ t('singbox.protocol.endpoint.masque.capsuleIncludeContextIdHint') }}</div>
+                <div class="hint">{{ t('singbox.protocol.endpoint.masque.disableCapsuleContextIdHint') }}</div>
               </el-form-item>
               <el-form-item :label="t('singbox.protocol.endpoint.address')">
                 <el-input v-model="rf._addressStr" placeholder="192.0.2.2/32, 2001:db8::2/128" @change="onAddressChange" />
@@ -1639,6 +1658,10 @@
               </el-form-item>
               <el-form-item :label="t('singbox.protocol.wireguard.allowedIPs')">
                 <el-input v-model="p._allowedIPsStr" :placeholder="'0.0.0.0/0, ::/0'" />
+                <div class="hint">{{ t('singbox.protocol.wireguard.allowedIPsHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.wireguard.peerTag')">
+                <el-input v-model="p.tag" placeholder="peer-b" />
               </el-form-item>
               <el-form-item :label="t('singbox.protocol.wireguard.preSharedKey') || 'Pre-shared Key'">
                 <div style="display:flex;gap:8px;flex:1">
@@ -2506,6 +2529,14 @@ function addOvpnServer() {
 
 async function save() {
   if (!rf.tag) { ElMessage.warning(t('singbox.inbound.tagRequired')); return }
+  if (rf.type === 'tailscale') {
+    const derpText = String(rf._derpServersStr || '').trim()
+    if (derpText) {
+      let ok = false
+      try { ok = Array.isArray(JSON.parse(derpText)) } catch { ok = false }
+      if (!ok) { ElMessage.error(t('singbox.services.invalidJson') + 'derp_servers'); return }
+    }
+  }
   const cfg = buildEndpoint(rf)
   const payload = {
     core_type: 'singbox',

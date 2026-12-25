@@ -621,7 +621,9 @@ func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundI
 	//   - :authority 必须是主机名（Host 头覆盖为 SNI），用 IP 会 403；
 	//   - h3：普通 Extended CONNECT + QUIC datagram（保留 Context ID）；
 	//   - h2：plain CONNECT，需 Cf-Connect-Proto/Pq-Enabled 头并关闭 Context ID
-	//     （capsule_include_context_id=false，即 WARP 的 bare 包格式），否则数据面不通。
+	//     （beta.5 起 disable_capsule_context_id=true；旧核心由
+	//     NormalizeSingboxBeta5 转成 capsule_include_context_id=false，
+	//     即 WARP 的 bare 包格式），否则数据面不通。
 	alpn := make([]string, 0, 2)
 	for _, a := range in.ALPN {
 		a = strings.ToLower(strings.TrimSpace(a))
@@ -665,7 +667,7 @@ func BuildSingboxMasqueEndpointConfig(cfg *entity.WarpConfig, in MasqueOutboundI
 	}
 	if useH2 {
 		ep["http2_connect_mode"] = "plain"
-		ep["capsule_include_context_id"] = false
+		ep["disable_capsule_context_id"] = true
 	}
 	return ep, tag, nil
 }

@@ -9,6 +9,7 @@ import {
 // 出站「标签」生成器与 xray 共用（见 sections/utils/nodeNaming.js），不另起一套。
 import { genOutboundTag } from '../../utils/nodeNaming'
 import { normalizeSalamanderPacketSize } from '../../utils/salamander'
+import { isValidTagOption, tagOptionTag } from './singboxTagOptions'
 
 // 逗号/换行分隔字符串 → 数组
 function splitList(v) {
@@ -239,7 +240,10 @@ export function buildOutbound(ob) {
     const uot = buildUdpOverTCP(ob)
     if (uot !== undefined) out.udp_over_tcp = uot
     if (ob.quic) out.quic = true
-    if (ob.quic_session_receive_window) out.quic_session_receive_window = ob.quic_session_receive_window
+    // 1.15.0-beta.4 起 HTTP/2 与 QUIC 统一用 connection_receive_window；
+    // 旧核心由后端 NormalizeSingboxBeta5 反向转成 quic_session_receive_window / stream_receive_window。
+    const connWindow = ob.connection_receive_window || (ob.quic ? ob.quic_session_receive_window : '')
+    if (connWindow) out.connection_receive_window = connWindow
   }
 
   // HTTP 出站
@@ -324,11 +328,23 @@ export function buildOutbound(ob) {
     applyTailcatDERP(out, ob)
   }
 
-  // selector / urltest
+  // selector / urltest（成员与 default 支持 Tag Options 对象，保持字符串/对象原样）
   if (ob.type === 'selector' || ob.type === 'urltest') {
-    const outs = splitList(ob._outboundsStr)
+    const rawOuts = Array.isArray(ob._outbounds) && ob._outbounds.length
+      ? ob._outbounds
+      : splitList(ob._outboundsStr)
+    const outs = rawOuts.map(v => {
+      if (typeof v === 'string') return v.trim()
+      if (v && typeof v === 'object' && isValidTagOption(v)) return { ...v, tag: tagOptionTag(v) }
+      return ''
+    }).filter(Boolean)
     if (outs.length) out.outbounds = outs
-    if (ob.type === 'selector' && ob.default) out.default = ob.default
+    if (ob.type === 'selector' && ob.default) {
+      const def = typeof ob.default === 'string'
+        ? ob.default.trim()
+        : (isValidTagOption(ob.default) ? { ...ob.default, tag: tagOptionTag(ob.default) } : '')
+      if (def) out.default = def
+    }
     if (ob.url) out.url = ob.url
     if (ob.interval) out.interval = ob.interval
     if (ob.tolerance) out.tolerance = ob.tolerance
@@ -371,7 +387,7 @@ export function buildOutbound(ob) {
       if (ob._tlsClientKeyPath) tls.client_key_path = ob._tlsClientKeyPath
       if (ob._tlsClientCertificate) tls.client_certificate = [ob._tlsClientCertificate.trim()]
       if (ob._tlsClientKey) tls.client_key = [ob._tlsClientKey.trim()]
-      if (ob._tlsFragment) tls.fragment = true
+      if (ob._tlsFragment) tls.fragment = ob._tlsFragment
       // ECH 是对象（tls.ech），不是 ech_config
       if (ob._tlsEchEnabled) {
         tls.ech = { enabled: true }
@@ -386,7 +402,11 @@ export function buildOutbound(ob) {
       // 源码约束：spoof_method requires spoof，所以只在有 spoof 时才写
       if (ob._tlsSpoofMethod) tls.spoof_method = ob._tlsSpoofMethod
     }
-    if (ob._tlsRecordFragment) tls.record_fragment = true
+    if (tls && !tls.fragment && (ob._tlsFragment || ob._tlsRecordFragment)) {
+      tls.fragment = typeof ob._tlsFragment === 'string' && ob._tlsFragment
+        ? ob._tlsFragment
+        : (ob._tlsFragment === true ? 'segment' : 'record')
+    }
     if (ob._tlsFragmentFallbackDelay) tls.fragment_fallback_delay = ob._tlsFragmentFallbackDelay
     out.tls = tls
   }
@@ -602,7 +622,8 @@ export function parseOutbound(ob) {
     o._udpOverTCP = !!ob.udp_over_tcp
     o._udpOverTCPVersion = typeof ob.udp_over_tcp === 'object' ? (ob.udp_over_tcp.version || 0) : 0
     o.quic = ob.quic || false
-    o.quic_session_receive_window = ob.quic_session_receive_window || QUIC_DEFAULTS.streamRecvWindow
+    o.connection_receive_window = ob.connection_receive_window || ob.quic_session_receive_window || ''
+    o.quic_session_receive_window = ob.quic_session_receive_window || ''
   }
   // HTTP / SOCKS
   if (ob.type === 'http') {
@@ -662,7 +683,14 @@ export function parseOutbound(ob) {
       : ''
   }
   // selector / urltest
-  o._outboundsStr = (ob.outbounds || []).join(', ')
+  const rawOuts = Array.isArray(ob.outbounds) ? ob.outbounds : []
+  o._outbounds = rawOuts.map(v => {
+    if (typeof v === 'string') return v.trim()
+    if (v && typeof v === 'object' && isValidTagOption(v)) return { ...v, tag: tagOptionTag(v) }
+    return ''
+  }).filter(Boolean)
+  o._outboundsStr = o._outbounds.map(tagOptionTag).join(', ')
+  o.default = ob.default || ''
   if (ob.type === 'urltest') {
     o.url = ob.url || 'https://www.gstatic.com/generate_204'
     o.interval = ob.interval || '3m'
@@ -694,7 +722,10 @@ export function parseOutbound(ob) {
   o._tlsClientKey = (ob.tls?.client_key || []).join('\n')
   o._tlsClientCertPath = ob.tls?.client_certificate_path || ''
   o._tlsClientKeyPath = ob.tls?.client_key_path || ''
-  o._tlsFragment = ob.tls?.fragment || false
+  // beta.2 起 fragment 为 segment/disorder/record；旧布尔与 record_fragment 载入时归一
+  o._tlsFragment = typeof ob.tls?.fragment === 'string'
+    ? ob.tls.fragment
+    : (ob.tls?.fragment ? 'segment' : (ob.tls?.record_fragment ? 'record' : ''))
   o._tlsSpoof = ob.tls?.spoof || ''
   o._tlsSpoofMethod = ob.tls?.spoof_method || ''
   o._tlsRecordFragment = !!ob.tls?.record_fragment
@@ -741,7 +772,7 @@ export function outboundDefaultsForType(type) {
     type, tag: genOutboundTag(type), server: '', server_port: 443,
     uuid: '', password: '', username: '', flow: '', alterId: 0, packet_encoding: '',
     method: '', up: '', down: '', 'up_mbps': '', 'down_mbps': '', congestion_control: 'bbr',
-    _outboundsStr: '', default: '', url: '', interval: '', tolerance: 0, idle_timeout: '',
+    _outbounds: [], _outboundsStr: '', default: '', url: '', interval: '', tolerance: 0, idle_timeout: '',
     interrupt_exist_connections: false,
     _tlsEnabled: false, _tlsServerName: '', _tlsAlpn: [], _tlsInsecure: false, _tlsDisableSni: false,
     _tlsEngine: '', _tlsMinVersion: '1.2', _tlsMaxVersion: '', _tlsCipherSuites: '', _tlsCurvePreferences: [],
@@ -807,7 +838,7 @@ export function outboundDefaultsForType(type) {
     idle_session_check_interval: '30s', idle_session_timeout: '30s', min_idle_session: 0, client_metadata: '',
     // Naive
     quic_congestion_control: 'bbr', insecure_concurrency: 0, stream_receive_window: QUIC_DEFAULTS.streamRecvWindow,
-    quic: false, quic_session_receive_window: QUIC_DEFAULTS.streamRecvWindow, _naiveExtraHeaders: [],
+    quic: false, connection_receive_window: '', quic_session_receive_window: '', _naiveExtraHeaders: [],
     // HTTP / SOCKS
     path: '', disable_version_fallback: false, _httpHeaders: [],
     _httpIdleTimeout: HTTP2_DEFAULTS.idleTimeout, _httpKeepAlivePeriod: HTTP2_DEFAULTS.keepAlivePeriod,

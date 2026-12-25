@@ -28,7 +28,7 @@
 
         <el-divider content-position="left">Dial Fields</el-divider>
         <el-form-item label="Detour">
-          <el-input v-model="form.detour" placeholder="direct" @change="emit" />
+          <TagOptionSelect v-model="form.detour" :server-id="serverId || 0" placeholder="direct" @change="emit" />
         </el-form-item>
         <el-form-item :label="t('singbox.outboundBase.bindInterface')">
           <el-input v-model="form.bind_interface" placeholder="eth0" @change="emit" />
@@ -45,6 +45,7 @@
 // sing-box 顶层 ntp 段编辑器（NTPOptions + DialerOptions）
 import { reactive, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import TagOptionSelect from './singbox/common/TagOptionSelect.vue'
 
 const { t } = useI18n()
 const props = defineProps({ data: Object, coreType: String, serverId: Number })

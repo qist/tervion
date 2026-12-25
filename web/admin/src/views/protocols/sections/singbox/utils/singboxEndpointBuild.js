@@ -326,6 +326,18 @@ export function defaultIfaceName(type) {
   return (IFACE_PREFIX_BY_TYPE[type] || 'wg-') + randSuffix()
 }
 
+// DialerOptions 表单默认值（Tailscale 的 derp_dialer / wireguard_dialer 与端点顶层拨号字段共用）
+function dialFieldDefaults() {
+  return {
+    detour: '', bind_interface: '', inet4_bind_address: '', inet6_bind_address: '',
+    bind_address_no_port: false, protect_path: '', routing_mark: 0, reuse_addr: false,
+    netns: '', connect_timeout: '', tcp_fast_open: false, tcp_multi_path: false,
+    disable_tcp_keep_alive: false, tcp_keep_alive: '', tcp_keep_alive_interval: '',
+    udp_fragment: false, domain_resolver: '', network_strategy: '',
+    _networkType: '', _fallbackNetworkType: '', fallback_delay: '',
+  }
+}
+
 // 端点表单默认值
 export function endpointDefaultsForType(type, customPort) {
   // customPort：由调用方传入（后端 free-port 接口返回的空闲端口），
@@ -413,13 +425,15 @@ export function endpointDefaultsForType(type, customPort) {
         ssh_disable_forwarding: false,
         taildrop_directory: '',
         on_demand: false,
-        // 拨号字段（DialerOptions）
-        detour: '', bind_interface: '', inet4_bind_address: '', inet6_bind_address: '',
-        bind_address_no_port: false, protect_path: '', routing_mark: 0, reuse_addr: false,
-        netns: '', connect_timeout: '', tcp_fast_open: false, tcp_multi_path: false,
-        disable_tcp_keep_alive: false, tcp_keep_alive: '', tcp_keep_alive_interval: '',
-        udp_fragment: false, domain_resolver: '', network_strategy: '',
-        _networkType: '', _fallbackNetworkType: '', fallback_delay: '',
+        // 1.15.0-beta.5 DERP 自定义（与 derp_region 互斥）
+        derp_region: 0,
+        derp_servers: [],
+        _derpServersStr: '',
+        disable_control_derp_servers: false,
+        derp_dialer: dialFieldDefaults(),
+        wireguard_dialer: dialFieldDefaults(),
+        // 顶层拨号字段（DialerOptions）
+        ...dialFieldDefaults(),
       }
     }
 
@@ -726,7 +740,7 @@ export function endpointDefaultsForType(type, customPort) {
         // sing-box 1.15：CONNECT 协议 token（默认 connect-ip）与 HTTP/2 CONNECT 模式
         protocol: '',
         http2_connect_mode: '',
-        capsule_include_context_id: null,
+        disable_capsule_context_id: null,
         // 静态本地隧道地址（CIDR 列表），留空则向服务端请求分配
         address: [],
         _addressStr: '',
@@ -973,6 +987,7 @@ function buildEndpointTyped(ep) {
       if (ep.peers?.length) {
         out.peers = ep.peers.map(p => {
           const peer = { public_key: p.public_key }
+          if (p.tag) peer.tag = p.tag
           const ips = p._allowedIPsStr
             ? p._allowedIPsStr.split(',').map(s => s.trim()).filter(Boolean)
             : p.allowed_ips
@@ -1039,6 +1054,25 @@ function buildEndpointTyped(ep) {
       }
       if (ep.taildrop_directory) out.taildrop_directory = ep.taildrop_directory
       if (ep.on_demand) out.on_demand = true
+      // 1.15.0-beta.5 Tailscale DERP 自定义
+      let derpServers = []
+      if (typeof ep._derpServersStr === 'string' && ep._derpServersStr.trim()) {
+        try {
+          const parsed = JSON.parse(ep._derpServersStr.trim())
+          if (Array.isArray(parsed)) derpServers = parsed
+        } catch { /* 非法 JSON 由保存前校验兜底 */ }
+      } else if (Array.isArray(ep.derp_servers) && ep.derp_servers.length) {
+        derpServers = ep.derp_servers
+      }
+      if (derpServers.length) out.derp_servers = derpServers
+      const useDerpRegion = !derpServers.length && ep.derp_region > 0
+      if (useDerpRegion) out.derp_region = ep.derp_region
+      if (ep.disable_control_derp_servers && !useDerpRegion) out.disable_control_derp_servers = true
+      for (const key of ['derp_dialer', 'wireguard_dialer']) {
+        const dialOut = {}
+        applyDialOptions(dialOut, ep[key] || {})
+        if (Object.keys(dialOut).length) out[key] = dialOut
+      }
       applyDialOptions(out, ep)
       return out
     }
@@ -1366,7 +1400,7 @@ function buildEndpointTyped(ep) {
       if (ep.version > 0) out.version = ep.version
       if (ep.disable_version_fallback) out.disable_version_fallback = true
       if (ep.http2_connect_mode) out.http2_connect_mode = ep.http2_connect_mode
-      if (typeof ep.capsule_include_context_id === 'boolean') out.capsule_include_context_id = ep.capsule_include_context_id
+      if (typeof ep.disable_capsule_context_id === 'boolean') out.disable_capsule_context_id = ep.disable_capsule_context_id
       const masqueAddrs = typeof ep._addressStr === 'string' ? splitCSV(ep._addressStr) : (ep.address || [])
       if (masqueAddrs.length) out.address = masqueAddrs
       const hdrs = headersFromList(ep.headers)
@@ -1504,9 +1538,15 @@ export function buildEndpoint(ep) {
   } catch { /* 未知类型，走 default 分支只输出 type/tag */ }
   for (const k of Object.keys(ep)) {
     if (k.startsWith('_') || k in formKeys || k in out) continue
+    // beta.5 起旧字段 capsule_include_context_id 是未知字段，透传会让核心 FATAL
+    if (k === 'capsule_include_context_id') continue
     const v = ep[k]
     if (v === undefined || v === null || v === '') continue
     out[k] = v
+  }
+  if (ep.type === 'masque-client' && typeof ep.disable_capsule_context_id !== 'boolean'
+    && typeof ep.capsule_include_context_id === 'boolean') {
+    out.disable_capsule_context_id = !ep.capsule_include_context_id
   }
   return out
 }
@@ -1522,6 +1562,7 @@ export function parseEndpoint(ep) {
     _remark: ep.tag || '',
     _enabled: true,
   }
+  delete base.capsule_include_context_id
 
   switch (ep.type) {
     case 'wireguard':
@@ -1584,6 +1625,13 @@ export function parseEndpoint(ep) {
         ssh_disable_forwarding: ep.ssh_server?.disable_forwarding || false,
         taildrop_directory: ep.taildrop_directory || '',
         on_demand: ep.on_demand || false,
+        derp_region: ep.derp_region || 0,
+        derp_servers: Array.isArray(ep.derp_servers) ? ep.derp_servers : [],
+        _derpServersStr: Array.isArray(ep.derp_servers) && ep.derp_servers.length
+          ? JSON.stringify(ep.derp_servers, null, 2) : '',
+        disable_control_derp_servers: ep.disable_control_derp_servers || false,
+        derp_dialer: parseDialOptions(ep.derp_dialer || {}),
+        wireguard_dialer: parseDialOptions(ep.wireguard_dialer || {}),
         ...parseDialOptions(ep),
       }
 
@@ -1869,7 +1917,10 @@ export function parseEndpoint(ep) {
         password: ep.password || '',
         protocol: ep.protocol || '',
         http2_connect_mode: ep.http2_connect_mode || '',
-        capsule_include_context_id: typeof ep.capsule_include_context_id === 'boolean' ? ep.capsule_include_context_id : null,
+        // beta.5 起 disable_capsule_context_id 取代 capsule_include_context_id（语义取反）
+        disable_capsule_context_id: typeof ep.disable_capsule_context_id === 'boolean'
+          ? ep.disable_capsule_context_id
+          : (typeof ep.capsule_include_context_id === 'boolean' ? !ep.capsule_include_context_id : null),
         address: Array.isArray(ep.address) ? ep.address : (ep.address ? [ep.address] : []),
         _addressStr: Array.isArray(ep.address) ? ep.address.join(', ') : (ep.address || ''),
         path: ep.path || '/',

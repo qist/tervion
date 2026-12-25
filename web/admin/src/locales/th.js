@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "วิธีการปฏิเสธ (ค่าเริ่มต้น = ปิดการเชื่อมต่อ / ปล่อย = ปล่อยอย่างเงียบ ๆ / ตอบกลับ = ตอบกลับ ICMP หรือ TCP RST)",
       "noDrop": "อย่าปิดการเชื่อมต่อทันที (การปิดกั้นแบบเงียบ ๆ ) **ไม่อนุญาตให้ใช้กับ method=drop** — FATAL หลักที่มี `no_drop is not available in current context`",
       "tlsFragment": "ส่วน TLS สำหรับการรับส่งข้อมูลที่ตรงกัน (ป้องกันลายนิ้วมือ); ไม่เกิดร่วมกันกับ Record Fragment ด้านล่าง — การเปิดใช้งานทั้งสองทำให้คอร์ปฏิเสธที่จะเริ่มต้น (`tls_fragment and tls_record_fragment are mutually exclusive`)",
+      "tlsFragmentMethod": "segment / disorder / record ตั้งแต่ beta.2; แบ็กเอนด์แปลงให้คอร์เก่า",
       "tlsRecordFragment": "แบ่งส่วนตามบันทึก TLS; ไม่เกิดร่วมกันกับ TLS แฟรกเมนต์ด้านบน",
       "fragmentFallbackDelay": "ความล่าช้าในทางเลือกหลังการแยกส่วนล้มเหลว (เช่น 100ms / 1s ค่าที่ไม่ถูกต้องทำให้คอร์ปฏิเสธที่จะเริ่มต้น)",
       "ruleNetworkStrategy": "กลยุทธ์การเลือกอินเทอร์เฟซสำหรับการเชื่อมต่อที่ตรงกับกฎนี้ (ใช้ได้เฉพาะไฮบริด / ทางเลือกเท่านั้น)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "ความล่าช้าสำรอง"
     },
     "outboundGroup": {
+      addMember: 'เพิ่มสมาชิก',
       "tag": "แท็ก",
       "tagPlaceholder": "แท็กกลุ่ม",
       "outbounds": "ขาออก",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "การควบคุมความคับคั่ง QUIC",
       "insecureConcurrency": "จำนวน concurreny ที่ไม่ปลอดภัย",
       "streamReceiveWindow": "หน้าต่างรับของสตรีม",
+      connectionReceiveWindow: 'หน้าต่างรับข้อมูลของการเชื่อมต่อ',
+      connectionReceiveWindowHint: 'รวมสำหรับ HTTP/2 และ QUIC ตั้งแต่ beta.4; แบ็กเอนด์แปลงให้คอร์เก่า',
       "extraHeaders": "เฮดเดอร์เพิ่มเติม",
       "addHeader": "เพิ่มเฮดเดอร์",
       "quic": "เปิดใช้ QUIC",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "ที่อยู่เพียร์",
         "preSharedKey": "คีย์ที่แชร์ล่วงหน้า",
         "allowedIPs": "IP ที่อนุญาต",
+        "allowedIPsHint": "allowed_ips เลิกใช้ตั้งแต่ beta.5 ให้ใช้แท็กเพียร์กับ Tag Options; แบ็กเอนด์คง allowed_ips สำหรับคอร์เก่า",
+        "peerTag": "แท็กเพียร์",
         "keepAlive": "ช่วงเวลาคงการเชื่อมต่อ",
         "reserved": "ฟิลด์ที่สงวนไว้",
         "addPeer": "เพิ่มเพียร์"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "ไดเรกทอรี Taildrop",
           "stateDirectory": "ไดเรกทอรีสถานะ",
           "onDemand": "เริ่มตามต้องการ",
+          "derpRegion": "ID ภูมิภาค DERP",
+          "derpRegionHint": "0 = เลือกภูมิภาคที่ใกล้ที่สุดอัตโนมัติ; ขัดแย้งกับเซิร์ฟเวอร์ DERP แบบกำหนดเองและการปิดใช้งานเซิร์ฟเวอร์ DERP ของระบบควบคุม",
+          "derpServers": "เซิร์ฟเวอร์ DERP (JSON)",
+          "derpServersHint": "อาร์เรย์ JSON ของชื่อโฮสต์หรืออ็อบเจกต์ที่มี server / server_port / stun_port / tls; ขัดแย้งกับ ID ภูมิภาค DERP แบ็กเอนด์จะแปลงฟิลด์ตามเวอร์ชันคอร์",
+          "disableControlDerpServers": "ปิดใช้งานเซิร์ฟเวอร์ DERP ของระบบควบคุม",
+          "derpDialer": "ตัวเลือกการเชื่อมต่อ DERP",
+          "wireguardDialer": "ตัวเลือกการเชื่อมต่อ WireGuard",
           "sshDisablePty": "ปิดใช้ PTY",
           "sshDisableSftp": "ปิดใช้ SFTP",
           "sshDisableForwarding": "ปิดการส่งต่อพอร์ต"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "โทเค็นโปรโตคอล CONNECT; ว่างใช้ connect-ip",
           "http2ConnectMode": "โหมด CONNECT บน HTTP/2",
           "http2ConnectModeHint": "extended = CONNECT แบบขยาย (ค่าเริ่มต้น); plain = CONNECT ปกติโดยไม่มี :protocol/:path",
-          "capsuleIncludeContextId": "รวม Context ID ใน DATAGRAM",
-          "capsuleIncludeContextIdHint": "เปิดใช้เป็นค่าเริ่มต้น; ปิดสำหรับเซิร์ฟเวอร์ที่ส่งและรับแพ็กเก็ต IP ดิบใน DATAGRAM (DATAGRAM HTTP/3 แบบเนทีฟมี Context ID เสมอ)",
+          "disableCapsuleContextId": "ปิด Context ID ใน DATAGRAM",
+          "disableCapsuleContextIdHint": "แทนที่ capsule_include_context_id ตั้งแต่ beta.5 (ความหมายกลับกัน) เปิดใช้สำหรับแพ็กเก็ตดิบ WARP h2; แบ็กเอนด์แปลงให้คอร์เก่าโดยอัตโนมัติ",
           "tunnelAddressHint": "ที่อยู่ Tunnel ภายในแบบ CIDR คั่นด้วยเครื่องหมายจุลภาค; ว่างเพื่อขอที่อยู่จากเซิร์ฟเวอร์",
           "warpImport": "นำเข้า WARP MASQUE"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "เซิร์ฟเวอร์ DERP (JSON)",
           "httpClient": "ไคลเอนต์ HTTP",
           "keyHint": "คีย์ base64 ขนาด 32 ไบต์; สร้างด้วย sing-box generate tailcat-keypair",
-          "derpHint": "แผนที่เริ่มต้น https://tailcat.dev/derpmap.json (ภูมิภาค 301 nyc / 302 sfo / 303 fra / 304 tok) derp_servers (อาร์เรย์ JSON ของชื่อโฮสต์หรืออ็อบเจกต์) ขัดแย้งกับ derp_map_url, derp_region และ http_client",
+          "derpHint": "แผนที่เริ่มต้น https://tailcat.dev/derpmap.json (ภูมิภาค 301 nyc / 302 sfo / 303 fra / 304 tok) derp_servers (อาร์เรย์ JSON ของชื่อโฮสต์หรืออ็อบเจกต์ที่มี server / server_port / stun_port / tls; ฟิลด์เก่า host / derp_port / cert_name แปลงอัตโนมัติ) ขัดแย้งกับ derp_map_url, derp_region และ http_client",
           "inboundHint": "Tailcat inbound ไม่มีพอร์ตรับฟังและเชื่อมต่อผ่าน DERP เท่านั้น; ถ้า users ไม่ว่างจะยอมรับเฉพาะ public key ในรายการ",
           "outboundHint": "Tailcat outbound เชื่อมต่อกับเซิร์ฟเวอร์ Tailcat ผ่าน DERP; ต้องมี public key ของเซิร์ฟเวอร์และ Disco key"
         }

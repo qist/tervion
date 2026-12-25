@@ -4,9 +4,7 @@
     <el-divider content-position="left">{{ t('singboxRoute.globalSettings') }}</el-divider>
     <el-form label-width="160px" label-position="left">
       <el-form-item :label="t('singboxRoute.finalOutbound')">
-        <el-select v-model="form.final" style="width:100%" filterable allow-create clearable @change="emit">
-          <el-option v-for="t in outboundTags" :key="t" :label="t" :value="t" />
-        </el-select>
+        <TagOptionSelect v-model="form.final" :server-id="serverId || 0" :tags="outboundTags" @change="emit" />
         <div class="hint">{{ t('singboxRoute.hint.finalOutbound') }}</div>
       </el-form-item>
       <el-form-item :label="t('subfmt.tunAutoDetect')">
@@ -89,7 +87,9 @@
         <el-input v-model="rs.url" placeholder="https://…/geosite-cn.srs" style="margin-top:8px" @change="onRemoteUrlChange(rs)" />
         <div style="display:flex;gap:8px;margin-top:8px">
           <el-input v-model="rs.update_interval" :placeholder="t('singboxRoute.hint.updateIntervalPlaceholder')" @change="emit" />
-          <el-input v-model="rs.download_detour" :placeholder="t('singboxRoute.downloadDetourHint')" @change="emit" />
+          <div style="flex:1;min-width:0">
+            <TagOptionSelect v-model="rs.download_detour" :server-id="serverId || 0" :tags="outboundTags" :placeholder="t('singboxRoute.downloadDetourHint')" @change="emit" />
+          </div>
           <el-input v-model="rs.http_client" placeholder="http_client tag" @change="emit" />
         </div>
         <el-input v-model="rs.initial_path" :placeholder="t('singboxRoute.initialPathHint')" style="margin-top:8px" @change="emit" />
@@ -125,7 +125,7 @@
           <el-tag v-if="r.type === 'logical' && r.rules" size="small">{{ (r.rules || []).length }} sub-rules</el-tag>
           <el-tag v-if="r.invert" size="small" type="danger">{{ t('singboxRoute.invert') }}</el-tag>
           <el-tag v-if="r.action" size="small" :type="actionTagType(r.action)">{{ r.action }}</el-tag>
-          <el-tag v-if="r.outbound" size="small" :type="r.outbound==='block'?'danger':r.outbound==='direct'?'success':'info'">{{ r.outbound }}</el-tag>
+          <el-tag v-if="r.outbound" size="small" :type="tagOptionTag(r.outbound)==='block'?'danger':tagOptionTag(r.outbound)==='direct'?'success':'info'">{{ formatTagOption(r.outbound) }}</el-tag>
           <span v-if="r._domain" style="font-size:12px;color:#909399">domains: {{ r._domain }}</span>
           <span v-if="r._domainSuffix" style="font-size:12px;color:#909399">suffix: {{ r._domainSuffix }}</span>
           <span v-if="r._ipCIDR" style="font-size:12px;color:#909399">ip: {{ r._ipCIDR }}</span>
@@ -367,22 +367,21 @@
           </el-form-item>
         </template>
         <el-form-item :label="t('protoCenter.routing.outbound')">
-          <el-select v-model="rf.outbound" style="width:100%" clearable filterable allow-create>
-            <el-option v-for="t in outboundTags" :key="t" :label="t" :value="t" />
-          </el-select>
+          <TagOptionSelect v-model="rf.outbound" :server-id="serverId || 0" :tags="outboundTags" />
           <div class="hint">{{ t('singboxRoute.hintOutbound') }}</div>
         </el-form-item>
         <!-- route-options 动作用的字段（与 action 同级写在 rule 顶层） -->
         <template v-if="rf.action === 'route-options'">
           <el-form-item :label="t('singboxRoute.tlsFragment')">
-            <el-switch v-model="rf.tlsFragment" @change="onTlsFragmentChange" />
-            <div class="hint">{{ t('singboxRoute.hint.tlsFragment') }}</div>
+            <el-select v-model="rf.tlsFragment" style="width:100%" clearable @change="emit">
+              <el-option :label="t('common.defaultOption')" value="" />
+              <el-option label="segment" value="segment" />
+              <el-option label="disorder" value="disorder" />
+              <el-option label="record" value="record" />
+            </el-select>
+            <div class="hint">{{ t('singboxRoute.hint.tlsFragmentMethod') }}</div>
           </el-form-item>
-          <el-form-item :label="t('singboxRoute.tlsRecordFragment')">
-            <el-switch v-model="rf.tlsRecordFragment" @change="onTlsRecordFragmentChange" />
-            <div class="hint">{{ t('singboxRoute.hint.tlsRecordFragment') }}</div>
-          </el-form-item>
-          <el-form-item v-if="rf.tlsFragment || rf.tlsRecordFragment" :label="t('singboxRoute.fragmentFallbackDelay')">
+          <el-form-item v-if="rf.tlsFragment" :label="t('singboxRoute.fragmentFallbackDelay')">
             <el-input v-model="rf.tlsFragmentFallbackDelay" placeholder="100ms" @change="emit" />
             <div class="hint">{{ t('singboxRoute.hint.fragmentFallbackDelay') }}</div>
           </el-form-item>
@@ -479,7 +478,7 @@
         <div style="font-size:13px;color:#909399;margin:12px 0 6px">{{ t('protoCenter.routing.chainRules') }} ({{ chainRules.length }})</div>
         <div v-for="(r, i) in chainRules" :key="'cr'+i" class="rule-item chain-item">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <el-tag v-if="r.outbound" size="small" type="info">{{ r.outbound }}</el-tag>
+            <el-tag v-if="r.outbound" size="small" type="info">{{ formatTagOption(r.outbound) }}</el-tag>
             <span v-if="r.inbound && r.inbound.length" style="font-size:12px;color:#909399">{{ t('protoCenter.routing.inboundShort', { value: (r.inbound || []).join(',') }) }}</span>
           </div>
         </div>
@@ -490,7 +489,7 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <el-tag size="small" type="warning">{{ b.tag }}</el-tag>
             <el-tag size="small" type="info">{{ b.type || 'urltest' }}</el-tag>
-            <span v-if="b.outbounds && b.outbounds.length" style="font-size:12px;color:#909399">{{ t('singboxRoute.members') }}: {{ b.outbounds.join(', ') }}</span>
+            <span v-if="b.outbounds && b.outbounds.length" style="font-size:12px;color:#909399">{{ t('singboxRoute.members') }}: {{ b.outbounds.map(formatTagOption).join(', ') }}</span>
           </div>
         </div>
       </template>
@@ -522,6 +521,8 @@ import client from '../../../api/client'
 import { useClientPagination } from '../../../composables/useClientPagination'
 import PaginationBar from '../../../components/PaginationBar.vue'
 import LangFlag from '../../../components/LangFlag.vue'
+import TagOptionSelect from './singbox/common/TagOptionSelect.vue'
+import { formatTagOption, tagOptionTag } from './singbox/utils/singboxTagOptions'
 const { t } = useI18n()
 const props = defineProps({ data: Object, coreType: String, serverId: Number, fullConfig: Object })
 const emitFn = defineEmits(['update', 'saved'])
@@ -571,7 +572,7 @@ function blankRule() {
     rejectMethod: '', noDrop: false,
     udpDisableDomainUnmapping: false, udpConnect: false, udpTimeout: '', networkStrategy: '', fallbackDelay: 0,
     action: '', outbound: '', resolveServer: '', strategy: '',
-    tlsFragment: false, tlsRecordFragment: false, tlsFragmentFallbackDelay: '',
+    tlsFragment: '', tlsRecordFragment: false, tlsFragmentFallbackDelay: '',
     tlsSpoof: '', tlsSpoofMethod: '',
   }
 }
@@ -641,7 +642,8 @@ function editRule(r) {
     action: r.action || '', outbound: r.outbound || '',
     resolveServer: r.server || r.domain_resolver || '',
     strategy: r.strategy || '',
-    tlsFragment: !!r.tls_fragment, tlsRecordFragment: !!r.tls_record_fragment,
+    tlsFragment: typeof r.tls_fragment === 'string' ? r.tls_fragment : (r.tls_fragment ? 'segment' : (r.tls_record_fragment ? 'record' : '')),
+    tlsRecordFragment: false,
     tlsFragmentFallbackDelay: r.tls_fragment_fallback_delay || '',
     tlsSpoof: r.tls_spoof || '', tlsSpoofMethod: r.tls_spoof_method || '',
     _clashMode: r.clash_mode || '',
@@ -655,12 +657,8 @@ function editRule(r) {
   dlg.value = true
 }
 
-// tls_fragment 与 tls_record_fragment **互斥**（实测：核心报 `are mutually exclusive` 并 FATAL）
-function onTlsFragmentChange() { if (rf.tlsFragment) rf.tlsRecordFragment = false }
-function onTlsRecordFragmentChange() { if (rf.tlsRecordFragment) rf.tlsFragment = false }
-
-// route-options 动作的字段：三个实测约束都在这里守住
-//   - tls_fragment / tls_record_fragment 互斥
+// route-options 动作的字段：实测约束都在这里守住
+//   - tls_fragment / tls_record_fragment 互斥（beta.2 起统一写 tls_fragment 字符串）
 //   - tls_spoof_method 必须伴随 tls_spoof
 //   - fallback delay 必须是合法 duration
 // —— 以下 helper 的每条约束都用 sing-box check 实测过 ——
@@ -732,12 +730,14 @@ function applyRejectOptions(src, rule) {
 // 否则"由已存规则构造"那条路径上字段会静默丢失（上一轮踩过）。
 function applyRouteOptions(src, rule) {
   const g = (a, b) => (src[a] !== undefined ? src[a] : src[b])
-  const frag = !!g("tlsFragment", "tls_fragment")
-  const rec = !!g("tlsRecordFragment", "tls_record_fragment")
-  if (frag) rule.tls_fragment = true
-  if (rec) rule.tls_record_fragment = true
+  const frag = g("tlsFragment", "tls_fragment")
+  const rec = g("tlsRecordFragment", "tls_record_fragment")
+  const fragMethod = typeof frag === 'string'
+    ? frag
+    : (frag ? 'segment' : (rec ? 'record' : ''))
+  if (fragMethod) rule.tls_fragment = fragMethod
   const ff = validDuration(g("tlsFragmentFallbackDelay", "tls_fragment_fallback_delay"))
-  if (ff && (frag || rec)) rule.tls_fragment_fallback_delay = ff
+  if (ff && fragMethod) rule.tls_fragment_fallback_delay = ff
   const spoof = g("tlsSpoof", "tls_spoof")
   if (spoof) {
     rule.tls_spoof = spoof
@@ -1216,7 +1216,7 @@ async function loadChainProxy() {
     chainBalancers.value = allObs.filter(ob => (ob?.tag || '').startsWith('bal-chain-'))
     const allRules = (cfg.route && cfg.route.rules) || []
     chainRules.value = allRules.filter(r => {
-      const ob = r?.outbound || ''
+      const ob = tagOptionTag(r?.outbound)
       return ob.startsWith('chain-') || ob.startsWith('bal-chain-')
     })
   } catch {

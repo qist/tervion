@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "طريقة الرفض (الافتراضي = إغلاق الاتصال / الإفلات = الإفلات بصمت / الرد = الرد على ICMP أو TCP RST)",
       "noDrop": "لا تغلق الاتصال على الفور (الحظر الصامت). **غير مسموح به مع الطريقة=drop** — الضربات القاتلة الأساسية مع `no_drop is not available in current context`.",
       "tlsFragment": "جزء TLS لحركة المرور المتطابقة (مكافحة البصمات)؛ يتعارض مع جزء السجل أدناه - تمكين كلاهما يجعل النواة ترفض البدء (`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "segment / disorder / record منذ beta.2؛ يحولها الخادم تلقائياً للنوى الأقدم.",
       "tlsRecordFragment": "جزء حسب سجل TLS؛ متنافي مع TLS الجزء أعلاه",
       "fragmentFallbackDelay": "تأخير التراجع بعد فشل التجزئة (على سبيل المثال، 100 مللي ثانية / 1 ثانية؛ القيم غير الصالحة تجعل النواة ترفض البدء)",
       "ruleNetworkStrategy": "استراتيجية اختيار الواجهة للاتصالات المطابقة لهذه القاعدة (فقط الهجين / الاحتياطي صالح)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "تأخير الاحتياط"
     },
     "outboundGroup": {
+      addMember: 'إضافة عضو',
       "tag": "وسم",
       "tagPlaceholder": "وسم المجموعة",
       "outbounds": "صادر",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "التحكم في ازدحام QUIC",
       "insecureConcurrency": "تزامن غير آمن",
       "streamReceiveWindow": "نافذة استقبال التدفق",
+      connectionReceiveWindow: 'نافذة استقبال الاتصال',
+      connectionReceiveWindowHint: 'موحدة لـ HTTP/2 وQUIC منذ beta.4؛ يحولها الخادم تلقائياً للنوى الأقدم.',
       "extraHeaders": "ترويسات إضافية",
       "addHeader": "إضافة ترويسة",
       "quic": "تفعيل QUIC",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "عنوان النظير",
         "preSharedKey": "مفتاح مشترك مسبقًا",
         "allowedIPs": "عناوين IP المسموح بها",
+        "allowedIPsHint": "أصبح allowed_ips مهملاً منذ beta.5؛ استخدم وسم النظير مع Tag Options. يحتفظ الخادم بـ allowed_ips للنوى الأقدم.",
+        "peerTag": "وسم النظير",
         "keepAlive": "فاصل الإبقاء على الاتصال",
         "reserved": "حقل محجوز",
         "addPeer": "إضافة نظير"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "دليل Taildrop",
           "stateDirectory": "دليل الحالة",
           "onDemand": "التشغيل عند الطلب",
+          "derpRegion": "معرّف منطقة DERP",
+          "derpRegionHint": "0 = اختيار أقرب منطقة تلقائيًا؛ يتعارض مع خوادم DERP المخصصة وتعطيل خوادم DERP الخاصة بالتحكم",
+          "derpServers": "خوادم DERP (JSON)",
+          "derpServersHint": "مصفوفة JSON من أسماء المضيفين أو كائنات بالحقول server / server_port / stun_port / tls؛ تتعارض مع معرّف منطقة DERP. يحوّل الخادم الخلفي الحقول حسب إصدار النواة.",
+          "disableControlDerpServers": "تعطيل خوادم DERP الخاصة بالتحكم",
+          "derpDialer": "خيارات اتصال DERP",
+          "wireguardDialer": "خيارات اتصال WireGuard",
           "sshDisablePty": "تعطيل PTY",
           "sshDisableSftp": "تعطيل SFTP",
           "sshDisableForwarding": "تعطيل إعادة توجيه المنافذ"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "رمز بروتوكول CONNECT؛ فارغ يعني connect-ip",
           "http2ConnectMode": "وضع CONNECT عبر HTTP/2",
           "http2ConnectModeHint": "extended = CONNECT الموسع (افتراضي)؛ plain = CONNECT عادي بدون :protocol/:path",
-          "capsuleIncludeContextId": "تضمين Context ID في DATAGRAM",
-          "capsuleIncludeContextIdHint": "مفعّل افتراضيًا؛ عطّله للخوادم التي ترسل وتستقبل حزم IP خام في كبسولات DATAGRAM (DATAGRAM الأصلي في HTTP/3 يتضمن Context ID دائمًا)",
+          "disableCapsuleContextId": "تعطيل Context ID في DATAGRAM",
+          "disableCapsuleContextIdHint": "يحل محل capsule_include_context_id منذ beta.5 (بعكس المعنى). فعّله لحزم WARP h2 الخام؛ يحول الخادم النوى الأقدم تلقائياً.",
           "tunnelAddressHint": "عناوين النفق المحلية الثابتة بصيغة CIDR مفصولة بفواصل؛ اتركه فارغًا لطلب العناوين من الخادم",
           "warpImport": "استيراد WARP MASQUE"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "خوادم DERP (JSON)",
           "httpClient": "عميل HTTP",
           "keyHint": "مفتاح base64 بحجم 32 بايت؛ يُنشأ بـ sing-box generate tailcat-keypair",
-          "derpHint": "الخريطة الافتراضية https://tailcat.dev/derpmap.json (المناطق 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (مصفوفة JSON من أسماء المضيفين أو كائنات) يتعارض مع derp_map_url وderp_region وhttp_client.",
+          "derpHint": "الخريطة الافتراضية https://tailcat.dev/derpmap.json (المناطق 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (مصفوفة JSON من أسماء المضيفين أو كائنات بـ server / server_port / stun_port / tls، مع تحويل الحقول القديمة host / derp_port / cert_name) يتعارض مع derp_map_url وderp_region وhttp_client.",
           "inboundHint": "مدخل Tailcat لا يملك منفذ استماع ويتصل بخوادم DERP فقط؛ إذا لم تكن users فارغة تُقبل فقط المفاتيح العامة المدرجة.",
           "outboundHint": "مخرج Tailcat يتصل بخادم Tailcat عبر DERP؛ مطلوب المفتاح العام للخادم ومفتاح Disco."
         }

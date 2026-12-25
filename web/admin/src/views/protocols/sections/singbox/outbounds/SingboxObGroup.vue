@@ -4,14 +4,27 @@
       <el-input v-model="model.tag" :placeholder="t('singbox.outboundGroup.tagPlaceholder')" @change="emit" />
     </el-form-item>
     <el-form-item :label="t('singbox.obProtocol.outbounds')">
-      <el-select :model-value="memberTags" multiple filterable allow-create default-first-option style="width:100%" :placeholder="t('singbox.outboundGroup.outboundsPlaceholder')" @update:model-value="model._outboundsStr = ($event || []).join(',') ; emit()">
-        <el-option v-for="tag in outbounds" :key="tag" :label="tag" :value="tag" />
-      </el-select>
+      <div style="width:100%">
+        <div v-for="(member, idx) in model._outbounds || []" :key="idx" class="member-row">
+          <TagOptionSelect
+            :model-value="member"
+            :server-id="serverId"
+            :tags="outbounds"
+            style="flex:1"
+            @update:model-value="v => setMember(idx, v)"
+          />
+          <el-button size="small" type="danger" text @click="removeMember(idx)">X</el-button>
+        </div>
+        <el-button size="small" type="primary" plain @click="addMember">{{ t('singbox.outboundGroup.addMember') }}</el-button>
+      </div>
     </el-form-item>
     <el-form-item v-if="model.type === 'selector'" :label="t('singbox.obProtocol.default')">
-      <el-select :model-value="model.default || ''" filterable allow-create clearable style="width:100%" :placeholder="t('singbox.outboundGroup.default')" @update:model-value="model.default = $event ; emit()">
-        <el-option v-for="tag in outbounds" :key="tag" :label="tag" :value="tag" />
-      </el-select>
+      <TagOptionSelect
+        :model-value="model.default || ''"
+        :server-id="serverId"
+        :tags="outbounds"
+        @update:model-value="setDefault"
+      />
     </el-form-item>
     <template v-if="model.type === 'urltest'">
       <el-form-item :label="t('singbox.obProtocol.url')">
@@ -36,22 +49,52 @@
 
 <script setup>
 // selector / urltest 出站（组类型专属设置）
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { cachedOutboundTags, loadOutboundTags } from '../utils/useOutboundTags'
+import { tagOptionTag } from '../utils/singboxTagOptions'
+import TagOptionSelect from '../common/TagOptionSelect.vue'
 const { t } = useI18n()
 const props = defineProps({ model: { type: Object, required: true }, serverId: { type: Number, default: 0 } })
 const emitFn = defineEmits(['update'])
 function emit() { emitFn('update') }
 
-// 成员与默认出口从本节点出站/端点 tag 里选，allow-create 保留手填能力。
+// 成员与默认出口从本节点出站/端点 tag 里选，并支持 Tag Options（exit_node / peer）。
 const outbounds = ref(cachedOutboundTags(props.serverId))
-const memberTags = computed(() =>
-  String(props.model._outboundsStr || '').split(/[,\s]+/).map(s => s.trim()).filter(Boolean)
-)
+
+// 兼容旧的 _outboundsStr 模型：首次挂载时转为 _outbounds 数组
+if (!Array.isArray(props.model._outbounds)) {
+  props.model._outbounds = String(props.model._outboundsStr || '')
+    .split(/[,\s]+/).map(s => s.trim()).filter(Boolean)
+}
+
+function syncLegacyStr() {
+  props.model._outboundsStr = (props.model._outbounds || []).map(tagOptionTag).filter(Boolean).join(', ')
+}
+function addMember() {
+  if (!Array.isArray(props.model._outbounds)) props.model._outbounds = []
+  props.model._outbounds.push('')
+  emit()
+}
+function removeMember(idx) {
+  props.model._outbounds.splice(idx, 1)
+  syncLegacyStr()
+  emit()
+}
+function setMember(idx, value) {
+  props.model._outbounds[idx] = value
+  syncLegacyStr()
+  emit()
+}
+function setDefault(value) {
+  props.model.default = value
+  emit()
+}
+
 onMounted(() => loadOutboundTags(props.serverId).then(tags => { outbounds.value = tags }))
 </script>
 
 <style scoped>
 .hint { color: #909399; font-size: 12px; margin-top: 4px; }
+.member-row { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
 </style>

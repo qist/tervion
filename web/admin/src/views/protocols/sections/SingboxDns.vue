@@ -78,7 +78,7 @@
             <el-tag size="small">{{ s.type || 'udp' }}</el-tag>
             <span style="font-weight:600;font-size:13px">{{ s.tag || 'unnamed' }}</span>
             <span v-if="s.server || s.address || s.endpoint" style="font-size:12px;color:#909399">{{ s.server || s.address || s.endpoint }}</span>
-            <el-tag v-if="s.detour" size="small" type="info">{{ s.detour }}</el-tag>
+            <el-tag v-if="s.detour" size="small" type="info">{{ formatTagOption(s.detour) }}</el-tag>
           </div>
           <div>
             <el-button size="small" @click="editServer(i)">Edit</el-button>
@@ -98,7 +98,7 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <el-tag v-if="r.type" size="small" type="warning">{{ r.type }}</el-tag>
             <el-tag v-if="r.server" size="small">{{ r.server }}</el-tag>
-            <el-tag v-if="r.outbound" size="small" type="info">{{ r.outbound }}</el-tag>
+            <el-tag v-if="r.outbound" size="small" type="info">{{ formatTagOption(r.outbound) }}</el-tag>
             <span v-if="r._domain" style="font-size:12px;color:#909399">domains: {{ r._domain }}</span>
             <span v-if="r._domainSuffix" style="font-size:12px;color:#909399">suffix: {{ r._domainSuffix }}</span>
             <span v-if="r._ipCIDR" style="font-size:12px;color:#909399">ip: {{ r._ipCIDR }}</span>
@@ -195,7 +195,7 @@
         </template>
         <template v-if="DIAL_TYPES.includes(srvForm.type)">
           <el-form-item :label="t('xrayIn.detour')">
-            <el-input v-model="srvForm.detour" :placeholder="t('singboxDns.outboundTagOptional')" />
+            <DetourSelect v-model="srvForm.detour" :server-id="serverId || 0" :placeholder="t('singboxDns.outboundTagOptional')" />
           </el-form-item>
           <el-form-item :label="t('singbox.outboundBase.domainResolver')">
             <el-input v-model="srvForm.domain_resolver" :placeholder="t('protoHint.dns.domainResolverTag')" />
@@ -257,7 +257,7 @@
           <el-input v-model="ruleForm.server" placeholder="dns-server tag" />
         </el-form-item>
         <el-form-item :label="t('protoCenter.routing.outbound')">
-          <el-input v-model="ruleForm.outbound" :placeholder="t('singboxDns.outboundTagOptional')" />
+          <TagOptionSelect v-model="ruleForm.outbound" :server-id="serverId || 0" :placeholder="t('singboxDns.outboundTagOptional')" />
         </el-form-item>
         <el-form-item :label="t('protoCenter.routing.action')">
           <el-select v-model="ruleForm.action" style="width:100%" clearable>
@@ -327,9 +327,16 @@
 import { computed, reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
+import TagOptionSelect from './singbox/common/TagOptionSelect.vue'
+import DetourSelect from './singbox/common/DetourSelect.vue'
+import { formatTagOption } from './singbox/utils/singboxTagOptions'
 
 const { t } = useI18n()
-const props = defineProps({ data: Object })
+const props = defineProps({
+  data: Object,
+  serverId: { type: Number, default: 0 },
+  coreType: { type: String, default: 'singbox' },
+})
 const emitFn = defineEmits(['update'])
 const enabled = ref(true)
 const form = reactive({

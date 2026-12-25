@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "拒否方法 (デフォルト = 接続を閉じる / ドロップ = サイレントにドロップ / 応答 = ICMP または TCP RST に応答)",
       "noDrop": "接続をすぐに閉じないでください (サイレント ブロック)。 **method=drop では使用できません** - `no_drop is not available in current context` によるコア FATAL。",
       "tlsFragment": "一致したトラフィックのフラグメント TLS (フィンガープリント対策)。以下の Record Fragment とは相互に排他的です。両方を有効にすると、コアの起動が拒否されます (`tls_fragment and tls_record_fragment are mutually exclusive`)。",
+      "tlsFragmentMethod": "beta.2 以降 segment / disorder / record に対応。旧コアは自動変換されます。",
       "tlsRecordFragment": "TLS レコードごとに断片化します。上記の TLS フラグメントとは相互に排他的です",
       "fragmentFallbackDelay": "フラグメンテーションが失敗した後のフォールバック遅延 (例: 100ms / 1s、無効な値によりコアの起動が拒否されます)",
       "ruleNetworkStrategy": "このルールに一致する接続のインターフェイス選択戦略 (ハイブリッド/フォールバックのみが有効)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "フォールバック遅延"
     },
     "outboundGroup": {
+      addMember: 'メンバーを追加',
       "tag": "タグ",
       "tagPlaceholder": "グループタグ",
       "outbounds": "アウトバウンド",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "QUIC 輻輳制御",
       "insecureConcurrency": "安全でない同時実行数",
       "streamReceiveWindow": "ストリーム受信ウィンドウ",
+      connectionReceiveWindow: '接続受信ウィンドウ',
+      connectionReceiveWindowHint: 'beta.4 以降 HTTP/2 と QUIC で統一。旧コアはバックエンドが自動変換します。',
       "extraHeaders": "追加ヘッダー",
       "addHeader": "ヘッダーを追加",
       "quic": "QUIC を有効化",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "ピアのアドレス",
         "preSharedKey": "事前共有鍵",
         "allowedIPs": "許可 IP",
+        "allowedIPsHint": "beta.5 以降 allowed_ips は非推奨。ピアタグと Tag Options を使用。旧コアでは allowed_ips を自動保持します。",
+        "peerTag": "ピアタグ",
         "keepAlive": "キープアライブ間隔",
         "reserved": "予約フィールド",
         "addPeer": "ピアを追加"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Taildropディレクトリ",
           "stateDirectory": "状態ディレクトリ",
           "onDemand": "オンデマンド起動",
+          "derpRegion": "DERP リージョン ID",
+          "derpRegionHint": "0 = 最も近いリージョンを自動選択。カスタム DERP サーバーおよびコントロール DERP サーバーの無効化とは併用不可",
+          "derpServers": "DERP サーバー（JSON）",
+          "derpServersHint": "ホスト名文字列、または server / server_port / stun_port / tls を持つオブジェクトの JSON 配列。DERP リージョン ID とは併用不可。旧コア向けの変換はバックエンドがバージョンに応じて行います。",
+          "disableControlDerpServers": "コントロール DERP サーバーを無効化",
+          "derpDialer": "DERP ダイヤラー",
+          "wireguardDialer": "WireGuard ダイヤラー",
           "sshDisablePty": "PTY を無効化",
           "sshDisableSftp": "SFTP を無効化",
           "sshDisableForwarding": "ポート転送を無効化"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "CONNECT プロトコルトークン。空欄時は connect-ip が既定です",
           "http2ConnectMode": "HTTP/2 CONNECT モード",
           "http2ConnectModeHint": "extended = 拡張 CONNECT（既定）、plain = :protocol/:path なしの通常 CONNECT",
-          "capsuleIncludeContextId": "DATAGRAM に Context ID を含める",
-          "capsuleIncludeContextIdHint": "既定で有効。DATAGRAM で生 IP パケットを送受信するサーバーでは無効にしてください（ネイティブ HTTP/3 DATAGRAM は常に Context ID を含みます）",
+          "disableCapsuleContextId": "DATAGRAM Context ID を無効化",
+          "disableCapsuleContextIdHint": "beta.5 以降 capsule_include_context_id を置き換え（意味反転）。WARP h2 の生パケットには有効化。旧コアはバックエンドが自動変換します。",
           "tunnelAddressHint": "静的なローカルトンネルアドレス（CIDR、カンマ区切り）。空欄時はサーバーにアドレス割り当てを要求します",
           "warpImport": "WARP MASQUE をインポート"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "DERP サーバー（JSON）",
           "httpClient": "HTTP クライアント",
           "keyHint": "32 バイトの base64 鍵。sing-box generate tailcat-keypair で生成できます",
-          "derpHint": "既定の DERP Map は https://tailcat.dev/derpmap.json（リージョン 301 nyc / 302 sfo / 303 fra / 304 tok）。derp_servers（JSON 配列、ホスト名またはオブジェクト）は derp_map_url・derp_region・http_client と併用不可です。",
+          "derpHint": "既定の DERP Map は https://tailcat.dev/derpmap.json（リージョン 301 nyc / 302 sfo / 303 fra / 304 tok）。derp_servers（JSON 配列、ホスト名または server / server_port / stun_port / tls オブジェクト。旧 host / derp_port / cert_name は自動変換）は derp_map_url・derp_region・http_client と併用不可です。",
           "inboundHint": "Tailcat インバウンドには待ち受けポートがなく、DERP 経由でのみトンネルを確立します。users が空でない場合は一覧のクライアント公開鍵のみ許可します。",
           "outboundHint": "Tailcat アウトバウンドは DERP 経由で Tailcat サーバーに接続します。サーバー公開鍵と Disco 鍵が必須です。"
         }

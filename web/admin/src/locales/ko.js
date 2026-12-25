@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "거부 방법(기본값 = 연결 끊기 / 삭제 = 자동 삭제 / 응답 = ICMP 또는 TCP RST 응답)",
       "noDrop": "연결을 즉시 닫지 마십시오(자동 차단). **method=drop에서는 허용되지 않음** — `no_drop is not available in current context`의 핵심 치명적입니다.",
       "tlsFragment": "일치하는 트래픽에 대한 조각 TLS(지문 방지); 아래 레코드 조각과 상호 배타적입니다. 두 가지를 모두 활성화하면 코어 시작이 거부됩니다(`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "beta.2부터 segment / disorder / record를 지원합니다. 구형 코어는 자동 변환됩니다.",
       "tlsRecordFragment": "TLS 레코드로 조각화; 위의 TLS 조각과 상호 배타적입니다.",
       "fragmentFallbackDelay": "조각화 실패 후 폴백 지연(예: 100ms/1s, 잘못된 값으로 인해 코어 시작이 거부됨)",
       "ruleNetworkStrategy": "이 규칙과 일치하는 연결에 대한 인터페이스 선택 전략(하이브리드/폴백만 유효함)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "폴백 지연"
     },
     "outboundGroup": {
+      addMember: '멤버 추가',
       "tag": "태그",
       "tagPlaceholder": "그룹 태그",
       "outbounds": "아웃바운드",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "QUIC 혼잡 제어",
       "insecureConcurrency": "비보안 동시성",
       "streamReceiveWindow": "스트림 수신 윈도",
+      connectionReceiveWindow: '연결 수신 윈도',
+      connectionReceiveWindowHint: 'beta.4부터 HTTP/2와 QUIC에 통합되었습니다. 구형 코어는 백엔드가 자동 변환합니다.',
       "extraHeaders": "추가 헤더",
       "addHeader": "헤더 추가",
       "quic": "QUIC 사용",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "피어 주소",
         "preSharedKey": "사전 공유 키",
         "allowedIPs": "허용된 IP",
+        "allowedIPsHint": "beta.5부터 allowed_ips는 사용 중단되었습니다. 피어 태그와 Tag Options를 사용하세요. 구형 코어에는 allowed_ips가 유지됩니다.",
+        "peerTag": "피어 태그",
         "keepAlive": "연결 유지 간격",
         "reserved": "예약 필드",
         "addPeer": "피어 추가"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Taildrop 디렉터리",
           "stateDirectory": "상태 디렉터리",
           "onDemand": "필요 시 시작",
+          "derpRegion": "DERP 리전 ID",
+          "derpRegionHint": "0 = 가장 가까운 리전 자동 선택; 사용자 지정 DERP 서버 및 제어 DERP 서버 비활성화와 함께 사용할 수 없습니다",
+          "derpServers": "DERP 서버(JSON)",
+          "derpServersHint": "호스트 이름 문자열 또는 server / server_port / stun_port / tls 객체의 JSON 배열; DERP 리전 ID와 함께 사용할 수 없습니다. 백엔드가 코어 버전에 따라 필드를 변환합니다.",
+          "disableControlDerpServers": "제어 DERP 서버 비활성화",
+          "derpDialer": "DERP 다이얼러",
+          "wireguardDialer": "WireGuard 다이얼러",
           "sshDisablePty": "PTY 비활성화",
           "sshDisableSftp": "SFTP 비활성화",
           "sshDisableForwarding": "포트 포워딩 비활성화"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "CONNECT 프로토콜 토큰입니다. 비워두면 connect-ip가 기본값입니다",
           "http2ConnectMode": "HTTP/2 CONNECT 모드",
           "http2ConnectModeHint": "extended = 확장 CONNECT(기본값); plain = :protocol/:path 없는 일반 CONNECT",
-          "capsuleIncludeContextId": "DATAGRAM에 Context ID 포함",
-          "capsuleIncludeContextIdHint": "기본으로 활성화됩니다. 서버가 DATAGRAM에서 원시 IP 패킷을 주고받으면 비활성화하세요(네이티브 HTTP/3 DATAGRAM은 항상 Context ID를 포함합니다)",
+          "disableCapsuleContextId": "DATAGRAM Context ID 비활성화",
+          "disableCapsuleContextIdHint": "beta.5부터 capsule_include_context_id를 대체합니다(의미 반전). WARP h2 원시 패킷에 필요하며 구형 코어는 백엔드가 자동 변환합니다.",
           "tunnelAddressHint": "정적 로컬 터널 주소(CIDR, 쉼표 구분). 비워두면 서버에 주소 할당을 요청합니다",
           "warpImport": "WARP MASQUE 가져오기"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "DERP 서버(JSON)",
           "httpClient": "HTTP 클라이언트",
           "keyHint": "32바이트 base64 키. sing-box generate tailcat-keypair로 생성할 수 있습니다",
-          "derpHint": "기본 DERP Map은 https://tailcat.dev/derpmap.json입니다(리전 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers(JSON 배열, 호스트 문자열 또는 객체)는 derp_map_url, derp_region, http_client와 함께 사용할 수 없습니다.",
+          "derpHint": "기본 DERP Map은 https://tailcat.dev/derpmap.json입니다(리전 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers(JSON 배열, 호스트 문자열 또는 server / server_port / stun_port / tls 객체, 구형 host / derp_port / cert_name 자동 변환)는 derp_map_url, derp_region, http_client와 함께 사용할 수 없습니다.",
           "inboundHint": "Tailcat 인바운드는 수신 포트가 없으며 DERP를 통해서만 터널을 연결합니다. users가 비어 있지 않으면 목록의 클라이언트 공개 키만 허용합니다.",
           "outboundHint": "Tailcat 아웃바운드는 DERP를 통해 Tailcat 서버에 연결합니다. 서버 공개 키와 Disco 키가 필요합니다."
         }

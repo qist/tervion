@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "Phương thức từ chối (mặc định = đóng kết nối / thả = thả âm thầm / trả lời = trả lời ICMP hoặc TCP RST)",
       "noDrop": "Không ngắt kết nối ngay lập tức (chặn im lặng). **Không được phép với phương thức=drop** — các FATAL cốt lõi có `no_drop is not available in current context`.",
       "tlsFragment": "Đoạn TLS cho lưu lượng truy cập phù hợp (chống dấu vân tay); Loại trừ lẫn nhau với Đoạn bản ghi bên dưới - cho phép cả hai khiến lõi từ chối khởi động (`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "segment / disorder / record từ beta.2; backend tự chuyển đổi với lõi cũ.",
       "tlsRecordFragment": "Phân đoạn theo bản ghi TLS; loại trừ lẫn nhau với đoạn TLS ở trên",
       "fragmentFallbackDelay": "Độ trễ dự phòng sau khi phân mảnh không thành công (ví dụ: 100ms/1s; giá trị không hợp lệ khiến lõi từ chối khởi động)",
       "ruleNetworkStrategy": "Chiến lược lựa chọn giao diện cho các kết nối phù hợp với quy tắc này (chỉ kết hợp/dự phòng là hợp lệ)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "Độ trễ dự phòng"
     },
     "outboundGroup": {
+      addMember: 'Thêm thành viên',
       "tag": "Thẻ",
       "tagPlaceholder": "Thẻ nhóm",
       "outbounds": "Đi ra",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "Điều khiển tắc nghẽn QUIC",
       "insecureConcurrency": "Số đồng thời không an toàn",
       "streamReceiveWindow": "Cửa sổ nhận luồng",
+      connectionReceiveWindow: 'Cửa sổ nhận kết nối',
+      connectionReceiveWindowHint: 'Thống nhất cho HTTP/2 và QUIC từ beta.4; backend tự chuyển đổi với lõi cũ.',
       "extraHeaders": "Tiêu đề bổ sung",
       "addHeader": "Thêm tiêu đề",
       "quic": "Bật QUIC",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "Địa chỉ nút ngang hàng",
         "preSharedKey": "Khóa chia sẻ trước",
         "allowedIPs": "IP được phép",
+        "allowedIPsHint": "allowed_ips bị loại bỏ từ beta.5; dùng thẻ nút ngang hàng với Tag Options. Backend giữ allowed_ips cho lõi cũ.",
+        "peerTag": "Thẻ nút ngang hàng",
         "keepAlive": "Khoảng thời gian giữ kết nối",
         "reserved": "Trường dành riêng",
         "addPeer": "Thêm nút ngang hàng"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Thư mục Taildrop",
           "stateDirectory": "Thư mục trạng thái",
           "onDemand": "Khởi động theo yêu cầu",
+          "derpRegion": "ID vùng DERP",
+          "derpRegionHint": "0 = tự động chọn vùng gần nhất; xung đột với máy chủ DERP tùy chỉnh và việc tắt máy chủ DERP điều khiển",
+          "derpServers": "Máy chủ DERP (JSON)",
+          "derpServersHint": "Mảng JSON gồm tên máy chủ hoặc đối tượng có server / server_port / stun_port / tls; xung đột với ID vùng DERP. Backend sẽ chuyển đổi trường theo phiên bản lõi.",
+          "disableControlDerpServers": "Tắt máy chủ DERP điều khiển",
+          "derpDialer": "Bộ quay số DERP",
+          "wireguardDialer": "Bộ quay số WireGuard",
           "sshDisablePty": "Tắt PTY",
           "sshDisableSftp": "Tắt SFTP",
           "sshDisableForwarding": "Tắt chuyển tiếp cổng"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "Token giao thức CONNECT; để trống dùng connect-ip",
           "http2ConnectMode": "Chế độ CONNECT HTTP/2",
           "http2ConnectModeHint": "extended = CONNECT mở rộng (mặc định); plain = CONNECT thường không có :protocol/:path",
-          "capsuleIncludeContextId": "Kèm Context ID trong DATAGRAM",
-          "capsuleIncludeContextIdHint": "Bật mặc định; tắt cho máy chủ gửi/nhận gói IP thô trong capsule DATAGRAM (DATAGRAM HTTP/3 gốc luôn có Context ID)",
+          "disableCapsuleContextId": "Tắt Context ID trong DATAGRAM",
+          "disableCapsuleContextIdHint": "Thay thế capsule_include_context_id từ beta.5 (ngược nghĩa). Bật cho gói thô WARP h2; backend tự chuyển đổi với lõi cũ.",
           "tunnelAddressHint": "Địa chỉ tunnel cục bộ tĩnh dạng CIDR, phân tách bằng dấu phẩy; để trống để yêu cầu địa chỉ từ máy chủ",
           "warpImport": "Nhập WARP MASQUE"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "Máy chủ DERP (JSON)",
           "httpClient": "Trình khách HTTP",
           "keyHint": "Khóa base64 32 byte; tạo bằng sing-box generate tailcat-keypair",
-          "derpHint": "Bản đồ mặc định https://tailcat.dev/derpmap.json (vùng 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (mảng JSON tên máy chủ hoặc đối tượng) xung đột với derp_map_url, derp_region và http_client.",
+          "derpHint": "Bản đồ mặc định https://tailcat.dev/derpmap.json (vùng 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (mảng JSON tên máy chủ hoặc đối tượng gồm server / server_port / stun_port / tls; trường cũ host / derp_port / cert_name được chuyển đổi tự động) xung đột với derp_map_url, derp_region và http_client.",
           "inboundHint": "Tailcat inbound không có cổng lắng nghe và chỉ kết nối qua DERP; nếu users không rỗng chỉ chấp nhận các khóa công khai máy khách được liệt kê.",
           "outboundHint": "Tailcat outbound kết nối tới máy chủ Tailcat qua DERP; cần khóa công khai máy chủ và khóa Disco."
         }

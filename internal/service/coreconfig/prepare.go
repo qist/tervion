@@ -389,17 +389,21 @@ func PrepareFullConfig(opts PrepareFullConfigOptions) ([]byte, error) {
 	EnsureOnlineStatsPolicy(fullConfig, opts.CoreType)
 
 	// 12. Marshal to JSON
-	// 兜底：leastLoad / leastPing 策略依赖根 observatory，缺了它 xray **启动就失败**
-	// （实测 `failed to create server > core: not all dependencies are resolved`）。
-	// 这两个策略在面板路由编辑器里可选，而 observatory 是 xray 配置的**顶层**键（不在 routing 内），
-	// 编辑器产出不到 → 这里按 balancer 的 selector 统一补。
+	coreVersion := resolveCoreVersion(opts)
 	if opts.CoreType != "singbox" {
+		// 兜底：leastLoad / leastPing 策略依赖根 observatory，缺了它 xray **启动就失败**
+		// （实测 `failed to create server > core: not all dependencies are resolved`）。
+		// 这两个策略在面板路由编辑器里可选，而 observatory 是 xray 配置的**顶层**键（不在 routing 内），
+		// 编辑器产出不到 → 这里按 balancer 的 selector 统一补。
 		ensureObservatoryForLeastLoad(fullConfig)
-		coreVersion := resolveCoreVersion(opts)
 		// 按目标核心版本迁移参数：network ↔ method（26.7.11）、
 		// 嵌套 vnext/servers ↔ 扁平 settings 与 mux ↔ settings.multiplex（26.12.22）。
 		ApplyTransportMethodAlias(fullConfig, coreVersion)
 		NormalizeXrayOutbounds(fullConfig, coreVersion)
+	} else {
+		// 按目标核心版本互转 sing-box 1.15 系列新旧字段（TLS 分片、
+		// Naive 接收窗口、MASQUE Context ID、Tailcat DERP、WireGuard Tag Options）。
+		NormalizeSingboxBeta5(fullConfig, coreVersion)
 	}
 
 	data, err := json.MarshalIndent(fullConfig, "", "  ")

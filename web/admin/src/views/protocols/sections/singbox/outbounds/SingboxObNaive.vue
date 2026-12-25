@@ -18,7 +18,11 @@
     <el-form-item :label="t('singbox.obProtocol.insecureConcurrency')">
       <el-input-number v-model="model.insecure_concurrency" :min="0" style="width:100%" @change="emit" />
     </el-form-item>
-    <el-form-item :label="t('singbox.obProtocol.streamReceiveWindow')">
+    <el-form-item :label="t('singbox.obProtocol.connectionReceiveWindow')">
+      <el-input v-model="model.connection_receive_window" placeholder="20MB" @change="emit" />
+      <div class="hint">{{ t('singbox.obProtocol.connectionReceiveWindowHint') }}</div>
+    </el-form-item>
+    <el-form-item v-if="!model.quic" :label="t('singbox.obProtocol.streamReceiveWindow')">
       <el-input v-model="model.stream_receive_window" placeholder="8MB" @change="emit" />
     </el-form-item>
     <el-form-item :label="t('singbox.obProtocol.extraHeaders')">
@@ -31,9 +35,6 @@
     </el-form-item>
     <el-form-item :label="t('singbox.obProtocol.quic')">
       <el-switch v-model="model.quic" @change="emit" />
-    </el-form-item>
-    <el-form-item v-if="model.quic" :label="t('singbox.obProtocol.quicSessionRecvWindow')">
-      <el-input v-model="model.quic_session_receive_window" placeholder="8MB" @change="emit" />
     </el-form-item>
     <el-form-item :label="t('singbox.obProtocol.udpOverTcp')">
       <el-switch v-model="model._udpOverTCP" @change="emit" />

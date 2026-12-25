@@ -414,6 +414,7 @@ export default {
       "rejectMethod": "Ablehnungsmethode (Standard = Verbindung schließen / Trennen = Stilles Trennen / Antworten = ICMP oder TCP RST antworten)",
       "noDrop": "Trennen Sie die Verbindung nicht sofort (stilles Blockieren). **Nicht zulässig mit method=drop** – die Kern-FATALs mit `no_drop is not available in current context`.",
       "tlsFragment": "Fragment TLS für übereinstimmenden Datenverkehr (Anti-Fingerprinting); schließen sich gegenseitig mit Record Fragment unten aus – die Aktivierung beider führt dazu, dass der Kern den Start verweigert (`tls_fragment and tls_record_fragment are mutually exclusive`).",
+      "tlsFragmentMethod": "Seit beta.2: segment / disorder / record; ältere Kerne werden vom Backend konvertiert.",
       "tlsRecordFragment": "Fragment nach TLS Datensatz; schließen sich gegenseitig aus mit TLS Fragment oben",
       "fragmentFallbackDelay": "Fallback-Verzögerung nach fehlgeschlagener Fragmentierung (z. B. 100 ms/1 s; ungültige Werte führen dazu, dass der Kern den Start verweigert)",
       "ruleNetworkStrategy": "Schnittstellenauswahlstrategie für Verbindungen, die dieser Regel entsprechen (nur Hybrid/Fallback sind gültig)",
@@ -6490,6 +6491,7 @@ export default {
       "fallbackDelay": "Fallback-Verzögerung"
     },
     "outboundGroup": {
+      addMember: 'Mitglied hinzufügen',
       "tag": "Etikett",
       "tagPlaceholder": "Gruppen-Tag",
       "outbounds": "Ausgang",
@@ -6621,6 +6623,8 @@ export default {
       "quicCongestionControl": "QUIC-Überlastkontrolle",
       "insecureConcurrency": "Unsichere Parallelität",
       "streamReceiveWindow": "Stream-Empfangsfenster",
+      connectionReceiveWindow: 'Verbindungs-Empfangsfenster',
+      connectionReceiveWindowHint: 'Seit beta.4 für HTTP/2 und QUIC vereinheitlicht; ältere Kerne werden vom Backend konvertiert.',
       "extraHeaders": "Zusätzliche Header",
       "addHeader": "Header hinzufügen",
       "quic": "QUIC aktivieren",
@@ -6841,6 +6845,8 @@ export default {
         "peerAddress": "Peer-Adresse",
         "preSharedKey": "Vorab geteilter Schlüssel",
         "allowedIPs": "Erlaubte IPs",
+        "allowedIPsHint": "allowed_ips ist seit beta.5 veraltet; stattdessen Peer-Tag mit Tag Options verwenden. Backend behält allowed_ips für ältere Kerne.",
+        "peerTag": "Peer-Tag",
         "keepAlive": "Keepalive-Intervall",
         "reserved": "Reserviertes Feld",
         "addPeer": "Peer hinzufügen"
@@ -6902,6 +6908,13 @@ export default {
           "taildropDirectory": "Taildrop-Verzeichnis",
           "stateDirectory": "Statusverzeichnis",
           "onDemand": "Bei Bedarf starten",
+          "derpRegion": "DERP-Regions-ID",
+          "derpRegionHint": "0 = nächstgelegene Region automatisch wählen; unvereinbar mit benutzerdefinierten DERP-Servern und dem Deaktivieren der Control-DERP-Server",
+          "derpServers": "DERP-Server (JSON)",
+          "derpServersHint": "JSON-Array aus Hostnamen oder Objekten mit server / server_port / stun_port / tls; unvereinbar mit der DERP-Regions-ID. Das Backend konvertiert Felder je nach Kernversion.",
+          "disableControlDerpServers": "Control-DERP-Server deaktivieren",
+          "derpDialer": "DERP-Dialer",
+          "wireguardDialer": "WireGuard-Dialer",
           "sshDisablePty": "PTY deaktivieren",
           "sshDisableSftp": "SFTP deaktivieren",
           "sshDisableForwarding": "Weiterleitung deaktivieren"
@@ -7160,8 +7173,8 @@ export default {
           "protocolHint": "CONNECT-Protokoll-Token; leer bedeutet connect-ip",
           "http2ConnectMode": "HTTP/2-CONNECT-Modus",
           "http2ConnectModeHint": "extended = Extended CONNECT (Standard); plain = normales CONNECT ohne :protocol/:path",
-          "capsuleIncludeContextId": "DATAGRAM mit Context ID",
-          "capsuleIncludeContextIdHint": "Standardmäßig aktiv; für Server deaktivieren, die rohe IP-Pakete in DATAGRAM-Kapseln senden. Native HTTP/3-DATAGRAMs enthalten immer eine Context ID.",
+          "disableCapsuleContextId": "DATAGRAM Context ID deaktivieren",
+          "disableCapsuleContextIdHint": "Ersetzt capsule_include_context_id seit beta.5 (invertiert). Für WARP-h2-Rohpakete aktivieren; ältere Kerne werden vom Backend konvertiert.",
           "tunnelAddressHint": "Statische lokale Tunneladressen in CIDR-Notation, kommagetrennt; leer lassen, um Adressen vom Server anzufordern",
           "warpImport": "WARP MASQUE importieren"
         },
@@ -7214,7 +7227,7 @@ export default {
           "derpServers": "DERP-Server (JSON)",
           "httpClient": "HTTP-Client",
           "keyHint": "32-Byte-Base64-Schlüssel; erzeugen mit sing-box generate tailcat-keypair",
-          "derpHint": "Standard-Map https://tailcat.dev/derpmap.json (Regionen 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (JSON-Array aus Hostnamen oder Objekten) ist unvereinbar mit derp_map_url, derp_region und http_client.",
+          "derpHint": "Standard-Map https://tailcat.dev/derpmap.json (Regionen 301 nyc / 302 sfo / 303 fra / 304 tok). derp_servers (JSON-Array aus Hostnamen oder Objekten mit server / server_port / stun_port / tls; alte Felder host / derp_port / cert_name werden konvertiert) ist unvereinbar mit derp_map_url, derp_region und http_client.",
           "inboundHint": "Tailcat-Inbound hat keinen Listening-Port und verbindet sich nur über DERP. Bei nicht leerem users werden nur die aufgeführten Client-Public-Keys akzeptiert.",
           "outboundHint": "Tailcat-Outbound verbindet sich über DERP mit einem Tailcat-Server; Server-Public-Key und Disco-Key sind erforderlich."
         }
