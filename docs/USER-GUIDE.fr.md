@@ -166,7 +166,7 @@ Valeurs prises en charge : `zh` / `en` / `fa` / `ru` ; `--lang=ru` est égalem
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.3.0
+sudo bash install.sh --version v1.4.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -186,7 +186,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 Construire à partir des sources
 
 ```bash
-sudo bash install.sh --source --version v1.3.0
+sudo bash install.sh --source --version v1.4.0
 ```
 
 `--source` clone le référentiel (ou utilise l'extraction existante lorsque le script s'y trouve) et exécute `make panel`. Les versions de la chaîne d'outils sont choisies par environnement :
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | Drapeau | Descriptif |
 |------|-------------|
 | `-d, --dir <PATH>` | Répertoire d'installation, par défaut `/opt/tervion` |
-| `-v, --version <TAG>` | Version panneau, par ex. `v1.3.0` ; par défaut `latest` |
+| `-v, --version <TAG>` | Version panneau, par ex. `v1.4.0` ; par défaut `latest` |
 | `--binary` | Utiliser le binaire GitHub Release (par défaut) |
 | `--source` | Construire à partir des sources et préparer la correspondance Go/Node |
 | `--local <FILE>` | Utiliser un binaire local (installation hors ligne) |
@@ -2127,4 +2127,4 @@ Le binaire du panneau prend en charge ces sous-commandes (aucun argument ne dém
 
 > **Version du document** : v1.4
 > **Dernière mise à jour**: 2026-12-21
-> **S'applique à** : TERVION v1.3.0
+> **S'applique à** : TERVION v1.4.0

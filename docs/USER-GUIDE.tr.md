@@ -166,7 +166,7 @@ Desteklenen değerler: `zh` / `en` / `fa` / `ru`; `--lang=ru` de kabul edilir. D
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.3.0
+sudo bash install.sh --version v1.4.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -186,7 +186,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 Kaynaktan inşa etmek
 
 ```bash
-sudo bash install.sh --source --version v1.3.0
+sudo bash install.sh --source --version v1.4.0
 ```
 
 `--source`, depoyu klonlar (veya komut dosyası içindeyken mevcut ödemeyi kullanır) ve `make panel`'yi çalıştırır. Araç zinciri versiyonları ortama göre seçilir:
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | Bayrak | Açıklama |
 |------|-------------|
 | `-d, --dir <PATH>` | Kurulum dizini, varsayılan `/opt/tervion` |
-| `-v, --version <TAG>` | Panel versiyonu, ör. `v1.3.0`; varsayılan `latest` |
+| `-v, --version <TAG>` | Panel versiyonu, ör. `v1.4.0`; varsayılan `latest` |
 | `--binary` | GitHub Sürüm ikili dosyasını kullanın (varsayılan) |
 | `--source` | Kaynaktan derleyin ve eşleşen Go/Node'u hazırlayın |
 | `--local <FILE>` | Yerel bir ikili dosya kullanın (çevrimdışı kurulum) |
@@ -2122,4 +2122,4 @@ Panel ikili programı şu alt komutları destekler (sunucuyu hiçbir argüman ba
 
 > **Belge sürümü**: v1.4
 > **Son güncelleme**: 2026-12-21
-> **Şunlar için geçerlidir**: TERVION v1.3.0
+> **Şunlar için geçerlidir**: TERVION v1.4.0

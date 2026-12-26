@@ -166,7 +166,7 @@ Supported values: `zh` / `en` / `fa` / `ru`; `--lang=ru` is also accepted. An un
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.3.0
+sudo bash install.sh --version v1.4.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -186,7 +186,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 Building from source
 
 ```bash
-sudo bash install.sh --source --version v1.3.0
+sudo bash install.sh --source --version v1.4.0
 ```
 
 `--source` clones the repository (or uses the existing checkout when the script is inside it) and runs `make panel`. Toolchain versions are chosen per environment:
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | Flag | Description |
 |------|-------------|
 | `-d, --dir <PATH>` | Install directory, default `/opt/tervion` |
-| `-v, --version <TAG>` | Panel version, e.g. `v1.3.0`; default `latest` |
+| `-v, --version <TAG>` | Panel version, e.g. `v1.4.0`; default `latest` |
 | `--binary` | Use the GitHub Release binary (default) |
 | `--source` | Build from source and prepare matching Go / Node |
 | `--local <FILE>` | Use a local binary (offline install) |
@@ -2208,4 +2208,4 @@ The panel binary supports these subcommands (no arguments starts the server):
 
 > **Document version**: v1.4
 > **Last updated**: 2026-12-21
-> **Applies to**: TERVION v1.3.0
+> **Applies to**: TERVION v1.4.0

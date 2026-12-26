@@ -166,7 +166,7 @@ curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.s
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.3.0
+sudo bash install.sh --version v1.4.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -186,7 +186,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 從原始碼構建
 
 ```bash
-sudo bash install.sh --source --version v1.3.0
+sudo bash install.sh --source --version v1.4.0
 ```
 
 `--source` 複製儲存庫（或當腳本位於其中時使用現有的簽出）並執行 `make panel`。根據環境選擇工具鏈版本：
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | 旗幟 | 描述 |
 |------|-------------|
 | `-d, --dir <PATH>` | 安裝目錄，預設`/opt/tervion` |
-| `-v, --version <TAG>` | 面板版本，例如`v1.3.0`；預設`latest` |
+| `-v, --version <TAG>` | 面板版本，例如`v1.4.0`；預設`latest` |
 | `--binary` | 使用 GitHub 發布二進位（預設） |
 | `--source` | 從原始碼建置並準備匹配的 Go / Node |
 | `--local <FILE>` | 使用本地二進位（離線安裝） |
@@ -2155,4 +2155,4 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 
 > **文檔版本**: v1.4
 > **最後更新**: 2026-12-21
-> **適用於**: TERVION v1.3.0
+> **適用於**: TERVION v1.4.0

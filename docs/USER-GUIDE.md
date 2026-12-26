@@ -165,7 +165,7 @@ curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.s
 
 ```bash
 # 指定版本
-sudo bash install.sh --version v1.3.0
+sudo bash install.sh --version v1.4.0
 
 # GitHub 下载加速（作为 URL 前缀）
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -185,7 +185,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 源码编译安装
 
 ```bash
-sudo bash install.sh --source --version v1.3.0
+sudo bash install.sh --source --version v1.4.0
 ```
 
 `--source` 会克隆源码（脚本位于源码目录内时直接使用现有源码）并执行 `make panel`。
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | 参数 | 说明 |
 |------|------|
 | `-d, --dir <PATH>` | 安装目录，默认 `/opt/tervion` |
-| `-v, --version <TAG>` | 面板版本，如 `v1.3.0`，默认 `latest` |
+| `-v, --version <TAG>` | 面板版本，如 `v1.4.0`，默认 `latest` |
 | `--binary` | 使用 GitHub Release 二进制（默认） |
 | `--source` | 源码编译安装，自动准备匹配的 Go / Node |
 | `--local <FILE>` | 使用本地二进制文件（离线安装） |
@@ -2162,4 +2162,4 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 
 > **文档版本**: v1.4
 > **最后更新**: 2026-12-21
-> **适用版本**: TERVION v1.3.0
+> **适用版本**: TERVION v1.4.0

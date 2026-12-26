@@ -166,7 +166,7 @@ curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.s
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.3.0
+sudo bash install.sh --version v1.4.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -186,7 +186,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 ساختن از مبدا
 
 ```bash
-sudo bash install.sh --source --version v1.3.0
+sudo bash install.sh --source --version v1.4.0
 ```
 
 `--source` مخزن را شبیه سازی می کند (یا وقتی اسکریپت داخل آن است از پرداخت موجود استفاده می کند) و `make panel` را اجرا می کند. نسخه های زنجیره ابزار در هر محیط انتخاب می شوند:
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | پرچم | توضیحات |
 |------|-------------|
 | `-d, --dir <PATH>` | دایرکتوری، پیش فرض `/opt/tervion` را نصب کنید |
-| `-v, --version <TAG>` | نسخه پنل، به عنوان مثال `v1.3.0`; پیش فرض `latest` |
+| `-v, --version <TAG>` | نسخه پنل، به عنوان مثال `v1.4.0`; پیش فرض `latest` |
 | `--binary` | استفاده از باینری GitHub Release (پیش‌فرض) |
 | `--source` | از منبع بسازید و Go/Node مطابق را آماده کنید |
 | `--local <FILE>` | استفاده از باینری محلی (نصب آفلاین) |
@@ -2104,4 +2104,4 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 
 > **نسخه سند**: v1.4
 > **آخرین به روز رسانی**: 2026-12-21
-> **قابل استفاده برای**: TERVION v1.3.0
+> **قابل استفاده برای**: TERVION v1.4.0

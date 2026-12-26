@@ -166,7 +166,7 @@ curl -fsSL https://raw.githubusercontent.com/qist/tervion/main/scripts/install.s
 
 ```bash
 # Pin a version
-sudo bash install.sh --version v1.3.0
+sudo bash install.sh --version v1.4.0
 
 # GitHub download mirror (used as a URL prefix)
 sudo bash install.sh --mirror https://ghproxy.net --version latest
@@ -186,7 +186,7 @@ sudo bash install.sh --arch arm64 --local ./tervion-linux-arm64
 ### 2.4 البناء من المصدر
 
 ```bash
-sudo bash install.sh --source --version v1.3.0
+sudo bash install.sh --source --version v1.4.0
 ```
 
 يقوم `--source` باستنساخ المستودع (أو يستخدم عملية السحب الموجودة عندما يكون البرنامج النصي بداخله) ويقوم بتشغيل `make panel`. يتم اختيار إصدارات Toolchain لكل بيئة:
@@ -230,7 +230,7 @@ make panel-linux-arm64
 | العلم | الوصف |
 |------|-------------|
 | `-d, --dir <PATH>` | دليل التثبيت، الافتراضي `/opt/tervion` |
-| `-v, --version <TAG>` | نسخة اللوحة، على سبيل المثال. `v1.3.0`; الافتراضي `latest` |
+| `-v, --version <TAG>` | نسخة اللوحة، على سبيل المثال. `v1.4.0`; الافتراضي `latest` |
 | `--binary` | استخدم الإصدار الثنائي GitHub (افتراضي) |
 | `--source` | البناء من المصدر وإعداد مطابقة Go / Node |
 | `--local <FILE>` | استخدام ثنائي محلي (تثبيت دون اتصال) |
@@ -2104,4 +2104,4 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 
 > **نسخة الوثيقة**: v1.4
 > **آخر تحديث**: 2026-12-21
-> **ينطبق على**: TERVION v1.3.0
+> **ينطبق على**: TERVION v1.4.0
