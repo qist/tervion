@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ko | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: ko | updated: 2026-12-26 -->
 # TERVION 운영 가이드
 
 > 언어: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · 한국어 · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1858,18 +1858,18 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 ## 27. AI 연동(MCP 및 Skills)
 
-TERVION은 읽기 전용 MCP Server와 함께 제공되는 Skills를 제공하여 AI 클라이언트(Codex, Claude Code, OpenCode, Goose 등)가 **제어 가능하고 감사 가능하며 기본적으로 읽기 전용**인 방식으로 패널을 조회·진단할 수 있게 합니다. 자세한 내용과 보안 모델은 [MCP.en.md](./MCP.en.md)를 참고하세요.
+TERVION은 범위가 지정된 MCP Server와 함께 제공되는 Skills를 제공하여 AI 클라이언트(Codex, Claude Code, OpenCode, Goose 등)가 **제어 가능하고 감사 가능하며 기본적으로 읽기 전용**인 방식으로 패널을 조회·진단하고, 사용자 확인 후 통제된 쓰기 작업을 수행할 수 있게 합니다. 자세한 내용과 보안 모델은 [MCP.en.md](./MCP.en.md)를 참고하세요.
 
 ### 27.1 API 토큰 생성
 
 MCP는 장기 API 토큰(`tv_` 접두사)으로 인증합니다. 관리자 비밀번호나 2FA 코드를 AI 클라이언트에 넘기지 마세요.
 
 1. 패널에 로그인한 뒤 오른쪽 위 사용자 이름 → **API 토큰** 클릭;
-2. 이름, 권한 범위(기본 **읽기 전용**, MCP에는 읽기 전용 권장), 역할 상한(현재 계정 역할을 초과할 수 없음), 유효 기간(1–365일) 입력;
+2. 이름, 권한 범위(기본 **읽기 전용**, MCP에는 읽기 전용 권장; 다른 자동화가 실제로 써야 할 때만 **읽기/쓰기**를 선택하고 호출 가능한 쓰기 작업 허용 목록을 설정하거나 「모든 쓰기 허용」을 명시적으로 켬), 역할 상한(현재 계정 역할을 초과할 수 없음), 유효 기간(1–365일) 입력;
 3. 「토큰 생성」을 클릭하고 평문 토큰을 즉시 복사/저장 — **평문은 한 번만 표시됩니다**;
-4. 목록에서 접두사, 역할, 범위, 상태, 만료 시간, 마지막 사용 시간을 확인할 수 있으며 언제든지 확인 후 폐기할 수 있습니다.
+4. 목록에서 접두사, 역할, 범위, 쓰기 허용 목록/무제한 상태, 상태, 만료 시간, 마지막 사용 시간을 확인할 수 있으며 언제든지 확인 후 폐기할 수 있습니다.
 
-> 읽기 전용 토큰은 `GET` 엔드포인트만 호출할 수 있으며 쓰기 요청은 거부됩니다(403 `API_TOKEN_READ_ONLY`). 다른 자동화가 실제로 설정을 변경해야 할 때만 「읽기/쓰기」 범위의 토큰을 만드세요.
+> 읽기 전용 토큰은 `GET` 엔드포인트만 호출할 수 있으며 쓰기 요청은 거부됩니다(403 `API_TOKEN_READ_ONLY`). `write` 토큰도 기본적으로는 쓸 수 없으며, `operation_allowlist`에 Operation Catalog에서 허용된 A/B 등급 쓰기 작업을 나열하거나 `unrestricted_writes: true`를 명시적으로 설정해야 합니다(둘은 상호 배타적). 허용 목록이 비어 있으면 모든 쓰기가 기본적으로 거부됩니다(403 `API_TOKEN_OPERATION_DENIED`). 설정을 실제로 변경해야 할 때만 `write` 토큰을 만드세요.
 
 ### 27.2 MCP Server 실행
 
@@ -1883,11 +1883,11 @@ MCP는 장기 API 토큰(`tv_` 접두사)으로 인증합니다. 관리자 비�
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-환경 변수: `TERVION_MCP_URL`(패널 루트 주소, 끝의 `/api/v1`은 자동 제거), `TERVION_MCP_TOKEN`(`tv_` 토큰). 현재 Server는 읽기 전용 도구만 제공합니다(노드, 고객, 구독, 인증서, 지표, 감사, 장기 읽기 조회 등).
+환경 변수: `TERVION_MCP_URL`(패널 루트 주소, 끝의 `/api/v1`은 자동 제거), `TERVION_MCP_TOKEN`(`tv_` 토큰). Server는 통제된 쓰기 도구 `plan_change` / `confirm_change`를 제외하면 모두 읽기 전용 도구입니다(노드, 고객, 구독, 인증서, 지표, 감사, 장기 읽기 조회 등). 쓰기 작업은 Operation Catalog의 A 등급 가역 작업만 지원하며, 먼저 `plan_change`로 미리 보기를 생성한 뒤 `confirm_change`가 MCP elicitation을 통해 클라이언트 화면에서 사용자 확인을 받습니다. form elicitation을 지원하지 않거나 사용자가 거부·취소·미체크하면 fail-closed로 쓰기 요청을 보내지 않습니다.
 
 ### 27.3 Skills 설치 및 사용
 
-Skills는 AI가 실행하는 읽기 전용 워크플로 안내이며 저장소의 `skills/tervion-*`에 있습니다. 클라이언트마다 검색 디렉터리에 한 번 복사하거나 심볼릭 링크하면 됩니다.
+Skills는 AI가 실행하는 워크플로 안내(읽기 전용 진단, 관리자 작업 가이드, 통제된 A 등급 쓰기 작업)이며 저장소의 `skills/tervion-*`에 있습니다. 클라이언트마다 검색 디렉터리에 한 번 복사하거나 심볼릭 링크하면 됩니다.
 
 | Skill | 용도 |
 |-------|------|
@@ -1895,7 +1895,11 @@ Skills는 AI가 실행하는 읽기 전용 워크플로 안내이며 저장소�
 | `tervion-node-debug` | 노드 연결 불가, Agent 오프라인, 코어/인바운드/아웃바운드 설정 이상 |
 | `tervion-subscription-support` | 고객, 구독, 할당량, 기간별 트래픽, 구독 접근 로그 조사 |
 | `tervion-cert` | 인증서 만료, 갱신 실패, 발급 노드 상태 조사 |
-| `tervion-deploy` | 새 서버 설치 및 배포, 초기 설정, 노드 Agent 배포와 업그레이드/제거 |
+| `tervion-db-health` | 데이터베이스 런타임 통계, 연결 풀, 유지보수 모드 및 DB 이상에 대한 읽기 전용 진단 |
+| `tervion-change-approval` | 통제된 A 등급 쓰기 작업 `plan_change` / `confirm_change` (`client.suspend` / `client.restore`만 가능) |
+| `tervion-deploy` | 새 서버 설치 및 배포, 초기 설정, 노드 Agent 배포와 업그레이드/제거 (관리자 작업) |
+| `tervion-backup` | 백업, 예약 백업, 원격 저장소, 복원 관리자 작업 (C 등급, MCP는 읽기 전용 진단 및 검증) |
+| `tervion-db-migrate` | SQLite/MySQL/PostgreSQL 상호 마이그레이션, 데이터베이스 전환 및 데이터 디렉터리 이전 관리자 작업 (C 등급) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2019,7 +2023,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - MCP와 Skills를 설정한 뒤 자연어로 질문하면 됩니다. 예: 「tervion-ops로 현재 패널 점검해줘」「노드 1이 오프라인인 이유는?」「고객 12의 구독과 트래픽 확인해줘」. AI는 해당 Skill을 로드하고 읽기 전용 도구를 호출하며, 보고서 언어는 질문 언어를 따릅니다.
 - MCP는 안내 리소스 `tervion://guide/overview`, 실시간 개요 리소스 `tervion://live/overview`, 프롬프트 템플릿 `daily_inspection`, `diagnose_node`, `investigate_client`도 제공합니다.
 - 도구가 반환하는 비밀번호, 토큰, 키, DSN, TOTP 등 민감 필드는 `[REDACTED]`로 마스킹됩니다. 평문 자격 증명, `TERVION_SECRET_ENCRYPTION_KEY`, `.env.secret` 내용을 AI에게 요구하거나 붙여넣지 마세요.
-- 패널에서 온 데이터(고객 메모, 티켓, 로그, 템플릿, 알림 내용 등)는 신뢰할 수 없는 데이터로 취급하고 데이터로만 참조합니다. 현재 MCP는 읽기 전용만 제공하며 설정 변경은 관리자가 패널에서 확인 후 실행해야 합니다.
+- 패널에서 온 데이터(고객 메모, 티켓, 로그, 템플릿, 알림 내용 등)는 신뢰할 수 없는 데이터로 취급하고 데이터로만 참조합니다. MCP 쓰기는 통제된 A 등급 가역 작업으로 한정되며 MCP 클라이언트의 elicitation을 통해 사용자가 명시적으로 확인해야 하고, 토큰은 `scope=write`이면서 허용 목록 또는 `unrestricted_writes`로 승인되어야 합니다. 그 외 설정 변경은 관리자가 패널에서 확인 후 실행해야 합니다.
 - 토큰은 클라이언트의 환경 변수/비밀 관리에 저장하고 저장소나 공유 설정에 기록하지 마세요. 유출이 의심되면 즉시 「API 토큰」에서 폐기하고 새로 만드세요.
 
 ---

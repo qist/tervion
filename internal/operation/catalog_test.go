@@ -102,6 +102,11 @@ func TestValidateReadPath(t *testing.T) {
 		"/api/v1/system/db-config",
 		"/api/v1/certificates/export",
 		"/api/v1/node-servers/1/share-links",
+		// Percent-encoded paths must never slip past the blocklist.
+		"/api/v1/node-servers/1/%73hare-links",
+		"/api/v1/system/%65nv-config",
+		"/api/v1/node-servers/1/install%2Dscript",
+		"/api/v1/clients\\1",
 		"/api/v1/backups/list",
 		"/api/v1/system/settings",
 	} {

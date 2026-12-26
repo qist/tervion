@@ -58,7 +58,8 @@ type Principal struct {
 	Username           string
 	Role               string   // effective role = min(token role, current user role)
 	Scope              string   // read | write
-	OperationAllowlist []string // Operation Catalog write-operation IDs; empty = unrestricted
+	OperationAllowlist []string // Operation Catalog write-operation IDs; empty denies writes unless UnrestrictedWrites is set
+	UnrestrictedWrites bool     // explicit opt-in allowing all writes without an allowlist
 }
 
 // Service implements API token lifecycle and verification.
@@ -79,11 +80,14 @@ type CreateInput struct {
 	Scope              string   `json:"scope"`
 	ExpiresInDays      *int     `json:"expires_in_days"`
 	OperationAllowlist []string `json:"operation_allowlist"`
+	UnrestrictedWrites bool     `json:"unrestricted_writes"`
 }
 
 // normalizeOperationAllowlist trims, de-duplicates, and validates the token's
 // write-operation allowlist against the Operation Catalog. It returns nil for
-// an empty allowlist (unrestricted). Only scope=write tokens may carry entries.
+// an empty allowlist; the panel-side guard treats that as fail-closed (no
+// writes) unless the token also sets unrestricted_writes. Only scope=write
+// tokens may carry entries.
 func normalizeOperationAllowlist(raw []string, scope string) ([]string, error) {
 	if len(raw) == 0 {
 		return nil, nil
@@ -155,9 +159,15 @@ func (s *Service) Create(ctx context.Context, userID int64, callerRole string, i
 	if scope != ScopeRead && scope != ScopeWrite {
 		return nil, fmt.Errorf("%w: scope must be read or write", ErrInvalidInput)
 	}
+	if input.UnrestrictedWrites && scope != ScopeWrite {
+		return nil, fmt.Errorf("%w: unrestricted_writes requires scope=write", ErrInvalidInput)
+	}
 	allowlist, err := normalizeOperationAllowlist(input.OperationAllowlist, scope)
 	if err != nil {
 		return nil, err
+	}
+	if input.UnrestrictedWrites && len(allowlist) > 0 {
+		return nil, fmt.Errorf("%w: unrestricted_writes cannot be combined with a non-empty operation_allowlist", ErrInvalidInput)
 	}
 
 	days := DefaultExpiryDays
@@ -176,13 +186,14 @@ func (s *Service) Create(ctx context.Context, userID int64, callerRole string, i
 	expiresAt := now.Add(time.Duration(days) * 24 * time.Hour)
 
 	row := &entity.APIToken{
-		UserID:      userID,
-		Name:        name,
-		TokenHash:   hash,
-		TokenPrefix: prefix,
+		UserID:             userID,
+		Name:               name,
+		TokenHash:          hash,
+		TokenPrefix:        prefix,
 		Role:               role,
 		Scope:              scope,
 		OperationAllowlist: entity.StringList(allowlist),
+		UnrestrictedWrites: input.UnrestrictedWrites,
 		ExpiresAt:          &expiresAt,
 		CreatedAt:          now,
 		UpdatedAt:          now,
@@ -256,6 +267,7 @@ func (s *Service) Authenticate(ctx context.Context, raw string) (*Principal, err
 		Role:               effective,
 		Scope:              row.Scope,
 		OperationAllowlist: allowlist,
+		UnrestrictedWrites: row.UnrestrictedWrites && row.Scope == ScopeWrite,
 	}, nil
 }
 

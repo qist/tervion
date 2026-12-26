@@ -162,35 +162,87 @@ func TestTokenOperationGuardSubsetAllowlist(t *testing.T) {
 	}
 }
 
-func TestTokenOperationGuardEmptyAllowlistKeepsLegacyBehavior(t *testing.T) {
-	r, _ := operationProbeRouter(t, map[string]*apitoken.Principal{
-		"tv_legacy": {
+func TestTokenOperationGuardEmptyAllowlistDeniesAllWrites(t *testing.T) {
+	r, hits := operationProbeRouter(t, map[string]*apitoken.Principal{
+		"tv_empty": {
 			TokenID: 13, UserID: 7, Username: "ops", Role: "admin",
 			Scope: apitoken.ScopeWrite,
 		},
 	})
 
-	for _, tc := range []struct{ method, path, name string }{
-		{http.MethodPost, "/api/v1/clients/1/reset-usage", "reset-usage"},
-		{http.MethodPut, "/api/v1/system/env-config", "env-config"},
-		{http.MethodPost, "/api/v1/auth/api-tokens", "api-tokens"},
+	// An empty allowlist without unrestricted_writes is fail-closed: every
+	// write, including catalog A-grade ops and non-catalog writes, is denied.
+	for _, tc := range []struct{ method, path string }{
+		{http.MethodPost, "/api/v1/clients/1/suspend"},
+		{http.MethodPost, "/api/v1/clients/1/restore"},
+		{http.MethodPost, "/api/v1/clients/1/reset-usage"},
+		{http.MethodPut, "/api/v1/system/env-config"},
+		{http.MethodPost, "/api/v1/auth/api-tokens"},
+		{http.MethodPost, "/api/v1/auth/logout"},
 	} {
-		w := operationReq(r, tc.method, tc.path, "tv_legacy", "whatever-header")
+		w := operationReq(r, tc.method, tc.path, "tv_empty", "")
+		if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_OPERATION_DENIED" {
+			t.Errorf("%s %s with empty allowlist: want 403 API_TOKEN_OPERATION_DENIED, got %d %s", tc.method, tc.path, w.Code, w.Body.String())
+		}
+	}
+
+	// Safe methods remain governed by the read/write scope and still pass.
+	w := operationReq(r, http.MethodGet, "/api/v1/clients/123", "tv_empty", "")
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET with empty-allowlist write token: want 200, got %d %s", w.Code, w.Body.String())
+	}
+	if got := strings.Join(*hits, ","); got != "get-client" {
+		t.Fatalf("handler hits = %q, want only get-client", got)
+	}
+}
+
+func TestTokenOperationGuardUnrestrictedWritesOptIn(t *testing.T) {
+	r, hits := operationProbeRouter(t, map[string]*apitoken.Principal{
+		"tv_unrestricted": {
+			TokenID: 15, UserID: 7, Username: "ops", Role: "admin",
+			Scope: apitoken.ScopeWrite, UnrestrictedWrites: true,
+		},
+	})
+
+	// Explicit opt-in allows all writes (legacy behavior), still subject to RBAC.
+	cases := []struct {
+		method, path, header, wantHandler string
+	}{
+		{http.MethodPost, "/api/v1/clients/1/suspend", "client.suspend", "suspend"},
+		{http.MethodPost, "/api/v1/clients/1/restore", "", "restore"},
+		{http.MethodPost, "/api/v1/clients/1/reset-usage", "", "reset-usage"},
+		{http.MethodPut, "/api/v1/system/env-config", "", "env-config"},
+		{http.MethodPost, "/api/v1/auth/api-tokens", "", "api-tokens"},
+		{http.MethodPost, "/api/v1/auth/logout", "", "logout"},
+	}
+	for _, tc := range cases {
+		w := operationReq(r, tc.method, tc.path, "tv_unrestricted", tc.header)
 		if w.Code != http.StatusOK {
-			t.Errorf("%s %s with legacy token: want 200, got %d %s", tc.method, tc.path, w.Code, w.Body.String())
+			t.Errorf("%s %s with unrestricted_writes: want 200, got %d %s", tc.method, tc.path, w.Code, w.Body.String())
 			continue
 		}
 		var body struct {
 			Handler      string `json:"handler"`
 			MCPOperation string `json:"mcp_operation"`
 		}
-		_ = json.Unmarshal(w.Body.Bytes(), &body)
-		if body.Handler != tc.name {
-			t.Errorf("handler = %q, want %q", body.Handler, tc.name)
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
 		}
-		if body.MCPOperation != "" {
-			t.Errorf("legacy token must not get operation attribution from client header, got %q", body.MCPOperation)
+		if body.Handler != tc.wantHandler {
+			t.Errorf("%s %s handler = %q, want %q", tc.method, tc.path, body.Handler, tc.wantHandler)
 		}
+		if tc.wantHandler == "suspend" && body.MCPOperation != "client.suspend" {
+			t.Errorf("matched write should still be attributed, got %q", body.MCPOperation)
+		}
+	}
+
+	// A mismatched attribution header is still rejected for a matched op.
+	w := operationReq(r, http.MethodPost, "/api/v1/clients/1/suspend", "tv_unrestricted", "client.restore")
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_OPERATION_MISMATCH" {
+		t.Fatalf("mismatched header with unrestricted_writes: want 403 API_TOKEN_OPERATION_MISMATCH, got %d %s", w.Code, w.Body.String())
+	}
+	if len(*hits) != len(cases) {
+		t.Fatalf("handler hits = %v, want %d successful writes only", *hits, len(cases))
 	}
 }
 
@@ -231,6 +283,10 @@ func TestTokenOperationGuardAttributesDeniedMatchedOperation(t *testing.T) {
 			TokenID: 21, UserID: 7, Username: "ops", Role: "operator",
 			Scope: apitoken.ScopeWrite, OperationAllowlist: []string{"client.suspend"},
 		},
+		"tv_empty": {
+			TokenID: 22, UserID: 7, Username: "ops", Role: "operator",
+			Scope: apitoken.ScopeWrite,
+		},
 	}})
 	t.Cleanup(func() { SetAPITokenAuthenticator(old) })
 
@@ -251,13 +307,18 @@ func TestTokenOperationGuardAttributesDeniedMatchedOperation(t *testing.T) {
 	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_OPERATION_DENIED" {
 		t.Fatalf("restore: want 403 API_TOKEN_OPERATION_DENIED, got %d %s", w.Code, w.Body.String())
 	}
+	// Empty allowlist (fail-closed) denial is attributed the same way.
+	w = operationReq(r, http.MethodPost, "/api/v1/clients/5/restore", "tv_empty", "")
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_OPERATION_DENIED" {
+		t.Fatalf("empty allowlist restore: want 403 API_TOKEN_OPERATION_DENIED, got %d %s", w.Code, w.Body.String())
+	}
 	// Unmatched C-grade write must not get any operation attribution.
 	w = operationReq(r, http.MethodPost, "/api/v1/clients/5/reset-usage", "tv_suspend", "")
 	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_OPERATION_DENIED" {
 		t.Fatalf("reset-usage: want 403 API_TOKEN_OPERATION_DENIED, got %d %s", w.Code, w.Body.String())
 	}
-	if len(seen) != 2 || seen[0] != "client.restore" || seen[1] != "" {
-		t.Fatalf("denied operation attribution = %q, want [client.restore \"\"]", seen)
+	if len(seen) != 3 || seen[0] != "client.restore" || seen[1] != "client.restore" || seen[2] != "" {
+		t.Fatalf("denied operation attribution = %q, want [client.restore client.restore \"\"]", seen)
 	}
 	if hits != 0 {
 		t.Fatalf("denied writes reached handler %d times", hits)

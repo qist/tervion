@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "Cabut token \"{name}\"? Klien yang menggunakannya akan langsung kehilangan akses.",
     "apiTokenRevokedMsg": "Token dicabut",
     "apiTokenOperationAllowlist": "Daftar izin operasi tulis",
-    "apiTokenOperationAllowlistPlaceholder": "Kosong = tanpa batasan operasi tulis",
-    "apiTokenOperationAllowlistHint": "Hanya berlaku untuk token baca/tulis: hanya operasi tulis reversibel tingkat A yang tercantum yang diizinkan; operasi tulis lain (termasuk operasi tingkat C seperti variabel lingkungan, basis data, pemulihan cadangan) akan ditolak oleh panel.",
+    "apiTokenOperationAllowlistPlaceholder": "Kosong = tolak semua penulisan",
+    "apiTokenOperationAllowlistHint": "Hanya berlaku untuk token baca/tulis: daftar kosong menolak semua penulisan kecuali «Izinkan semua penulisan» diaktifkan secara eksplisit. Dengan daftar, hanya operasi penulisan berbalik tingkat A katalog yang tercantum yang diizinkan; operasi tingkat C dan endpoint tak terdaftar ditolak oleh panel. «Izinkan semua penulisan» adalah opt-in eksplisit yang mengizinkan semua endpoint tulis yang diizinkan oleh peran token.",
     "apiTokenOperationAllowlistUnrestricted": "Tanpa batasan",
+    "apiTokenOperationAllowlistDenied": "Semua penulisan ditolak",
+    "apiTokenUnrestrictedWrites": "Izinkan semua penulisan",
     "apiTokenOperationSuspend": "Tangguhkan klien (client.suspend)",
     "apiTokenOperationRestore": "Pulihkan klien (client.restore)"
   },

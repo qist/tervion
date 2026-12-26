@@ -39,7 +39,7 @@ func runMCP(args []string) {
 	}
 	if *serverURL == "" || *token == "" {
 		fmt.Fprintln(os.Stderr, "tervion mcp: 需要 --server（或 TERVION_MCP_URL）与 --token（或 TERVION_MCP_TOKEN）")
-		fmt.Fprintln(os.Stderr, "提示：在面板用管理员登录后调用 POST /api/v1/auth/api-tokens 创建令牌（只读 scope=read；受控写入 scope=write 并配置 operation_allowlist）")
+		fmt.Fprintln(os.Stderr, "提示：在面板用管理员登录后调用 POST /api/v1/auth/api-tokens 创建令牌（只读 scope=read；受控写入 scope=write 并配置 operation_allowlist，留空时默认拒绝所有写操作，唯一放行方式是显式设置 unrestricted_writes=true）")
 		os.Exit(2)
 	}
 

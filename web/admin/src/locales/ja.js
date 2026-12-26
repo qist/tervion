@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "トークン「{name}」を失効させますか？使用中のクライアントは直ちにアクセスできなくなります。",
     "apiTokenRevokedMsg": "トークンを失効しました",
     "apiTokenOperationAllowlist": "書き込み操作の許可リスト",
-    "apiTokenOperationAllowlistPlaceholder": "空欄 = 書き込み操作を制限しない",
-    "apiTokenOperationAllowlistHint": "読み書きトークンにのみ適用：リストに含まれる A 級の可逆な書き込み操作のみ許可され、その他の書き込み（環境変数・データベース・バックアップ復元などの C 級操作）はパネル側で拒否されます。",
+    "apiTokenOperationAllowlistPlaceholder": "空欄 = すべての書き込みを拒否",
+    "apiTokenOperationAllowlistHint": "読み書きトークンにのみ適用：許可リストが空の場合、明示的に「すべての書き込みを許可」をオンにしない限りすべての書き込みが拒否されます。許可リストを設定すると、記載された A 級の可逆カタログ書き込み操作のみ許可され、C 級や未登録の書き込みはパネル側で拒否されます。「すべての書き込みを許可」をオンにすると、トークンのロールで許可されたすべての書き込みエンドポイントが許可されます。",
     "apiTokenOperationAllowlistUnrestricted": "制限なし",
+    "apiTokenOperationAllowlistDenied": "すべての書き込みを拒否",
+    "apiTokenUnrestrictedWrites": "すべての書き込みを許可",
     "apiTokenOperationSuspend": "クライアントを一時停止 (client.suspend)",
     "apiTokenOperationRestore": "クライアントを復元 (client.restore)"
   },

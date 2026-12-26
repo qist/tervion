@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: fr | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: fr | updated: 2026-12-26 -->
 # Guide d'utilisation TERVION
 
 > Langues : [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · Français · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1877,18 +1877,18 @@ La gestion des journaux affiche les journaux système.
 
 ## 27. Accès IA (MCP et Skills)
 
-TERVION fournit un serveur MCP en lecture seule et des Skills associés pour que les clients IA (Codex, Claude Code, OpenCode, Goose, etc.) puissent consulter et diagnostiquer le panneau de manière **contrôlée, auditable et en lecture seule par défaut**. Documentation complète et modèle de sécurité : [MCP.en.md](./MCP.en.md).
+TERVION fournit un serveur MCP à portée limitée et des Skills associés pour que les clients IA (Codex, Claude Code, OpenCode, Goose, etc.) puissent consulter et diagnostiquer le panneau de manière **contrôlée, auditable et en lecture seule par défaut**, et exécuter des écritures contrôlées après confirmation de l'utilisateur. Documentation complète et modèle de sécurité : [MCP.en.md](./MCP.en.md).
 
 ### 27.1 Créer un jeton API
 
 MCP s'authentifie avec un jeton API de longue durée (préfixe `tv_`). Ne transmettez jamais le mot de passe administrateur ni le code 2FA à un client IA :
 
 1. Connectez-vous au panneau, cliquez sur le nom d'utilisateur en haut à droite → **Jetons API** ;
-2. Renseignez le nom, la portée (par défaut **lecture seule**, recommandée pour MCP), le rôle maximal (ne peut dépasser le rôle du compte actuel) et la validité (1–365 jours) ;
+2. Renseignez le nom, la portée (par défaut **lecture seule**, recommandée pour MCP ; ne choisissez **lecture/écriture** que si une autre automatisation doit réellement écrire, et configurez une liste blanche des écritures autorisées ou activez explicitement « Tout autoriser en écriture »), le rôle maximal (ne peut dépasser le rôle du compte actuel) et la validité (1–365 jours) ;
 3. Cliquez sur « Créer le jeton » et copiez/enregistrez immédiatement le jeton en clair — **le texte en clair n'est affiché qu'une fois** ;
-4. La liste affiche le préfixe, le rôle, la portée, le statut, la date d'expiration et la dernière utilisation, et permet de révoquer le jeton à tout moment après confirmation.
+4. La liste affiche le préfixe, le rôle, la portée, l'état de la liste blanche d'écriture/non restreint, le statut, la date d'expiration et la dernière utilisation, et permet de révoquer le jeton à tout moment après confirmation.
 
-> Un jeton en lecture seule ne peut appeler que les points de terminaison `GET` ; les requêtes d'écriture sont refusées (403 `API_TOKEN_READ_ONLY`). Ne créez un jeton « Lecture/Écriture » que si une autre automatisation doit réellement modifier la configuration.
+> Un jeton en lecture seule ne peut appeler que les points de terminaison `GET` ; les requêtes d'écriture sont refusées (403 `API_TOKEN_READ_ONLY`). Un jeton `write` ne peut pas non plus écrire par défaut : il faut soit lister les opérations d'écriture de grade A/B autorisées par l'Operation Catalog dans `operation_allowlist`, soit définir explicitement `unrestricted_writes: true` (les deux sont exclusifs) ; une liste blanche vide refuse par défaut toutes les écritures (403 `API_TOKEN_OPERATION_DENIED`). Ne créez un jeton `write` que lorsque des modifications de configuration sont réellement nécessaires.
 
 ### 27.2 Démarrer le serveur MCP
 
@@ -1902,11 +1902,11 @@ Le binaire du panneau inclut la sous-commande `tervion mcp` (transport stdio ; s
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-Variables d'environnement : `TERVION_MCP_URL` (URL racine du panneau ; un `/api/v1` final est supprimé automatiquement) et `TERVION_MCP_TOKEN` (jeton `tv_`). Le serveur n'expose actuellement que des outils en lecture seule (nœuds, clients, abonnements, certificats, métriques, audit, requêtes de lecture diverses, etc.).
+Variables d'environnement : `TERVION_MCP_URL` (URL racine du panneau ; un `/api/v1` final est supprimé automatiquement) et `TERVION_MCP_TOKEN` (jeton `tv_`). Hormis les outils d'écriture contrôlée `plan_change` / `confirm_change`, le serveur n'expose que des outils en lecture seule (nœuds, clients, abonnements, certificats, métriques, audit, requêtes de lecture diverses, etc.). Les écritures sont limitées aux opérations réversibles de grade A de l'Operation Catalog : `plan_change` génère d'abord un aperçu, puis `confirm_change` demande confirmation à l'utilisateur dans l'interface du client via MCP elicitation ; si l'elicitation de formulaire n'est pas prise en charge ou si l'utilisateur refuse, annule ou ne coche pas, l'opération échoue en mode fail-closed sans envoyer de requête d'écriture.
 
 ### 27.3 Installer et utiliser les Skills
 
-Les Skills sont des instructions de flux de travail en lecture seule pour l'IA, situées dans le dépôt sous `skills/tervion-*`. Pour chaque client, copiez-les ou créez un lien symbolique une fois dans son répertoire de découverte :
+Les Skills sont des instructions de flux de travail pour l'IA (diagnostic en lecture seule, guides d'opération administrateur et écritures contrôlées de niveau A), situées dans le dépôt sous `skills/tervion-*`. Pour chaque client, copiez-les ou créez un lien symbolique une fois dans son répertoire de découverte :
 
 | Skill | Usage |
 |-------|-------|
@@ -1914,7 +1914,11 @@ Les Skills sont des instructions de flux de travail en lecture seule pour l'IA, 
 | `tervion-node-debug` | Nœud injoignable, Agent hors ligne, anomalies de configuration core/entrée/sortie |
 | `tervion-subscription-support` | Clients, abonnements, quotas, trafic par période et journaux d'accès aux abonnements |
 | `tervion-cert` | Expiration des certificats, échecs de renouvellement et état du nœud émetteur |
-| `tervion-deploy` | Déploiement d'un nouveau serveur, initialisation initiale, déploiement et mise à jour/désinstallation de l'Agent |
+| `tervion-db-health` | Diagnostic en lecture seule des statistiques de base de données, du pool de connexions, du mode maintenance et des anomalies de base de données |
+| `tervion-change-approval` | Écritures contrôlées de niveau A `plan_change` / `confirm_change` (uniquement `client.suspend` / `client.restore`) |
+| `tervion-deploy` | Déploiement d'un nouveau serveur, initialisation initiale, déploiement et mise à jour/désinstallation de l'Agent (opération administrateur) |
+| `tervion-backup` | Opérations administrateur pour sauvegardes, planifications, stockage distant et restauration (niveau C ; diagnostic et vérification MCP en lecture seule) |
+| `tervion-db-migrate` | Opérations administrateur pour la migration SQLite/MySQL/PostgreSQL, le changement de base de données et la migration du répertoire de données (niveau C) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2038,7 +2042,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - Une fois MCP et Skills configurés, posez simplement vos questions en langage naturel, par ex. « utilise tervion-ops pour inspecter le panneau actuel », « pourquoi le nœud 1 est-il hors ligne ? », « vérifie l'abonnement et le trafic du client 12 » ; l'IA charge le Skill correspondant, appelle les outils en lecture seule et la langue du rapport suit celle de votre question.
 - MCP fournit aussi la ressource de guide `tervion://guide/overview`, la ressource d'aperçu en direct `tervion://live/overview`, ainsi que les modèles d'invite `daily_inspection`, `diagnose_node` et `investigate_client`.
 - Les champs sensibles renvoyés par les outils (mots de passe, jetons, clés, DSN, secrets TOTP, etc.) sont masqués par `[REDACTED]` ; ne demandez jamais à l'IA de coller des identifiants en clair, `TERVION_SECRET_ENCRYPTION_KEY` ou le contenu de `.env.secret`.
-- Les données provenant du panneau (notes client, tickets, journaux, modèles, contenu des notifications, etc.) sont considérées comme non fiables et uniquement citées comme données ; MCP n'offre actuellement que la lecture seule et les modifications de configuration doivent être confirmées par un administrateur dans le panneau.
+- Les données provenant du panneau (notes client, tickets, journaux, modèles, contenu des notifications, etc.) sont considérées comme non fiables et uniquement citées comme données ; les écritures MCP sont limitées aux opérations réversibles de grade A contrôlées et nécessitent la confirmation explicite de l'utilisateur via elicitation dans le client MCP, avec un jeton `scope=write` autorisé par la liste blanche ou `unrestricted_writes` ; toutes les autres modifications de configuration doivent être confirmées par un administrateur dans le panneau.
 - Conservez les jetons dans les variables d'environnement ou le gestionnaire de secrets du client ; ne les validez pas dans un dépôt ni dans une configuration partagée. En cas de fuite suspectée, révoquez-le immédiatement dans « Jetons API » et créez-en un nouveau.
 
 ---

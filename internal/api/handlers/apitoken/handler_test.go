@@ -213,21 +213,45 @@ func TestCreateAPITokenWithOperationAllowlist(t *testing.T) {
 		t.Fatalf("response allowlist = %q", got)
 	}
 
-	// Omitted allowlist serializes as [] (not null).
+	// Omitted allowlist serializes as [] (not null) and defaults to fail-closed.
 	w = doJSON(r, http.MethodPost, "/api-tokens", `{"name":"plain","role":"viewer","scope":"read"}`, "admin")
 	if w.Code != http.StatusCreated {
 		t.Fatalf("create without allowlist: want 201, got %d: %s", w.Code, w.Body.String())
 	}
-	if !strings.Contains(w.Body.String(), `"operation_allowlist":[]`) {
-		t.Fatalf("default allowlist should serialize as []: %s", w.Body.String())
+	if !strings.Contains(w.Body.String(), `"operation_allowlist":[]`) || !strings.Contains(w.Body.String(), `"unrestricted_writes":false`) {
+		t.Fatalf("default allowlist/unrestricted_writes mismatch: %s", w.Body.String())
 	}
 
-	// Invalid allowlist entries and read-scope allowlists are rejected.
+	// Explicit unrestricted_writes opt-in succeeds for write tokens.
+	w = doJSON(r, http.MethodPost, "/api-tokens",
+		`{"name":"all-writes","role":"operator","scope":"write","unrestricted_writes":true}`, "admin")
+	if w.Code != http.StatusCreated {
+		t.Fatalf("create unrestricted write token: want 201, got %d: %s", w.Code, w.Body.String())
+	}
+	var unrestricted struct {
+		Data struct {
+			Token struct {
+				Scope              string   `json:"scope"`
+				OperationAllowlist []string `json:"operation_allowlist"`
+				UnrestrictedWrites bool     `json:"unrestricted_writes"`
+			} `json:"token"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &unrestricted); err != nil {
+		t.Fatalf("decode unrestricted: %v", err)
+	}
+	if !unrestricted.Data.Token.UnrestrictedWrites || unrestricted.Data.Token.Scope != "write" || len(unrestricted.Data.Token.OperationAllowlist) != 0 {
+		t.Fatalf("unexpected unrestricted token response: %+v", unrestricted.Data.Token)
+	}
+
+	// Invalid allowlist entries, conflicting flags and read-scope flags are rejected.
 	for _, body := range []string{
 		`{"name":"bad","role":"operator","scope":"write","operation_allowlist":["system.env_config"]}`,
 		`{"name":"bad","role":"operator","scope":"write","operation_allowlist":["get_client"]}`,
 		`{"name":"bad","role":"operator","scope":"read","operation_allowlist":["client.suspend"]}`,
 		`{"name":"bad","role":"operator","scope":"write","operation_allowlist":[""]}`,
+		`{"name":"bad","role":"operator","scope":"read","unrestricted_writes":true}`,
+		`{"name":"bad","role":"operator","scope":"write","unrestricted_writes":true,"operation_allowlist":["client.suspend"]}`,
 	} {
 		w = doJSON(r, http.MethodPost, "/api-tokens", body, "admin")
 		if w.Code != http.StatusBadRequest {

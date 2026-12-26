@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "¿Revocar el token «{name}»? Los clientes que lo usen perderán el acceso de inmediato.",
     "apiTokenRevokedMsg": "Token revocado",
     "apiTokenOperationAllowlist": "Lista blanca de operaciones de escritura",
-    "apiTokenOperationAllowlistPlaceholder": "Vacío = sin restricción de escritura",
-    "apiTokenOperationAllowlistHint": "Solo se aplica a tokens de lectura/escritura: solo se permiten las operaciones de escritura reversibles de grado A enumeradas; cualquier otra escritura (incluidas operaciones de grado C como variables de entorno, base de datos, restauración de copias) será rechazada por el panel.",
+    "apiTokenOperationAllowlistPlaceholder": "Vacío = denegar todas las escrituras",
+    "apiTokenOperationAllowlistHint": "Solo se aplica a tokens de lectura/escritura: una lista vacía deniega todas las escrituras salvo que se active explícitamente «Permitir todas las escrituras». Con una lista, solo se permiten las operaciones de escritura reversibles de grado A del catálogo enumeradas; las de grado C y los endpoints no registrados son rechazados por el panel. «Permitir todas las escrituras» es una opción explícita que permite todos los endpoints de escritura permitidos por el rol del token.",
     "apiTokenOperationAllowlistUnrestricted": "Sin restricción",
+    "apiTokenOperationAllowlistDenied": "Todas las escrituras denegadas",
+    "apiTokenUnrestrictedWrites": "Permitir todas las escrituras",
     "apiTokenOperationSuspend": "Suspender cliente (client.suspend)",
     "apiTokenOperationRestore": "Restaurar cliente (client.restore)"
   },

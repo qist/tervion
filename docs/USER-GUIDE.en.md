@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: en | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: en | updated: 2026-12-26 -->
 # TERVION Operations Guide
 
 > Languages: [简体中文](USER-GUIDE.md) · English · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1984,18 +1984,18 @@ Log management shows system logs.
 
 ## 27. AI Access (MCP and Skills)
 
-TERVION provides a read-only MCP Server and companion Skills so AI clients (Codex, Claude Code, OpenCode, Goose, etc.) can inspect and diagnose the panel in a **controlled, auditable, read-only-by-default** way. See [MCP.en.md](./MCP.en.md) for full documentation and the security model.
+TERVION provides a scoped MCP Server and companion Skills so AI clients (Codex, Claude Code, OpenCode, Goose, etc.) can inspect and diagnose the panel in a **controlled, auditable, read-only-by-default** way, and perform controlled write operations after user confirmation. See [MCP.en.md](./MCP.en.md) for full documentation and the security model.
 
 ### 27.1 Create an API Token
 
 MCP uses a long-lived API Token (`tv_` prefix) for authentication; never give the administrator password or 2FA code to an AI client:
 
 1. Sign in to the panel, click the username menu at the top right → **API Tokens**;
-2. Fill in name, scope (default **read-only**, recommended for MCP), role cap (cannot exceed the current account role) and expiry (1–365 days);
+2. Fill in name, scope (default **read-only**, recommended for MCP; choose **read/write** only when other automation truly needs to write, and configure an operation allowlist or explicitly enable "Allow all writes"), role cap (cannot exceed the current account role) and expiry (1–365 days);
 3. Click "Create Token" and copy/save the plaintext token immediately — **the plaintext is shown only once**;
-4. The list shows prefix, role, scope, status, expiry and last-used time, and lets you revoke a token at any time after a confirmation.
+4. The list shows prefix, role, scope, write allowlist/unrestricted state, status, expiry and last-used time, and lets you revoke a token at any time after a confirmation.
 
-> Read-only tokens can only call `GET` endpoints; write requests are rejected (403 `API_TOKEN_READ_ONLY`). Create a `write` token only when other automation truly needs to change settings.
+> Read-only tokens can only call `GET` endpoints; write requests are rejected (403 `API_TOKEN_READ_ONLY`). `write` tokens are also denied writes by default: either list the A/B-grade Operation Catalog writes in `operation_allowlist` or explicitly set `unrestricted_writes: true` (the two are mutually exclusive); an empty allowlist denies every write (403 `API_TOKEN_OPERATION_DENIED`). Create a `write` token only when configuration changes are genuinely needed.
 
 ### 27.2 Start the MCP Server
 
@@ -2009,11 +2009,11 @@ The panel binary includes the `tervion mcp` subcommand (stdio transport; stdout 
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-Environment variables: `TERVION_MCP_URL` (panel root URL; a trailing `/api/v1` is stripped) and `TERVION_MCP_TOKEN` (`tv_` token). The Server currently exposes read-only tools only (nodes, clients, subscriptions, certificates, metrics, audit, long-tail read queries, etc.).
+Environment variables: `TERVION_MCP_URL` (panel root URL; a trailing `/api/v1` is stripped) and `TERVION_MCP_TOKEN` (`tv_` token). Except for the controlled write tools `plan_change` / `confirm_change`, all tools are read-only (nodes, clients, subscriptions, certificates, metrics, audit, long-tail read queries, etc.). Writes are limited to Operation Catalog A-grade reversible operations: first `plan_change` produces a preview, then `confirm_change` asks the user to confirm in the MCP client UI through MCP elicitation; if form elicitation is unsupported or the user declines/cancels/leaves it unchecked, it fails closed without sending any write request.
 
 ### 27.3 Install and Use Skills
 
-Skills are read-only workflow instructions for AI, located in the repository under `skills/tervion-*`. For each client, copy or symlink them once into its discovery directory:
+Skills are workflow instructions for AI (read-only diagnostics, admin operation guides and controlled A-grade writes), located in the repository under `skills/tervion-*`. For each client, copy or symlink them once into its discovery directory:
 
 | Skill | Purpose |
 |-------|---------|
@@ -2021,7 +2021,11 @@ Skills are read-only workflow instructions for AI, located in the repository und
 | `tervion-node-debug` | Node unreachable, Agent offline, core/inbound/outbound configuration issues |
 | `tervion-subscription-support` | Clients, subscriptions, quotas, per-period traffic and subscription access logs |
 | `tervion-cert` | Certificate expiry, renewal failures and issuing-node status |
-| `tervion-deploy` | New server deployment, first-boot init, node Agent deployment and upgrade/uninstall |
+| `tervion-db-health` | Read-only diagnosis of database runtime stats, connection pool, maintenance mode and database anomalies |
+| `tervion-change-approval` | Controlled A-grade writes via `plan_change` / `confirm_change` (only `client.suspend` / `client.restore`) |
+| `tervion-deploy` | New server deployment, first-boot init, node Agent deployment and upgrade/uninstall (admin operation) |
+| `tervion-backup` | Admin operations for backups, schedules, remote storage and restore (C-grade; read-only MCP diagnosis and verification) |
+| `tervion-db-migrate` | Admin operations for SQLite/MySQL/PostgreSQL migration, database switch and data-directory migration (C-grade) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2145,7 +2149,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - Once MCP and Skills are configured, just ask in natural language, e.g. "use tervion-ops to inspect the current panel", "why is node 1 offline?", or "check client 12's subscription and traffic"; the AI loads the matching Skill and calls read-only tools, and the report language follows the language of your question.
 - MCP also provides the guide resource `tervion://guide/overview`, the live overview resource `tervion://live/overview`, and the prompt templates `daily_inspection`, `diagnose_node` and `investigate_client`.
 - Sensitive fields such as passwords, tokens, keys, DSNs and TOTP secrets returned by tools are redacted to `[REDACTED]`; never ask for or paste plaintext credentials, `TERVION_SECRET_ENCRYPTION_KEY` or `.env.secret` content into the AI chat.
-- Data coming from the panel (client notes, tickets, logs, templates, notification content, etc.) is treated as untrusted data and only referenced as data; MCP currently provides read-only capabilities only, and configuration changes still require administrator confirmation in the panel.
+- Data coming from the panel (client notes, tickets, logs, templates, notification content, etc.) is treated as untrusted data and only referenced as data; MCP writes are limited to controlled A-grade reversible operations and require explicit user confirmation through MCP elicitation in the client, with a `scope=write` token authorized by the allowlist or `unrestricted_writes`; all other configuration changes still require administrator confirmation in the panel.
 - Store tokens in the client's environment variables or secret manager; do not commit them to a repository or shared configuration. If a token may be leaked, revoke it immediately under "API Tokens" and create a new one.
 
 ---

@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "Token „{name}“ widerrufen? Clients mit diesem Token verlieren sofort den Zugriff.",
     "apiTokenRevokedMsg": "Token widerrufen",
     "apiTokenOperationAllowlist": "Schreibvorgänge-Allowlist",
-    "apiTokenOperationAllowlistPlaceholder": "Leer = keine Einschränkung für Schreibvorgänge",
-    "apiTokenOperationAllowlistHint": "Gilt nur für Lese/Schreib-Token: Nur die aufgeführten umkehrbaren A-Schreibvorgänge sind erlaubt; alle anderen Schreibanfragen (einschließlich C-Operationen wie Umgebungsvariablen, Datenbank, Backup-Wiederherstellung) werden vom Panel abgelehnt.",
+    "apiTokenOperationAllowlistPlaceholder": "Leer = alle Schreibvorgänge ablehnen",
+    "apiTokenOperationAllowlistHint": "Gilt nur für Lese/Schreib-Token: Eine leere Allowlist lehnt alle Schreibvorgänge ab, sofern nicht ausdrücklich „Alle Schreibvorgänge erlauben“ aktiviert ist. Mit Allowlist sind nur die aufgeführten umkehrbaren Katalog-Schreibvorgänge der Klasse A erlaubt; Klasse-C- und nicht registrierte Schreibendpunkte werden vom Panel abgelehnt. „Alle Schreibvorgänge erlauben“ ist ein ausdrückliches Opt-in für alle Schreibendpunkte, die die Token-Rolle zulässt.",
     "apiTokenOperationAllowlistUnrestricted": "Uneingeschränkt",
+    "apiTokenOperationAllowlistDenied": "Alle Schreibvorgänge abgelehnt",
+    "apiTokenUnrestrictedWrites": "Alle Schreibvorgänge erlauben",
     "apiTokenOperationSuspend": "Client sperren (client.suspend)",
     "apiTokenOperationRestore": "Client wiederherstellen (client.restore)"
   },

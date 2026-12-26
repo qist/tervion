@@ -82,7 +82,7 @@ func TestRoleCappedByCreatorAndCurrentUser(t *testing.T) {
 		t.Fatalf("unknown creator role must be rejected, got %v", err)
 	}
 
-	created, err := svc.Create(ctx, 1, "admin", CreateInput{Role: "admin", Scope: ScopeWrite})
+	created, err := svc.Create(ctx, 1, "admin", CreateInput{Role: "admin", Scope: ScopeWrite, UnrestrictedWrites: true})
 	if err != nil {
 		t.Fatalf("Create: %v", err)
 	}
@@ -211,7 +211,8 @@ func TestCreateWithOperationAllowlist(t *testing.T) {
 		t.Fatalf("stored allowlist = %q", got)
 	}
 
-	// An empty allowlist on a write token keeps legacy unrestricted behavior.
+	// An empty allowlist on a write token is fail-closed: it authenticates with
+	// no allowlist and UnrestrictedWrites=false, so the guard denies all writes.
 	free, err := svc.Create(ctx, 1, "admin", CreateInput{Name: "free", Role: "operator", Scope: ScopeWrite})
 	if err != nil {
 		t.Fatalf("Create without allowlist: %v", err)
@@ -220,8 +221,47 @@ func TestCreateWithOperationAllowlist(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Authenticate free: %v", err)
 	}
-	if len(p.OperationAllowlist) != 0 {
-		t.Fatalf("free token allowlist = %v, want empty", p.OperationAllowlist)
+	if len(p.OperationAllowlist) != 0 || p.UnrestrictedWrites || free.Token.UnrestrictedWrites {
+		t.Fatalf("free token should be fail-closed: principal=%+v token=%+v", p, free.Token)
+	}
+
+	// Explicit opt-in permits all writes without an allowlist.
+	unrestricted, err := svc.Create(ctx, 1, "admin", CreateInput{
+		Name: "unrestricted", Role: "operator", Scope: ScopeWrite, UnrestrictedWrites: true,
+	})
+	if err != nil {
+		t.Fatalf("Create unrestricted: %v", err)
+	}
+	if !unrestricted.Token.UnrestrictedWrites || len(unrestricted.Token.OperationAllowlist) != 0 {
+		t.Fatalf("unexpected unrestricted token: %+v", unrestricted.Token)
+	}
+	p, err = svc.Authenticate(ctx, unrestricted.Plaintext)
+	if err != nil {
+		t.Fatalf("Authenticate unrestricted: %v", err)
+	}
+	if !p.UnrestrictedWrites || len(p.OperationAllowlist) != 0 {
+		t.Fatalf("unexpected unrestricted principal: %+v", p)
+	}
+	var storedUnrestricted entity.APIToken
+	if err := gdb.First(&storedUnrestricted, unrestricted.Token.ID).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !storedUnrestricted.UnrestrictedWrites {
+		t.Fatal("unrestricted_writes must be persisted")
+	}
+
+	// unrestricted_writes only applies to write tokens and cannot be combined
+	// with a non-empty allowlist.
+	if _, err := svc.Create(ctx, 1, "admin", CreateInput{
+		Role: "operator", Scope: ScopeRead, UnrestrictedWrites: true,
+	}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("read scope with unrestricted_writes should be ErrInvalidInput, got %v", err)
+	}
+	if _, err := svc.Create(ctx, 1, "admin", CreateInput{
+		Role: "operator", Scope: ScopeWrite, UnrestrictedWrites: true,
+		OperationAllowlist: []string{"client.suspend"},
+	}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("unrestricted_writes with allowlist should be ErrInvalidInput, got %v", err)
 	}
 
 	// Read tokens cannot carry an allowlist.

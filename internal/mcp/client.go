@@ -133,7 +133,7 @@ func (c *Client) do(ctx context.Context, method, apiPath string, query map[strin
 		if len(bytes.TrimSpace(raw)) == 0 {
 			return map[string]any{"status": resp.StatusCode}, nil
 		}
-		return map[string]any{"status": resp.StatusCode, "text": truncateString(string(raw), 4000)}, nil
+		return map[string]any{"status": resp.StatusCode, "text": truncateString(redactText(string(raw)), 4000)}, nil
 	}
 	if m, ok := decoded.(map[string]any); ok {
 		if code, hasCode := m["code"]; hasCode && !isZeroCode(code) {
@@ -183,7 +183,7 @@ func apiError(status int, decoded any, jsonOK bool, raw []byte) error {
 			}
 			msg, _ := m["message"].(string)
 			if msg == "" {
-				msg = truncateString(strings.TrimSpace(string(raw)), 500)
+				msg = truncateString(redactText(strings.TrimSpace(string(raw))), 500)
 			}
 			if code != "" {
 				return fmt.Errorf("panel API HTTP %d (%s): %s", status, code, msg)
@@ -191,7 +191,7 @@ func apiError(status int, decoded any, jsonOK bool, raw []byte) error {
 			return fmt.Errorf("panel API HTTP %d: %s", status, msg)
 		}
 	}
-	return fmt.Errorf("panel API HTTP %d: %s", status, truncateString(strings.TrimSpace(string(raw)), 500))
+	return fmt.Errorf("panel API HTTP %d: %s", status, truncateString(redactText(strings.TrimSpace(string(raw))), 500))
 }
 
 func truncateString(s string, max int) string {

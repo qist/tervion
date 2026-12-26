@@ -820,9 +820,11 @@ export default {
     apiTokenRevokeConfirm: 'Revoke token "{name}"? Clients using it will lose access immediately.',
     apiTokenRevokedMsg: 'Token revoked',
     apiTokenOperationAllowlist: 'Write operation allowlist',
-    apiTokenOperationAllowlistPlaceholder: 'Empty = unrestricted writes',
-    apiTokenOperationAllowlistHint: 'Applies to Read/Write tokens only: only the listed A-grade reversible write operations are allowed; any other write (including C-grade env, database, backup/restore) is rejected by the panel.',
+    apiTokenOperationAllowlistPlaceholder: 'Empty = deny all writes',
+    apiTokenOperationAllowlistHint: 'Applies to Read/Write tokens only: an empty allowlist denies all writes unless Allow all writes is enabled explicitly. With an allowlist, only the listed A-grade reversible Catalog write operations are allowed; C-grade and unregistered writes are rejected by the panel. Allow all writes is an explicit opt-in that permits every write endpoint allowed by the token role.',
     apiTokenOperationAllowlistUnrestricted: 'Unrestricted',
+    apiTokenOperationAllowlistDenied: 'All writes denied',
+    apiTokenUnrestrictedWrites: 'Allow all writes',
     apiTokenOperationSuspend: 'Suspend client (client.suspend)',
     apiTokenOperationRestore: 'Restore client (client.restore)'
   },

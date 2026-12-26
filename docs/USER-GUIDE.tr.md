@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: tr | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: tr | updated: 2026-12-26 -->
 # TERVION Operasyon Kılavuzu
 
 > Diller: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · Türkçe · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1876,18 +1876,18 @@ Günlük yönetimi sistem günlüklerini gösterir.
 
 ## 27. Yapay Zeka Erişimi (MCP ve Skills)
 
-TERVION, yapay zeka istemcilerinin (Codex, Claude Code, OpenCode, Goose vb.) paneli **kontrollü, denetlenebilir ve varsayılan olarak salt okunur** biçimde inceleyip teşhis edebilmesi için salt okunur bir MCP Server ve eşlik eden Skills sağlar. Tam belge ve güvenlik modeli için [MCP.en.md](./MCP.en.md) dosyasına bakın.
+TERVION, kapsamlı bir MCP Server ve eşlik eden Skills sağlayarak yapay zeka istemcilerinin (Codex, Claude Code, OpenCode, Goose vb.) paneli **kontrollü, denetlenebilir ve varsayılan olarak salt okunur** biçimde inceleyip teşhis etmesine ve kullanıcı onayından sonra kontrollü yazma işlemleri yapmasına olanak tanır. Tam belge ve güvenlik modeli için [MCP.en.md](./MCP.en.md) dosyasına bakın.
 
 ### 27.1 API belirteci oluşturma
 
 MCP, uzun ömürlü API belirteci (`tv_` öneki) ile kimlik doğrular. Yönetici parolasını veya 2FA kodunu asla bir yapay zeka istemcisine vermeyin:
 
 1. Panele giriş yapın, sağ üstteki kullanıcı adına tıklayın → **API Belirteçleri**;
-2. Ad, kapsam (varsayılan **salt okunur**, MCP için önerilir), rol üst sınırı (mevcut hesap rolünü aşamaz) ve geçerlilik (1–365 gün) alanlarını doldurun;
+2. Ad, kapsam (varsayılan **salt okunur**, MCP için önerilir; yalnızca başka bir otomasyonun gerçekten yazması gerekiyorsa **okuma/yazma** seçin ve çağrılabilir yazma işlemleri için bir izin listesi yapılandırın veya «Tüm yazmalara izin ver»i açıkça etkinleştirin), rol üst sınırı (mevcut hesap rolünü aşamaz) ve geçerlilik (1–365 gün) alanlarını doldurun;
 3. «Belirteç oluştur»a tıklayın ve düz metin belirteci hemen kopyalayın/kaydedin — **düz metin yalnızca bir kez gösterilir**;
-4. Liste önek, rol, kapsam, durum, bitiş tarihi ve son kullanım bilgisini gösterir; onaydan sonra belirteci istediğiniz zaman iptal edebilirsiniz.
+4. Liste önek, rol, kapsam, yazma izin listesi/sınırsız durumu, durum, bitiş tarihi ve son kullanım bilgisini gösterir; onaydan sonra belirteci istediğiniz zaman iptal edebilirsiniz.
 
-> Salt okunur belirteçler yalnızca `GET` uç noktalarını çağırabilir; yazma istekleri reddedilir (403 `API_TOKEN_READ_ONLY`). Başka bir otomasyonun ayarları gerçekten değiştirmesi gerektiğinde «Okuma/Yazma» kapsamlı belirteç oluşturun.
+> Salt okunur belirteçler yalnızca `GET` uç noktalarını çağırabilir; yazma istekleri reddedilir (403 `API_TOKEN_READ_ONLY`). `write` belirteçleri de varsayılan olarak yazamaz: ya `operation_allowlist` içinde Operation Catalog tarafından izin verilen A/B dereceli yazma işlemlerini listelemeniz ya da açıkça `unrestricted_writes: true` ayarlamanız gerekir (ikisi birbirini dışlar); boş izin listesi varsayılan olarak tüm yazmaları reddeder (403 `API_TOKEN_OPERATION_DENIED`). Yalnızca yapılandırma değişikliği gerçekten gerektiğinde `write` belirteci oluşturun.
 
 ### 27.2 MCP Server'ı başlatma
 
@@ -1901,11 +1901,11 @@ Panel ikilisi `tervion mcp` alt komutunu içerir (stdio taşıma; stdout yalnız
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-Ortam değişkenleri: `TERVION_MCP_URL` (panel kök adresi; sondaki `/api/v1` otomatik kaldırılır) ve `TERVION_MCP_TOKEN` (`tv_` belirteci). Server şu anda yalnızca salt okunur araçlar sunar (düğümler, istemciler, abonelikler, sertifikalar, metrikler, denetim, uzun kuyruk okuma sorguları vb.).
+Ortam değişkenleri: `TERVION_MCP_URL` (panel kök adresi; sondaki `/api/v1` otomatik kaldırılır) ve `TERVION_MCP_TOKEN` (`tv_` belirteci). Server, kontrollü yazma araçları `plan_change` / `confirm_change` dışında yalnızca salt okunur araçlar sunar (düğümler, istemciler, abonelikler, sertifikalar, metrikler, denetim, uzun kuyruk okuma sorguları vb.). Yazma işlemleri yalnızca Operation Catalog'daki A dereceli geri alınabilir işlemlerle sınırlıdır: önce `plan_change` bir önizleme oluşturur, ardından `confirm_change` MCP elicitation aracılığıyla istemci arayüzünde kullanıcıdan onay ister; form elicitation desteklenmiyorsa ya da kullanıcı reddeder, iptal eder veya işaretlemezse fail-closed davranır ve hiçbir yazma isteği göndermez.
 
 ### 27.3 Skills kurulumu ve kullanımı
 
-Skills, yapay zeka için salt okunur iş akışı talimatlarıdır ve depoda `skills/tervion-*` altındadır. Her istemci için keşif dizinine bir kez kopyalayın veya sembolik bağlantı oluşturun:
+Skills, yapay zeka için iş akışı talimatlarıdır (salt okunur tanılama, yönetici işlem kılavuzları ve kontrollü A düzeyi yazma işlemleri) ve depoda `skills/tervion-*` altındadır. Her istemci için keşif dizinine bir kez kopyalayın veya sembolik bağlantı oluşturun:
 
 | Skill | Amaç |
 |-------|------|
@@ -1913,7 +1913,11 @@ Skills, yapay zeka için salt okunur iş akışı talimatlarıdır ve depoda `sk
 | `tervion-node-debug` | Düğüm erişilemiyor, Agent çevrimdışı, çekirdek/giriş/çıkış yapılandırma sorunları |
 | `tervion-subscription-support` | İstemciler, abonelikler, kotalar, dönem bazlı trafik ve abonelik erişim günlükleri |
 | `tervion-cert` | Sertifika süresi, yenileme hataları ve veren düğüm durumu |
-| `tervion-deploy` | Yeni sunucu kurulumu, ilk kurulum, düğüm Agent kurulumu ve yükseltme/kaldırma |
+| `tervion-db-health` | Veritabanı çalışma istatistikleri, bağlantı havuzu, bakım modu ve veritabanı anormallikleri için salt okunur tanılama |
+| `tervion-change-approval` | Kontrollü A düzeyi yazma işlemleri `plan_change` / `confirm_change` (yalnızca `client.suspend` / `client.restore`) |
+| `tervion-deploy` | Yeni sunucu kurulumu, ilk kurulum, düğüm Agent kurulumu ve yükseltme/kaldırma (yönetici işlemi) |
+| `tervion-backup` | Yedekleme, zamanlanmış yedekleme, uzak depolama ve geri yükleme için yönetici işlemleri (C düzeyi; MCP salt okunur tanılama ve doğrulama) |
+| `tervion-db-migrate` | SQLite/MySQL/PostgreSQL geçişi, veritabanı değiştirme ve veri dizini taşıma için yönetici işlemleri (C düzeyi) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2037,7 +2041,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - MCP ve Skills yapılandırıldıktan sonra doğal dille soru sorun; örn. «tervion-ops ile mevcut paneli denetle», «1 numaralı düğüm neden çevrimdışı?», «12 numaralı istemcinin aboneliğini ve trafiğini kontrol et»; yapay zeka ilgili Skill'i yükler, salt okunur araçları çağırır ve rapor dili sorunuzun dilini izler.
 - MCP ayrıca `tervion://guide/overview` kılavuz kaynağı, `tervion://live/overview` canlı özet kaynağı ve `daily_inspection`, `diagnose_node`, `investigate_client` istem şablonlarını sunar.
 - Araçların döndürdüğü parola, belirteç, anahtar, DSN, TOTP gizli bilgileri gibi hassas alanlar `[REDACTED]` olarak maskelenir; yapay zekadan düz metin kimlik bilgisi, `TERVION_SECRET_ENCRYPTION_KEY` veya `.env.secret` içeriği istemeyin ya da yapıştırmayın.
-- Panelden gelen veriler (istemci notları, biletler, günlükler, şablonlar, bildirim içerikleri vb.) güvenilmez veri sayılır ve yalnızca veri olarak referans alınır; MCP şu anda yalnızca salt okunur yetenek sunar, yapılandırma değişiklikleri yöneticinin panelde onaylamasını gerektirir.
+- Panelden gelen veriler (istemci notları, biletler, günlükler, şablonlar, bildirim içerikleri vb.) güvenilmez veri sayılır ve yalnızca veri olarak referans alınır; MCP yazma işlemleri kontrollü A dereceli geri alınabilir işlemlerle sınırlıdır ve kullanıcının MCP istemcisinde elicitation yoluyla açıkça onaylamasını gerektirir; belirteç `scope=write` olmalı ve izin listesi veya `unrestricted_writes` ile yetkilendirilmelidir; diğer yapılandırma değişiklikleri yöneticinin panelde onaylamasını gerektirir.
 - Belirteçleri istemcinin ortam değişkenlerinde veya gizli bilgi yöneticisinde saklayın; depoya ya da paylaşılan yapılandırmaya yazmayın. Sızıntı şüphesinde derhal «API Belirteçleri» bölümünden iptal edip yenisini oluşturun.
 
 ---

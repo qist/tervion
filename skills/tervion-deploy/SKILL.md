@@ -6,7 +6,7 @@ description: TERVION 面板安装部署、首启初始化、节点 Agent 部署�
 # TERVION 部署与升级
 
 本 Skill 涉及**在目标主机上执行安装/变更命令**，需要具备目标主机 root/sudo 权限的 shell 终端。
-TERVION MCP Server 当前只有只读工具，只能用于**部署后的验证与巡检**，不能用来执行安装或修改配置；只有只读 MCP 工具时，应按本流程给出命令并让用户在目标主机执行。
+本部署工作流只使用 TERVION MCP Server 的只读工具，只能用于**部署后的验证与巡检**，不用于执行安装或修改配置；需要变更时按本流程给出命令并让用户在目标主机执行。
 
 ## 前置与确认
 1. 先问清（或从上下文确认）：目标主机地址/发行版/架构、部署目录（默认 `/opt/tervion`）、版本（默认 `latest`）、是否已有安装、是否需要初始化向导还是 CLI 非交互初始化、是否启用代理与 HTTPS、域名与邮箱。
@@ -103,7 +103,7 @@ ss -lntp | grep -E 'tervion|:8080|:18443'
 cd /opt/tervion && ./tervion --version
 ```
 - 用 curl 检查面板正式地址可访问（HTTP/HTTPS 与期望端口一致；`curl -I -k` 只用于本机自签名临时排查，不作为长期方案）。
-- 若已按 `docs/MCP.md` 接入只读 MCP Server，可用 `get_panel_overview`、`get_dashboard_status`、`list_nodes` 验证面板状态；生成只读 API Token 后把令牌交给客户端环境变量，不要明文写进对话或仓库。
+- 若已按 `docs/MCP.md` 接入 MCP Server（本流程使用只读 API Token），可用 `get_panel_overview`、`get_dashboard_status`、`list_nodes` 验证面板状态；生成只读 API Token 后把令牌交给客户端环境变量，不要明文写进对话或仓库。
 - 初次登录后提醒用户完成安全设置：修改初始密码、启用 2FA（TOTP）/ Passkey、确认备份计划，并单独备份 `/opt/tervion/.env.secret`（丢失后所有 `enc:` 数据无法解密）。
 
 ## 第 5 步：部署远程节点（Agent）

@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "Thu hồi token \"{name}\"? Các ứng dụng đang dùng token này sẽ mất quyền truy cập ngay lập tức.",
     "apiTokenRevokedMsg": "Đã thu hồi token",
     "apiTokenOperationAllowlist": "Danh sách cho phép thao tác ghi",
-    "apiTokenOperationAllowlistPlaceholder": "Để trống = không giới hạn thao tác ghi",
-    "apiTokenOperationAllowlistHint": "Chỉ áp dụng cho token đọc/ghi: chỉ cho phép các thao tác ghi cấp A có thể đảo ngược được liệt kê; mọi thao tác ghi khác (bao gồm thao tác cấp C như biến môi trường, cơ sở dữ liệu, khôi phục bản sao lưu) sẽ bị bảng điều khiển từ chối.",
+    "apiTokenOperationAllowlistPlaceholder": "Để trống = từ chối mọi thao tác ghi",
+    "apiTokenOperationAllowlistHint": "Chỉ áp dụng cho token đọc/ghi: danh sách trống sẽ từ chối mọi thao tác ghi trừ khi bật rõ ràng «Cho phép mọi thao tác ghi». Khi có danh sách, chỉ các thao tác ghi cấp A có thể đảo ngược trong danh mục được phép; thao tác cấp C và endpoint chưa đăng ký sẽ bị bảng điều khiển từ chối. «Cho phép mọi thao tác ghi» là lựa chọn rõ ràng cho phép mọi endpoint ghi mà vai trò của token được phép.",
     "apiTokenOperationAllowlistUnrestricted": "Không giới hạn",
+    "apiTokenOperationAllowlistDenied": "Từ chối mọi thao tác ghi",
+    "apiTokenUnrestrictedWrites": "Cho phép mọi thao tác ghi",
     "apiTokenOperationSuspend": "Tạm dừng khách hàng (client.suspend)",
     "apiTokenOperationRestore": "Khôi phục khách hàng (client.restore)"
   },

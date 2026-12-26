@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "\"{name}\" belirteci iptal edilsin mi? Bu belirteci kullanan istemciler hemen erişimini kaybeder.",
     "apiTokenRevokedMsg": "Belirteç iptal edildi",
     "apiTokenOperationAllowlist": "Yazma işlemleri izin listesi",
-    "apiTokenOperationAllowlistPlaceholder": "Boş = yazma işlemlerinde sınırsız",
-    "apiTokenOperationAllowlistHint": "Yalnızca okuma/yazma belirteçleri için geçerlidir: yalnızca listelenen A düzeyi geri alınabilir yazma işlemlerine izin verilir; diğer tüm yazmalar (ortam değişkenleri, veritabanı, yedek geri yükleme gibi C düzeyi işlemler dahil) panel tarafından reddedilir.",
+    "apiTokenOperationAllowlistPlaceholder": "Boş = tüm yazmaları reddet",
+    "apiTokenOperationAllowlistHint": "Yalnızca okuma/yazma belirteçleri için geçerlidir: boş liste, «Tüm yazmalara izin ver» açıkça etkinleştirilmedikçe tüm yazmaları reddeder. Bir liste ayarlandığında yalnızca listelenen katalog A düzeyi geri alınabilir yazma işlemlerine izin verilir; C düzeyi ve kayıtlı olmayan uç noktalar panel tarafından reddedilir. «Tüm yazmalara izin ver» belirteç rolünün izin verdiği tüm yazma uç noktalarını açan açık bir tercihtir.",
     "apiTokenOperationAllowlistUnrestricted": "Sınırsız",
+    "apiTokenOperationAllowlistDenied": "Tüm yazmalar reddedildi",
+    "apiTokenUnrestrictedWrites": "Tüm yazmalara izin ver",
     "apiTokenOperationSuspend": "İstemciyi askıya al (client.suspend)",
     "apiTokenOperationRestore": "İstemciyi geri yükle (client.restore)"
   },

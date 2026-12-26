@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "هل تريد إلغاء الرمز \"{name}\"؟ سيفقد العملاء الذين يستخدمونه الوصول فورًا.",
     "apiTokenRevokedMsg": "تم إلغاء الرمز",
     "apiTokenOperationAllowlist": "قائمة عمليات الكتابة المسموح بها",
-    "apiTokenOperationAllowlistPlaceholder": "فارغ = دون قيود على الكتابة",
-    "apiTokenOperationAllowlistHint": "يُطبق على رموز القراءة/الكتابة فقط: يُسمح فقط بعمليات الكتابة القابلة للعكس من المستوى A المدرجة؛ أي عملية كتابة أخرى (بما في ذلك عمليات المستوى C مثل متغيرات البيئة وقاعدة البيانات واستعادة النسخ الاحتياطي) سيرفضها اللوحة.",
+    "apiTokenOperationAllowlistPlaceholder": "فارغ = رفض جميع عمليات الكتابة",
+    "apiTokenOperationAllowlistHint": "يُطبق على رموز القراءة/الكتابة فقط: القائمة الفارغة ترفض جميع عمليات الكتابة ما لم يتم تفعيل «السماح بجميع عمليات الكتابة» صراحةً. عند تعيين قائمة، يُسمح فقط بعمليات الكتابة القابلة للعكس من المستوى A المدرجة في الكتالوج؛ أما عمليات المستوى C ونقاط النهاية غير المسجلة فترفضها اللوحة. «السماح بجميع عمليات الكتابة» خيار صريح يسمح بجميع نقاط نهاية الكتابة التي يسمح بها دور الرمز.",
     "apiTokenOperationAllowlistUnrestricted": "غير مقيد",
+    "apiTokenOperationAllowlistDenied": "رفض جميع عمليات الكتابة",
+    "apiTokenUnrestrictedWrites": "السماح بجميع عمليات الكتابة",
     "apiTokenOperationSuspend": "تعليق العميل (client.suspend)",
     "apiTokenOperationRestore": "استعادة العميل (client.restore)"
   },

@@ -1939,18 +1939,18 @@ https://<面板域名>/<短码>              # 共用面板端口时（前缀按
 
 ## 27. AI 接入（MCP 与 Skills）
 
-TERVION 提供只读 MCP Server 与配套 Skills，让 AI 客户端（Codex、Claude Code、OpenCode、Goose 等）在**可控、可审计、默认只读**的前提下查看和诊断面板。完整说明与安全模型见 [MCP.md](./MCP.md)。
+TERVION 提供带作用域的 MCP Server 与配套 Skills，让 AI 客户端（Codex、Claude Code、OpenCode、Goose 等）在**可控、可审计、默认只读**的前提下查看、诊断面板，并在用户确认后执行受控写操作。完整说明与安全模型见 [MCP.md](./MCP.md)。
 
 ### 27.1 创建 API 令牌
 
 MCP 使用长期 API 令牌（`tv_` 前缀）认证，不要把管理员密码或 2FA 动态码交给 AI 客户端：
 
 1. 登录面板，点击右上角用户名 → **API 令牌**；
-2. 填写名称、权限范围（默认**只读**，MCP 推荐只读）、角色上限（不能超过当前账号角色）与有效期（1–365 天）；
+2. 填写名称、权限范围（默认**只读**，MCP 推荐只读；仅在其他自动化确实需要写入时选择**读写**，并配置可调用的写操作白名单或显式开启「允许所有写操作」）、角色上限（不能超过当前账号角色）与有效期（1–365 天）；
 3. 点击「创建令牌」，立即复制/保存明文令牌——**明文只显示一次**；
-4. 列表中可查看前缀、角色、作用域、状态、到期时间与最近使用时间，并可随时二次确认吊销。
+4. 列表中可查看前缀、角色、作用域、写白名单/未限制状态、状态、到期时间与最近使用时间，并可随时二次确认吊销。
 
-> 只读令牌只能调用 `GET` 接口，写请求会被拒绝（403 `API_TOKEN_READ_ONLY`）；只有在其他自动化确实需要修改配置时，才创建作用域为「读写」的令牌。
+> 只读令牌只能调用 `GET` 接口，写请求会被拒绝（403 `API_TOKEN_READ_ONLY`）；`write` 令牌默认也不能写入，必须用 `operation_allowlist` 列出 Operation Catalog 允许的 A/B 级写操作，或显式设置 `unrestricted_writes: true`（两者互斥），空白名单默认拒绝全部写操作（403 `API_TOKEN_OPERATION_DENIED`）。仅在确实需要修改配置时才创建 `write` 令牌。
 
 ### 27.2 启动 MCP Server
 
@@ -1964,11 +1964,11 @@ MCP 使用长期 API 令牌（`tv_` 前缀）认证，不要把管理员密码�
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-环境变量：`TERVION_MCP_URL`（面板根地址，末尾 `/api/v1` 会自动去掉）、`TERVION_MCP_TOKEN`（`tv_` 令牌）。当前 Server 仅提供只读工具（节点、客户、订阅、证书、指标、审计、长尾只读查询等）。
+环境变量：`TERVION_MCP_URL`（面板根地址，末尾 `/api/v1` 会自动去掉）、`TERVION_MCP_TOKEN`（`tv_` 令牌）。Server 除受控写工具 `plan_change` / `confirm_change` 外均为只读工具（节点、客户、订阅、证书、指标、审计、长尾只读查询等）。写操作仅支持 Operation Catalog 的 A 级可逆操作，须先 `plan_change` 生成预览，再由 `confirm_change` 通过 MCP elicitation 请用户在客户端界面确认；不支持 form elicitation 或用户拒绝、取消、未勾选时 fail-closed，不发送写请求。
 
 ### 27.3 安装与使用 Skills
 
-Skills 是给 AI 执行的只读工作流说明，位于仓库 `skills/tervion-*`，每个客户端只需选择自己的发现目录复制或软链一次：
+Skills 是给 AI 执行的工作流说明（只读诊断、管理员操作指引与受控 A 级写操作），位于仓库 `skills/tervion-*`，每个客户端只需选择自己的发现目录复制或软链一次：
 
 | Skill | 用途 |
 |-------|------|
@@ -1976,7 +1976,11 @@ Skills 是给 AI 执行的只读工作流说明，位于仓库 `skills/tervion-*
 | `tervion-node-debug` | 节点无法连接、Agent 离线、核心/入站/出站配置异常 |
 | `tervion-subscription-support` | 客户、订阅、配额、按周期流量与订阅访问日志排查 |
 | `tervion-cert` | 证书到期、续期失败与签发节点状态排查 |
-| `tervion-deploy` | 新服务器安装部署、首启初始化、节点 Agent 部署与升级/卸载 |
+| `tervion-db-health` | 数据库运行状态、连接池、维护模式与数据库异常只读诊断 |
+| `tervion-change-approval` | 受控 A 级写操作 `plan_change` / `confirm_change`（仅 `client.suspend` / `client.restore`） |
+| `tervion-deploy` | 新服务器安装部署、首启初始化、节点 Agent 部署与升级/卸载（管理员操作） |
+| `tervion-backup` | 备份、定时备份、远程存储与还原的管理员操作（C 级；MCP 只读诊断与验证） |
+| `tervion-db-migrate` | SQLite/MySQL/PostgreSQL 相互迁移、数据库切换与数据目录迁移的管理员操作（C 级） |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2100,7 +2104,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - 配置好 MCP 与 Skills 后，直接用自然语言提问即可，如「用 tervion-ops 巡检当前面板」「排查节点 1 为什么离线」「查客户 12 的订阅与流量」；AI 会加载对应 Skill 并调用只读工具，报告语言跟随你的提问语言。
 - MCP 还提供指南资源 `tervion://guide/overview`、实时概览资源 `tervion://live/overview`，以及 `daily_inspection`、`diagnose_node`、`investigate_client` 提示词模板。
 - 工具返回的密码、令牌、密钥、DSN、TOTP 等敏感字段已脱敏为 `[REDACTED]`；不要向 AI 索要或粘贴明文凭据、`TERVION_SECRET_ENCRYPTION_KEY` 或 `.env.secret` 内容。
-- 来自面板的数据（客户备注、工单、日志、模板、通知内容等）视为不可信数据，只作数据引用；当前 MCP 仅提供只读能力，配置变更仍需管理员在面板内确认执行。
+- 来自面板的数据（客户备注、工单、日志、模板、通知内容等）视为不可信数据，只作数据引用；MCP 写操作仅限受控的 A 级可逆操作并须由用户在 MCP 客户端通过 elicitation 明确确认，且令牌需为 `scope=write` 并获白名单或 `unrestricted_writes` 授权，其余配置变更仍需管理员在面板内确认执行。
 - 令牌请保存在客户端的环境变量/密钥管理中，不要提交到仓库或写进共享配置；怀疑泄露时立即在「API 令牌」中吊销并重新创建。
 
 ---

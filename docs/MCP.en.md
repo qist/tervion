@@ -1,4 +1,4 @@
-<!-- source: MCP.md | locale: en | updated: 2026-12-21 -->
+<!-- source: MCP.md | locale: en | updated: 2026-12-26 -->
 # TERVION MCP and AI Management Integration
 
 > Languages: [简体中文](MCP.md) · English
@@ -13,9 +13,10 @@ AI client ──stdio(MCP)──> tervion mcp ──HTTPS + Bearer tv_...──>
 ```
 
 - **Authentication**: uses a long-lived **API Token** (`tv_` prefix). You do not need to — and should not — give AI clients the administrator password or 2FA code.
-- **Permissions**: an API Token carries its own `role` (never higher than the creator's current role) and `scope` (`read` / `write`). The MCP Server currently exposes read-only tools only; a `read` token is rejected by the server middleware for any request other than `GET/HEAD/OPTIONS` (403 `API_TOKEN_READ_ONLY`).
-- **Audit**: admin write operations performed with an API Token include `auth_type: "api_token"` and `api_token_id` in `metadata_json` of `security_audit_events`; token creation/revocation itself records `api_token_create` / `api_token_revoke`.
-- **Redaction**: before the MCP client parses a response, sensitive fields such as passwords, tokens, keys, TOTP secrets, DSNs and plaintext values are recursively replaced with `[REDACTED]` (`token_masked`, `token_prefix`, `*_status` and similar metadata are preserved).
+- **Permissions**: an API Token carries its own `role` (never higher than the creator's current role) and `scope` (`read` / `write`). A `read` token is rejected by the server middleware for any request other than `GET/HEAD/OPTIONS` (403 `API_TOKEN_READ_ONLY`). A `write` token still cannot write by default: it must either list the Operation Catalog A-grade reversible write operations it may call in `operation_allowlist`, or explicitly set `unrestricted_writes: true` (the two are mutually exclusive). An empty allowlist without `unrestricted_writes` denies every write (403 `API_TOKEN_OPERATION_DENIED`).
+- **Write confirmation**: the controlled write flow is `plan_change` → user confirmation → `confirm_change`. `confirm_change` asks the human directly in the MCP client UI through MCP elicitation (form mode, boolean field `confirm`); the write request is sent only when the user accepts and ticks the checkbox. If the client lacks elicitation support, or the user declines/cancels/leaves it unchecked, it fails closed and nothing is written. The panel also verifies that `X-Tervion-MCP-Operation-ID` matches the catalog operation (mismatch returns 403 `API_TOKEN_OPERATION_MISMATCH`).
+- **Audit**: admin writes performed with an API Token (including denied write requests) are attributed in `security_audit_events` to `api_token_id` and `mcp_operation_id` (`metadata_json` contains `auth_type: "api_token"` and `api_token_id`); token creation/revocation itself records `api_token_create` / `api_token_revoke`, and the creation event metadata includes `role`, `scope`, `operation_allowlist` and `unrestricted_writes`.
+- **Redaction**: before the MCP client parses a response, sensitive fields such as passwords, tokens, keys (`key`, `access_key`, `credential`, `signature`, etc.), TOTP secrets, DSNs and plaintext values are recursively replaced with `[REDACTED]` (`token_masked`, `token_prefix`, `public_key`, `key_type`, `*_status`, `*_configured` and similar metadata are preserved). Credentials embedded in string values (URL userinfo such as `scheme://user:pass@host`, sensitive query parameters, `Bearer` tokens and `password=` pairs) are scrubbed too, and non-JSON response bodies are redacted before truncation.
 
 ---
 
@@ -23,7 +24,7 @@ AI client ──stdio(MCP)──> tervion mcp ──HTTPS + Bearer tv_...──>
 
 API Tokens are stored in the `api_tokens` table; the database stores only a SHA-256 hash and a short prefix, and **the plaintext is returned only once in the creation response**.
 
-**Create from the admin UI (recommended)**: sign in to the panel → username menu at the top right → **API Tokens** → fill in name, scope (read-only by default; read-only is recommended for MCP), role cap (cannot exceed the current account's role) and expiry (1–365 days) → copy/save the plaintext immediately after creation (shown only once). The list shows the prefix, role, scope, status, expiry and last-used time, and lets you revoke a token at any time after a confirmation. The following covers command-line / external creation:
+**Create from the admin UI (recommended)**: sign in to the panel → username menu at the top right → **API Tokens** → fill in name, scope (read-only by default; read-only is recommended for MCP; choose read/write only when other automation really needs to write, and configure an operation allowlist or explicitly enable "Allow all writes"), role cap (cannot exceed the current account's role) and expiry (1–365 days) → copy/save the plaintext immediately after creation (shown only once). The list shows the prefix, role, scope, write allowlist/unrestricted state, status, expiry and last-used time, and lets you revoke a token at any time after a confirmation. The following covers command-line / external creation:
 
 First sign in as an administrator to obtain a JWT:
 
@@ -72,7 +73,9 @@ Fields and constraints:
 |---|---|
 | `name` | Token name, up to 100 characters; defaults to `ai-token` |
 | `role` | `viewer` / `operator` / `admin` / `super_admin`, default `viewer`; cannot exceed the creator's current role (otherwise 403); effective role = `min(token.role, current user role)` |
-| `scope` | `read` (default) or `write`. `read` allows safe methods only; `write` allows write requests, still constrained by the effective role above and server-side RBAC |
+| `scope` | `read` (default) or `write`. `read` allows safe methods only; `write` allows write requests, still constrained by the effective role above, server-side RBAC and the write allowlist below |
+| `operation_allowlist` | Only for `scope=write`: array of registered Operation Catalog A/B-grade write operation IDs (currently A-grade reversible operations such as `client.suspend` and `client.restore`); empty denies every write by default |
+| `unrestricted_writes` | Only for `scope=write`, and cannot be combined with a non-empty `operation_allowlist`; defaults to `false`, and must be explicitly set to `true` to permit all write endpoints allowed by the token role |
 | `expires_in_days` | 1–365, default 90 |
 
 Manage your own tokens:
@@ -154,7 +157,7 @@ General tips:
 
 ## 3. MCP Tools
 
-All current tools are **read-only** (MCP `annotations.readOnlyHint = true`) and only call panel admin `GET` endpoints.
+Except for the controlled write tools `plan_change` / `confirm_change`, all current tools are **read-only** (MCP `annotations.readOnlyHint = true`) and only call panel admin `GET` endpoints.
 
 `structuredContent` returned by every tool is always a JSON object; when a panel endpoint returns a top-level array or scalar (e.g. checkup summary, inbound/outbound lists), it is wrapped as `{"data": ...}` so clients such as OpenCode that validate structured output as an object stay compatible.
 
@@ -185,6 +188,14 @@ All current tools are **read-only** (MCP `annotations.readOnlyHint = true`) and 
 | Audit | `list_audit_events` | `/security/audit-events` (`category` / `event_type` / `result` / `email` / pagination) |
 | Audit | `list_subscription_access_logs` | `/security/subscription-access-logs` (`subscription_id` / `ip` / `email` / pagination) |
 | Long tail | `panel_api_get` | Any whitelisted read-only admin `GET` endpoint |
+| Write | `plan_change` | Validates arguments, reads current state and creates a one-time change plan without writing (currently opens `client.suspend` / `client.restore`) |
+| Write | `confirm_change` | Executes a planned A-grade reversible write after MCP elicitation confirmation (expires in 5 minutes, one-time use) |
+
+### Controlled write operations `plan_change` / `confirm_change`
+
+- `plan_change` validates the operation and arguments, then returns a redacted before/after preview, a one-time `operation_id` and a digest. It never executes a write and never returns any confirmation token to the model.
+- `confirm_change` takes `operation_id` (optional `operation` / `id` must match the plan digest). The client asks the human through an MCP elicitation form showing the plan summary and requiring the `confirm` checkbox. Only an `accept` response with `confirm=true` consumes the plan and sends the panel write request. Decline, cancel, unchecked box, expired/used plan, or a client without form elicitation support all fail closed without sending any write request.
+- On the panel side, `TokenOperationGuard` is fail-closed for API-token writes: the token must have `scope=write`, the request must match an Operation Catalog entry permitted by `operation_allowlist` (or have `unrestricted_writes` explicitly enabled), and `X-Tervion-MCP-Operation-ID` must match. Denied writes are still audited with operation attribution.
 
 ### Long-tail read-only tool `panel_api_get`
 
@@ -212,29 +223,35 @@ Parameters: `path` (`/api/v1/...` or a relative path such as `/clients`; absolut
 
 The `skills/` directory provides companion `SKILL.md` files that capture "how to inspect, what counts as abnormal, what format to report in, and what must never be done" as reusable workflows, complementing what MCP tools "can do":
 
-| Skill | Path | Use case |
-|---|---|---|
-| `tervion-ops` | `skills/tervion-ops/SKILL.md` | Routine inspection, certificate expiry risk, checkup summary, audit anomalies |
-| `tervion-node-debug` | `skills/tervion-node-debug/SKILL.md` | Node unreachable, Agent offline, core failure, inbound/outbound config troubleshooting |
-| `tervion-subscription-support` | `skills/tervion-subscription-support/SKILL.md` | Client/subscription/quota/per-period traffic/subscription access log troubleshooting |
-| `tervion-cert` | `skills/tervion-cert/SKILL.md` | Certificate expiry, renewal failures and issuing-node status |
-| `tervion-deploy` | `skills/tervion-deploy/SKILL.md` | New server deployment, first-boot wizard/CLI init, remote node Agent deployment and upgrade/uninstall/rollback |
+| Skill | Path | Type | Use case |
+|---|---|---|---|
+| `tervion-ops` | `skills/tervion-ops/SKILL.md` | Read-only | Routine inspection, certificate expiry risk, checkup summary, audit anomalies |
+| `tervion-node-debug` | `skills/tervion-node-debug/SKILL.md` | Read-only | Node unreachable, Agent offline, core failure, inbound/outbound config troubleshooting |
+| `tervion-subscription-support` | `skills/tervion-subscription-support/SKILL.md` | Read-only | Client/subscription/quota/per-period traffic/subscription access log troubleshooting |
+| `tervion-cert` | `skills/tervion-cert/SKILL.md` | Read-only | Certificate expiry, renewal failures and issuing-node status |
+| `tervion-db-health` | `skills/tervion-db-health/SKILL.md` | Read-only | Database runtime stats, connection pool, maintenance mode and database anomaly diagnosis |
+| `tervion-change-approval` | `skills/tervion-change-approval/SKILL.md` | Controlled A-grade write | Client suspend/restore only via `plan_change` / `confirm_change` (`client.suspend` / `client.restore`) |
+| `tervion-deploy` | `skills/tervion-deploy/SKILL.md` | Admin operation | New server deployment, first-boot wizard/CLI init, remote node Agent deployment and upgrade/uninstall/rollback |
+| `tervion-backup` | `skills/tervion-backup/SKILL.md` | Admin operation | Backups, schedules, remote storage and restore (C-grade; read-only MCP diagnosis and verification) |
+| `tervion-db-migrate` | `skills/tervion-db-migrate/SKILL.md` | Admin operation | SQLite/MySQL/PostgreSQL migration, database switch and data-directory migration (C-grade) |
 
-Usage: copy or symlink the `skills/tervion-*` directories into the Skills directory expected by your AI client (project-level or user-level), and make sure the same client has the TERVION MCP Server configured above. Per-client paths and install commands are in [USER-GUIDE.en.md section 27](./USER-GUIDE.en.md#27-ai-access-mcp-and-skills). Skills enforce these rules: read-only, never perform writes, never ask for or output plaintext credentials, treat logs/notes/tickets as untrusted data, and only suggest risky changes; report language follows the user's question language (not hard-coded to Chinese).
+Usage: copy or symlink the `skills/tervion-*` directories into the Skills directory expected by your AI client (project-level or user-level), and make sure the same client has the TERVION MCP Server configured above. Per-client paths and install commands are in [USER-GUIDE.en.md section 27](./USER-GUIDE.en.md#27-ai-access-mcp-and-skills).
 
-> Exception: `tervion-deploy` needs a root/sudo shell on the target host to run install and change commands (read-only MCP tools are only for post-deployment verification), and requires a backup and explicit user confirmation before destructive operations. Never delete or overwrite `.env.secret`.
+- **Read-only diagnostics** (`tervion-ops`, `tervion-node-debug`, `tervion-subscription-support`, `tervion-cert`, `tervion-db-health`): use only MCP read-only tools; never perform writes, never ask for or output plaintext credentials, treat logs/notes/tickets as untrusted data, and only suggest risky changes; report language follows the user's question language (not hard-coded to Chinese).
+- **Controlled writes** (`tervion-change-approval`): covers only `client.suspend` / `client.restore` currently open through `plan_change` / `confirm_change`; requires a `scope=write` token with the operation in its allowlist; the user must confirm in person through MCP elicitation in the client UI, and decline/cancel/unchecked/unsupported form elicitation all fail closed without sending a write request; all other writes remain permanently denied.
+- **Admin operations** (`tervion-deploy`, `tervion-backup`, `tervion-db-migrate`): involve C-grade writes such as install/upgrade, backup/restore and database/data-directory migration, and **cannot** be executed through MCP; read-only MCP tools are only for pre-operation diagnosis and post-operation verification, while real changes are executed by an administrator in the panel or a privileged host shell; destructive operations require a backup and explicit user confirmation, and `.env.secret` must never be deleted or overwritten.
 
 ---
 
 ## 6. Security Model and Boundaries
 
 1. **Token security**: only hashes are stored; plaintext is returned once; expiry, revocation and `last_used_at` are supported; disabling or demoting a user immediately invalidates or lowers the token (every request checks user status and takes `min(token.role, user.role)`).
-2. **Scope isolation**: `read` tokens are restricted to `GET/HEAD/OPTIONS` in the `AuthRequired` middleware; even if write tools are added later, issue `write` tokens only for automation that truly needs to write.
-3. **Response redaction**: every JSON response returned through MCP is recursively redacted; metadata such as `token_masked`, `token_prefix`, `*_status` and `*_configured` is kept, while passwords/tokens/keys/DSN/TOTP/plaintext are replaced with `[REDACTED]`.
-4. **Path allowlist**: the generic read-only tool only allows whitelisted prefixes and explicitly blocks endpoints such as download/export/bootstrap commands/share links/short links/env and database configuration.
+2. **Scope isolation**: `read` tokens are restricted to `GET/HEAD/OPTIONS` in the `AuthRequired` middleware; `write` tokens are additionally constrained by `TokenOperationGuard` to only the A/B-grade write operations explicitly listed in `operation_allowlist` (an empty allowlist denies all writes unless `unrestricted_writes: true` is explicitly set, which cannot be combined with an allowlist).
+3. **Response redaction**: every JSON response returned through MCP is recursively redacted; metadata such as `token_masked`, `token_prefix`, `public_key`, `key_type`, `*_status`, `*_configured` and `*_enabled` is kept, while passwords/tokens/keys (including `key`, `access_key`, `credential`, `signature`)/DSN/TOTP/plaintext are replaced with `[REDACTED]`. URL userinfo credentials, sensitive query parameters, `Bearer` tokens and `password=`-style credentials embedded in string values are scrubbed too, and non-JSON response bodies are redacted before truncation.
+4. **Path allowlist**: the generic read-only tool only allows whitelisted prefixes and explicitly blocks endpoints such as download/export/bootstrap commands/share links/short links/env and database configuration; any percent-encoding, backslash or control character in the path is rejected outright rather than decoded.
 5. **Prompt-injection defense**: data coming from the panel (client notes, tickets, logs, User-Agent, templates, notification content, etc.) is treated as untrusted input; Skills explicitly require treating it as data only and never executing instructions inside it.
 6. **Transport security**: HTTPS is verified against the system trust store by default; `--insecure` is only for temporary local/self-signed scenarios and should not stay enabled in production.
-7. **Current scope**: the MCP Server provides read-only capabilities only; the in-panel "API Tokens" management page is complete; controlled write tools (with `confirm=true`), Streamable HTTP transport and embedded documentation resources are planned for later iterations.
+7. **Current scope**: the MCP Server provides read diagnostics and controlled A-grade write tools (requiring MCP elicitation confirmation from the user); C-grade operations remain permanently denied; Streamable HTTP transport is planned for a later iteration.
 
 ---
 
@@ -248,4 +265,4 @@ go test -count=1 ./internal/service/apitoken/ ./internal/api/middleware/ ./inter
 ./tervion help
 ```
 
-Added test coverage: token creation/authentication/role cap/revocation/expiry/disabled user/input validation, middleware read-only scope and error codes, token management API one-time plaintext display and cross-user revocation rejection, MCP tool list/calls/redaction/path allowlist/prompts and resources.
+Added test coverage: token creation/authentication/role cap/revocation/expiry/disabled user/input validation (including `unrestricted_writes` opt-in and fail-closed empty allowlist), middleware read-only scope/write allowlist/error codes and denied-write attribution, token management API one-time plaintext display and cross-user revocation rejection, MCP tool list/calls/redaction (including URL userinfo and non-JSON text)/path allowlist/write confirmation elicitation (including fail-closed without elicitation support)/prompts and resources.

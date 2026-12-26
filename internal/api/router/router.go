@@ -1905,7 +1905,8 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 		// Auth (authenticated): operates on the calling user.
 		authSelfGroup := v1.Group("/auth")
 		authSelfGroup.Use(middleware.AuthRequired())
-		// 带 operation_allowlist 的写令牌不得借管理自身认证接口（如再签发新令牌）绕过目录限制。
+		// API 令牌的写请求统一由 TokenOperationGuard 兜底（空白名单默认拒绝，
+		// 显式白名单或 unrestricted_writes 放行）；不得借管理自身认证接口绕过限制。
 		authSelfGroup.Use(middleware.TokenOperationGuard())
 		{
 			authSelfGroup.GET("/me", authH.Me)
@@ -1948,8 +1949,9 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 		// 管理端写操作审计（POST/PUT/PATCH/DELETE → security_audit_events）。
 		// 必须注册在下面任何路由之前，否则 Gin 快照了空的 handler 链。
 		protected.Use(middleware.AuditWrites())
-		// 面板侧写操作 allowlist 兜底：带 operation_allowlist 的 API 令牌只能调用
-		// 目录内已授权的 A/B 级写操作，防止绕过 MCP 直接 curl C 级写接口。
+		// 面板侧写操作 allowlist 兜底：API 令牌写请求默认拒绝，仅放行
+		// operation_allowlist 明确授权的 A/B 级写操作（或显式 unrestricted_writes），
+		// 防止绕过 MCP 直接 curl C 级写接口。
 		// 必须放在 AuditWrites 之后，使被拒绝的 403 请求同样进入审计。
 		protected.Use(middleware.TokenOperationGuard())
 		{

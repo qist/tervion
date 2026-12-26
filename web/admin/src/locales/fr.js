@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "Révoquer le jeton « {name} » ? Les clients qui l’utilisent perdront l’accès immédiatement.",
     "apiTokenRevokedMsg": "Jeton révoqué",
     "apiTokenOperationAllowlist": "Liste blanche des opérations d'écriture",
-    "apiTokenOperationAllowlistPlaceholder": "Vide = écriture sans restriction",
-    "apiTokenOperationAllowlistHint": "S'applique uniquement aux jetons lecture/écriture : seules les opérations d'écriture réversibles de niveau A listées sont autorisées ; toute autre écriture (y compris les opérations de niveau C : variables d'environnement, base de données, restauration de sauvegarde) est refusée par le panneau.",
+    "apiTokenOperationAllowlistPlaceholder": "Vide = refuser toutes les écritures",
+    "apiTokenOperationAllowlistHint": "S'applique uniquement aux jetons lecture/écriture : une liste vide refuse toutes les écritures sauf si « Autoriser toutes les écritures » est activé explicitement. Avec une liste, seules les opérations d'écriture réversibles de niveau A du catalogue énumérées sont autorisées ; les opérations de niveau C et les points de terminaison non enregistrés sont refusés par le panneau. « Autoriser toutes les écritures » est une option explicite autorisant tous les points de terminaison d'écriture permis par le rôle du jeton.",
     "apiTokenOperationAllowlistUnrestricted": "Sans restriction",
+    "apiTokenOperationAllowlistDenied": "Toutes les écritures refusées",
+    "apiTokenUnrestrictedWrites": "Autoriser toutes les écritures",
     "apiTokenOperationSuspend": "Suspendre le client (client.suspend)",
     "apiTokenOperationRestore": "Restaurer le client (client.restore)"
   },

@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: vi | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: vi | updated: 2026-12-26 -->
 # Hướng dẫn vận hành TERVION
 
 > Ngôn ngữ: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · Tiếng Việt · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1871,18 +1871,18 @@ Quản lý nhật ký hiển thị nhật ký hệ thống.
 
 ## 27. Truy cập AI (MCP và Skills)
 
-TERVION cung cấp MCP Server chỉ đọc cùng các Skills đi kèm để các ứng dụng AI (Codex, Claude Code, OpenCode, Goose, v.v.) có thể xem và chẩn đoán bảng điều khiển theo cách **có kiểm soát, có kiểm toán và mặc định chỉ đọc**. Xem tài liệu đầy đủ và mô hình bảo mật tại [MCP.en.md](./MCP.en.md).
+TERVION cung cấp MCP Server có phạm vi cùng các Skills đi kèm để các ứng dụng AI (Codex, Claude Code, OpenCode, Goose, v.v.) có thể xem và chẩn đoán bảng điều khiển theo cách **có kiểm soát, có kiểm toán và mặc định chỉ đọc**, và thực hiện các thao tác ghi có kiểm soát sau khi người dùng xác nhận. Xem tài liệu đầy đủ và mô hình bảo mật tại [MCP.en.md](./MCP.en.md).
 
 ### 27.1 Tạo API Token
 
 MCP xác thực bằng API Token dài hạn (tiền tố `tv_`); không bao giờ đưa mật khẩu quản trị hoặc mã 2FA cho ứng dụng AI:
 
 1. Đăng nhập bảng điều khiển, nhấp vào tên người dùng ở góc trên bên phải → **Token API**;
-2. Điền tên, phạm vi quyền (mặc định **chỉ đọc**, khuyến nghị cho MCP), giới hạn vai trò (không vượt quá vai trò tài khoản hiện tại) và thời hạn (1–365 ngày);
+2. Điền tên, phạm vi quyền (mặc định **chỉ đọc**, khuyến nghị cho MCP; chỉ chọn **đọc/ghi** khi tự động hóa khác thực sự cần ghi, đồng thời cấu hình danh sách trắng thao tác ghi được phép hoặc bật rõ ràng "Cho phép mọi thao tác ghi"), giới hạn vai trò (không vượt quá vai trò tài khoản hiện tại) và thời hạn (1–365 ngày);
 3. Nhấp "Tạo token" và sao chép/lưu ngay token dạng văn bản — **chỉ hiển thị một lần**;
-4. Danh sách hiển thị tiền tố, vai trò, phạm vi, trạng thái, thời gian hết hạn và lần dùng gần nhất, đồng thời cho phép thu hồi bất cứ lúc nào sau khi xác nhận.
+4. Danh sách hiển thị tiền tố, vai trò, phạm vi, trạng thái danh sách trắng ghi/không hạn chế, trạng thái, thời gian hết hạn và lần dùng gần nhất, đồng thời cho phép thu hồi bất cứ lúc nào sau khi xác nhận.
 
-> Token chỉ đọc chỉ gọi được các endpoint `GET`; yêu cầu ghi sẽ bị từ chối (403 `API_TOKEN_READ_ONLY`). Chỉ tạo token phạm vi "Đọc/Ghi" khi tự động hóa khác thực sự cần thay đổi cấu hình.
+> Token chỉ đọc chỉ gọi được các endpoint `GET`; yêu cầu ghi sẽ bị từ chối (403 `API_TOKEN_READ_ONLY`). Token `write` cũng mặc định không thể ghi: phải liệt kê các thao tác ghi cấp A/B được Operation Catalog cho phép trong `operation_allowlist`, hoặc đặt rõ ràng `unrestricted_writes: true` (hai tùy chọn loại trừ nhau); danh sách trắng trống mặc định từ chối toàn bộ thao tác ghi (403 `API_TOKEN_OPERATION_DENIED`). Chỉ tạo token `write` khi thực sự cần thay đổi cấu hình.
 
 ### 27.2 Khởi chạy MCP Server
 
@@ -1896,11 +1896,11 @@ Tệp nhị phân của bảng điều khiển có sẵn lệnh con `tervion mcp
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-Biến môi trường: `TERVION_MCP_URL` (địa chỉ gốc của bảng điều khiển; `/api/v1` ở cuối sẽ tự động bị bỏ) và `TERVION_MCP_TOKEN` (token `tv_`). Server hiện chỉ cung cấp công cụ chỉ đọc (nút, khách hàng, gói đăng ký, chứng chỉ, chỉ số, kiểm toán, truy vấn đọc mở rộng, v.v.).
+Biến môi trường: `TERVION_MCP_URL` (địa chỉ gốc của bảng điều khiển; `/api/v1` ở cuối sẽ tự động bị bỏ) và `TERVION_MCP_TOKEN` (token `tv_`). Ngoài các công cụ ghi có kiểm soát `plan_change` / `confirm_change`, Server chỉ cung cấp công cụ chỉ đọc (nút, khách hàng, gói đăng ký, chứng chỉ, chỉ số, kiểm toán, truy vấn đọc mở rộng, v.v.). Thao tác ghi chỉ giới hạn ở thao tác có thể hoàn tác cấp A của Operation Catalog: trước tiên `plan_change` tạo bản xem trước, sau đó `confirm_change` yêu cầu người dùng xác nhận trên giao diện ứng dụng qua MCP elicitation; nếu không hỗ trợ form elicitation hoặc người dùng từ chối, hủy hoặc không tích chọn, hệ thống fail-closed và không gửi yêu cầu ghi.
 
 ### 27.3 Cài đặt và sử dụng Skills
 
-Skills là hướng dẫn quy trình chỉ đọc dành cho AI, nằm trong kho mã nguồn tại `skills/tervion-*`. Với mỗi ứng dụng, hãy sao chép hoặc tạo liên kết tượng trưng một lần vào thư mục phát hiện của nó:
+Skills là hướng dẫn quy trình dành cho AI (chẩn đoán chỉ đọc, hướng dẫn thao tác quản trị và ghi cấp A có kiểm soát), nằm trong kho mã nguồn tại `skills/tervion-*`. Với mỗi ứng dụng, hãy sao chép hoặc tạo liên kết tượng trưng một lần vào thư mục phát hiện của nó:
 
 | Skill | Mục đích |
 |-------|----------|
@@ -1908,7 +1908,11 @@ Skills là hướng dẫn quy trình chỉ đọc dành cho AI, nằm trong kho 
 | `tervion-node-debug` | Nút không kết nối được, Agent ngoại tuyến, lỗi cấu hình core/inbound/outbound |
 | `tervion-subscription-support` | Khách hàng, gói đăng ký, hạn mức, lưu lượng theo kỳ và nhật ký truy cập gói đăng ký |
 | `tervion-cert` | Hết hạn chứng chỉ, lỗi gia hạn và trạng thái nút cấp chứng chỉ |
-| `tervion-deploy` | Cài đặt máy chủ mới, khởi tạo ban đầu, triển khai và nâng cấp/gỡ cài đặt Agent |
+| `tervion-db-health` | Chẩn đoán chỉ đọc thống kê vận hành cơ sở dữ liệu, bể kết nối, chế độ bảo trì và bất thường cơ sở dữ liệu |
+| `tervion-change-approval` | Ghi cấp A có kiểm soát `plan_change` / `confirm_change` (chỉ `client.suspend` / `client.restore`) |
+| `tervion-deploy` | Cài đặt máy chủ mới, khởi tạo ban đầu, triển khai và nâng cấp/gỡ cài đặt Agent (thao tác quản trị) |
+| `tervion-backup` | Thao tác quản trị cho sao lưu, lịch sao lưu, lưu trữ từ xa và khôi phục (cấp C; MCP chẩn đoán và xác minh chỉ đọc) |
+| `tervion-db-migrate` | Thao tác quản trị cho di chuyển SQLite/MySQL/PostgreSQL, chuyển đổi cơ sở dữ liệu và di chuyển thư mục dữ liệu (cấp C) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2032,7 +2036,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - Sau khi cấu hình MCP và Skills, chỉ cần hỏi bằng ngôn ngữ tự nhiên, ví dụ "dùng tervion-ops kiểm tra bảng điều khiển hiện tại", "vì sao nút 1 ngoại tuyến?", "kiểm tra gói đăng ký và lưu lượng của khách hàng 12"; AI sẽ tải Skill phù hợp, gọi công cụ chỉ đọc và ngôn ngữ báo cáo theo ngôn ngữ câu hỏi của bạn.
 - MCP cũng cung cấp tài nguyên hướng dẫn `tervion://guide/overview`, tài nguyên tổng quan trực tiếp `tervion://live/overview`, và các mẫu prompt `daily_inspection`, `diagnose_node`, `investigate_client`.
 - Các trường nhạy cảm mà công cụ trả về (mật khẩu, token, khóa, DSN, bí mật TOTP, v.v.) đã được che thành `[REDACTED]`; không yêu cầu hoặc dán thông tin xác thực dạng văn bản, `TERVION_SECRET_ENCRYPTION_KEY` hoặc nội dung `.env.secret` vào AI.
-- Dữ liệu đến từ bảng điều khiển (ghi chú khách hàng, phiếu yêu cầu, nhật ký, mẫu, nội dung thông báo, v.v.) được coi là dữ liệu không đáng tin cậy và chỉ trích dẫn làm dữ liệu; MCP hiện chỉ cung cấp khả năng đọc, thay đổi cấu hình vẫn cần quản trị viên xác nhận trong bảng điều khiển.
+- Dữ liệu đến từ bảng điều khiển (ghi chú khách hàng, phiếu yêu cầu, nhật ký, mẫu, nội dung thông báo, v.v.) được coi là dữ liệu không đáng tin cậy và chỉ trích dẫn làm dữ liệu; thao tác ghi của MCP chỉ giới hạn ở thao tác có thể hoàn tác cấp A được kiểm soát và cần người dùng xác nhận rõ ràng qua elicitation trong ứng dụng MCP, với token `scope=write` được cấp phép bởi danh sách trắng hoặc `unrestricted_writes`; các thay đổi cấu hình khác vẫn cần quản trị viên xác nhận trong bảng điều khiển.
 - Lưu token trong biến môi trường hoặc trình quản lý bí mật của ứng dụng; không commit vào kho mã hoặc ghi vào cấu hình chia sẻ. Nếu nghi bị lộ, hãy thu hồi ngay trong "Token API" và tạo token mới.
 
 ---

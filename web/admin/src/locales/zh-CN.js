@@ -820,9 +820,11 @@ export default {
     apiTokenRevokeConfirm: '确定吊销令牌「{name}」吗？使用该令牌的客户端将立即无法访问。',
     apiTokenRevokedMsg: '令牌已吊销',
     apiTokenOperationAllowlist: '写操作白名单',
-    apiTokenOperationAllowlistPlaceholder: '留空 = 不限制写操作',
-    apiTokenOperationAllowlistHint: '仅对读写令牌生效：只允许所列的 A 级可逆写操作；其他写请求（含环境变量、数据库、备份恢复等 C 级操作）会被面板直接拒绝。',
+    apiTokenOperationAllowlistPlaceholder: '留空 = 拒绝所有写操作',
+    apiTokenOperationAllowlistHint: '仅对读写令牌生效：白名单留空时默认拒绝所有写操作，除非显式开启「允许所有写操作」。配置白名单后仅允许所列的 A 级可逆 Catalog 写操作；C 级与未登记写接口会被面板直接拒绝。开启「允许所有写操作」后将放行该令牌角色允许的全部写接口。',
     apiTokenOperationAllowlistUnrestricted: '未限制',
+    apiTokenOperationAllowlistDenied: '拒绝所有写操作',
+    apiTokenUnrestrictedWrites: '允许所有写操作',
     apiTokenOperationSuspend: '暂停客户 (client.suspend)',
     apiTokenOperationRestore: '恢复客户 (client.restore)'
   },

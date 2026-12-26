@@ -198,6 +198,14 @@ func ByID(id string) (Operation, bool) {
 // ValidateReadPath enforces the generic read allowlist and blocklist.
 // Curated tool paths are checked against the same policy at startup.
 func ValidateReadPath(fullPath string) error {
+	if strings.ContainsAny(fullPath, "%\\") {
+		return fmt.Errorf("path %q is rejected: percent-encoded or backslash paths are not allowed", fullPath)
+	}
+	for _, r := range fullPath {
+		if r < 0x20 || r == 0x7f {
+			return fmt.Errorf("path %q is rejected: control characters are not allowed", fullPath)
+		}
+	}
 	rel := strings.TrimPrefix(fullPath, "/api/v1")
 	lower := strings.ToLower(rel)
 	for _, blocked := range catalogBlockedSubstrings {

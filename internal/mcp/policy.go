@@ -21,6 +21,17 @@ func normalizeAPIPath(raw string) (string, error) {
 	if strings.ContainsAny(p, "?#") {
 		return "", errors.New("pass query parameters via the query field")
 	}
+	// Percent-encoding and backslashes can decode into a different route on
+	// the panel (e.g. %73hare-links -> /share-links) and bypass the blocklist.
+	// Reject them outright instead of trying to canonicalize encoded input.
+	if strings.ContainsAny(p, "%\\") {
+		return "", errors.New("path must not contain percent-encoded or backslash characters")
+	}
+	for _, r := range p {
+		if r < 0x20 || r == 0x7f {
+			return "", errors.New("path must not contain control characters")
+		}
+	}
 	if !strings.HasPrefix(p, "/") {
 		return "", errors.New("path must start with /")
 	}

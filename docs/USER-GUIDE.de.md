@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: de | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: de | updated: 2026-12-26 -->
 # TERVION Betriebshandbuch
 
 > Sprachen: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · Deutsch · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1877,18 +1877,18 @@ Die Protokollverwaltung zeigt Systemprotokolle an.
 
 ## 27. KI-Zugriff (MCP und Skills)
 
-TERVION stellt einen schreibgeschützten MCP-Server und begleitende Skills bereit, damit KI-Clients (Codex, Claude Code, OpenCode, Goose usw.) das Panel **kontrolliert, auditierbar und standardmäßig schreibgeschützt** einsehen und diagnostizieren können. Vollständige Dokumentation und Sicherheitsmodell siehe [MCP.en.md](./MCP.en.md).
+TERVION stellt einen bereichsbezogenen MCP-Server und begleitende Skills bereit, damit KI-Clients (Codex, Claude Code, OpenCode, Goose usw.) das Panel **kontrolliert, auditierbar und standardmäßig schreibgeschützt** einsehen und diagnostizieren sowie nach Bestätigung durch den Benutzer kontrollierte Schreibvorgänge ausführen können. Vollständige Dokumentation und Sicherheitsmodell siehe [MCP.en.md](./MCP.en.md).
 
 ### 27.1 API-Token erstellen
 
 MCP authentifiziert sich mit einem langlebigen API-Token (`tv_`-Präfix). Geben Sie niemals das Administratorkennwort oder den 2FA-Code an einen KI-Client weiter:
 
 1. Im Panel anmelden, oben rechts auf den Benutzernamen klicken → **API-Token**;
-2. Name, Berechtigungsbereich (Standard **schreibgeschützt**, für MCP empfohlen), Rollenobergrenze (darf die aktuelle Kontorolle nicht überschreiten) und Gültigkeit (1–365 Tage) eingeben;
+2. Name, Berechtigungsbereich (Standard **schreibgeschützt**, für MCP empfohlen; nur wenn andere Automatisierungen tatsächlich schreiben müssen, **Lesen/Schreiben** wählen und eine Whitelist der zulässigen Schreibvorgänge konfigurieren oder „Alle Schreibvorgänge erlauben“ explizit aktivieren), Rollenobergrenze (darf die aktuelle Kontorolle nicht überschreiten) und Gültigkeit (1–365 Tage) eingeben;
 3. Auf „Token erstellen“ klicken und das Klartext-Token sofort kopieren/speichern — **der Klartext wird nur einmal angezeigt**;
-4. Die Liste zeigt Präfix, Rolle, Bereich, Status, Ablaufzeit und letzte Verwendung; nach Bestätigung kann jederzeit widerrufen werden.
+4. Die Liste zeigt Präfix, Rolle, Bereich, Schreib-Whitelist/Status „uneingeschränkt“, Status, Ablaufzeit und letzte Verwendung; nach Bestätigung kann jederzeit widerrufen werden.
 
-> Schreibgeschützte Token können nur `GET`-Endpunkte aufrufen; Schreibanfragen werden abgelehnt (403 `API_TOKEN_READ_ONLY`). Erstellen Sie ein Token mit „Lesen/Schreiben“ nur, wenn andere Automatisierungen tatsächlich Einstellungen ändern müssen.
+> Schreibgeschützte Token können nur `GET`-Endpunkte aufrufen; Schreibanfragen werden abgelehnt (403 `API_TOKEN_READ_ONLY`). Auch `write`-Token dürfen standardmäßig nicht schreiben: Entweder müssen die im Operation Catalog erlaubten A/B-Schreibvorgänge in `operation_allowlist` aufgeführt oder `unrestricted_writes: true` muss explizit gesetzt werden (beides ist gegenseitig ausgeschlossen); eine leere Whitelist lehnt standardmäßig alle Schreibvorgänge ab (403 `API_TOKEN_OPERATION_DENIED`). Erstellen Sie ein `write`-Token nur, wenn Konfigurationsänderungen tatsächlich erforderlich sind.
 
 ### 27.2 MCP-Server starten
 
@@ -1902,11 +1902,11 @@ Das Panel-Binary enthält den Unterbefehl `tervion mcp` (stdio-Transport; stdout
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-Umgebungsvariablen: `TERVION_MCP_URL` (Panel-Basis-URL; ein abschließendes `/api/v1` wird entfernt) und `TERVION_MCP_TOKEN` (`tv_`-Token). Der Server stellt derzeit nur schreibgeschützte Werkzeuge bereit (Knoten, Kunden, Abonnements, Zertifikate, Metriken, Audit, Langschwanz-Leseabfragen usw.).
+Umgebungsvariablen: `TERVION_MCP_URL` (Panel-Basis-URL; ein abschließendes `/api/v1` wird entfernt) und `TERVION_MCP_TOKEN` (`tv_`-Token). Der Server stellt außer den kontrollierten Schreibwerkzeugen `plan_change` / `confirm_change` nur schreibgeschützte Werkzeuge bereit (Knoten, Kunden, Abonnements, Zertifikate, Metriken, Audit, Langschwanz-Leseabfragen usw.). Schreibvorgänge sind auf A-gradige umkehrbare Operationen des Operation Catalog beschränkt: Zuerst erzeugt `plan_change` eine Vorschau, dann fordert `confirm_change` per MCP elicitation die Bestätigung des Benutzers in der Client-Oberfläche an; ohne form elicitation oder bei Ablehnung, Abbruch oder fehlendem Häkchen wird fail-closed nichts geschrieben.
 
 ### 27.3 Skills installieren und verwenden
 
-Skills sind schreibgeschützte Arbeitsabläufe für KI und liegen im Repository unter `skills/tervion-*`. Kopieren oder verlinken Sie sie einmalig in das Suchverzeichnis Ihres Clients:
+Skills sind Arbeitsablauf-Anleitungen für KI (schreibgeschützte Diagnose, Admin-Betriebsanleitungen und kontrollierte A-Stufen-Schreibvorgänge) und liegen im Repository unter `skills/tervion-*`. Kopieren oder verlinken Sie sie einmalig in das Suchverzeichnis Ihres Clients:
 
 | Skill | Zweck |
 |-------|-------|
@@ -1914,7 +1914,11 @@ Skills sind schreibgeschützte Arbeitsabläufe für KI und liegen im Repository 
 | `tervion-node-debug` | Knoten nicht erreichbar, Agent offline, Core-/Inbound-/Outbound-Konfigurationsfehler |
 | `tervion-subscription-support` | Kunden, Abonnements, Kontingente, periodischer Traffic und Zugriffsprotokolle |
 | `tervion-cert` | Zertifikatsablauf, Erneuerungsfehler und Status des ausstellenden Knotens |
-| `tervion-deploy` | Installation neuer Server, Erstkonfiguration, Agent-Bereitstellung und Upgrade/Deinstallation |
+| `tervion-db-health` | Schreibgeschützte Diagnose von Datenbank-Laufzeitstatistiken, Verbindungspool, Wartungsmodus und Datenbankanomalien |
+| `tervion-change-approval` | Kontrollierte Schreibvorgänge der Stufe A `plan_change` / `confirm_change` (nur `client.suspend` / `client.restore`) |
+| `tervion-deploy` | Installation neuer Server, Erstkonfiguration, Agent-Bereitstellung und Upgrade/Deinstallation (Admin-Betrieb) |
+| `tervion-backup` | Admin-Betrieb für Backups, Zeitpläne, Remote-Speicher und Wiederherstellung (Stufe C; schreibgeschützte MCP-Diagnose und -Prüfung) |
+| `tervion-db-migrate` | Admin-Betrieb für SQLite/MySQL/PostgreSQL-Migration, Datenbankwechsel und Datenverzeichnis-Umzug (Stufe C) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2038,7 +2042,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - Nach Einrichtung von MCP und Skills fragen Sie einfach in natürlicher Sprache, z. B. „Prüfe das aktuelle Panel mit tervion-ops“, „Warum ist Knoten 1 offline?“ oder „Prüfe Abonnement und Traffic von Kunde 12“; die KI lädt den passenden Skill, ruft schreibgeschützte Werkzeuge auf und die Berichtssprache folgt Ihrer Frage.
 - MCP bietet außerdem die Anleitungsressource `tervion://guide/overview`, die Live-Übersicht `tervion://live/overview` sowie die Prompt-Vorlagen `daily_inspection`, `diagnose_node` und `investigate_client`.
 - Sensible Felder wie Passwörter, Token, Schlüssel, DSNs und TOTP-Geheimnisse werden von Werkzeugen zu `[REDACTED]` geschwärzt; fordern oder fügen Sie niemals Klartext-Anmeldedaten, `TERVION_SECRET_ENCRYPTION_KEY` oder `.env.secret`-Inhalte in den KI-Chat ein.
-- Daten aus dem Panel (Kundennotizen, Tickets, Protokolle, Vorlagen, Benachrichtigungsinhalte usw.) gelten als nicht vertrauenswürdig und werden nur als Daten referenziert; MCP bietet derzeit nur schreibgeschützte Funktionen, Konfigurationsänderungen müssen Administratoren im Panel bestätigen und ausführen.
+- Daten aus dem Panel (Kundennotizen, Tickets, Protokolle, Vorlagen, Benachrichtigungsinhalte usw.) gelten als nicht vertrauenswürdig und werden nur als Daten referenziert; MCP-Schreibvorgänge sind auf kontrollierte A-gradige umkehrbare Operationen beschränkt und erfordern die ausdrückliche Bestätigung des Benutzers per elicitation im MCP-Client, wobei das Token `scope=write` haben und durch Whitelist oder `unrestricted_writes` autorisiert sein muss; alle übrigen Konfigurationsänderungen müssen Administratoren im Panel bestätigen und ausführen.
 - Speichern Sie Token in Umgebungsvariablen oder Secret-Managern des Clients; nicht in Repositorys oder gemeinsame Konfigurationen schreiben. Bei Verdacht auf Kompromittierung sofort unter „API-Token“ widerrufen und neu erstellen.
 
 ---

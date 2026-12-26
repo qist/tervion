@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "آیا توکن «{name}» ابطال شود؟ کلاینت‌هایی که از آن استفاده می‌کنند بلافاصله دسترسی خود را از دست می‌دهند.",
     "apiTokenRevokedMsg": "توکن ابطال شد",
     "apiTokenOperationAllowlist": "فهرست مجاز عملیات نوشتن",
-    "apiTokenOperationAllowlistPlaceholder": "خالی = بدون محدودیت نوشتن",
-    "apiTokenOperationAllowlistHint": "فقط برای توکن‌های خواندن/نوشتن اعمال می‌شود: تنها عملیات نوشتن برگشت‌پذیر سطح A فهرست‌شده مجاز است؛ هر نوشتن دیگر (از جمله عملیات سطح C مانند متغیرهای محیطی، پایگاه داده، بازیابی پشتیبان) توسط پنل رد می‌شود.",
+    "apiTokenOperationAllowlistPlaceholder": "خالی = رد تمام نوشتن‌ها",
+    "apiTokenOperationAllowlistHint": "فقط برای توکن‌های خواندن/نوشتن اعمال می‌شود: فهرست خالی تا زمانی که «اجازه همه نوشتن‌ها» صریحاً فعال نشود، تمام نوشتن‌ها را رد می‌کند. با تنظیم فهرست، تنها عملیات نوشتن برگشت‌پذیر سطح A کاتالوگ فهرست‌شده مجاز است؛ عملیات سطح C و نقاط پایانی ثبت‌نشده توسط پنل رد می‌شوند. «اجازه همه نوشتن‌ها» یک انتخاب صریح است که تمام نقاط پایانی نوشتن مجاز برای نقش توکن را فعال می‌کند.",
     "apiTokenOperationAllowlistUnrestricted": "بدون محدودیت",
+    "apiTokenOperationAllowlistDenied": "رد تمام نوشتن‌ها",
+    "apiTokenUnrestrictedWrites": "اجازه همه نوشتن‌ها",
     "apiTokenOperationSuspend": "تعلیق مشتری (client.suspend)",
     "apiTokenOperationRestore": "بازیابی مشتری (client.restore)"
   },

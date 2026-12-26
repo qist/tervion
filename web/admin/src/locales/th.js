@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "เพิกถอนโทเค็น \"{name}\" ใช่หรือไม่ ไคลเอนต์ที่ใช้โทเค็นนี้จะเข้าถึงไม่ได้ทันที",
     "apiTokenRevokedMsg": "เพิกถอนโทเค็นแล้ว",
     "apiTokenOperationAllowlist": "รายการอนุญาตการดำเนินการเขียน",
-    "apiTokenOperationAllowlistPlaceholder": "เว้นว่าง = ไม่จำกัดการเขียน",
-    "apiTokenOperationAllowlistHint": "ใช้เฉพาะกับโทเค็นอ่าน/เขียน: อนุญาตเฉพาะการดำเนินการเขียนระดับ A ที่ย้อนกลับได้ตามรายการเท่านั้น การเขียนอื่นๆ (รวมถึงการดำเนินการระดับ C เช่น ตัวแปรสภาพแวดล้อม ฐานข้อมูล การคืนค่าสำรอง) จะถูกปฏิเสธโดยแผงควบคุม",
+    "apiTokenOperationAllowlistPlaceholder": "เว้นว่าง = ปฏิเสธการเขียนทั้งหมด",
+    "apiTokenOperationAllowlistHint": "ใช้เฉพาะกับโทเค็นอ่าน/เขียน: รายการว่างจะปฏิเสธการเขียนทั้งหมด เว้นแต่เปิดใช้ «อนุญาตการเขียนทั้งหมด» อย่างชัดเจน เมื่อตั้งรายการ จะอนุญาตเฉพาะการดำเนินการเขียนระดับ A ของแคตตาล็อกที่ย้อนกลับได้ตามรายการเท่านั้น การดำเนินการระดับ C และ endpoint ที่ไม่ได้ลงทะเบียนจะถูกปฏิเสธโดยแผงควบคุม «อนุญาตการเขียนทั้งหมด» เป็นการเลือกใช้อย่างชัดเจนที่อนุญาต endpoint การเขียนทั้งหมดตามบทบาทของโทเค็น",
     "apiTokenOperationAllowlistUnrestricted": "ไม่จำกัด",
+    "apiTokenOperationAllowlistDenied": "ปฏิเสธการเขียนทั้งหมด",
+    "apiTokenUnrestrictedWrites": "อนุญาตการเขียนทั้งหมด",
     "apiTokenOperationSuspend": "ระงับไคลเอนต์ (client.suspend)",
     "apiTokenOperationRestore": "คืนสถานะไคลเอนต์ (client.restore)"
   },

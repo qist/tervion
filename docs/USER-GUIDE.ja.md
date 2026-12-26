@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: ja | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: ja | updated: 2026-12-26 -->
 # TERVION 操作ガイド
 
 > 言語： [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · 日本語 · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1858,18 +1858,18 @@ https://<panel-domain>/<code>           # shared panel port (prefix follows the 
 
 ## 27. AI 連携（MCP と Skills）
 
-TERVION は読み取り専用の MCP Server と付属の Skills を提供し、AI クライアント（Codex、Claude Code、OpenCode、Goose など）が**制御可能・監査可能・既定で読み取り専用**のままパネルを確認・診断できるようにします。詳細とセキュリティモデルは [MCP.en.md](./MCP.en.md) を参照してください。
+TERVION はスコープ付きの MCP Server と付属の Skills を提供し、AI クライアント（Codex、Claude Code、OpenCode、Goose など）が**制御可能・監査可能・既定で読み取り専用**のままパネルを確認・診断し、ユーザーの確認後に制御された書き込み操作を実行できるようにします。詳細とセキュリティモデルは [MCP.en.md](./MCP.en.md) を参照してください。
 
 ### 27.1 API トークンの作成
 
 MCP は長期 API トークン（`tv_` プレフィックス）で認証します。管理者パスワードや 2FA コードを AI クライアントに渡さないでください。
 
 1. パネルにログインし、右上のユーザー名 → **API トークン** をクリック；
-2. 名前、権限範囲（既定は**読み取り専用**、MCP では読み取り専用を推奨）、ロール上限（現在のアカウントのロールを超えられません）、有効期限（1–365 日）を入力；
+2. 名前、権限範囲（既定は**読み取り専用**、MCP では読み取り専用を推奨。他の自動化が本当に書き込む必要がある場合のみ**読み書き**を選び、呼び出し可能な書き込み操作の許可リストを設定するか「すべての書き込みを許可」を明示的に有効化）、ロール上限（現在のアカウントのロールを超えられません）、有効期限（1–365 日）を入力；
 3. 「トークンを作成」をクリックし、平文トークンをすぐにコピー/保存 — **平文は一度しか表示されません**；
-4. 一覧でプレフィックス、ロール、スコープ、状態、有効期限、最終使用日時を確認でき、確認後にいつでも失効できます。
+4. 一覧でプレフィックス、ロール、スコープ、書き込み許可リスト/無制限状態、状態、有効期限、最終使用日時を確認でき、確認後にいつでも失効できます。
 
-> 読み取り専用トークンは `GET` エンドポイントのみ呼び出せます。書き込みリクエストは拒否されます（403 `API_TOKEN_READ_ONLY`）。他の自動化が本当に設定を変更する必要がある場合のみ「読み書き」スコープのトークンを作成してください。
+> 読み取り専用トークンは `GET` エンドポイントのみ呼び出せます。書き込みリクエストは拒否されます（403 `API_TOKEN_READ_ONLY`）。`write` トークンも既定では書き込めず、`operation_allowlist` に Operation Catalog で許可された A/B 級の書き込み操作を列挙するか、`unrestricted_writes: true` を明示的に設定する必要があります（両者は排他）。許可リストが空の場合はすべての書き込みが既定で拒否されます（403 `API_TOKEN_OPERATION_DENIED`）。設定を変更する必要が本当にある場合のみ `write` トークンを作成してください。
 
 ### 27.2 MCP Server の起動
 
@@ -1883,11 +1883,11 @@ MCP は長期 API トークン（`tv_` プレフィックス）で認証しま�
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-環境変数：`TERVION_MCP_URL`（パネルのルート URL。末尾の `/api/v1` は自動的に除去）、`TERVION_MCP_TOKEN`（`tv_` トークン）。現在の Server は読み取り専用ツールのみ提供します（ノード、クライアント、サブスクリプション、証明書、メトリクス、監査、長尾の読み取りクエリなど）。
+環境変数：`TERVION_MCP_URL`（パネルのルート URL。末尾の `/api/v1` は自動的に除去）、`TERVION_MCP_TOKEN`（`tv_` トークン）。Server は制御された書き込みツール `plan_change` / `confirm_change` を除きすべて読み取り専用ツールです（ノード、クライアント、サブスクリプション、証明書、メトリクス、監査、長尾の読み取りクエリなど）。書き込み操作は Operation Catalog の A 級可逆操作のみで、まず `plan_change` でプレビューを生成し、次に `confirm_change` が MCP elicitation を通じてクライアント画面でユーザーに確認を求めます。form elicitation に非対応、またはユーザーが拒否・キャンセル・未チェックの場合は fail-closed となり書き込みリクエストは送信されません。
 
 ### 27.3 Skills のインストールと使用
 
-Skills は AI 向けの読み取り専用手順書で、リポジトリの `skills/tervion-*` にあります。クライアントごとに検出ディレクトリへ一度コピーまたはシンボリックリンクします。
+Skills は AI 向けのワークフロー手順書（読み取り専用診断、管理者操作用ガイド、制御された A 級書き込み操作）で、リポジトリの `skills/tervion-*` にあります。クライアントごとに検出ディレクトリへ一度コピーまたはシンボリックリンクします。
 
 | Skill | 用途 |
 |-------|------|
@@ -1895,7 +1895,11 @@ Skills は AI 向けの読み取り専用手順書で、リポジトリの `skil
 | `tervion-node-debug` | ノード接続不可、Agent オフライン、コア/インバウンド/アウトバウンド設定異常 |
 | `tervion-subscription-support` | クライアント、サブスクリプション、クォータ、期間別トラフィック、アクセスログ調査 |
 | `tervion-cert` | 証明書期限、更新失敗、発行ノード状態の調査 |
-| `tervion-deploy` | 新サーバーの導入、初回セットアップ、ノード Agent の導入と更新/アンインストール |
+| `tervion-db-health` | データベースの稼働統計、コネクションプール、メンテナンスモード、DB 異常の読み取り専用診断 |
+| `tervion-change-approval` | 制御された A 級書き込み操作 `plan_change` / `confirm_change`（`client.suspend` / `client.restore` のみ） |
+| `tervion-deploy` | 新サーバーの導入、初回セットアップ、ノード Agent の導入と更新/アンインストール（管理者操作） |
+| `tervion-backup` | バックアップ、定期バックアップ、リモートストレージ、復元の管理者操作（C 級。MCP は読み取り専用の診断と検証） |
+| `tervion-db-migrate` | SQLite/MySQL/PostgreSQL 間の移行、データベース切替、データディレクトリ移行の管理者操作（C 級） |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2019,7 +2023,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - MCP と Skills を設定したら、自然言語で質問するだけです（例：「tervion-ops で現在のパネルを点検して」「ノード 1 がオフラインな理由は」「クライアント 12 のサブスクリプションと通信量を確認して」）。AI は対応する Skill を読み込み、読み取り専用ツールを呼び出し、レポートの言語は質問の言語に従います。
 - MCP はガイドリソース `tervion://guide/overview`、ライブ概要リソース `tervion://live/overview`、およびプロンプトテンプレート `daily_inspection`、`diagnose_node`、`investigate_client` も提供します。
 - ツールが返すパスワード、トークン、鍵、DSN、TOTP などの機密フィールドは `[REDACTED]` に置換されています。平文の認証情報、`TERVION_SECRET_ENCRYPTION_KEY`、`.env.secret` の内容を AI に要求したり貼り付けたりしないでください。
-- パネル由来のデータ（クライアントのメモ、チケット、ログ、テンプレート、通知内容など）は信頼できないデータとして扱い、データとして参照するだけにします。現在の MCP は読み取り専用のみで、設定変更は管理者がパネル内で確認して実行する必要があります。
+- パネル由来のデータ（クライアントのメモ、チケット、ログ、テンプレート、通知内容など）は信頼できないデータとして扱い、データとして参照するだけにします。MCP の書き込みは制御された A 級可逆操作に限られ、ユーザーが MCP クライアントの elicitation で明示的に確認する必要があり、トークンは `scope=write` で許可リストまたは `unrestricted_writes` の認可を受けている必要があります。それ以外の設定変更は管理者がパネル内で確認して実行する必要があります。
 - トークンはクライアントの環境変数/シークレット管理に保存し、リポジトリや共有設定に書かないでください。漏洩の疑いがある場合は「API トークン」で直ちに失効させ、新規作成してください。
 
 ---

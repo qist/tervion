@@ -4,6 +4,7 @@ import (
 	"database/sql/driver"
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // StringList stores []string as JSON text in the database while exposing a JSON
@@ -35,21 +36,20 @@ func (l *StringList) Scan(value interface{}) error {
 	default:
 		return fmt.Errorf("unsupported StringList scan type %T", value)
 	}
-	if len(raw) == 0 || string(raw) == "null" {
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" || trimmed == "null" {
 		*l = StringList{}
 		return nil
 	}
 	var items []string
 	if err := json.Unmarshal(raw, &items); err != nil {
+		// Older rows may contain a JSON-encoded array inside a JSON string.
 		var encoded string
-		if err2 := json.Unmarshal(raw, &encoded); err2 == nil {
-			if err3 := json.Unmarshal([]byte(encoded), &items); err3 != nil {
-				*l = StringList{}
-				return nil
-			}
-		} else {
-			*l = StringList{}
-			return nil
+		if err2 := json.Unmarshal(raw, &encoded); err2 != nil {
+			return fmt.Errorf("StringList scan: value is not a JSON string array: %w", err)
+		}
+		if err3 := json.Unmarshal([]byte(encoded), &items); err3 != nil {
+			return fmt.Errorf("StringList scan: encoded value is not a JSON string array: %w", err3)
 		}
 	}
 	if items == nil {
@@ -95,23 +95,23 @@ func (l *Int64List) Scan(value interface{}) error {
 	default:
 		return fmt.Errorf("unsupported Int64List scan type %T", value)
 	}
-	if len(raw) == 0 || string(raw) == "null" {
+	if strings.TrimSpace(string(raw)) == "" || strings.TrimSpace(string(raw)) == "null" {
 		*l = Int64List{}
 		return nil
 	}
 	var items []int64
 	if err := json.Unmarshal(raw, &items); err != nil {
-		// Try to parse as string representation of array
+		// Older rows may contain a JSON-encoded array inside a JSON string.
 		var str string
-		if err2 := json.Unmarshal(raw, &str); err2 == nil {
-			if err3 := json.Unmarshal([]byte(str), &items); err3 != nil {
-				*l = Int64List{}
-				return nil
-			}
-		} else {
-			*l = Int64List{}
-			return nil
+		if err2 := json.Unmarshal(raw, &str); err2 != nil {
+			return fmt.Errorf("Int64List scan: value is not a JSON integer array: %w", err)
 		}
+		if err3 := json.Unmarshal([]byte(str), &items); err3 != nil {
+			return fmt.Errorf("Int64List scan: encoded value is not a JSON integer array: %w", err3)
+		}
+	}
+	if items == nil {
+		items = []int64{}
 	}
 	*l = Int64List(items)
 	return nil

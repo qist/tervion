@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: id | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: id | updated: 2026-12-26 -->
 # Panduan Pengoperasian TERVION
 
 > Bahasa: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · [Español](USER-GUIDE.es.md) · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · Bahasa Indonesia · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1875,18 +1875,18 @@ Manajemen log menunjukkan log sistem.
 
 ## 27. Akses AI (MCP dan Skills)
 
-TERVION menyediakan MCP Server hanya-baca dan Skills pendamping agar klien AI (Codex, Claude Code, OpenCode, Goose, dll.) dapat memeriksa dan mendiagnosis panel secara **terkendali, dapat diaudit, dan hanya-baca secara default**. Lihat [MCP.en.md](./MCP.en.md) untuk dokumentasi lengkap dan model keamanan.
+TERVION menyediakan MCP Server dengan cakupan dan Skills pendamping agar klien AI (Codex, Claude Code, OpenCode, Goose, dll.) dapat memeriksa dan mendiagnosis panel secara **terkendali, dapat diaudit, dan hanya-baca secara default**, serta menjalankan operasi tulis terkendali setelah konfirmasi pengguna. Lihat [MCP.en.md](./MCP.en.md) untuk dokumentasi lengkap dan model keamanan.
 
 ### 27.1 Membuat token API
 
 MCP menggunakan token API berumur panjang (prefix `tv_`) untuk autentikasi; jangan pernah memberikan kata sandi administrator atau kode 2FA kepada klien AI:
 
 1. Masuk ke panel, klik menu nama pengguna di kanan atas → **Token API**;
-2. Isi nama, cakupan (default **hanya-baca**, disarankan untuk MCP), batas peran (tidak boleh melebihi peran akun saat ini), dan masa berlaku (1–365 hari);
+2. Isi nama, cakupan (default **hanya-baca**, disarankan untuk MCP; pilih **baca/tulis** hanya jika otomasi lain benar-benar perlu menulis, lalu konfigurasikan daftar putih operasi tulis atau aktifkan secara eksplisit "Izinkan semua penulisan"), batas peran (tidak boleh melebihi peran akun saat ini), dan masa berlaku (1–365 hari);
 3. Klik "Buat token" dan segera salin/simpan token teks biasa — **teks biasa hanya ditampilkan sekali**;
-4. Daftar menampilkan prefix, peran, cakupan, status, waktu kedaluwarsa, dan penggunaan terakhir, serta memungkinkan pencabutan kapan saja setelah konfirmasi.
+4. Daftar menampilkan prefix, peran, cakupan, status daftar putih tulis/tanpa batasan, status, waktu kedaluwarsa, dan penggunaan terakhir, serta memungkinkan pencabutan kapan saja setelah konfirmasi.
 
-> Token hanya-baca hanya dapat memanggil endpoint `GET`; permintaan tulis ditolak (403 `API_TOKEN_READ_ONLY`). Buat token cakupan "Baca/Tulis" hanya jika otomasi lain benar-benar perlu mengubah pengaturan.
+> Token hanya-baca hanya dapat memanggil endpoint `GET`; permintaan tulis ditolak (403 `API_TOKEN_READ_ONLY`). Token `write` juga tidak dapat menulis secara default: harus mencantumkan operasi tulis tingkat A/B yang diizinkan Operation Catalog di `operation_allowlist`, atau menetapkan secara eksplisit `unrestricted_writes: true` (keduanya saling eksklusif); daftar putih kosong menolak semua penulisan secara default (403 `API_TOKEN_OPERATION_DENIED`). Buat token `write` hanya jika perubahan konfigurasi benar-benar diperlukan.
 
 ### 27.2 Menjalankan MCP Server
 
@@ -1900,11 +1900,11 @@ Biner panel menyertakan subperintah `tervion mcp` (transport stdio; stdout hanya
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-Variabel lingkungan: `TERVION_MCP_URL` (URL root panel; `/api/v1` di akhir dihapus otomatis) dan `TERVION_MCP_TOKEN` (token `tv_`). Server saat ini hanya menyediakan alat hanya-baca (node, klien, langganan, sertifikat, metrik, audit, kueri baca panjang, dll.).
+Variabel lingkungan: `TERVION_MCP_URL` (URL root panel; `/api/v1` di akhir dihapus otomatis) dan `TERVION_MCP_TOKEN` (token `tv_`). Kecuali alat tulis terkendali `plan_change` / `confirm_change`, Server hanya menyediakan alat hanya-baca (node, klien, langganan, sertifikat, metrik, audit, kueri baca panjang, dll.). Penulisan dibatasi pada operasi reversibel tingkat A dari Operation Catalog: pertama `plan_change` membuat pratinjau, lalu `confirm_change` meminta konfirmasi pengguna di antarmuka klien melalui MCP elicitation; jika form elicitation tidak didukung atau pengguna menolak, membatalkan, atau tidak mencentang, gagal secara fail-closed tanpa mengirim permintaan tulis.
 
 ### 27.3 Memasang dan menggunakan Skills
 
-Skills adalah instruksi alur kerja hanya-baca untuk AI, terletak di repositori bawah `skills/tervion-*`. Untuk setiap klien, salin atau buat tautan simbolik sekali ke direktori penemuannya:
+Skills adalah instruksi alur kerja untuk AI (diagnostik hanya-baca, panduan operasi admin, dan penulisan terkendali tingkat A), terletak di repositori bawah `skills/tervion-*`. Untuk setiap klien, salin atau buat tautan simbolik sekali ke direktori penemuannya:
 
 | Skill | Kegunaan |
 |-------|----------|
@@ -1912,7 +1912,11 @@ Skills adalah instruksi alur kerja hanya-baca untuk AI, terletak di repositori b
 | `tervion-node-debug` | Node tidak dapat dijangkau, Agent offline, masalah konfigurasi core/inbound/outbound |
 | `tervion-subscription-support` | Klien, langganan, kuota, lalu lintas per periode, dan log akses langganan |
 | `tervion-cert` | Kedaluwarsa sertifikat, kegagalan perpanjangan, dan status node penerbit |
-| `tervion-deploy` | Pemasangan server baru, inisialisasi awal, pemasangan dan peningkatan/uninstal Agent |
+| `tervion-db-health` | Diagnostik hanya-baca atas statistik runtime database, koneksi pool, mode pemeliharaan, dan anomali database |
+| `tervion-change-approval` | Operasi tulis terkendali tingkat A `plan_change` / `confirm_change` (hanya `client.suspend` / `client.restore`) |
+| `tervion-deploy` | Pemasangan server baru, inisialisasi awal, pemasangan dan peningkatan/uninstal Agent (operasi admin) |
+| `tervion-backup` | Operasi admin untuk cadangan, jadwal cadangan, penyimpanan jarak jauh, dan pemulihan (tingkat C; diagnostik dan verifikasi MCP hanya-baca) |
+| `tervion-db-migrate` | Operasi admin untuk migrasi SQLite/MySQL/PostgreSQL, pergantian database, dan migrasi direktori data (tingkat C) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2036,7 +2040,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - Setelah MCP dan Skills dikonfigurasi, cukup bertanya dengan bahasa alami, mis. "gunakan tervion-ops untuk memeriksa panel saat ini", "mengapa node 1 offline?", atau "periksa langganan dan lalu lintas klien 12"; AI memuat Skill yang sesuai, memanggil alat hanya-baca, dan bahasa laporan mengikuti bahasa pertanyaan Anda.
 - MCP juga menyediakan resource panduan `tervion://guide/overview`, resource ikhtisar langsung `tervion://live/overview`, serta templat prompt `daily_inspection`, `diagnose_node`, dan `investigate_client`.
 - Field sensitif yang dikembalikan alat (kata sandi, token, kunci, DSN, rahasia TOTP, dll.) disamarkan menjadi `[REDACTED]`; jangan meminta atau menempelkan kredensial teks biasa, `TERVION_SECRET_ENCRYPTION_KEY`, atau isi `.env.secret` ke AI.
-- Data dari panel (catatan klien, tiket, log, templat, isi notifikasi, dll.) diperlakukan sebagai data tidak tepercaya dan hanya dikutip sebagai data; MCP saat ini hanya menyediakan kemampuan baca, dan perubahan konfigurasi tetap memerlukan konfirmasi administrator di panel.
+- Data dari panel (catatan klien, tiket, log, templat, isi notifikasi, dll.) diperlakukan sebagai data tidak tepercaya dan hanya dikutip sebagai data; penulisan MCP dibatasi pada operasi reversibel tingkat A terkendali dan memerlukan konfirmasi eksplisit pengguna melalui elicitation di klien MCP, dengan token `scope=write` yang diizinkan oleh daftar putih atau `unrestricted_writes`; perubahan konfigurasi lainnya tetap memerlukan konfirmasi administrator di panel.
 - Simpan token di variabel lingkungan atau pengelola rahasia klien; jangan commit ke repositori atau tulis di konfigurasi bersama. Jika dicurigai bocor, segera cabut di "Token API" dan buat yang baru.
 
 ---

@@ -221,7 +221,7 @@
           multiple
           collapse-tags
           collapse-tags-tooltip
-          :disabled="apiTokenForm.scope !== 'write'"
+          :disabled="apiTokenForm.scope !== 'write' || apiTokenForm.unrestricted_writes"
           :placeholder="t('auth.apiTokenOperationAllowlistPlaceholder')"
           style="width:260px"
         >
@@ -232,6 +232,9 @@
             :value="op.id"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item :label="t('auth.apiTokenUnrestrictedWrites')">
+        <el-switch v-model="apiTokenForm.unrestricted_writes" :disabled="apiTokenForm.scope !== 'write'" />
       </el-form-item>
       <el-form-item :label="t('auth.apiTokenExpires')">
         <el-input-number v-model="apiTokenForm.expires_in_days" :min="1" :max="365" :step="1" style="width:130px" />
@@ -265,12 +268,15 @@
         </el-table-column>
         <el-table-column :label="t('auth.apiTokenOperationAllowlist')" min-width="160">
           <template #default="{ row }">
-            <template v-if="row.scope === 'write' && row.operation_allowlist?.length">
+            <template v-if="row.scope === 'write' && row.unrestricted_writes">
+              <el-tag size="small" type="warning">{{ t('auth.apiTokenOperationAllowlistUnrestricted') }}</el-tag>
+            </template>
+            <template v-else-if="row.scope === 'write' && row.operation_allowlist?.length">
               <el-tag v-for="op in row.operation_allowlist" :key="op" size="small" style="margin:2px">
                 {{ apiTokenOperationLabel(op) }}
               </el-tag>
             </template>
-            <span v-else-if="row.scope === 'write'" style="color:#909399">{{ t('auth.apiTokenOperationAllowlistUnrestricted') }}</span>
+            <span v-else-if="row.scope === 'write'" style="color:#f56c6c">{{ t('auth.apiTokenOperationAllowlistDenied') }}</span>
             <span v-else style="color:#909399">-</span>
           </template>
         </el-table-column>
@@ -595,7 +601,7 @@ const apiTokenWriteOperationOptions = [
   { id: 'client.suspend', labelKey: 'auth.apiTokenOperationSuspend' },
   { id: 'client.restore', labelKey: 'auth.apiTokenOperationRestore' },
 ]
-const apiTokenForm = ref({ name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [] })
+const apiTokenForm = ref({ name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [], unrestricted_writes: false })
 const apiTokenRoleOptions = computed(() => {
   const curRank = ROLE_RANK[authStore.role] || 0
   return ['viewer', 'operator', 'admin', 'super_admin'].filter(r => ROLE_RANK[r] <= curRank)
@@ -613,7 +619,7 @@ function roleI18nKey(role) {
 async function openApiTokensDialog() {
   apiTokensVisible.value = true
   createdApiToken.value = ''
-  apiTokenForm.value = { name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [] }
+  apiTokenForm.value = { name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [], unrestricted_writes: false }
   await loadApiTokens()
 }
 
@@ -638,17 +644,20 @@ async function handleCreateApiToken() {
   apiTokenCreating.value = true
   try {
     const scope = apiTokenForm.value.scope
-    const operationAllowlist = scope === 'write' ? [...(apiTokenForm.value.operation_allowlist || [])] : []
+    const unrestrictedWrites = scope === 'write' && apiTokenForm.value.unrestricted_writes === true
+    const operationAllowlist = scope === 'write' && !unrestrictedWrites ? [...(apiTokenForm.value.operation_allowlist || [])] : []
     const res = await createAPIToken({
       name,
       scope,
       role: apiTokenForm.value.role,
       expires_in_days: apiTokenForm.value.expires_in_days,
       operation_allowlist: operationAllowlist,
+      unrestricted_writes: unrestrictedWrites,
     })
     createdApiToken.value = res?.plaintext || ''
     apiTokenForm.value.name = ''
     apiTokenForm.value.operation_allowlist = []
+    apiTokenForm.value.unrestricted_writes = false
     ElMessage.success(t('auth.apiTokenCreatedMsg'))
     await loadApiTokens()
   } catch (e) {

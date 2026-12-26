@@ -19,7 +19,9 @@ func TestIsSensitiveKey(t *testing.T) {
 		"password", "password_hash", "token", "access_token", "refresh_token", "token_hash",
 		"key_content", "private_key", "private_key_pem", "totp_secret", "client_secret",
 		"webhook_secret", "db_dsn", "jwt_secret", "api_key", "authorization", "plaintext",
-		"recovery_codes", "cookie",
+		"recovery_codes", "cookie", "key", "access_key", "client_key", "signing_key",
+		"mac_key", "eab_mac_key", "b64MacKey", "secretKey", "apiKey", "key_pem",
+		"credentials_enc", "credential", "signature", "passphrase",
 	}
 	for _, k := range sensitive {
 		if !isSensitiveKey(k) {
@@ -28,7 +30,9 @@ func TestIsSensitiveKey(t *testing.T) {
 	}
 	safe := []string{
 		"id", "name", "token_masked", "token_prefix", "totp_enabled", "secret_configured",
-		"key_type", "public_key", "cert_content", "status", "dsn_status", "user_id", "",
+		"key_type", "public_key", "public_key_sha256", "public_keys", "key_bits", "key_id",
+		"key_path", "key_algorithm", "signature_algorithm", "cert_content", "status",
+		"dsn_status", "user_id", "",
 	}
 	for _, k := range safe {
 		if isSensitiveKey(k) {
@@ -42,10 +46,17 @@ func TestRedactValueDeepCopy(t *testing.T) {
 		"items": []any{
 			map[string]any{
 				"id": float64(1), "token": "abc", "token_masked": "tv_***",
+				"signature": "sig-value", "access_key": "ak-value", "key": "raw-key",
+				"credentials_enc": "enc-value", "b64MacKey": "mac-value",
+				"public_key": "pub-key", "key_type": "ecdsa", "key_bits": float64(256),
 				"nested": map[string]any{"private_key": "pem-value", "name": "x"},
 			},
 		},
 		"password": "",
+		"endpoint": "postgres://admin:s3cr3t@db.example:5432/tervion",
+		"callback": "https://panel.example/cb?token=querysecret&ok=1",
+		"remark":   "connect with password=hunter2 and Authorization: Bearer jwttoken123",
+		"note":     "plain unit",
 	}
 	out := redactValue(in).(map[string]any)
 
@@ -56,6 +67,14 @@ func TestRedactValueDeepCopy(t *testing.T) {
 	if item["token_masked"] != "tv_***" {
 		t.Fatalf("non-secret metadata should be preserved: %v", item["token_masked"])
 	}
+	for _, k := range []string{"signature", "access_key", "key", "credentials_enc", "b64MacKey"} {
+		if item[k] != "[REDACTED]" {
+			t.Errorf("sensitive field %q not redacted: %v", k, item[k])
+		}
+	}
+	if item["public_key"] != "pub-key" || item["key_type"] != "ecdsa" || item["key_bits"] != float64(256) {
+		t.Errorf("public key metadata should be preserved: %+v", item)
+	}
 	nested := item["nested"].(map[string]any)
 	if nested["private_key"] != "[REDACTED]" || nested["name"] != "x" {
 		t.Fatalf("nested redaction mismatch: %+v", nested)
@@ -63,8 +82,64 @@ func TestRedactValueDeepCopy(t *testing.T) {
 	if out["password"] != "" {
 		t.Fatalf("empty secret should stay empty: %v", out["password"])
 	}
-	if in["items"].([]any)[0].(map[string]any)["token"] != "abc" {
+	endpoint := out["endpoint"].(string)
+	if strings.Contains(endpoint, "s3cr3t") || strings.Contains(endpoint, "admin:") || !strings.Contains(endpoint, "[REDACTED]@db.example") {
+		t.Fatalf("URL userinfo not redacted: %q", endpoint)
+	}
+	callback := out["callback"].(string)
+	if strings.Contains(callback, "querysecret") || !strings.Contains(callback, "token=[REDACTED]") || !strings.Contains(callback, "ok=1") {
+		t.Fatalf("URL secret query parameter not redacted: %q", callback)
+	}
+	remark := out["remark"].(string)
+	if strings.Contains(remark, "hunter2") || strings.Contains(remark, "jwttoken123") || strings.Count(remark, "[REDACTED]") != 2 {
+		t.Fatalf("free-form credentials not redacted: %q", remark)
+	}
+	if out["note"] != "plain unit" {
+		t.Fatalf("ordinary text should be unchanged: %v", out["note"])
+	}
+	if in["items"].([]any)[0].(map[string]any)["token"] != "abc" || in["endpoint"] != "postgres://admin:s3cr3t@db.example:5432/tervion" {
 		t.Fatalf("redactValue must not mutate the input map")
+	}
+}
+
+func TestClientNonJSONRedaction(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/text"):
+			_, _ = io.WriteString(w, "plain body postgres://admin:s3cr3t@db.example/app password=hunter2 Authorization: Bearer jwttoken123")
+		default:
+			http.Error(w, "upstream failed https://ops:topsecret@panel.example/hook?token=leakme", http.StatusBadGateway)
+		}
+	}))
+	defer srv.Close()
+	c := NewClient(srv.URL, "tv_test", false)
+
+	res, err := c.Do(context.Background(), http.MethodGet, "/api/v1/text", nil, nil)
+	if err != nil {
+		t.Fatalf("non-JSON success: %v", err)
+	}
+	text := res.(map[string]any)["text"].(string)
+	for _, leak := range []string{"s3cr3t", "hunter2", "jwttoken123", "admin:"} {
+		if strings.Contains(text, leak) {
+			t.Fatalf("non-JSON response leaked %q: %s", leak, text)
+		}
+	}
+	if !strings.Contains(text, "[REDACTED]") {
+		t.Fatalf("non-JSON response should contain redaction marker: %s", text)
+	}
+
+	_, err = c.Do(context.Background(), http.MethodGet, "/api/v1/fail", nil, nil)
+	if err == nil {
+		t.Fatal("non-JSON error response should fail")
+	}
+	msg := err.Error()
+	for _, leak := range []string{"topsecret", "leakme", "ops:"} {
+		if strings.Contains(msg, leak) {
+			t.Fatalf("non-JSON error leaked %q: %s", leak, msg)
+		}
+	}
+	if !strings.Contains(msg, "502") || !strings.Contains(msg, "[REDACTED]") {
+		t.Fatalf("non-JSON error should include status and redaction marker: %s", msg)
 	}
 }
 
@@ -81,6 +156,11 @@ func TestPathPolicy(t *testing.T) {
 		{"clients", "", true},
 		{"/api/v1/../api/v1/clients", "", true},
 		{"/api/v1//clients", "", true},
+		{"/node-servers/1/%73hare-links", "", true},
+		{"/node-servers/1/share%2dlinks", "", true},
+		{"/api/v1/clients/1%2f..%2fsystem", "", true},
+		{"/api/v1/clients\\..\\system", "", true},
+		{"/clients/\x00", "", true},
 		{"/api/v1", "", true},
 		{"", "", true},
 	}
@@ -124,6 +204,11 @@ func TestPathPolicy(t *testing.T) {
 		"/api/v1/node-servers/1/bootstrap-cmd",
 		"/api/v1/backups/list",
 		"/api/v1/system/settings",
+		// Percent-encoded variants must be rejected rather than decoded.
+		"/api/v1/node-servers/1/%73hare-links",
+		"/api/v1/system/%65nv-config",
+		"/api/v1/node-servers/1/install%2Dscript",
+		"/api/v1/node-servers/1/share%5flinks",
 	}
 	for _, p := range blocked {
 		if err := validateReadPath(p); err == nil {
@@ -231,6 +316,24 @@ func (fp *fakePanel) currentClientStatus() string {
 
 func newTestSession(t *testing.T, fp *fakePanel) *sdk.ClientSession {
 	t.Helper()
+	return newTestSessionWithClientOptions(t, fp, nil, nil)
+}
+
+// newTestSessionWithElicitation connects a client whose ElicitationHandler is
+// handler (which also makes the client advertise elicitation capability). An
+// empty protocolVersion uses the SDK default (newest protocol, MRTR flow).
+func newTestSessionWithElicitation(t *testing.T, fp *fakePanel, handler func(context.Context, *sdk.ElicitRequest) (*sdk.ElicitResult, error), protocolVersion string) *sdk.ClientSession {
+	t.Helper()
+	opts := &sdk.ClientOptions{ElicitationHandler: handler}
+	var sopts *sdk.ClientSessionOptions
+	if protocolVersion != "" {
+		sopts = &sdk.ClientSessionOptions{ProtocolVersion: protocolVersion}
+	}
+	return newTestSessionWithClientOptions(t, fp, opts, sopts)
+}
+
+func newTestSessionWithClientOptions(t *testing.T, fp *fakePanel, copts *sdk.ClientOptions, sopts *sdk.ClientSessionOptions) *sdk.ClientSession {
+	t.Helper()
 	client := NewClient(fp.ts.URL, "tv_testtoken", false)
 	srv := NewServer(client, "test")
 	serverTransport, clientTransport := sdk.NewInMemoryTransports()
@@ -240,8 +343,8 @@ func newTestSession(t *testing.T, fp *fakePanel) *sdk.ClientSession {
 		t.Fatalf("server connect: %v", err)
 	}
 	t.Cleanup(func() { _ = ss.Close() })
-	cli := sdk.NewClient(&sdk.Implementation{Name: "test-client", Version: "1.0"}, nil)
-	cs, err := cli.Connect(ctx, clientTransport, nil)
+	cli := sdk.NewClient(&sdk.Implementation{Name: "test-client", Version: "1.0"}, copts)
+	cs, err := cli.Connect(ctx, clientTransport, sopts)
 	if err != nil {
 		t.Fatalf("client connect: %v", err)
 	}
@@ -295,6 +398,13 @@ func TestServerToolAnnotations(t *testing.T) {
 		if writeTools[tool.Name] {
 			if tool.Annotations.ReadOnlyHint {
 				t.Errorf("write tool %q must not be marked read-only", tool.Name)
+			}
+			if tool.Annotations.DestructiveHint == nil {
+				t.Errorf("write tool %q must declare destructiveHint", tool.Name)
+			} else if tool.Name == "confirm_change" && !*tool.Annotations.DestructiveHint {
+				t.Errorf("confirm_change must be marked destructive: it commits state-changing writes")
+			} else if tool.Name == "plan_change" && *tool.Annotations.DestructiveHint {
+				t.Errorf("plan_change only reads state and should not be marked destructive")
 			}
 			continue
 		}

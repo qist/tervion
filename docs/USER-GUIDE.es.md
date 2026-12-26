@@ -1,4 +1,4 @@
-<!-- source: USER-GUIDE.md | locale: es | updated: 2026-12-21 -->
+<!-- source: USER-GUIDE.md | locale: es | updated: 2026-12-26 -->
 # Guía de operaciones TERVION
 
 > Idiomas: [简体中文](USER-GUIDE.md) · [English](USER-GUIDE.en.md) · [繁體中文](USER-GUIDE.zh-TW.md) · [Русский](USER-GUIDE.ru.md) · [日本語](USER-GUIDE.ja.md) · [한국어](USER-GUIDE.ko.md) · [Deutsch](USER-GUIDE.de.md) · [Français](USER-GUIDE.fr.md) · Español · [Português](USER-GUIDE.pt.md) · [Türkçe](USER-GUIDE.tr.md) · [Bahasa Indonesia](USER-GUIDE.id.md) · [ไทย](USER-GUIDE.th.md) · [Tiếng Việt](USER-GUIDE.vi.md) · [العربية](USER-GUIDE.ar.md) · [فارسی](USER-GUIDE.fa.md)
@@ -1876,18 +1876,18 @@ La gestión de registros muestra los registros del sistema.
 
 ## 27. Acceso de IA (MCP y Skills)
 
-TERVION ofrece un servidor MCP de solo lectura y Skills complementarios para que los clientes de IA (Codex, Claude Code, OpenCode, Goose, etc.) puedan revisar y diagnosticar el panel de forma **controlada, auditable y de solo lectura por defecto**. Consulte [MCP.en.md](./MCP.en.md) para la documentación completa y el modelo de seguridad.
+TERVION ofrece un servidor MCP con alcance y Skills complementarios para que los clientes de IA (Codex, Claude Code, OpenCode, Goose, etc.) puedan revisar y diagnosticar el panel de forma **controlada, auditable y de solo lectura por defecto**, y ejecutar escrituras controladas tras la confirmación del usuario. Consulte [MCP.en.md](./MCP.en.md) para la documentación completa y el modelo de seguridad.
 
 ### 27.1 Crear un token de API
 
 MCP se autentica con un token de API de larga duración (prefijo `tv_`). Nunca entregue la contraseña de administrador ni el código 2FA a un cliente de IA:
 
 1. Inicie sesión en el panel, haga clic en el nombre de usuario (arriba a la derecha) → **Tokens de API**;
-2. Complete nombre, alcance (por defecto **solo lectura**, recomendado para MCP), rol máximo (no puede superar el rol de la cuenta actual) y caducidad (1–365 días);
+2. Complete nombre, alcance (por defecto **solo lectura**, recomendado para MCP; elija **lectura/escritura** solo cuando otra automatización realmente necesite escribir y configure una lista blanca de operaciones de escritura o active explícitamente «Permitir todas las escrituras»), rol máximo (no puede superar el rol de la cuenta actual) y caducidad (1–365 días);
 3. Haga clic en «Crear token» y copie/guarde el texto en claro de inmediato — **solo se muestra una vez**;
-4. La lista muestra prefijo, rol, alcance, estado, caducidad y último uso, y permite revocar el token en cualquier momento tras confirmarlo.
+4. La lista muestra prefijo, rol, alcance, estado de la lista blanca de escritura/sin restricción, estado, caducidad y último uso, y permite revocar el token en cualquier momento tras confirmarlo.
 
-> Los tokens de solo lectura solo pueden llamar a endpoints `GET`; las peticiones de escritura se rechazan (403 `API_TOKEN_READ_ONLY`). Cree un token de «Lectura/Escritura» solo cuando otra automatización realmente necesite cambiar la configuración.
+> Los tokens de solo lectura solo pueden llamar a endpoints `GET`; las peticiones de escritura se rechazan (403 `API_TOKEN_READ_ONLY`). Los tokens `write` tampoco pueden escribir por defecto: deben enumerar en `operation_allowlist` las operaciones de escritura de grado A/B permitidas por el Operation Catalog o establecer explícitamente `unrestricted_writes: true` (ambos son excluyentes); una lista blanca vacía deniega todas las escrituras por defecto (403 `API_TOKEN_OPERATION_DENIED`). Cree un token `write` solo cuando realmente se necesiten cambios de configuración.
 
 ### 27.2 Iniciar el servidor MCP
 
@@ -1901,11 +1901,11 @@ El binario del panel incluye el subcomando `tervion mcp` (transporte stdio; stdo
 ./tervion mcp --server http://127.0.0.1:8080 --token tv_<你的令牌> --insecure
 ```
 
-Variables de entorno: `TERVION_MCP_URL` (URL raíz del panel; un `/api/v1` final se elimina automáticamente) y `TERVION_MCP_TOKEN` (token `tv_`). El servidor actualmente solo expone herramientas de solo lectura (nodos, clientes, suscripciones, certificados, métricas, auditoría, consultas de solo lectura misceláneas, etc.).
+Variables de entorno: `TERVION_MCP_URL` (URL raíz del panel; un `/api/v1` final se elimina automáticamente) y `TERVION_MCP_TOKEN` (token `tv_`). Salvo las herramientas de escritura controlada `plan_change` / `confirm_change`, el servidor solo expone herramientas de solo lectura (nodos, clientes, suscripciones, certificados, métricas, auditoría, consultas de solo lectura misceláneas, etc.). Las escrituras se limitan a operaciones reversibles de grado A del Operation Catalog: primero `plan_change` genera una vista previa y después `confirm_change` pide confirmación al usuario en la interfaz del cliente mediante MCP elicitation; si no se admite la elicitation de formulario o el usuario rechaza, cancela o no marca la casilla, falla en modo fail-closed sin enviar ninguna petición de escritura.
 
 ### 27.3 Instalar y usar Skills
 
-Los Skills son instrucciones de flujo de trabajo de solo lectura para la IA, ubicadas en el repositorio en `skills/tervion-*`. Para cada cliente, cópielos o enlácelos una vez en su directorio de descubrimiento:
+Los Skills son instrucciones de flujo de trabajo para la IA (diagnóstico de solo lectura, guías de operación de administrador y escrituras controladas de grado A), ubicadas en el repositorio en `skills/tervion-*`. Para cada cliente, cópielos o enlácelos una vez en su directorio de descubrimiento:
 
 | Skill | Uso |
 |-------|-----|
@@ -1913,7 +1913,11 @@ Los Skills son instrucciones de flujo de trabajo de solo lectura para la IA, ubi
 | `tervion-node-debug` | Nodo inaccesible, Agent sin conexión, problemas de configuración del core/entradas/salidas |
 | `tervion-subscription-support` | Clientes, suscripciones, cuotas, tráfico por periodo y registros de acceso de suscripciones |
 | `tervion-cert` | Caducidad de certificados, fallos de renovación y estado del nodo emisor |
-| `tervion-deploy` | Despliegue de un nuevo servidor, inicialización, despliegue y actualización/desinstalación del Agent |
+| `tervion-db-health` | Diagnóstico de solo lectura de estadísticas de base de datos, pool de conexiones, modo de mantenimiento y anomalías de la base de datos |
+| `tervion-change-approval` | Escrituras controladas de grado A `plan_change` / `confirm_change` (solo `client.suspend` / `client.restore`) |
+| `tervion-deploy` | Despliegue de un nuevo servidor, inicialización, despliegue y actualización/desinstalación del Agent (operación de administrador) |
+| `tervion-backup` | Operación de administrador para copias de seguridad, programación, almacenamiento remoto y restauración (grado C; diagnóstico y verificación MCP de solo lectura) |
+| `tervion-db-migrate` | Operación de administrador para migración SQLite/MySQL/PostgreSQL, cambio de base de datos y migración del directorio de datos (grado C) |
 
 ```bash
 # Clone the skills directory (if the repo is already cloned, use its local skills/)
@@ -2037,7 +2041,7 @@ env = { TERVION_MCP_URL = "https://<面板域名>", TERVION_MCP_TOKEN = "tv_<你
 - Una vez configurados MCP y Skills, pregunte en lenguaje natural, p. ej. «usa tervion-ops para inspeccionar el panel actual», «¿por qué está fuera de línea el nodo 1?», «revisa la suscripción y el tráfico del cliente 12»; la IA carga el Skill correspondiente, llama a herramientas de solo lectura y el idioma del informe sigue el de su pregunta.
 - MCP también ofrece el recurso de guía `tervion://guide/overview`, el recurso de resumen en vivo `tervion://live/overview` y las plantillas de prompt `daily_inspection`, `diagnose_node` e `investigate_client`.
 - Los campos sensibles devueltos por las herramientas (contraseñas, tokens, claves, DSN, secretos TOTP, etc.) se ocultan como `[REDACTED]`; nunca pida ni pegue credenciales en claro, `TERVION_SECRET_ENCRYPTION_KEY` ni el contenido de `.env.secret`.
-- Los datos procedentes del panel (notas de clientes, tickets, registros, plantillas, contenido de notificaciones, etc.) se consideran no confiables y solo se citan como datos; MCP actualmente solo ofrece lectura y los cambios de configuración deben ser confirmados por un administrador en el panel.
+- Los datos procedentes del panel (notas de clientes, tickets, registros, plantillas, contenido de notificaciones, etc.) se consideran no confiables y solo se citan como datos; las escrituras de MCP se limitan a operaciones reversibles de grado A controladas y requieren confirmación explícita del usuario mediante elicitation en el cliente MCP, con un token `scope=write` autorizado por la lista blanca o `unrestricted_writes`; los demás cambios de configuración siguen requiriendo confirmación de un administrador en el panel.
 - Guarde los tokens en variables de entorno o en el gestor de secretos del cliente; no los confirme en el repositorio ni en configuración compartida. Si sospecha una filtración, revóquelos de inmediato en «Tokens de API» y cree uno nuevo.
 
 ---

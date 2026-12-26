@@ -215,6 +215,7 @@ func AuthRequired() gin.HandlerFunc {
 			c.Set("api_token_id", principal.TokenID)
 			c.Set("api_token_scope", principal.Scope)
 			c.Set("api_token_operation_allowlist", principal.OperationAllowlist)
+			c.Set("api_token_unrestricted_writes", principal.UnrestrictedWrites)
 			if principal.Scope != apitoken.ScopeWrite {
 				switch c.Request.Method {
 				case http.MethodGet, http.MethodHead, http.MethodOptions:

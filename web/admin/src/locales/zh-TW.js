@@ -822,9 +822,11 @@ export default {
     "apiTokenRevokeConfirm": "確定撤銷權杖「{name}」嗎？使用該權杖的用戶端將立即無法存取。",
     "apiTokenRevokedMsg": "權杖已撤銷",
     "apiTokenOperationAllowlist": "寫操作白名單",
-    "apiTokenOperationAllowlistPlaceholder": "留空 = 不限制寫操作",
-    "apiTokenOperationAllowlistHint": "僅對讀寫權杖生效：只允許所列的 A 級可逆寫操作；其他寫請求（含環境變數、資料庫、備份還原等 C 級操作）會被面板直接拒絕。",
+    "apiTokenOperationAllowlistPlaceholder": "留空 = 拒絕所有寫操作",
+    "apiTokenOperationAllowlistHint": "僅對讀寫權杖生效：白名單留空時預設拒絕所有寫操作，除非明確開啟「允許所有寫操作」。設定白名單後僅允許所列的 A 級可逆 Catalog 寫操作；C 級與未登記寫介面會被面板直接拒絕。開啟「允許所有寫操作」後將放行該權杖角色允許的全部寫介面。",
     "apiTokenOperationAllowlistUnrestricted": "未限制",
+    "apiTokenOperationAllowlistDenied": "拒絕所有寫操作",
+    "apiTokenUnrestrictedWrites": "允許所有寫操作",
     "apiTokenOperationSuspend": "暫停客戶 (client.suspend)",
     "apiTokenOperationRestore": "恢復客戶 (client.restore)"
   },

@@ -63,6 +63,7 @@ func (h *Handler) Create(c *gin.Context) {
 			"role":                created.Token.Role,
 			"scope":               created.Token.Scope,
 			"operation_allowlist": []string(created.Token.OperationAllowlist),
+			"unrestricted_writes": created.Token.UnrestrictedWrites,
 		},
 	})
 	c.Header("Cache-Control", "no-store")
