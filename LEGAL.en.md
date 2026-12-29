@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: en | updated: 2026-10-23 -->
+<!-- source: LEGAL.md | locale: en | updated: 2026-12-29 -->
 # Legal and Compliance Notes
 
 > Languages: [简体中文](LEGAL.md) · English · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
@@ -11,14 +11,14 @@
 
 ## 1. Project license
 
-TERVION is released under the **MIT + NO CLAUDE License (MITNC-1.0)**; see [LICENSE](./LICENSE) for the full text.
+TERVION is released under the **MIT + No Capture License (MITNC-1.1)** (source-available, not OSI open source); see [LICENSE](./LICENSE) for the full text.
 
 ```
 Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
 ```
 
-The license grants MIT-style rights to use, copy, modify, merge, publish, distribute, sublicense and sell to everyone except Excluded Parties (Anthropic, PBC, its affiliates, agents and automated systems). No copyright, patent or other rights are granted to Excluded Parties, and all text-and-data-mining rights are expressly reserved.
+The license grants MIT-style rights to use, copy, modify, merge, publish, distribute, sublicense and sell to everyone except Excluded Parties. An Excluded Party is an entity that trains or commissions a general-purpose or foundation AI model on publicly available third-party works and imposes an "Asymmetric Research Restriction" or "Asymmetric VIP Gating" on that model (including its Controlled Group, personnel acting for it, and intermediaries hosting or distributing the restricted model to the extent covered). No copyright, patent or other rights are granted to Excluded Parties, and all text-and-data-mining rights are expressly reserved; prospective rights resume automatically after 30 consecutive days of publicly verifiable cure.
 ## 2. Commercial use and commercial hosting: explicitly permitted
 
 **Any individual or organization may use TERVION for commercial purposes, including:**
@@ -30,9 +30,9 @@ The license grants MIT-style rights to use, copy, modify, merge, publish, distri
 
 **Except for Excluded Parties, no additional authorization or license fee is required.**
 
-The MITNC-1.0 terms apply:
+The MITNC-1.1 terms apply:
 
-- Redistributions and derivative works must retain the copyright notice, license text and Section 2 exclusion; no license may be passed through to Excluded Parties.
+- Redistributions and derivative works (including datasets, benchmarks and fine-tuned weights derived from the project) must retain the copyright notice, the full license text (including Sections 1 and 2) and the SPDX identifier; no license may be passed through to Excluded Parties.
 - Third-party components (see section 3) remain under their own licenses and are not affected by the exclusion.
 - No rights are granted to Excluded Parties, and all text-and-data-mining rights are reserved.
 ## 3. Third-party components and redistribution
@@ -76,7 +76,7 @@ The panel may store accounts, contact details, orders, payment callbacks, subscr
 
 ## 6. Disclaimer
 
-This software is provided “as is” under MITNC-1.0, without any express or implied warranty, including but not limited to merchantability, fitness for a particular purpose and non-infringement. The copyright holder is not liable for direct, indirect, incidental or consequential damages arising from use of this software.
+This software is provided “as is” under MITNC-1.1, without any express or implied warranty, including but not limited to merchantability, fitness for a particular purpose and non-infringement. The copyright holder is not liable for direct, indirect, incidental or consequential damages arising from use of this software.
 ## 7. Contact
 
 - Project: <https://github.com/qist/tervion>

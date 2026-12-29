@@ -1,4 +1,4 @@
-<!-- source: README.md | locale: pt | updated: 2026-10-23 -->
+<!-- source: README.md | locale: pt | updated: 2026-12-29 -->
 # TERVION
 
 > Idiomas: [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · Português · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
@@ -14,7 +14,7 @@ Painel de operações do serviço proxy (Painel + Agente + portal do cliente): g
 
 ## Licença
 
-Este projeto é publicado sob a **MIT + NO CLAUDE License (MITNC-1.0)**; consulte [LICENSE](./LICENSE) para o texto completo.
+Este projeto é publicado sob a **MIT + No Capture License (MITNC-1.1)** (source-available, não é código aberto OSI); consulte [LICENSE](./LICENSE) para o texto completo.
 
 ```
 Copyright (c) 2026 qist
@@ -24,10 +24,10 @@ Copyright (c) 2026 qist
 
 **Qualquer pessoa ou organização pode usar este projeto para fins comerciais, incluindo operações auto-hospedadas, serviços pagos, SaaS / hospedagem / operação gerenciada, e modificação ou redistribuição, sem autorização adicional ou taxas de licença, exceto pelas partes excluídas descritas abaixo.**
 
-Pontos-chave da MITNC-1.0:
+Pontos-chave da MITNC-1.1:
 
-- Direitos de estilo MIT para usar, copiar, modificar, mesclar, publicar, distribuir, sublicenciar e vender são concedidos a todos, exceto às Partes Excluídas (Anthropic, PBC e suas afiliadas, agentes e sistemas automatizados); nenhum direito é concedido às Partes Excluídas.
-- Redistribuições e obras derivadas devem manter o aviso de direitos autorais, o texto da licença e a cláusula de exclusão; nenhuma licença pode ser transferida às Partes Excluídas.
+- Direitos de estilo MIT para usar, copiar, modificar, mesclar, publicar, distribuir, sublicenciar e vender são concedidos a todos, exceto às Partes Excluídas. Uma Parte Excluída é uma entidade que treina ou contrata o treinamento de um modelo de IA de uso geral ou de base com obras de terceiros disponíveis publicamente e impõe a esse modelo uma «Restrição Assimétrica à Pesquisa» (Asymmetric Research Restriction) ou um «Acesso VIP Assimétrico» (Asymmetric VIP Gating) (incluindo seu grupo controlado, o pessoal que atua em seu nome e os intermediários que hospedam ou distribuem o modelo restrito na medida abrangida); os direitos são restabelecidos prospectivamente após 30 dias consecutivos de correção.
+- Redistribuições e obras derivadas (incluindo conjuntos de dados, benchmarks e pesos ajustados derivados do projeto) devem manter o aviso de direitos autorais, o texto completo da licença (incluindo as Seções 1 e 2) e o identificador SPDX; nenhuma licença pode ser transferida às Partes Excluídas; os direitos de mineração de texto e dados ficam expressamente reservados.
 - Componentes de terceiros (incluindo `juju/ratelimit` sob LGPL-3.0, xray-core sob MPL-2.0 e o binário autônomo `sing-box`) permanecem sob suas próprias licenças e não são afetados pela exclusão (consulte [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
 
 Para detalhes completos e notas de conformidade regional, consulte:

@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: fr | updated: 2026-10-23 -->
+<!-- source: LEGAL.md | locale: fr | updated: 2026-12-29 -->
 # Notes juridiques et de conformité
 
 > Cette traduction est fournie à titre indicatif. En cas de divergence, le texte original chinois fait foi.
@@ -13,14 +13,14 @@
 
 ## 1. Licence du projet
 
-TERVION est publié sous la **MIT + NO CLAUDE License (MITNC-1.0)** ; voir [LICENSE](./LICENSE) pour le texte intégral.
+TERVION est publié sous la **MIT + No Capture License (MITNC-1.1)** (source-available, pas open source OSI) ; voir [LICENSE](./LICENSE) pour le texte intégral.
 
 ```
 Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
 ```
 
-La licence accorde des droits de type MIT pour utiliser, copier, modifier, fusionner, publier, distribuer, sous-licencier et vendre à tous, sauf aux Parties Exclues (Anthropic, PBC, ses affiliés, agents et systèmes automatisés). Aucun droit d'auteur, de brevet ou autre n'est accordé aux Parties Exclues, et tous les droits d'extraction de texte et de données sont expressément réservés.
+La licence accorde des droits de type MIT pour utiliser, copier, modifier, fusionner, publier, distribuer, sous-licencier et vendre à tous, sauf aux Parties Exclues. Une Partie Exclue est une entité qui entraîne ou fait entraîner un modèle d'IA généraliste ou de base sur des œuvres tierces accessibles au public et impose à ce modèle une « restriction de recherche asymétrique » (Asymmetric Research Restriction) ou un « filtrage VIP asymétrique » (Asymmetric VIP Gating) (y compris son groupe contrôlé, le personnel agissant pour elle et les intermédiaires hébergeant ou distribuant le modèle restreint dans la mesure couverte). Aucun droit d'auteur, de brevet ou autre n'est accordé aux Parties Exclues, et tous les droits d'exploration de textes et de données sont expressément réservés ; les droits sont automatiquement rétablis pour l'avenir après 30 jours consécutifs de correction publiquement vérifiable.
 ## 2. Utilisation commerciale et hébergement commercial : explicitement autorisé
 
 **Toute personne ou organisation peut utiliser TERVION à des fins commerciales, notamment :**
@@ -32,9 +32,9 @@ La licence accorde des droits de type MIT pour utiliser, copier, modifier, fusio
 
 **À l'exception des Parties Exclues, aucune autorisation supplémentaire ni frais de licence ne sont requis.**
 
-Les conditions de MITNC-1.0 s'appliquent :
+Les conditions de MITNC-1.1 s'appliquent :
 
-- Les redistributions et œuvres dérivées doivent conserver l'avis de copyright, le texte de licence et la clause d'exclusion de la section 2 ; aucune licence ne peut être transmise aux Parties Exclues.
+- Les redistributions et œuvres dérivées (y compris les jeux de données, benchmarks et poids ajustés dérivés du projet) doivent conserver l'avis de droit d'auteur, le texte intégral de la licence (y compris les sections 1 et 2) et l'identifiant SPDX ; aucune licence ne peut être transmise aux Parties Exclues.
 - Les composants tiers (voir section 3) restent sous leurs propres licences et ne sont pas affectés par l'exclusion.
 - Aucun droit n'est accordé aux Parties Exclues et tous les droits d'extraction de texte et de données sont réservés.
 ## 3. Composants tiers et redistribution
@@ -78,7 +78,7 @@ Le panneau peut stocker des comptes, des coordonnées, des commandes, des rappel
 
 ## 6. Avis de non-responsabilité
 
-Ce logiciel est fourni « tel quel » sous MITNC-1.0, sans aucune garantie expresse ou implicite, y compris la qualité marchande, l'adéquation à un usage particulier et la non-contrefaçon. Le détenteur du copyright n'est pas responsable des dommages directs, indirects, accessoires ou consécutifs résultant de l'utilisation de ce logiciel.
+Ce logiciel est fourni « tel quel » sous MITNC-1.1, sans aucune garantie expresse ou implicite, y compris la qualité marchande, l'adéquation à un usage particulier et la non-contrefaçon. Le détenteur du copyright n'est pas responsable des dommages directs, indirects, accessoires ou consécutifs résultant de l'utilisation de ce logiciel.
 ## 7. Contacter
 
 - Projet : <https://github.com/qist/tervion>

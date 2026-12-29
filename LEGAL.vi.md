@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: vi | updated: 2026-10-23 -->
+<!-- source: LEGAL.md | locale: vi | updated: 2026-12-29 -->
 # Lưu ý về pháp lý và tuân thủ
 
 > Bản dịch này chỉ nhằm mục đích tham khảo. Nếu có sai khác, bản gốc tiếng Trung sẽ được ưu tiên.
@@ -13,14 +13,14 @@
 
 ## 1. Giấy phép dự án
 
-TERVION được phát hành theo **MIT + NO CLAUDE License (MITNC-1.0)**; xem toàn văn tại [LICENSE](./LICENSE).
+TERVION được phát hành theo **MIT + No Capture License (MITNC-1.1)** (source-available, không phải mã nguồn mở theo OSI); xem toàn văn tại [LICENSE](./LICENSE).
 
 ```
 Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
 ```
 
-Giấy phép cấp quyền kiểu MIT để sử dụng, sao chép, sửa đổi, hợp nhất, xuất bản, phân phối, cấp phép lại và bán cho tất cả mọi người, trừ các Bên Bị Loại Trừ (Anthropic, PBC, các đơn vị liên kết, đại lý và hệ thống tự động). Không cấp quyền bản quyền, bằng sáng chế hoặc quyền khác cho các Bên Bị Loại Trừ, và mọi quyền khai thác văn bản và dữ liệu được dành riêng rõ ràng.
+Giấy phép cấp quyền kiểu MIT để sử dụng, sao chép, sửa đổi, hợp nhất, xuất bản, phân phối, cấp phép lại và bán cho tất cả mọi người, trừ các Bên Bị Loại Trừ. Bên Bị Loại Trừ là thực thể huấn luyện hoặc đặt hàng huấn luyện mô hình AI đa dụng hoặc nền tảng trên các tác phẩm của bên thứ ba được công khai và áp đặt "Hạn chế nghiên cứu không đối xứng" (Asymmetric Research Restriction) hoặc "Giới hạn VIP không đối xứng" (Asymmetric VIP Gating) đối với mô hình đó (bao gồm nhóm được kiểm soát, nhân sự hành động thay mặt và các trung gian lưu trữ hoặc phân phối mô hình bị hạn chế trong phạm vi được bao phủ). Không cấp quyền bản quyền, bằng sáng chế hoặc quyền khác cho các Bên Bị Loại Trừ, và mọi quyền khai thác văn bản và dữ liệu được bảo lưu rõ ràng; quyền sẽ tự động phục hồi cho tương lai sau 30 ngày liên tục khắc phục có thể kiểm chứng công khai.
 ## 2. Sử dụng thương mại và lưu trữ thương mại: được phép rõ ràng
 
 **Bất kỳ cá nhân hoặc tổ chức nào cũng có thể sử dụng TERVION cho mục đích thương mại, bao gồm:**
@@ -32,9 +32,9 @@ Giấy phép cấp quyền kiểu MIT để sử dụng, sao chép, sửa đổi
 
 **Ngoại trừ các Bên Bị Loại Trừ, không cần ủy quyền bổ sung hay phí giấy phép.**
 
-Áp dụng các điều khoản của MITNC-1.0:
+Áp dụng các điều khoản của MITNC-1.1:
 
-- Việc phân phối lại và tác phẩm phái sinh phải giữ thông báo bản quyền, văn bản giấy phép và điều khoản loại trừ tại mục 2; không được chuyển giấy phép cho các Bên Bị Loại Trừ.
+- Việc phân phối lại và tác phẩm phái sinh (bao gồm bộ dữ liệu, điểm chuẩn và trọng số tinh chỉnh bắt nguồn từ dự án) phải giữ thông báo bản quyền, toàn văn giấy phép (bao gồm Mục 1 và 2) và mã định danh SPDX; không được chuyển giao giấy phép cho các Bên Bị Loại Trừ.
 - Thành phần bên thứ ba (xem mục 3) vẫn theo giấy phép riêng và không bị ảnh hưởng bởi điều khoản loại trừ.
 - Không cấp quyền nào cho các Bên Bị Loại Trừ và mọi quyền khai thác văn bản và dữ liệu được dành riêng.
 ## 3. Các thành phần và phân phối lại của bên thứ ba
@@ -78,7 +78,7 @@ Bảng điều khiển có thể lưu trữ tài khoản, chi tiết liên hệ,
 
 ## 6. Tuyên bố miễn trừ trách nhiệm
 
-Phần mềm này được cung cấp “nguyên trạng” theo MITNC-1.0, không có bảo đảm rõ ràng hoặc ngầm định nào, bao gồm khả năng thương mại, sự phù hợp cho mục đích cụ thể và không vi phạm. Người giữ bản quyền không chịu trách nhiệm về các thiệt hại trực tiếp, gián tiếp, ngẫu nhiên hoặc hệ quả phát sinh từ việc sử dụng phần mềm này.
+Phần mềm này được cung cấp “nguyên trạng” theo MITNC-1.1, không có bảo đảm rõ ràng hoặc ngầm định nào, bao gồm khả năng thương mại, sự phù hợp cho mục đích cụ thể và không vi phạm. Người giữ bản quyền không chịu trách nhiệm về các thiệt hại trực tiếp, gián tiếp, ngẫu nhiên hoặc hệ quả phát sinh từ việc sử dụng phần mềm này.
 ## 7. Liên hệ
 
 - Dự án: <https://github.com/qist/tervion>

@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: de | updated: 2026-10-23 -->
+<!-- source: LEGAL.md | locale: de | updated: 2026-12-29 -->
 # Rechtliche Hinweise und Compliance-Hinweise
 
 > Diese Übersetzung dient nur der Orientierung. Bei Abweichungen ist der chinesische Originaltext maßgeblich.
@@ -13,14 +13,14 @@
 
 ## 1. Projektlizenz
 
-TERVION wird unter der **MIT + NO CLAUDE License (MITNC-1.0)** veröffentlicht; den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
+TERVION wird unter der **MIT + No Capture License (MITNC-1.1)** (source-available, kein OSI-Open-Source) veröffentlicht; den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
 
 ```
 Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
 ```
 
-Die Lizenz gewährt MIT-artige Rechte zur Nutzung, Vervielfältigung, Änderung, Zusammenführung, Veröffentlichung, Verteilung, Unterlizenzierung und Veräußerung an alle außer Excluded Parties (Anthropic, PBC, verbundenen Unternehmen, Bevollmächtigten und automatisierten Systemen). Excluded Parties werden keine Urheberrechts-, Patent- oder sonstigen Rechte gewährt; alle Rechte zur Text- und Datenextraktion bleiben vorbehalten.
+Die Lizenz gewährt MIT-artige Rechte zur Nutzung, Vervielfältigung, Änderung, Zusammenführung, Veröffentlichung, Verteilung, Unterlizenzierung und Veräußerung an alle außer Excluded Parties. Eine Excluded Party ist eine Einrichtung, die ein allgemeines oder Basis-KI-Modell auf öffentlich verfügbaren Werken Dritter trainiert oder trainieren lässt und für dieses Modell eine „Asymmetrische Forschungsbeschränkung“ (Asymmetric Research Restriction) oder ein „Asymmetrisches VIP-Gating“ (Asymmetric VIP Gating) anwendet (einschließlich ihrer Controlled Group, der für sie handelnden Personen und der Vermittler, die das beschränkte Modell im erfassten Umfang hosten oder verbreiten). Excluded Parties werden keine Urheberrechts-, Patent- oder sonstigen Rechte gewährt; alle Rechte auf Text- und Data-Mining bleiben ausdrücklich vorbehalten. Nach 30 aufeinanderfolgenden Tagen öffentlich nachprüfbarer Abstellung werden die Rechte für die Zukunft automatisch wiederhergestellt.
 ## 2. Kommerzielle Nutzung und kommerzielles Hosting: ausdrücklich erlaubt
 
 **Jede Einzelperson oder Organisation kann TERVION für kommerzielle Zwecke nutzen, einschließlich:**
@@ -32,9 +32,9 @@ Die Lizenz gewährt MIT-artige Rechte zur Nutzung, Vervielfältigung, Änderung,
 
 **Mit Ausnahme der Excluded Parties ist keine zusätzliche Genehmigung und keine Lizenzgebühr erforderlich.**
 
-Zu beachten sind die Bedingungen von MITNC-1.0:
+Zu beachten sind die Bedingungen von MITNC-1.1:
 
-- Weiterverbreitung und abgeleitete Werke müssen Urheberrechts-, Lizenz- und Ausschlusshinweise bewahren; eine Weitergabe an Excluded Parties ist unzulässig.
+- Weiterverbreitungen und abgeleitete Werke (einschließlich aus dem Projekt abgeleiteter Datensätze, Benchmarks und fein abgestimmter Gewichte) müssen den Urheberrechtshinweis, den vollständigen Lizenztext (einschließlich der Abschnitte 1 und 2) und die SPDX-Kennung beibehalten; eine Lizenz darf nicht an Excluded Parties weitergegeben werden.
 - Komponenten Dritter (siehe Abschnitt 3) unterliegen weiterhin ihren eigenen Lizenzen und sind vom Ausschluss nicht betroffen.
 - Excluded Parties werden keine Rechte gewährt; Rechte zur Text- und Datenextraktion bleiben vorbehalten.
 ## 3. Komponenten von Drittanbietern und Weiterverbreitung
@@ -78,7 +78,7 @@ Das Panel kann Konten, Kontaktdaten, Bestellungen, Zahlungsrückrufe, Abonnement
 
 ## 6. Haftungsausschluss
 
-Diese Software wird nach MITNC-1.0 „wie besehen“ bereitgestellt, ohne jegliche ausdrückliche oder stillschweigende Garantie, einschließlich Marktgängigkeit, Eignung für einen bestimmten Zweck und Nichtverletzung. Der Urheberrechtsinhaber haftet nicht für direkte, indirekte, zufällige oder Folgeschäden, die sich aus der Nutzung dieser Software ergeben.
+Diese Software wird nach MITNC-1.1 „wie besehen“ bereitgestellt, ohne jegliche ausdrückliche oder stillschweigende Garantie, einschließlich Marktgängigkeit, Eignung für einen bestimmten Zweck und Nichtverletzung. Der Urheberrechtsinhaber haftet nicht für direkte, indirekte, zufällige oder Folgeschäden, die sich aus der Nutzung dieser Software ergeben.
 ## 7. Kontakt
 
 - Projekt: <https://github.com/qist/tervion>

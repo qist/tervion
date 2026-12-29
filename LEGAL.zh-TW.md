@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: zh-TW | updated: 2026-10-23 -->
+<!-- source: LEGAL.md | locale: zh-TW | updated: 2026-12-29 -->
 # 法律與合規說明
 
 > 語言： [简体中文](LEGAL.md) · [English](LEGAL.en.md) · 繁體中文 · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
@@ -9,14 +9,14 @@
 
 ## 1. 專案授權
 
-TERVION 以 **MIT + NO CLAUDE License (MITNC-1.0)** 發布，全文見 [LICENSE](./LICENSE)。
+TERVION 以 **MIT + No Capture License (MITNC-1.1)**（source-available，非 OSI 開源）發布，全文見 [LICENSE](./LICENSE)。
 
 ```
 Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
 ```
 
-本授權以 MIT 式條款授權除 Excluded Party 外的任何人使用、複製、修改、合併、發布、分發、再許可和銷售本專案；對 Excluded Party（Anthropic, PBC 及其關聯方、代理與自動化系統）不授予任何著作權、專利或其他權利，並保留文字與資料探勘權利。
+本授權以 MIT 式條款授權除 Excluded Party 外的任何人使用、複製、修改、合併、發布、分發、再許可和銷售本專案；Excluded Party 指在公開可取得的第三方作品上訓練或委託訓練通用／基礎 AI 模型，並對其模型實施「不對稱研究限制」或「不對稱 VIP 門控」的實體（含其控制集團、代表其行事的人員，以及為相關模型提供託管或分發服務的中介）。對 Excluded Party 不授予任何著作權、專利或其他權利，並明確保留文字與資料探勘權利；停止相關行為連續 30 天並可公開查證後，未來權利自動恢復。
 ## 2. 商業使用與商業託管：明確允許
 
 **任何個人或組織都可以將 TERVION 用於商業目的，包括：**
@@ -28,9 +28,9 @@ SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 **除 Excluded Party 外，上述商業使用無需另行授權或支付許可費。**
 
-需遵守 MITNC-1.0 的條款：
+需遵守 MITNC-1.1 的條款：
 
-- 再分發或衍生作品須保留版權聲明、許可文本和第 2 節排除條款；不得向 Excluded Party 傳遞許可。
+- 再分發或衍生作品（含由本專案衍生的資料集、基準與微調權重）須保留版權聲明、完整授權文本（含第 1、2 節）和 SPDX 識別碼；不得向 Excluded Party 傳遞授權。
 - 第三方元件（見第 3 節）繼續適用各自許可證，不受排除條款影響。
 - 對 Excluded Party 不授予任何權利，並保留文字與資料探勘權利。
 ## 3. 第三方元件與再分發
@@ -74,7 +74,7 @@ TERVION 是**通用軟體**：它不提供任何代理或網路服務，不內�
 
 ## 6. 免責聲明
 
-本軟體依 MITNC-1.0「按原樣」提供，不附帶任何明示或默示的擔保，包括但不限於適銷性、特定用途適用性和不侵權的擔保。版權人不對因使用本軟體產生的直接、間接、偶然或後果性損失承擔責任。
+本軟體依 MITNC-1.1「按原樣」提供，不附帶任何明示或默示的擔保，包括但不限於適銷性、特定用途適用性和不侵權的擔保。版權人不對因使用本軟體產生的直接、間接、偶然或後果性損失承擔責任。
 ## 7. 聯絡
 
 - 專案地址：<https://github.com/qist/tervion>

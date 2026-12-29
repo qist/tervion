@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: tr | updated: 2026-10-23 -->
+<!-- source: LEGAL.md | locale: tr | updated: 2026-12-29 -->
 # Yasal ve Uyumluluk Notları
 
 > Bu çeviri yalnızca kolaylık sağlamak içindir. Tutarsızlık olması durumunda Çince asıl metin geçerlidir.
@@ -13,14 +13,14 @@
 
 ## 1. Proje lisansı
 
-TERVION, **MIT + NO CLAUDE License (MITNC-1.0)** altında yayımlanmıştır; tam metin için [LICENSE](./LICENSE) dosyasına bakın.
+TERVION, **MIT + No Capture License (MITNC-1.1)** (source-available, OSI açık kaynak değil) altında yayımlanmıştır; tam metin için [LICENSE](./LICENSE) dosyasına bakın.
 
 ```
 Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
 ```
 
-Bu lisans, kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtma, alt lisanslama ve satma MIT tarzı haklarını, Hariç Tutulan Taraflar (Anthropic, PBC, bağlı kuruluşları, acenteleri ve otomatik sistemleri) dışındaki herkese verir. Hariç Tutulan Taraflara telif hakkı, patent veya başka bir hak verilmez ve metin ile veri madenciliği hakları açıkça saklı tutulur.
+Lisans, MIT tarzı kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtma, alt lisanslama ve satma haklarını Hariç Tutulan Taraflar dışındaki herkese verir. Hariç Tutulan Taraf, kamuya açık üçüncü taraf eserler üzerinde genel amaçlı veya temel bir yapay zekâ modeli eğiten ya da eğitimini sipariş eden ve bu modele "Asimetrik Araştırma Kısıtlaması" (Asymmetric Research Restriction) veya "Asimetrik VIP Geçitleme" (Asymmetric VIP Gating) uygulayan kuruluştur (kontrol grubu, onun adına hareket eden personel ve kapsam dahilinde kısıtlı modeli barındıran veya dağıtan aracılar dahil). Hariç Tutulan Taraflara telif hakkı, patent veya başka bir hak verilmez ve metin ile veri madenciliği hakları açıkça saklı tutulur; 30 gün üst üste kamu tarafından doğrulanabilir düzeltme sonrasında haklar ileriye dönük olarak otomatik şekilde yeniden başlar.
 ## 2. Ticari kullanım ve ticari barındırma: açıkça izin verildi
 
 **Herhangi bir kişi veya kuruluş TERVION'u aşağıdaki ticari amaçlarla kullanabilir:**
@@ -32,9 +32,9 @@ Bu lisans, kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtm
 
 **Hariç Tutulan Taraflar dışında ek yetki veya lisans ücreti gerekmez.**
 
-MITNC-1.0 koşulları uygulanır:
+MITNC-1.1 koşulları uygulanır:
 
-- Yeniden dağıtımlar ve türev eserler telif hakkı bildirimini, lisans metnini ve bölüm 2 hariç tutma maddesini korumalıdır; lisans Hariç Tutulan Taraflara aktarılamaz.
+- Yeniden dağıtımlar ve türev eserler (projeden türetilen veri kümeleri, kıyaslamalar ve ince ayarlanmış ağırlıklar dahil), telif hakkı bildirimini, tam lisans metnini (Bölüm 1 ve 2 dahil) ve SPDX tanımlayıcısını korumalıdır; hiçbir lisans Hariç Tutulan Taraflara aktarılamaz.
 - Üçüncü taraf bileşenler (bölüm 3) kendi lisanslarına tabi kalmaya devam eder ve hariç tutmadan etkilenmez.
 - Hariç Tutulan Taraflara hiçbir hak verilmez ve metin ile veri madenciliği hakları saklı tutulur.
 ## 3. Üçüncü taraf bileşenler ve yeniden dağıtım
@@ -78,7 +78,7 @@ Panel, hesapları, iletişim ayrıntılarını, siparişleri, ödeme geri aramal
 
 ## 6. Sorumluluk reddi
 
-Bu yazılım MITNC-1.0 kapsamında “olduğu gibi” sağlanır; ticari uygunluk, belirli bir amaca uygunluk ve ihlal etmeme dahil açık veya zımni hiçbir garanti yoktur. Telif hakkı sahibi, bu yazılımın kullanımından doğan doğrudan, dolaylı, rastgele veya sonuçsal zararlardan sorumlu değildir.
+Bu yazılım MITNC-1.1 kapsamında “olduğu gibi” sağlanır; ticari uygunluk, belirli bir amaca uygunluk ve ihlal etmeme dahil açık veya zımni hiçbir garanti yoktur. Telif hakkı sahibi, bu yazılımın kullanımından doğan doğrudan, dolaylı, rastgele veya sonuçsal zararlardan sorumlu değildir.
 ## 7. İletişim
 
 - Proje: <https://github.com/qist/tervion>

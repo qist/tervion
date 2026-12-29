@@ -8,14 +8,14 @@
 
 ## 1. 项目许可证
 
-TERVION 以 **MIT + NO CLAUDE License (MITNC-1.0)** 发布，全文见 [LICENSE](./LICENSE)。
+TERVION 以 **MIT + No Capture License (MITNC-1.1)**（source-available，非 OSI 开源）发布，全文见 [LICENSE](./LICENSE)。
 
 ```
 Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.0
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
 ```
 
-该许可以 MIT 式条款授权除 Excluded Party 外的任何人使用、复制、修改、合并、发布、分发、再许可和销售本项目；对 Excluded Party（Anthropic, PBC 及其关联方、代理与自动化系统）不授予任何版权、专利或其他权利，并保留文本与数据挖掘权利。
+该许可以 MIT 式条款授权除 Excluded Party 外的任何人使用、复制、修改、合并、发布、分发、再许可和销售本项目；Excluded Party 指在公开可获取的第三方作品上训练或委托训练通用/基础 AI 模型，并对其模型实施「不对称研究限制」或「不对称 VIP 门控」的实体（含其控制集团、代表其行事的人员，以及为相关模型提供托管或分发服务的中介）。对 Excluded Party 不授予任何版权、专利或其他权利，并明确保留文本与数据挖掘权利；停止相关行为连续 30 天并可公开核实后，未来权利自动恢复。
 ## 2. 商业使用与商业托管：明确允许
 
 **任何个人或组织都可以将 TERVION 用于商业目的，包括但不限于：**
@@ -27,9 +27,9 @@ SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 **除 Excluded Party 外，上述商业使用无需另行授权或支付许可费。**
 
-需遵守 MITNC-1.0 的条款：
+需遵守 MITNC-1.1 的条款：
 
-- 再分发或衍生作品须保留版权声明、许可文本和第 2 节排除条款；不得向 Excluded Party 传递许可。
+- 再分发或衍生作品（含由本项目衍生的数据集、基准与微调权重）须保留版权声明、完整许可文本（含第 1、2 节）和 SPDX 标识；不得向 Excluded Party 传递许可。
 - 第三方组件（见第 3 节）继续适用各自许可证，不受排除条款影响。
 - 对 Excluded Party 不授予任何权利，并保留文本与数据挖掘权利。
 ## 3. 第三方组件与再分发
@@ -73,7 +73,7 @@ TERVION 是**通用软件**：它不提供任何代理或网络服务，不内�
 
 ## 6. 免责声明
 
-本软件按 MITNC-1.0 “按原样”提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性和不侵权的担保。版权人不对因使用本软件产生的直接、间接、偶然或后果性损失承担责任。
+本软件按 MITNC-1.1 “按原样”提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性和不侵权的担保。版权人不对因使用本软件产生的直接、间接、偶然或后果性损失承担责任。
 ## 7. 联系
 
 - 项目地址：<https://github.com/qist/tervion>

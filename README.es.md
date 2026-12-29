@@ -1,4 +1,4 @@
-<!-- source: README.md | locale: es | updated: 2026-10-23 -->
+<!-- source: README.md | locale: es | updated: 2026-12-29 -->
 # TERVION
 
 > Idiomas: [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · Español · [Português](README.pt.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
@@ -14,7 +14,7 @@ Panel de operaciones del servicio proxy (Panel + Agente + portal de clientes): a
 
 ## Licencia
 
-Este proyecto se publica bajo la **MIT + NO CLAUDE License (MITNC-1.0)**; consulte [LICENSE](./LICENSE) para obtener el texto completo.
+Este proyecto se publica bajo la **MIT + No Capture License (MITNC-1.1)** (source-available, no es código abierto OSI); consulte [LICENSE](./LICENSE) para obtener el texto completo.
 
 ```
 Copyright (c) 2026 qist
@@ -24,10 +24,10 @@ Copyright (c) 2026 qist
 
 **Cualquier persona u organización puede utilizar este proyecto con fines comerciales, incluidas operaciones autohospedadas, servicios de pago, SaaS / alojamiento / operación gestionada, y modificación o redistribución, sin autorización adicional ni tarifas de licencia, salvo las partes excluidas descritas a continuación.**
 
-Puntos clave de MITNC-1.0:
+Puntos clave de MITNC-1.1:
 
-- Se conceden derechos de estilo MIT para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y vender a todos salvo las Partes Excluidas (Anthropic, PBC y sus afiliados, agentes y sistemas automatizados); no se conceden derechos a las Partes Excluidas.
-- Las redistribuciones y obras derivadas deben conservar el aviso de copyright, el texto de la licencia y la cláusula de exclusión; no se puede transferir la licencia a las Partes Excluidas.
+- Se conceden derechos de estilo MIT para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y vender a todos, excepto a las Partes Excluidas. Una Parte Excluida es una entidad que entrena o encarga el entrenamiento de un modelo de IA general o de base con obras de terceros disponibles públicamente y le impone a ese modelo una «restricción de investigación asimétrica» (Asymmetric Research Restriction) o un «acceso VIP asimétrico» (Asymmetric VIP Gating) (incluido su grupo controlado, el personal que actúa en su nombre y los intermediarios que alojan o distribuyen el modelo restringido en la medida cubierta); los derechos se restablecen con efecto futuro tras 30 días consecutivos de subsanación.
+- Las redistribuciones y obras derivadas (incluidos conjuntos de datos, benchmarks y pesos ajustados derivados del proyecto) deben conservar el aviso de derechos de autor, el texto completo de la licencia (incluidas las secciones 1 y 2) y el identificador SPDX; no se puede transferir ninguna licencia a las Partes Excluidas; los derechos de minería de textos y datos quedan expresamente reservados.
 - Los componentes de terceros (incluidos `juju/ratelimit` bajo LGPL-3.0, xray-core bajo MPL-2.0 y el binario independiente `sing-box`) siguen bajo sus propias licencias y no se ven afectados por la exclusión (consulte [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
 
 Para obtener detalles completos y notas de cumplimiento regional, consulte:

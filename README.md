@@ -35,7 +35,7 @@
 
 ## 许可证
 
-本项目以 **MIT + NO CLAUDE License (MITNC-1.0)** 发布，全文见 [LICENSE](./LICENSE)。
+本项目以 **MIT + No Capture License (MITNC-1.1)**（source-available，非 OSI 开源）发布，全文见 [LICENSE](./LICENSE)。
 
 ```
 Copyright (c) 2026 qist
@@ -45,10 +45,10 @@ Copyright (c) 2026 qist
 
 **允许任何个人或组织将本项目用于商业目的，包括自建运营、收费服务、SaaS / 托管 / 代运维，以及二次开发与分发；除下述排除对象外，无需另行授权或支付许可费。**
 
-MITNC-1.0 要点：
+MITNC-1.1 要点：
 
-- 除 Excluded Party（Anthropic, PBC 及其关联方、代理与自动化系统）外，授予 MIT 式使用、复制、修改、合并、发布、分发、再许可和销售权利；对 Excluded Party 不授予任何权利。
-- 再分发或衍生作品须保留版权声明、许可文本和排除条款；不得向 Excluded Party 传递许可。
+- 除 Excluded Party 外，授予 MIT 式使用、复制、修改、合并、发布、分发、再许可和销售权利；Excluded Party 指在公开可获取的第三方作品上训练或委托训练通用/基础 AI 模型，并对其模型实施「不对称研究限制」或「不对称 VIP 门控」的实体（含其控制集团、代表其行事的人员，以及为相关模型提供托管或分发服务的中介）；停止相关行为连续 30 天后可恢复未来权利。
+- 再分发或衍生作品（含由本项目衍生的数据集、基准与微调权重）须保留版权声明、完整许可文本（含第 1、2 节）与 SPDX 标识；不得向 Excluded Party 传递许可；文本与数据挖掘权利明确保留。
 - 第三方组件（含 LGPL-3.0 的 `juju/ratelimit`、MPL-2.0 的 xray-core 等，以及独立 `sing-box` 二进制）适用各自许可证，不受排除条款影响，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
 
 完整说明、地区合规提示见：
