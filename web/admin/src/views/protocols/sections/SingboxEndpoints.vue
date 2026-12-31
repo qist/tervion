@@ -333,6 +333,163 @@
               </el-collapse>
             </template>
 
+            <!-- ===== SSTP Client (1.15.0-beta.2+) ===== -->
+            <template v-if="rf.type === 'sstp-client'">
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.sstp.sstpClientSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpServer')">
+                <el-input v-model="rf.server" placeholder="vpn.example.com" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpPort')">
+                <el-input-number v-model="rf.server_port" :min="1" :max="65535" style="width:100%" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpHost')">
+                <el-input v-model="rf.host" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpUsername')">
+                <el-input v-model="rf.username" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpPassword')">
+                <el-input v-model="rf.password" show-password />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpIdentity')">
+                <el-input v-model="rf.identity" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpAuthMethods')">
+                <el-select v-model="rf.auth_methods" multiple filterable allow-create default-first-option style="width:100%">
+                  <el-option label="mschapv2" value="mschapv2" /><el-option label="eap-mschapv2" value="eap-mschapv2" />
+                  <el-option label="peap" value="peap" /><el-option label="mschap" value="mschap" />
+                  <el-option label="chap" value="chap" /><el-option label="pap" value="pap" />
+                  <el-option label="eap-tls" value="eap-tls" /><el-option label="eap-md5" value="eap-md5" />
+                </el-select>
+                <div class="hint">{{ t('singbox.protocol.endpoint.sstp.sstpAuthMethodsHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpMppe')">
+                <el-switch v-model="rf.mppe" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpTimeout')">
+                <el-input v-model="rf.udp_timeout" placeholder="5m" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ts.onDemand')">
+                <el-switch v-model="rf.on_demand" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.system')"><el-switch v-model="rf.system" /></el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.name')"><el-input v-model="rf.name" /></el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.mtu')"><el-input-number v-model="rf.mtu" :min="0" /></el-form-item>
+              <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.sstp.sstpTls')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsServerName')"><el-input v-model="rf.tls_server_name" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsInsecure')"><el-switch v-model="rf.tls_insecure" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsAlpn')"><el-input v-model="rf._tlsAlpnStr" placeholder="http/1.1, h2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsCert')"><el-input v-model="rf.tls_certificate" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsCertPath')"><el-input v-model="rf.tls_certificate_path" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsClientCert')"><el-input v-model="rf.tls_client_certificate" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsClientCertPath')"><el-input v-model="rf.tls_client_certificate_path" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsClientKey')"><el-input v-model="rf.tls_client_key" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsClientKeyPath')"><el-input v-model="rf.tls_client_key_path" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsVersionMin')"><el-input v-model="rf.tls_version_min" placeholder="1.2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsVersionMax')"><el-input v-model="rf.tls_version_max" placeholder="1.3" /></el-form-item>
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.sstp.sstpEapTls')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsServerName')"><el-input v-model="rf.eap_tls.server_name" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsInsecure')"><el-switch v-model="rf.eap_tls.insecure" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsCert')"><el-input v-model="rf.eap_tls.certificate" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsCertPath')"><el-input v-model="rf.eap_tls.certificate_path" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsClientCert')"><el-input v-model="rf.eap_tls.client_certificate" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsClientCertPath')"><el-input v-model="rf.eap_tls.client_certificate_path" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsClientKey')"><el-input v-model="rf.eap_tls.client_key" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsClientKeyPath')"><el-input v-model="rf.eap_tls.client_key_path" /></el-form-item>
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.udpSection')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.udpMapping')">
+                    <el-input v-model="rf.udp_mapping" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.udpFiltering')">
+                    <el-input v-model="rf.udp_filtering" />
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.udpNatMax')">
+                    <el-input-number v-model="rf.udp_nat_max" :min="0" />
+                  </el-form-item>
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.masque.dialSection')">
+                  <EndpointDialFields :model="rf" :server-id="serverId" />
+                </el-collapse-item>
+              </el-collapse>
+            </template>
+
+            <!-- ===== SSTP Server (1.15.0-beta.2+) ===== -->
+            <template v-if="rf.type === 'sstp-server'">
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.sstp.sstpServerSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpAddress')">
+                <el-input v-model="rf._addressStr" placeholder="10.10.0.1/24" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpAdvertiseRoutes')">
+                <el-input v-model="rf._advertiseRoutesStr" placeholder="0.0.0.0/0, ::/0" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpDns')">
+                <el-input v-model="rf._dnsStr" placeholder="1.1.1.1, 8.8.8.8" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpSearchDomains')">
+                <el-input v-model="rf._searchDomainsStr" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpWins')">
+                <el-input v-model="rf._winsStr" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpAuthMethods')">
+                <el-select v-model="rf.auth_methods" multiple filterable allow-create default-first-option style="width:100%">
+                  <el-option label="mschapv2" value="mschapv2" /><el-option label="eap-mschapv2" value="eap-mschapv2" />
+                  <el-option label="peap" value="peap" /><el-option label="mschap" value="mschap" />
+                  <el-option label="chap" value="chap" /><el-option label="pap" value="pap" />
+                  <el-option label="eap-tls" value="eap-tls" /><el-option label="eap-md5" value="eap-md5" />
+                </el-select>
+                <div class="hint">{{ t('singbox.protocol.endpoint.sstp.sstpAuthMethodsHint') }}</div>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpMppe')">
+                <el-switch v-model="rf.mppe" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.system')"><el-switch v-model="rf.system" /></el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.name')"><el-input v-model="rf.name" /></el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.mtu')"><el-input-number v-model="rf.mtu" :min="0" /></el-form-item>
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.sstp.sstpUsers') }}</el-divider>
+              <div v-for="(u, ui) in rf.users" :key="ui" style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;align-items:center">
+                <el-input v-model="u.username" size="small" :placeholder="t('singbox.protocol.endpoint.sstp.sstpUsername')" style="width:150px" />
+                <el-input v-model="u.password" size="small" show-password :placeholder="t('singbox.protocol.endpoint.sstp.sstpPassword')" style="width:150px" />
+                <el-input v-model="u._addressStr" size="small" :placeholder="t('singbox.protocol.endpoint.sstp.sstpUserAddress')" style="flex:1;min-width:160px" />
+                <el-button size="small" type="danger" text @click="rf.users.splice(ui,1)">X</el-button>
+              </div>
+              <el-button size="small" @click="rf.users.push({username:'',password:'',_addressStr:''})">+ {{ t('singbox.protocol.endpoint.sstp.sstpAddUser') }}</el-button>
+              <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.sstp.sstpTls')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsCert')"><el-input v-model="rf.tls_certificate" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsCertPath')"><el-input v-model="rf.tls_certificate_path" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsKey')"><el-input v-model="rf.tls_key" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsKeyPath')"><el-input v-model="rf.tls_key_path" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsAlpn')"><el-input v-model="rf._tlsAlpnStr" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsClientAuth')">
+                    <el-select v-model="rf.tls_client_authentication" clearable style="width:100%">
+                      <el-option label="no" value="no" /><el-option label="request" value="request" />
+                      <el-option label="require-any" value="require-any" />
+                      <el-option label="verify-if-given" value="verify-if-given" />
+                      <el-option label="require-and-verify" value="require-and-verify" />
+                    </el-select>
+                  </el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsClientCert')"><el-input v-model="rf.tls_client_certificate" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsClientCertPath')"><el-input v-model="rf.tls_client_certificate_path" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsVersionMin')"><el-input v-model="rf.tls_version_min" placeholder="1.2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpTlsVersionMax')"><el-input v-model="rf.tls_version_max" placeholder="1.3" /></el-form-item>
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.sstp.sstpEapTls')">
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsClientCert')"><el-input v-model="rf.eap_tls.client_certificate" type="textarea" :rows="2" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.sstp.sstpEapTlsClientCertPath')"><el-input v-model="rf.eap_tls.client_certificate_path" type="textarea" :rows="2" /></el-form-item>
+                </el-collapse-item>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.sstp.sstpListen')">
+                  <EndpointListenFields :model="rf" :server-id="serverId" />
+                  <el-form-item :label="t('singbox.protocol.endpoint.udpMapping')"><el-input v-model="rf.udp_mapping" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.udpFiltering')"><el-input v-model="rf.udp_filtering" /></el-form-item>
+                  <el-form-item :label="t('singbox.protocol.endpoint.udpNatMax')"><el-input-number v-model="rf.udp_nat_max" :min="0" /></el-form-item>
+                </el-collapse-item>
+              </el-collapse>
+            </template>
+
             <!-- ===== OpenConnect ===== -->
             <template v-if="rf.type === 'openconnect'">
               <el-divider content-position="left">{{ t('singbox.protocol.endpoint.oc.serverConfig') }}</el-divider>

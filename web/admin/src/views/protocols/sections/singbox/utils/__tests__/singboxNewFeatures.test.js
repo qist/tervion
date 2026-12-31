@@ -440,3 +440,55 @@ describe('sing-box 1.15.0-beta.5 Tag Options references', () => {
     expect(buildInbound(back).handshake.detour).toEqual({ tag: 'wg1', peer: 'peer-a' })
   })
 })
+
+describe('sstp endpoints (1.15.0-beta.2)', () => {
+  it('builds and parses sstp-client', () => {
+    const ep = endpointDefaultsForType('sstp-client')
+    ep.tag = 'ss-c-test'
+    ep.server = 'vpn.example.com'
+    ep.username = 'u1'
+    ep.password = 'p1'
+    ep._authMethodsStr = 'mschapv2, eap-mschapv2'
+    ep.mppe = true
+    ep.tls_enabled = true
+    ep.tls_server_name = 'sstp.example.com'
+    ep.eap_tls.server_name = 'radius.example.com'
+    ep.eap_tls.client_certificate = '-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----'
+    const cfg = buildEndpoint(ep)
+    expect(cfg.type).toBe('sstp-client')
+    expect(cfg.server).toBe('vpn.example.com')
+    expect(cfg.auth_methods).toEqual(['mschapv2', 'eap-mschapv2'])
+    expect(cfg.mppe).toBe(true)
+    expect(cfg.tls).toMatchObject({ enabled: true, server_name: 'sstp.example.com' })
+    expect(cfg.eap_tls.server_name).toBe('radius.example.com')
+    expect(cfg.eap_tls.client_certificate).toHaveLength(1)
+    const back = parseEndpoint(cfg)
+    expect(back._authMethodsStr).toBe('mschapv2, eap-mschapv2')
+    expect(back.eap_tls.server_name).toBe('radius.example.com')
+    expect(buildEndpoint(back).auth_methods).toEqual(['mschapv2', 'eap-mschapv2'])
+  })
+
+  it('builds and parses sstp-server', () => {
+    const ep = endpointDefaultsForType('sstp-server', 4443)
+    expect(ep.listen_port).toBe(4443)
+    ep.tag = 'ss-s-test'
+    ep._addressStr = '10.10.0.1/24'
+    ep._advertiseRoutesStr = '0.0.0.0/0'
+    ep._dnsStr = '1.1.1.1'
+    ep._winsStr = '10.10.0.2'
+    ep.users = [{ username: 'u1', password: 'p1', _addressStr: '10.10.0.10/32' }]
+    ep.tls_certificate_path = '/etc/certs/s.crt'
+    ep.tls_key_path = '/etc/certs/s.key'
+    const cfg = buildEndpoint(ep)
+    expect(cfg.type).toBe('sstp-server')
+    expect(cfg.address).toEqual(['10.10.0.1/24'])
+    expect(cfg.advertise_routes).toEqual(['0.0.0.0/0'])
+    expect(cfg.dns).toEqual(['1.1.1.1'])
+    expect(cfg.wins).toEqual(['10.10.0.2'])
+    expect(cfg.users).toEqual([{ username: 'u1', password: 'p1', address: ['10.10.0.10/32'] }])
+    expect(cfg.tls).toMatchObject({ enabled: true, certificate_path: '/etc/certs/s.crt', key_path: '/etc/certs/s.key' })
+    const back = parseEndpoint(cfg)
+    expect(back.users[0]._addressStr).toBe('10.10.0.10/32')
+    expect(back.tls_key_path).toBe('/etc/certs/s.key')
+  })
+})

@@ -9,7 +9,7 @@
 // ikev2-client / ikev2-server 是 sing-box 1.15+ 的 IKEv2/IPsec 端点。
 export const ENDPOINT_TYPES = [
   'wireguard', 'tailscale', 'openconnect', 'openvpn-client', 'openvpn-server',
-  'masque-client', 'masque-server', 'ikev2-client', 'ikev2-server', 'netbird',
+  'masque-client', 'masque-server', 'ikev2-client', 'ikev2-server', 'sstp-client', 'sstp-server', 'netbird',
 ]
 
 // 端点类型显示名
@@ -23,6 +23,8 @@ export const ENDPOINT_TYPE_LABELS = {
   'masque-server': 'MASQUE Server',
   'ikev2-client': 'IKEv2 Client',
   'ikev2-server': 'IKEv2 Server',
+  'sstp-client': 'SSTP Client',
+  'sstp-server': 'SSTP Server',
   netbird: 'NetBird',
 }
 
@@ -208,6 +210,44 @@ function buildIKEv2EAPTLS(ep, isServer) {
   return Object.keys(out).length ? out : null
 }
 
+// SSTP 端点公共字段（SSTPEndpointOptions）
+function applySSTPCommonOptions(out, ep) {
+  if (ep.system) out.system = true
+  if (ep.name) out.name = normalizeIfaceName(ep.name, ep.tag)
+  if (ep.mtu > 0) out.mtu = ep.mtu
+  if (ep.udp_mapping) out.udp_mapping = ep.udp_mapping
+  if (ep.udp_filtering) out.udp_filtering = ep.udp_filtering
+  if (ep.udp_nat_max > 0) out.udp_nat_max = ep.udp_nat_max
+  let methods = Array.isArray(ep.auth_methods) && ep.auth_methods.length ? ep.auth_methods : []
+  if (!methods.length && typeof ep._authMethodsStr === 'string') methods = splitCSV(ep._authMethodsStr)
+  if (Array.isArray(methods) && methods.length) out.auth_methods = methods
+  if (ep.mppe) out.mppe = true
+}
+
+function buildSSTPEAPTLS(ep, isServer) {
+  const eap = ep.eap_tls || {}
+  const out = {}
+  if (!isServer) {
+    if (eap.server_name) out.server_name = eap.server_name
+    if (eap.insecure) out.insecure = true
+    const cert = pemList(eap.certificate)
+    if (cert.length) out.certificate = cert
+    if (eap.certificate_path) out.certificate_path = eap.certificate_path
+    const cc = pemList(eap.client_certificate)
+    if (cc.length) out.client_certificate = cc
+    if (eap.client_certificate_path) out.client_certificate_path = eap.client_certificate_path
+    const ck = pemList(eap.client_key)
+    if (ck.length) out.client_key = ck
+    if (eap.client_key_path) out.client_key_path = eap.client_key_path
+  } else {
+    const cc = pemList(eap.client_certificate)
+    if (cc.length) out.client_certificate = cc
+    const ccp = pemList(eap.client_certificate_path)
+    if (ccp.length) out.client_certificate_path = ccp
+  }
+  return Object.keys(out).length ? out : null
+}
+
 // 入站 TLS（服务端 endpoint）：只有开启了才写 tls 对象
 function buildInboundTLS(ep) {
   if (ep.tls_enabled === false) return null
@@ -303,6 +343,8 @@ export const TAG_PREFIX_BY_TYPE = {
   'masque-server': 'mq-s-',
   'ikev2-client': 'ik-c-',
   'ikev2-server': 'ik-s-',
+  'sstp-client': 'ss-c-',
+  'sstp-server': 'ss-s-',
   netbird: 'nb-',
 }
 
@@ -321,6 +363,8 @@ export const IFACE_PREFIX_BY_TYPE = {
   'masque-server': 'mq-s-',
   'ikev2-client': 'ik-c-',
   'ikev2-server': 'ik-s-',
+  'sstp-client': 'ss-c-',
+  'sstp-server': 'ss-s-',
   netbird: 'nb-',
 }
 
@@ -926,6 +970,78 @@ export function endpointDefaultsForType(type, customPort) {
         udp_filtering: '',
         udp_nat_max: 0,
         // 监听字段（ListenOptions）
+        bind_interface: '', routing_mark: 0, reuse_addr: false, netns: '',
+        tcp_fast_open: false, tcp_multi_path: false, disable_tcp_keep_alive: false,
+        tcp_keep_alive: '', tcp_keep_alive_interval: '', udp_fragment: false, detour: '',
+      }
+
+    case 'sstp-client':
+      return {
+        ...base,
+        tag: 'ss-c-' + randSuffix(),
+        name: defaultIfaceName('sstp-client'),
+        system: false,
+        mtu: 0,
+        server: '',
+        server_port: 443,
+        host: '',
+        username: '',
+        password: '',
+        identity: '',
+        auth_methods: [],
+        _authMethodsStr: '',
+        mppe: false,
+        udp_timeout: '5m',
+        on_demand: false,
+        eap_tls: {
+          server_name: '', insecure: false,
+          certificate: '', certificate_path: '',
+          client_certificate: '', client_certificate_path: '',
+          client_key: '', client_key_path: '',
+        },
+        // TLS（客户端）
+        tls_enabled: true, tls_server_name: '', tls_insecure: false, tls_disable_sni: false,
+        tls_alpn: [], _tlsAlpnStr: '',
+        tls_certificate: '', tls_certificate_path: '',
+        tls_certificate_public_key_sha256: '',
+        tls_client_certificate: '', tls_client_certificate_path: '',
+        tls_client_key: '', tls_client_key_path: '',
+        tls_version_min: '', tls_version_max: '',
+        ...dialFieldDefaults(),
+      }
+
+    case 'sstp-server':
+      return {
+        ...base,
+        tag: 'ss-s-' + randSuffix(),
+        name: defaultIfaceName('sstp-server'),
+        system: false,
+        mtu: 0,
+        listen: '::',
+        listen_port: listenPort || 443,
+        address: [],
+        _addressStr: '',
+        advertise_routes: [],
+        _advertiseRoutesStr: '',
+        users: [],
+        dns: [],
+        _dnsStr: '',
+        search_domains: [],
+        _searchDomainsStr: '',
+        wins: [],
+        _winsStr: '',
+        auth_methods: [],
+        _authMethodsStr: '',
+        mppe: false,
+        eap_tls: { client_certificate: '', client_certificate_path: '' },
+        // TLS（服务端）
+        tls_enabled: true, tls_server_name: '', tls_alpn: [], _tlsAlpnStr: '',
+        tls_certificate: '', tls_certificate_path: '',
+        tls_key: '', tls_key_path: '',
+        _tlsCertMode: 'file', _tlsCertContent: '', _tlsKeyContent: '',
+        tls_client_authentication: '', tls_client_certificate: '', tls_client_certificate_path: '',
+        tls_version_min: '1.2', tls_version_max: '',
+        // 监听字段
         bind_interface: '', routing_mark: 0, reuse_addr: false, netns: '',
         tcp_fast_open: false, tcp_multi_path: false, disable_tcp_keep_alive: false,
         tcp_keep_alive: '', tcp_keep_alive_interval: '', udp_fragment: false, detour: '',
@@ -1544,6 +1660,58 @@ function buildEndpointTyped(ep) {
       const routes = ep._advertiseRoutesStr ? splitCSV(ep._advertiseRoutesStr) : (ep.advertise_routes || [])
       if (routes.length) out.advertise_routes = routes
       applyHTTPVersionOptions(out, ep, out.version)
+      const tls = buildInboundTLS(ep)
+      if (tls) out.tls = tls
+      return out
+    }
+
+    case 'sstp-client': {
+      const out = { type: 'sstp-client' }
+      if (ep.tag) out.tag = ep.tag
+      if (ep.server) out.server = ep.server
+      if (ep.server_port) out.server_port = ep.server_port
+      applySSTPCommonOptions(out, ep)
+      if (ep.host) out.host = ep.host
+      if (ep.username) out.username = ep.username
+      if (ep.password) out.password = ep.password
+      if (ep.identity) out.identity = ep.identity
+      if (ep.udp_timeout) out.udp_timeout = ep.udp_timeout
+      if (ep.on_demand) out.on_demand = true
+      const tls = buildOutboundTLS(ep)
+      if (tls) out.tls = tls
+      const eapTLS = buildSSTPEAPTLS(ep, false)
+      if (eapTLS) out.eap_tls = eapTLS
+      applyDialOptions(out, ep)
+      return out
+    }
+
+    case 'sstp-server': {
+      const out = { type: 'sstp-server' }
+      if (ep.tag) out.tag = ep.tag
+      applyListenOptions(out, ep)
+      applySSTPCommonOptions(out, ep)
+      const addrs = splitCSV(ep._addressStr)
+      if (addrs.length) out.address = addrs
+      else if (Array.isArray(ep.address) && ep.address.length) out.address = ep.address
+      const routes = splitCSV(ep._advertiseRoutesStr)
+      if (routes.length) out.advertise_routes = routes
+      else if (Array.isArray(ep.advertise_routes) && ep.advertise_routes.length) out.advertise_routes = ep.advertise_routes
+      const users = (ep.users || []).filter(u => u && (u.username || u.password)).map(u => {
+        const user = { username: u.username || '', password: u.password || '' }
+        const ua = splitCSV(u._addressStr)
+        if (ua.length) user.address = ua
+        else if (Array.isArray(u.address) && u.address.length) user.address = u.address
+        return user
+      })
+      if (users.length) out.users = users
+      const dns = splitCSV(ep._dnsStr)
+      if (dns.length) out.dns = dns
+      const sd = splitCSV(ep._searchDomainsStr)
+      if (sd.length) out.search_domains = sd
+      const wins = splitCSV(ep._winsStr)
+      if (wins.length) out.wins = wins
+      const eapTLS = buildSSTPEAPTLS(ep, true)
+      if (eapTLS) out.eap_tls = eapTLS
       const tls = buildInboundTLS(ep)
       if (tls) out.tls = tls
       return out
@@ -2193,6 +2361,121 @@ export function parseEndpoint(ep) {
         _dnsStr: (ep.dns || []).join(', '),
         split_dns_domains: ep.split_dns_domains || [],
         _splitDnsDomainsStr: (ep.split_dns_domains || []).join(', '),
+        udp_timeout: ep.udp_timeout || '5m',
+        udp_mapping: ep.udp_mapping || '',
+        udp_filtering: ep.udp_filtering || '',
+        udp_nat_max: ep.udp_nat_max || 0,
+        bind_interface: ep.bind_interface || '',
+        routing_mark: ep.routing_mark || 0,
+        reuse_addr: ep.reuse_addr || false,
+        netns: ep.netns || '',
+        tcp_fast_open: ep.tcp_fast_open || false,
+        tcp_multi_path: ep.tcp_multi_path || false,
+        disable_tcp_keep_alive: ep.disable_tcp_keep_alive || false,
+        tcp_keep_alive: ep.tcp_keep_alive || '',
+        tcp_keep_alive_interval: ep.tcp_keep_alive_interval || '',
+        udp_fragment: ep.udp_fragment || false,
+        detour: ep.detour || '',
+      }
+    }
+
+    case 'sstp-client': {
+      const tls = ep.tls || {}
+      const eap = ep.eap_tls || {}
+      return {
+        ...base,
+        ...parseDialOptions(ep),
+        system: !!ep.system,
+        name: ep.name ? normalizeIfaceName(ep.name, ep.tag) : '',
+        mtu: ep.mtu || 0,
+        server: ep.server || '',
+        server_port: ep.server_port || 443,
+        host: ep.host || '',
+        username: ep.username || '',
+        password: ep.password || '',
+        identity: ep.identity || '',
+        udp_timeout: ep.udp_timeout || '5m',
+        on_demand: !!ep.on_demand,
+        auth_methods: Array.isArray(ep.auth_methods) ? ep.auth_methods : splitCSV(ep.auth_methods),
+        _authMethodsStr: Array.isArray(ep.auth_methods) ? ep.auth_methods.join(', ') : (ep.auth_methods || ''),
+        mppe: !!ep.mppe,
+        eap_tls: {
+          server_name: eap.server_name || '',
+          insecure: !!eap.insecure,
+          certificate: pemToStr(eap.certificate),
+          certificate_path: eap.certificate_path || '',
+          client_certificate: pemToStr(eap.client_certificate),
+          client_certificate_path: eap.client_certificate_path || '',
+          client_key: pemToStr(eap.client_key),
+          client_key_path: eap.client_key_path || '',
+        },
+        tls_enabled: tls.enabled !== false,
+        tls_server_name: tls.server_name || '',
+        tls_insecure: !!tls.insecure,
+        tls_disable_sni: !!tls.disable_sni,
+        tls_alpn: Array.isArray(tls.alpn) ? tls.alpn : [],
+        _tlsAlpnStr: Array.isArray(tls.alpn) ? tls.alpn.join(', ') : '',
+        tls_certificate: pemToStr(tls.certificate),
+        tls_certificate_path: tls.certificate_path || '',
+        tls_certificate_public_key_sha256: Array.isArray(tls.certificate_public_key_sha256) ? tls.certificate_public_key_sha256.join(', ') : (tls.certificate_public_key_sha256 || ''),
+        tls_client_certificate: pemToStr(tls.client_certificate),
+        tls_client_certificate_path: tls.client_certificate_path || '',
+        tls_client_key: pemToStr(tls.client_key),
+        tls_client_key_path: tls.client_key_path || '',
+        tls_version_min: tls.min_version || '',
+        tls_version_max: tls.max_version || '',
+        udp_mapping: ep.udp_mapping || '',
+        udp_filtering: ep.udp_filtering || '',
+        udp_nat_max: ep.udp_nat_max || 0,
+      }
+    }
+
+    case 'sstp-server': {
+      const tls = ep.tls || {}
+      const eap = ep.eap_tls || {}
+      const addrs = Array.isArray(ep.address) ? ep.address : (ep.address ? [ep.address] : [])
+      return {
+        ...base,
+        system: !!ep.system,
+        name: ep.name ? normalizeIfaceName(ep.name, ep.tag) : '',
+        mtu: ep.mtu || 0,
+        listen: ep.listen || '::',
+        listen_port: ep.listen_port || 443,
+        address: addrs,
+        _addressStr: addrs.join(', '),
+        advertise_routes: ep.advertise_routes || [],
+        _advertiseRoutesStr: (ep.advertise_routes || []).join(', '),
+        users: (ep.users || []).map(u => ({
+          username: u.username || '',
+          password: u.password || '',
+          _addressStr: Array.isArray(u.address) ? u.address.join(', ') : (u.address || ''),
+        })),
+        dns: ep.dns || [],
+        _dnsStr: (ep.dns || []).join(', '),
+        search_domains: ep.search_domains || [],
+        _searchDomainsStr: (ep.search_domains || []).join(', '),
+        wins: ep.wins || [],
+        _winsStr: (ep.wins || []).join(', '),
+        auth_methods: Array.isArray(ep.auth_methods) ? ep.auth_methods : splitCSV(ep.auth_methods),
+        _authMethodsStr: Array.isArray(ep.auth_methods) ? ep.auth_methods.join(', ') : (ep.auth_methods || ''),
+        mppe: !!ep.mppe,
+        eap_tls: {
+          client_certificate: pemToStr(eap.client_certificate),
+          client_certificate_path: Array.isArray(eap.client_certificate_path) ? eap.client_certificate_path.join('\n') : (eap.client_certificate_path || ''),
+        },
+        tls_enabled: tls.enabled !== false,
+        tls_server_name: tls.server_name || '',
+        tls_alpn: Array.isArray(tls.alpn) ? tls.alpn : [],
+        _tlsAlpnStr: Array.isArray(tls.alpn) ? tls.alpn.join(', ') : '',
+        tls_certificate: pemToStr(tls.certificate),
+        tls_certificate_path: tls.certificate_path || '',
+        tls_key: pemToStr(tls.key),
+        tls_key_path: tls.key_path || '',
+        tls_client_authentication: tls.client_authentication || '',
+        tls_client_certificate: pemToStr(tls.client_certificate),
+        tls_client_certificate_path: Array.isArray(tls.client_certificate_path) ? tls.client_certificate_path.join('\n') : (tls.client_certificate_path || ''),
+        tls_version_min: tls.min_version || '1.2',
+        tls_version_max: tls.max_version || '',
         udp_timeout: ep.udp_timeout || '5m',
         udp_mapping: ep.udp_mapping || '',
         udp_filtering: ep.udp_filtering || '',

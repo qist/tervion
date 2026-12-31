@@ -208,21 +208,26 @@ func NormalizeSingboxBeta5(fullConfig map[string]interface{}, coreVersion string
 
 	normalizeSingboxRouteRules(fullConfig, beta2, beta4, beta7)
 	normalizeSingboxTagOptions(fullConfig, beta5)
-	normalizeSingboxBeta7(fullConfig, beta7)
+	normalizeSingboxBeta7(fullConfig, beta7, beta2)
 }
 
-// normalizeSingboxBeta7 处理 1.15.0-beta.7 新增的 NetBird 类型与 DNS 规则字段：
-// 旧核心严格解码不认识 netbird / ip_match_ptr，直接下发会启动 FATAL。
-func normalizeSingboxBeta7(fullConfig map[string]interface{}, beta7 bool) {
-	if fullConfig == nil || beta7 {
+// normalizeSingboxBeta7 处理 1.15.0-beta.7 新增的 NetBird 类型与 DNS 规则字段，
+// 以及 1.15.0-beta.2 新增的 SSTP 端点/DNS：旧核心严格解码不认识这些类型/字段，
+// 直接下发会启动 FATAL，因此按目标版本剥离。
+func normalizeSingboxBeta7(fullConfig map[string]interface{}, beta7, beta2 bool) {
+	if fullConfig == nil || (beta7 && beta2) {
 		return
 	}
-	// 端点：移除 netbird endpoint
 	if eps, ok := fullConfig["endpoints"].([]interface{}); ok {
 		kept := make([]interface{}, 0, len(eps))
 		for _, raw := range eps {
 			if m, ok := raw.(map[string]interface{}); ok {
-				if typ, _ := m["type"].(string); strings.EqualFold(strings.TrimSpace(typ), "netbird") {
+				typ, _ := m["type"].(string)
+				typ = strings.ToLower(strings.TrimSpace(typ))
+				if !beta7 && typ == "netbird" {
+					continue
+				}
+				if !beta2 && (typ == "sstp-client" || typ == "sstp-server") {
 					continue
 				}
 			}
@@ -230,13 +235,17 @@ func normalizeSingboxBeta7(fullConfig map[string]interface{}, beta7 bool) {
 		}
 		fullConfig["endpoints"] = kept
 	}
-	// DNS server：移除 netbird server
 	if dns, ok := fullConfig["dns"].(map[string]interface{}); ok {
 		if servers, ok := dns["servers"].([]interface{}); ok {
 			kept := make([]interface{}, 0, len(servers))
 			for _, raw := range servers {
 				if m, ok := raw.(map[string]interface{}); ok {
-					if typ, _ := m["type"].(string); strings.EqualFold(strings.TrimSpace(typ), "netbird") {
+					typ, _ := m["type"].(string)
+					typ = strings.ToLower(strings.TrimSpace(typ))
+					if !beta7 && typ == "netbird" {
+						continue
+					}
+					if !beta2 && typ == "sstp" {
 						continue
 					}
 				}

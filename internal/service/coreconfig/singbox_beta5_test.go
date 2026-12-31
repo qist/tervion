@@ -616,3 +616,37 @@ func TestNormalizeSingboxBeta7StripsNetBirdAndIPMatchPTRForOldCores(t *testing.T
 		t.Fatal("beta.7 should keep ip_match_ptr")
 	}
 }
+
+func TestNormalizeSingboxBeta7StripsSSTPForOldCores(t *testing.T) {
+	build := func() map[string]interface{} {
+		return map[string]interface{}{
+			"endpoints": []interface{}{
+				map[string]interface{}{"type": "sstp-client", "tag": "ss-c"},
+				map[string]interface{}{"type": "sstp-server", "tag": "ss-s"},
+				map[string]interface{}{"type": "wireguard", "tag": "wg"},
+			},
+			"dns": map[string]interface{}{
+				"servers": []interface{}{
+					map[string]interface{}{"type": "sstp", "tag": "sstp-dns", "endpoint": "ss-c"},
+					map[string]interface{}{"type": "udp", "tag": "udp-dns", "server": "1.1.1.1"},
+				},
+			},
+		}
+	}
+	old := build()
+	NormalizeSingboxBeta5(old, "sing-box 1.15.0-beta.1")
+	if eps := old["endpoints"].([]interface{}); len(eps) != 1 {
+		t.Fatalf("beta.1 should strip sstp endpoints: %#v", eps)
+	}
+	if servers := old["dns"].(map[string]interface{})["servers"].([]interface{}); len(servers) != 1 {
+		t.Fatalf("beta.1 should strip sstp DNS server: %#v", servers)
+	}
+	cur := build()
+	NormalizeSingboxBeta5(cur, "sing-box 1.15.0-beta.7")
+	if eps := cur["endpoints"].([]interface{}); len(eps) != 3 {
+		t.Fatalf("beta.7 should keep sstp endpoints: %#v", eps)
+	}
+	if servers := cur["dns"].(map[string]interface{})["servers"].([]interface{}); len(servers) != 2 {
+		t.Fatalf("beta.7 should keep sstp DNS server: %#v", servers)
+	}
+}
