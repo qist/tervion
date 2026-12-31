@@ -6,9 +6,9 @@ import (
 	"testing"
 )
 
-// 旧版 agent（≤v1.5.0 / 旧 CoreFusion）写下的 basis 没有信任戳 —— 只写盘不重启的场景
-// 也会更新它，不可信。读取时必须按「无基准」处理，否则「文件已更新、进程没重启」会被
-// 误判为已生效（线上实测：配置转换后核心从未重启，一直跑旧配置）。
+// basis 信任戳绑定 Agent 版本：跨版本升级后旧基准一律作废（v1.5.1 曾把「只写盘不重启」
+// 场景写下的说谎基准洗白 —— 线上实测节点升级后 xray 仍未重启），读取时按「无基准」处理，
+// 下一次下发触发一次对齐重启。
 func TestAppliedBasisTrustStamp(t *testing.T) {
 	dir := t.TempDir()
 	rt := filepath.Join(dir, "xray.jsonc")
@@ -22,7 +22,7 @@ func TestAppliedBasisTrustStamp(t *testing.T) {
 		t.Fatalf("legacy basis without stamp must be untrusted, got %q", got)
 	}
 
-	// 带正确信任戳的 basis → 可信。
+	// 带当前版本信任戳的 basis → 可信。
 	if err := os.WriteFile(appliedBasisPathFor(rt), cfg, 0640); err != nil {
 		t.Fatal(err)
 	}
@@ -34,12 +34,12 @@ func TestAppliedBasisTrustStamp(t *testing.T) {
 		t.Fatal("stamp file must exist and validate after writeAppliedBasisFile")
 	}
 
-	// 版本不符的信任戳（未来/损坏）→ 不可信。
-	if err := os.WriteFile(appliedBasisStampPath(rt), []byte(`{"basis_version":999}`), 0600); err != nil {
+	// 其它 Agent 版本的信任戳（升级前的旧基准）→ 不可信。
+	if err := os.WriteFile(appliedBasisStampPath(rt), []byte(`{"agent_version":"v0.0.1-other"}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if got := readAppliedBasisFile(rt, []byte("fallback")); string(got) != "fallback" {
-		t.Fatalf("basis with mismatched stamp version must be untrusted, got %q", got)
+		t.Fatalf("basis stamped by another agent version must be untrusted, got %q", got)
 	}
 }
 
@@ -66,3 +66,4 @@ func TestWriteAppliedBasisFileSkipsEmpty(t *testing.T) {
 		t.Fatal("empty path must not write anything")
 	}
 }
+

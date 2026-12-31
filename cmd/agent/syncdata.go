@@ -579,13 +579,20 @@ func (a *AgentApp) handleSyncData(ctx context.Context, req *agentpb.SyncDataRequ
 			isRunning = a.procMgr.IsRunning(serviceID)
 		}
 
+		// 运行态基准不可信（旧版 agent 写入 / Agent 跨版本升级后遗留）→ 运行中的进程
+		// 加载的是哪份配置无法证明：磁盘内容可能早已被只写盘的 SyncConfig 更新成与本次
+		// 推送一致，「diff 恒空」并不代表已应用（线上实测：v1.5.1 在此把说谎的基准洗白，
+		// xray 从未重启）。此时跳过「未变更 / 热应用」捷径，先对齐重启一次建立可信基准
+		// （每核心一次，随 Agent 升级触发；见 hotreload.go 信任戳说明）。
+		basisTrusted := appliedBasisStampValid(a.appliedBasisPath(coreType))
+
 		switch strategy {
 		case agentpb.SyncDataRequest_RELOAD_STRATEGY_NONE:
 			// ⚠ 语义修正（2026-09-22）：NONE 原本是"只写文件、绝不碰运行中的进程" ✗，
 			// 真机上这会让**配置变更静默不生效**（实测远程节点核心两天没重载，链式配置写了从未加载 ✗）。
-			// 现在改为：**内容真的变了** → 重启核心让它生效 ✓；内容没变 → 不动核心 ✓
-			// （避免定时同步每次都白重启一次 ✗）；核心本来没跑 → 仍然启动 ✓。
-			if isRunning && configChanged {
+			// 现在改为：**内容真的变了** 或 **运行态基准不可信** → 重启核心对齐 ✓；
+			// 内容没变且基准可信 → 不动核心 ✓（避免定时同步每次都白重启一次 ✗）；核心本来没跑 → 仍然启动 ✓。
+			if isRunning && (configChanged || !basisTrusted) {
 				if err := a.procMgr.Restart(ctx, serviceID, coreType); err != nil {
 					resp.Error = fmt.Sprintf("restart core: %v", err)
 					log.Printf("[Agent] SyncData: core restart failed (config changed): %v", err)
@@ -645,9 +652,10 @@ func (a *AgentApp) handleSyncData(ctx context.Context, req *agentpb.SyncDataRequ
 				log.Printf("[Agent] SyncData: core started successfully (hot_reload, was not running)")
 				break
 			}
-			if coreType == "xray" && len(configData) > 0 {
+			if coreType == "xray" && len(configData) > 0 && basisTrusted {
 				// diff 基准用**运行态基准**而非磁盘文件：面板的 SyncConfig 命令会抢先写盘，
 				// 拿磁盘当基准会让 diff 永远判「未变」（实测竞态见 hotreload.go 注释）。
+				// 基准不可信时不走热应用捷径 —— 空差异不能证明进程已加载该配置，直接走下方重启对齐。
 				basis := a.readAppliedBasis(coreType, oldConfig)
 				if applied, why := a.tryHotApplyXray(ctx, basis, configData); applied {
 					a.writeAppliedBasis(coreType, configData)

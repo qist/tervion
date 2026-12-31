@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/qist/tervion/internal/constants"
 	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
 )
 
@@ -297,25 +298,17 @@ func (a *AgentApp) appliedBasisPath(coreType string) string {
 	return strings.TrimSuffix(rt, filepath.Ext(rt)) + ".applied"
 }
 
-// appliedBasisStampVersion 是「运行态基准」的信任语义版本。
-//
-// v1.5.1 起 basis 只在配置真正应用到进程时写入（启动 / 重启 / 热下发成功），且附带
-// 信任戳；更早的 agent（含旧 CoreFusion）在只写盘不重启时也会更新 basis 文件，
-// 导致「文件已更新、进程没重启」被误判为已生效 —— 线上实测：配置转换（blackhole →
-// freedom+firewall）写盘后核心从未重启，一直跑旧配置。读到无戳或版本不符的 basis
-// 一律按「无基准」处理 → 下一次下发按变更重启一次对齐运行态（代价是每核心一次性
-// 重启，换来配置必然生效）。
-const appliedBasisStampVersion = 1
-
+// 信任戳绑定 **Agent 版本**（见 appliedBasisStamp 结构注释）。
 type appliedBasisStamp struct {
-	Version int `json:"basis_version"`
+	AgentVersion string `json:"agent_version"`
 }
 
 func appliedBasisStampPath(runtimePath string) string {
 	return appliedBasisPathFor(runtimePath) + ".meta"
 }
 
-// appliedBasisStampValid 校验 basis 的信任戳是否存在且语义版本匹配。
+// appliedBasisStampValid 校验 basis 信任戳：必须存在且 Agent 版本与当前进程一致
+// （不同版本的 agent 对「何时写基准」的语义可能不同，跨版本的基准一律不可信）。
 func appliedBasisStampValid(runtimePath string) bool {
 	raw, err := os.ReadFile(appliedBasisStampPath(runtimePath))
 	if err != nil || len(raw) == 0 {
@@ -325,7 +318,7 @@ func appliedBasisStampValid(runtimePath string) bool {
 	if err := json.Unmarshal(raw, &stamp); err != nil {
 		return false
 	}
-	return stamp.Version == appliedBasisStampVersion
+	return stamp.AgentVersion != "" && stamp.AgentVersion == constants.Version
 }
 
 // readAppliedBasis 读取「上次应用到运行态的配置」。
@@ -386,7 +379,7 @@ func writeAppliedBasisFile(runtimePath string, data []byte) {
 		return
 	}
 	// 写信任戳：无戳 / 版本不符的 basis 在读取时按「不可信」处理。
-	stampRaw, err := json.Marshal(appliedBasisStamp{Version: appliedBasisStampVersion})
+	stampRaw, err := json.Marshal(appliedBasisStamp{AgentVersion: constants.Version})
 	if err != nil {
 		return
 	}
