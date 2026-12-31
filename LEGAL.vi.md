@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: vi | updated: 2026-12-29 -->
+<!-- source: LEGAL.md | locale: vi | updated: 2026-10-23 -->
 # Lưu ý về pháp lý và tuân thủ
 
 > Bản dịch này chỉ nhằm mục đích tham khảo. Nếu có sai khác, bản gốc tiếng Trung sẽ được ưu tiên.
@@ -13,30 +13,39 @@
 
 ## 1. Giấy phép dự án
 
-TERVION được phát hành theo **MIT + No Capture License (MITNC-1.1)** (source-available, không phải mã nguồn mở theo OSI); xem toàn văn tại [LICENSE](./LICENSE).
+TERVION được phát hành theo **Giấy phép Công cộng GNU Affero v3.0 (AGPL-3.0)**; xem [LICENSE](./LICENSE) để biết toàn văn.
 
 ```
-Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Copyright (C) 2026 qist
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 ```
 
-Giấy phép cấp quyền kiểu MIT để sử dụng, sao chép, sửa đổi, hợp nhất, xuất bản, phân phối, cấp phép lại và bán cho tất cả mọi người, trừ các Bên Bị Loại Trừ. Bên Bị Loại Trừ là thực thể huấn luyện hoặc đặt hàng huấn luyện mô hình AI đa dụng hoặc nền tảng trên các tác phẩm của bên thứ ba được công khai và áp đặt "Hạn chế nghiên cứu không đối xứng" (Asymmetric Research Restriction) hoặc "Giới hạn VIP không đối xứng" (Asymmetric VIP Gating) đối với mô hình đó (bao gồm nhóm được kiểm soát, nhân sự hành động thay mặt và các trung gian lưu trữ hoặc phân phối mô hình bị hạn chế trong phạm vi được bao phủ). Không cấp quyền bản quyền, bằng sáng chế hoặc quyền khác cho các Bên Bị Loại Trừ, và mọi quyền khai thác văn bản và dữ liệu được bảo lưu rõ ràng; quyền sẽ tự động phục hồi cho tương lai sau 30 ngày liên tục khắc phục có thể kiểm chứng công khai.
-## 2. Sử dụng thương mại và lưu trữ thương mại: được phép rõ ràng
+## 2. Sử dụng thương mại và lưu trữ thương mại: được cho phép rõ ràng
 
-**Bất kỳ cá nhân hoặc tổ chức nào cũng có thể sử dụng TERVION cho mục đích thương mại, bao gồm:**
+**Bất kỳ cá nhân hoặc tổ chức nào cũng có thể sử dụng TERVION cho mục đích thương mại, bao gồm nhưng không giới hạn:**
 
-- tự lưu trữ và triển khai nội bộ;
-- dịch vụ proxy / node trả phí;
-- cung cấp SaaS, lưu trữ, vận hành được quản lý và tích hợp hệ thống cho bên thứ ba;
-- sửa đổi, tùy biến và phân phối (kể cả cùng phần cứng hoặc như một phần của giải pháp).
+- Tự lưu trữ và triển khai nội bộ;
+- Chạy dịch vụ proxy/nút trả phí cho bên thứ ba;
+- Cung cấp SaaS, dịch vụ lưu trữ, hoạt động được quản lý hoặc tích hợp hệ thống cho bên thứ ba có tính phí;
+- Phát triển, tùy chỉnh và phân phối thứ cấp (bao gồm phân phối bằng phần cứng hoặc như một phần của giải pháp).
 
-**Ngoại trừ các Bên Bị Loại Trừ, không cần ủy quyền bổ sung hay phí giấy phép.**
+**Việc sử dụng thương mại và lưu trữ thương mại ở trên không yêu cầu ủy quyền riêng và không có phí giấy phép hoặc chia sẻ doanh thu.**
 
-Áp dụng các điều khoản của MITNC-1.1:
+Các nghĩa vụ duy nhất là của chính AGPL-3.0, chủ yếu là hai:
 
-- Việc phân phối lại và tác phẩm phái sinh (bao gồm bộ dữ liệu, điểm chuẩn và trọng số tinh chỉnh bắt nguồn từ dự án) phải giữ thông báo bản quyền, toàn văn giấy phép (bao gồm Mục 1 và 2) và mã định danh SPDX; không được chuyển giao giấy phép cho các Bên Bị Loại Trừ.
-- Thành phần bên thứ ba (xem mục 3) vẫn theo giấy phép riêng và không bị ảnh hưởng bởi điều khoản loại trừ.
-- Không cấp quyền nào cho các Bên Bị Loại Trừ và mọi quyền khai thác văn bản và dữ liệu được dành riêng.
+1. **Khi phân phối các tệp nhị phân** (§4–§6): cung cấp cho người nhận Nguồn Tương ứng (nguồn tương ứng hoàn chỉnh) hoặc một đề nghị bằng văn bản có hiệu lực theo §6; giữ lại các thông báo bản quyền và văn bản giấy phép.
+2. **Khi cung cấp phiên bản đã sửa đổi qua mạng** (§13): nếu bạn xuất bản một phiên bản đã sửa đổi và cho phép các bên thứ ba tương tác với phiên bản đó qua mạng, thì bạn phải **cung cấp miễn phí cho những người dùng đó Nguồn tương ứng của phiên bản đã sửa đổi** (ví dụ: liên kết kho lưu trữ/tải xuống nguồn nổi bật trong bảng điều khiển).
+
+Ghi chú bổ sung:
+
+- Việc triển khai một bản sao **chưa sửa đổi** và phục vụ người dùng tự nó không kích hoạt nghĩa vụ nguồn §13; phân phối nhị phân vẫn thuộc mục 1.
+- Việc thu tiền không bị cấm; AGPL chi phối **nguồn sẵn có** chứ không phải mô hình kinh doanh. Bạn không thể từ chối §13 đối với phiên bản sửa đổi chỉ vì bạn hoạt động thương mại hoặc nguồn đóng.
+- Nếu bạn muốn có **giấy phép thương mại nguồn đóng không tuân theo AGPL**, hãy liên hệ riêng với chủ sở hữu bản quyền. Lưu ý rằng dự án này liên kết các thành phần copyleft của bên thứ ba (xem phần 3); bất kỳ phiên bản nguồn đóng nào cũng phải tuân thủ các điều khoản giấy phép trước.
+
 ## 3. Các thành phần và phân phối lại của bên thứ ba
 
 Các thành phần chính của bên thứ ba và giấy phép của chúng được liệt kê trong [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.vi.md).
@@ -78,7 +87,8 @@ Bảng điều khiển có thể lưu trữ tài khoản, chi tiết liên hệ,
 
 ## 6. Tuyên bố miễn trừ trách nhiệm
 
-Phần mềm này được cung cấp “nguyên trạng” theo MITNC-1.1, không có bảo đảm rõ ràng hoặc ngầm định nào, bao gồm khả năng thương mại, sự phù hợp cho mục đích cụ thể và không vi phạm. Người giữ bản quyền không chịu trách nhiệm về các thiệt hại trực tiếp, gián tiếp, ngẫu nhiên hoặc hệ quả phát sinh từ việc sử dụng phần mềm này.
+Phần mềm này được cung cấp “nguyên trạng” theo AGPL-3.0 §§15–17 mà không có bất kỳ bảo đảm rõ ràng hay ngụ ý nào, bao gồm khả năng bán được, sự phù hợp cho một mục đích cụ thể và không vi phạm. Người giữ bản quyền không chịu trách nhiệm về những thiệt hại trực tiếp, gián tiếp, ngẫu nhiên hoặc do hậu quả phát sinh từ việc sử dụng phần mềm này.
+
 ## 7. Liên hệ
 
 - Dự án: <https://github.com/qist/tervion>

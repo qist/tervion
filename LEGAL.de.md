@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: de | updated: 2026-12-29 -->
+<!-- source: LEGAL.md | locale: de | updated: 2026-10-23 -->
 # Rechtliche Hinweise und Compliance-Hinweise
 
 > Diese Übersetzung dient nur der Orientierung. Bei Abweichungen ist der chinesische Originaltext maßgeblich.
@@ -13,30 +13,39 @@
 
 ## 1. Projektlizenz
 
-TERVION wird unter der **MIT + No Capture License (MITNC-1.1)** (source-available, kein OSI-Open-Source) veröffentlicht; den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
+TERVION wird unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** veröffentlicht; Den vollständigen Text finden Sie unter [LICENSE](./LICENSE).
 
 ```
-Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Copyright (C) 2026 qist
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 ```
 
-Die Lizenz gewährt MIT-artige Rechte zur Nutzung, Vervielfältigung, Änderung, Zusammenführung, Veröffentlichung, Verteilung, Unterlizenzierung und Veräußerung an alle außer Excluded Parties. Eine Excluded Party ist eine Einrichtung, die ein allgemeines oder Basis-KI-Modell auf öffentlich verfügbaren Werken Dritter trainiert oder trainieren lässt und für dieses Modell eine „Asymmetrische Forschungsbeschränkung“ (Asymmetric Research Restriction) oder ein „Asymmetrisches VIP-Gating“ (Asymmetric VIP Gating) anwendet (einschließlich ihrer Controlled Group, der für sie handelnden Personen und der Vermittler, die das beschränkte Modell im erfassten Umfang hosten oder verbreiten). Excluded Parties werden keine Urheberrechts-, Patent- oder sonstigen Rechte gewährt; alle Rechte auf Text- und Data-Mining bleiben ausdrücklich vorbehalten. Nach 30 aufeinanderfolgenden Tagen öffentlich nachprüfbarer Abstellung werden die Rechte für die Zukunft automatisch wiederhergestellt.
 ## 2. Kommerzielle Nutzung und kommerzielles Hosting: ausdrücklich erlaubt
 
-**Jede Einzelperson oder Organisation kann TERVION für kommerzielle Zwecke nutzen, einschließlich:**
+**Jede Einzelperson oder Organisation darf TERVION für kommerzielle Zwecke nutzen, einschließlich, aber nicht beschränkt auf:**
 
-- Self-Hosting und interne Bereitstellung;
-- kostenpflichtige Proxy-/Node-Dienste;
-- SaaS, Hosting, verwaltete Vorgänge und Systemintegration gegen Entgelt;
-- Änderung, Anpassung und Verteilung (auch mit Hardware oder als Gesamtlösung).
+- Selbsthosting und interne Bereitstellung;
+- Betrieb eines kostenpflichtigen Proxy-/Knotendienstes für Dritte;
+- Bereitstellung von SaaS, Hosting, verwaltetem Betrieb oder Systemintegration für Dritte gegen Gebühr;
+- Sekundärentwicklung, Anpassung und Vertrieb (einschließlich Lieferung mit Hardware oder als Teil einer Lösung).
 
-**Mit Ausnahme der Excluded Parties ist keine zusätzliche Genehmigung und keine Lizenzgebühr erforderlich.**
+**Für die oben genannte kommerzielle Nutzung und das kommerzielle Hosting ist keine gesonderte Genehmigung und keine Lizenzgebühr oder Umsatzbeteiligung erforderlich.**
 
-Zu beachten sind die Bedingungen von MITNC-1.1:
+Die einzigen Verpflichtungen sind die von AGPL-3.0 selbst, hauptsächlich zwei:
 
-- Weiterverbreitungen und abgeleitete Werke (einschließlich aus dem Projekt abgeleiteter Datensätze, Benchmarks und fein abgestimmter Gewichte) müssen den Urheberrechtshinweis, den vollständigen Lizenztext (einschließlich der Abschnitte 1 und 2) und die SPDX-Kennung beibehalten; eine Lizenz darf nicht an Excluded Parties weitergegeben werden.
-- Komponenten Dritter (siehe Abschnitt 3) unterliegen weiterhin ihren eigenen Lizenzen und sind vom Ausschluss nicht betroffen.
-- Excluded Parties werden keine Rechte gewährt; Rechte zur Text- und Datenextraktion bleiben vorbehalten.
+1. **Beim Verteilen von Binärdateien** (§4–§6): Stellen Sie den Empfängern die entsprechende Quelle (vollständige entsprechende Quelle) oder ein wirksames schriftliches Angebot gemäß §6 zur Verfügung; Urheberrechtshinweise und den Lizenztext behalten.
+2. **Bei der Bereitstellung einer modifizierten Version über ein Netzwerk** (§13): Wenn Sie eine modifizierte Version veröffentlichen und Dritte über ein Netzwerk damit interagieren lassen, müssen Sie **diesen Benutzern die entsprechende Quelle der modifizierten Version kostenlos anbieten** (z. B. einen prominenten Quell-Download-/Repository-Link im Panel).
+
+Zusätzliche Hinweise:
+
+- Die Bereitstellung einer **unveränderten** Kopie und die Bereitstellung von Benutzern löst für sich genommen nicht die Quellenpflicht gemäß §13 aus; Das Verteilen von Binärdateien fällt immer noch unter Punkt 1.
+- Das Aufladen von Geld ist nicht verboten; AGPL regelt die **Quellenverfügbarkeit**, nicht das Geschäftsmodell. Sie können §13 für eine geänderte Version nicht einfach deshalb ablehnen, weil Sie kommerziell oder Closed-Source arbeiten.
+- Wenn Sie eine **kommerzielle Closed-Source-Lizenz wünschen, die nicht der AGPL unterliegt**, wenden Sie sich separat an den Urheberrechtsinhaber. Beachten Sie, dass dieses Projekt copyleft-Komponenten von Drittanbietern verknüpft (siehe Abschnitt 3); Jede Closed-Source-Version muss zuerst deren Lizenzbedingungen einhalten.
+
 ## 3. Komponenten von Drittanbietern und Weiterverbreitung
 
 Die wichtigsten Komponenten von Drittanbietern und ihre Lizenzen sind in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.de.md) aufgeführt.
@@ -78,7 +87,8 @@ Das Panel kann Konten, Kontaktdaten, Bestellungen, Zahlungsrückrufe, Abonnement
 
 ## 6. Haftungsausschluss
 
-Diese Software wird nach MITNC-1.1 „wie besehen“ bereitgestellt, ohne jegliche ausdrückliche oder stillschweigende Garantie, einschließlich Marktgängigkeit, Eignung für einen bestimmten Zweck und Nichtverletzung. Der Urheberrechtsinhaber haftet nicht für direkte, indirekte, zufällige oder Folgeschäden, die sich aus der Nutzung dieser Software ergeben.
+Diese Software wird „wie besehen“ gemäß AGPL-3.0 §§15–17 bereitgestellt, ohne jegliche ausdrückliche oder stillschweigende Garantie, einschließlich Marktgängigkeit, Eignung für einen bestimmten Zweck und Nichtverletzung. Der Urheberrechtsinhaber haftet nicht für direkte, indirekte, zufällige oder Folgeschäden, die sich aus der Nutzung dieser Software ergeben.
+
 ## 7. Kontakt
 
 - Projekt: <https://github.com/qist/tervion>

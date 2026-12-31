@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: tr | updated: 2026-12-29 -->
+<!-- source: LEGAL.md | locale: tr | updated: 2026-10-23 -->
 # Yasal ve Uyumluluk Notları
 
 > Bu çeviri yalnızca kolaylık sağlamak içindir. Tutarsızlık olması durumunda Çince asıl metin geçerlidir.
@@ -13,30 +13,39 @@
 
 ## 1. Proje lisansı
 
-TERVION, **MIT + No Capture License (MITNC-1.1)** (source-available, OSI açık kaynak değil) altında yayımlanmıştır; tam metin için [LICENSE](./LICENSE) dosyasına bakın.
+TERVION, **GNU Affero Genel Kamu Lisansı v3.0 (AGPL-3.0)** kapsamında yayımlanmıştır; tam metin için bkz. [LICENSE](./LICENSE).
 
 ```
-Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Copyright (C) 2026 qist
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 ```
 
-Lisans, MIT tarzı kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtma, alt lisanslama ve satma haklarını Hariç Tutulan Taraflar dışındaki herkese verir. Hariç Tutulan Taraf, kamuya açık üçüncü taraf eserler üzerinde genel amaçlı veya temel bir yapay zekâ modeli eğiten ya da eğitimini sipariş eden ve bu modele "Asimetrik Araştırma Kısıtlaması" (Asymmetric Research Restriction) veya "Asimetrik VIP Geçitleme" (Asymmetric VIP Gating) uygulayan kuruluştur (kontrol grubu, onun adına hareket eden personel ve kapsam dahilinde kısıtlı modeli barındıran veya dağıtan aracılar dahil). Hariç Tutulan Taraflara telif hakkı, patent veya başka bir hak verilmez ve metin ile veri madenciliği hakları açıkça saklı tutulur; 30 gün üst üste kamu tarafından doğrulanabilir düzeltme sonrasında haklar ileriye dönük olarak otomatik şekilde yeniden başlar.
-## 2. Ticari kullanım ve ticari barındırma: açıkça izin verildi
+## 2. Ticari kullanım ve ticari barındırma: açıkça izin verilir
 
-**Herhangi bir kişi veya kuruluş TERVION'u aşağıdaki ticari amaçlarla kullanabilir:**
+**Herhangi bir kişi veya kuruluş TERVION'yi aşağıdakiler dahil ancak bunlarla sınırlı olmamak üzere ticari amaçlarla kullanabilir:**
 
-- kendi barındırma ve dahili dağıtım;
-- ücretli proxy / node hizmetleri;
-- üçüncü taraflara SaaS, barındırma, yönetilen operasyon ve sistem entegrasyonu sağlama;
-- değiştirme, özelleştirme ve dağıtma (donanımla birlikte veya bir çözümün parçası olarak dahil).
+- Kendi kendine barındırma ve dahili dağıtım;
+- Üçüncü taraflar için ücretli bir proxy/düğüm hizmeti çalıştırmak;
+- Ücret karşılığında üçüncü taraflara SaaS, barındırma, yönetilen operasyonlar veya sistem entegrasyonu sağlamak;
+- İkincil geliştirme, özelleştirme ve dağıtım (donanımla birlikte veya bir çözümün parçası olarak teslimat dahil).
 
-**Hariç Tutulan Taraflar dışında ek yetki veya lisans ücreti gerekmez.**
+**Yukarıdaki ticari kullanım ve ticari barındırma ayrı bir yetkilendirme, lisans ücreti veya gelir paylaşımı gerektirmez.**
 
-MITNC-1.1 koşulları uygulanır:
+Tek yükümlülük AGPL-3.0'ın kendisidir, esas olarak iki tanesi:
 
-- Yeniden dağıtımlar ve türev eserler (projeden türetilen veri kümeleri, kıyaslamalar ve ince ayarlanmış ağırlıklar dahil), telif hakkı bildirimini, tam lisans metnini (Bölüm 1 ve 2 dahil) ve SPDX tanımlayıcısını korumalıdır; hiçbir lisans Hariç Tutulan Taraflara aktarılamaz.
-- Üçüncü taraf bileşenler (bölüm 3) kendi lisanslarına tabi kalmaya devam eder ve hariç tutmadan etkilenmez.
-- Hariç Tutulan Taraflara hiçbir hak verilmez ve metin ile veri madenciliği hakları saklı tutulur.
+1. **İkili dosyaları dağıtırken** (§4–§6): alıcılara İlgili Kaynağı (ilgili kaynağın tamamını) veya §6 uyarınca etkili bir yazılı teklif sağlayın; telif hakkı bildirimlerini ve lisans metnini saklayın.
+2. **Ağ üzerinden değiştirilmiş bir sürüm sağlarken** (§13): Değiştirilmiş bir sürüm yayınlarsanız ve üçüncü tarafların ağ üzerinden onunla etkileşime girmesine izin verirseniz, **bu kullanıcılara değiştirilmiş sürümün İlgili Kaynağını ücretsiz olarak sunmalısınız** (örneğin, panelde belirgin bir kaynak indirme/depo bağlantısı).
+
+Ek notlar:
+
+- **Değiştirilmemiş** bir kopyanın dağıtılması ve kullanıcılara sunulması tek başına §13 kaynak yükümlülüğünü tetiklemez; ikili dosyaları dağıtmak hala 1. maddenin kapsamına giriyor.
+- Para istemek yasak değildir; AGPL, iş modelini değil, **kaynak kullanılabilirliğini** yönetir. Sırf ticari olarak veya kapalı kaynakla çalıştığınız için §13'ün değiştirilmiş bir versiyonunu reddedemezsiniz.
+- **AGPL'ye tabi olmayan kapalı kaynaklı bir ticari lisans** istiyorsanız telif hakkı sahibiyle ayrıca iletişime geçin. Bu projenin üçüncü taraf copyleft bileşenlerini birbirine bağladığını unutmayın (bkz. bölüm 3); herhangi bir kapalı kaynak sürümünün önce lisans koşullarına uyması gerekir.
+
 ## 3. Üçüncü taraf bileşenler ve yeniden dağıtım
 
 Ana üçüncü taraf bileşenleri ve lisansları [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.tr.md)'de listelenmiştir.
@@ -76,9 +85,10 @@ Panel, hesapları, iletişim ayrıntılarını, siparişleri, ödeme geri aramal
 - Veritabanlarına, yedeklemelere, sertifika özel anahtarlarına ve ödeme kimlik bilgilerine erişim kontrolü ve şifreleme uygulayın;
 - Sınır ötesi dağıtım sırasında sınır ötesi veri aktarımı değerlendirmelerini tamamlayın.
 
-## 6. Sorumluluk reddi
+## 6. Sorumluluk reddi beyanı
 
-Bu yazılım MITNC-1.1 kapsamında “olduğu gibi” sağlanır; ticari uygunluk, belirli bir amaca uygunluk ve ihlal etmeme dahil açık veya zımni hiçbir garanti yoktur. Telif hakkı sahibi, bu yazılımın kullanımından doğan doğrudan, dolaylı, rastgele veya sonuçsal zararlardan sorumlu değildir.
+Bu yazılım, AGPL-3.0 §§15–17 kapsamında, ticarete elverişlilik, belirli bir amaca uygunluk ve ihlal etmeme dahil olmak üzere herhangi bir açık veya zımni garanti olmaksızın "olduğu gibi" sağlanmaktadır. Telif hakkı sahibi, bu yazılımın kullanımından kaynaklanan doğrudan, dolaylı, tesadüfi veya sonuç olarak ortaya çıkan zararlardan sorumlu değildir.
+
 ## 7. İletişim
 
 - Proje: <https://github.com/qist/tervion>

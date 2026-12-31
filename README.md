@@ -35,24 +35,25 @@
 
 ## 许可证
 
-本项目以 **MIT + No Capture License (MITNC-1.1)**（source-available，非 OSI 开源）发布，全文见 [LICENSE](./LICENSE)。
+本项目以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，全文见 [LICENSE](./LICENSE)。
 
 ```
-Copyright (c) 2026 qist
+Copyright (C) 2026 qist
 ```
 
 ### 商业使用与商业托管
 
-**允许任何个人或组织将本项目用于商业目的，包括自建运营、收费服务、SaaS / 托管 / 代运维，以及二次开发与分发；除下述排除对象外，无需另行授权或支付许可费。**
+**允许任何个人或组织将本项目用于商业目的，包括自建运营、收费服务、SaaS / 托管 / 代运维，以及二次开发与分发；无需另行授权或支付许可费。**
 
-MITNC-1.1 要点：
+需要遵守的 AGPL-3.0 义务：
 
-- 除 Excluded Party 外，授予 MIT 式使用、复制、修改、合并、发布、分发、再许可和销售权利；Excluded Party 指在公开可获取的第三方作品上训练或委托训练通用/基础 AI 模型，并对其模型实施「不对称研究限制」或「不对称 VIP 门控」的实体（含其控制集团、代表其行事的人员，以及为相关模型提供托管或分发服务的中介）；停止相关行为连续 30 天后可恢复未来权利。
-- 再分发或衍生作品（含由本项目衍生的数据集、基准与微调权重）须保留版权声明、完整许可文本（含第 1、2 节）与 SPDX 标识；不得向 Excluded Party 传递许可；文本与数据挖掘权利明确保留。
-- 第三方组件（含 LGPL-3.0 的 `juju/ratelimit`、MPL-2.0 的 xray-core 等，以及独立 `sing-box` 二进制）适用各自许可证，不受排除条款影响，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
+- 分发二进制时，向接收者提供完整对应源码并保留版权/许可声明；
+- 如果发布了**修改版**并让第三方通过网络使用，需向这些用户免费提供修改版的对应源码（AGPL §13）；
+- 未修改地原样托管不因托管行为触发 §13。
 
-完整说明、地区合规提示见：
+完整说明、地区合规提示、第三方组件许可见：
 
-- [LEGAL.md](./LEGAL.md) — 法律与合规说明
+- [LEGAL.md](./LEGAL.md) — 法律与合规说明（许可证、商业托管政策、地区合规、数据保护、免责声明）
 - [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) — 第三方组件与许可证
+
 > 注意：当前依赖树中不含 `sing` / `sing-shadowsocks`。随产品分发的独立 `sing-box` 程序采用 GPL-3.0-or-later；若一并分发，需提供对应源码，见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。

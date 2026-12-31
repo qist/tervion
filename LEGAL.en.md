@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: en | updated: 2026-12-29 -->
+<!-- source: LEGAL.md | locale: en | updated: 2026-10-23 -->
 # Legal and Compliance Notes
 
 > Languages: [简体中文](LEGAL.md) · English · [繁體中文](LEGAL.zh-TW.md) · [Русский](LEGAL.ru.md) · [日本語](LEGAL.ja.md) · [한국어](LEGAL.ko.md) · [Deutsch](LEGAL.de.md) · [Français](LEGAL.fr.md) · [Español](LEGAL.es.md) · [Português](LEGAL.pt.md) · [Türkçe](LEGAL.tr.md) · [Bahasa Indonesia](LEGAL.id.md) · [ไทย](LEGAL.th.md) · [Tiếng Việt](LEGAL.vi.md) · [العربية](LEGAL.ar.md) · [فارسی](LEGAL.fa.md)
@@ -11,30 +11,39 @@
 
 ## 1. Project license
 
-TERVION is released under the **MIT + No Capture License (MITNC-1.1)** (source-available, not OSI open source); see [LICENSE](./LICENSE) for the full text.
+TERVION is released under the **GNU Affero General Public License v3.0 (AGPL-3.0)**; see [LICENSE](./LICENSE) for the full text.
 
 ```
-Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Copyright (C) 2026 qist
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 ```
 
-The license grants MIT-style rights to use, copy, modify, merge, publish, distribute, sublicense and sell to everyone except Excluded Parties. An Excluded Party is an entity that trains or commissions a general-purpose or foundation AI model on publicly available third-party works and imposes an "Asymmetric Research Restriction" or "Asymmetric VIP Gating" on that model (including its Controlled Group, personnel acting for it, and intermediaries hosting or distributing the restricted model to the extent covered). No copyright, patent or other rights are granted to Excluded Parties, and all text-and-data-mining rights are expressly reserved; prospective rights resume automatically after 30 consecutive days of publicly verifiable cure.
-## 2. Commercial use and commercial hosting: explicitly permitted
+## 2. Commercial use and commercial hosting: expressly allowed
 
-**Any individual or organization may use TERVION for commercial purposes, including:**
+**Any individual or organization may use TERVION for commercial purposes, including but not limited to:**
 
-- self-hosting and internal deployment;
-- paid proxy / node operation services;
-- SaaS, hosting, managed operations and system integration for third parties;
-- modification, customization and distribution (including with hardware or as part of a solution).
+- Self-hosting and internal deployment;
+- Running a paid proxy/node service for third parties;
+- Providing SaaS, hosting, managed operations or systems integration to third parties for a fee;
+- Secondary development, customization and distribution (including delivery with hardware or as part of a solution).
 
-**Except for Excluded Parties, no additional authorization or license fee is required.**
+**The above commercial use and commercial hosting require no separate authorization and no license fee or revenue share.**
 
-The MITNC-1.1 terms apply:
+The only obligations are those of AGPL-3.0 itself, mainly two:
 
-- Redistributions and derivative works (including datasets, benchmarks and fine-tuned weights derived from the project) must retain the copyright notice, the full license text (including Sections 1 and 2) and the SPDX identifier; no license may be passed through to Excluded Parties.
-- Third-party components (see section 3) remain under their own licenses and are not affected by the exclusion.
-- No rights are granted to Excluded Parties, and all text-and-data-mining rights are reserved.
+1. **When distributing binaries** (§4–§6): provide recipients with the Corresponding Source (complete corresponding source), or an effective written offer under §6; retain copyright notices and the license text.
+2. **When providing a modified version over a network** (§13): if you publish a modified version and let third parties interact with it over a network, you must **offer those users the Corresponding Source of the modified version free of charge** (for example, a prominent source download/repository link in the panel).
+
+Additional notes:
+
+- Deploying an **unmodified** copy and serving users does not, by itself, trigger the §13 source obligation; distributing binaries still falls under item 1.
+- Charging money is not prohibited; AGPL governs **source availability**, not the business model. You cannot refuse §13 for a modified version simply because you operate commercially or closed-source.
+- If you want a **closed-source commercial license not subject to AGPL**, contact the copyright holder separately. Note that this project links third-party copyleft components (see section 3); any closed-source version must comply with their license terms first.
+
 ## 3. Third-party components and redistribution
 
 The main third-party components and their licenses are listed in [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
@@ -76,7 +85,8 @@ The panel may store accounts, contact details, orders, payment callbacks, subscr
 
 ## 6. Disclaimer
 
-This software is provided “as is” under MITNC-1.1, without any express or implied warranty, including but not limited to merchantability, fitness for a particular purpose and non-infringement. The copyright holder is not liable for direct, indirect, incidental or consequential damages arising from use of this software.
+This software is provided “as is” under AGPL-3.0 §§15–17, without any express or implied warranty, including merchantability, fitness for a particular purpose and non-infringement. The copyright holder is not liable for direct, indirect, incidental or consequential damages arising from use of this software.
+
 ## 7. Contact
 
 - Project: <https://github.com/qist/tervion>

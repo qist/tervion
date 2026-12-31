@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: id | updated: 2026-12-29 -->
+<!-- source: LEGAL.md | locale: id | updated: 2026-10-23 -->
 # Catatan Hukum dan Kepatuhan
 
 > Terjemahan ini disediakan untuk kemudahan. Jika ada perbedaan, teks asli bahasa Mandarin yang berlaku.
@@ -13,30 +13,39 @@
 
 ## 1. Lisensi proyek
 
-TERVION dirilis di bawah **MIT + No Capture License (MITNC-1.1)** (source-available, bukan open source OSI); lihat [LICENSE](./LICENSE) untuk teks lengkap.
+TERVION dirilis di bawah **GNU Affero General Public License v3.0 (AGPL-3.0)**; lihat [LICENSE](./LICENSE) untuk teks selengkapnya.
 
 ```
-Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Copyright (C) 2026 qist
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 ```
 
-Lisensi ini memberikan hak bergaya MIT untuk menggunakan, menyalin, mengubah, menggabungkan, menerbitkan, mendistribusikan, mensublisensikan, dan menjual kepada semua orang kecuali Pihak yang Dikecualikan. Pihak yang Dikecualikan adalah entitas yang melatih atau memerintahkan pelatihan model AI serbaguna atau fondasi pada karya pihak ketiga yang tersedia untuk umum dan menerapkan "Pembatasan Penelitian Asimetris" (Asymmetric Research Restriction) atau "Gerbang VIP Asimetris" (Asymmetric VIP Gating) pada model tersebut (termasuk Grup Terkendali, personel yang bertindak atas namanya, dan perantara yang meng-host atau mendistribusikan model yang dibatasi sejauh cakupannya). Tidak ada hak cipta, paten, atau hak lain yang diberikan kepada Pihak yang Dikecualikan, dan semua hak penambangan teks dan data secara tegas dicadangkan; hak dilanjutkan secara otomatis untuk masa depan setelah 30 hari berturut-turut perbaikan yang dapat diverifikasi publik.
-## 2. Penggunaan komersial dan hosting komersial: secara eksplisit diizinkan
+## 2. Penggunaan komersial dan hosting komersial: diperbolehkan secara tegas
 
-**Setiap orang atau organisasi dapat menggunakan TERVION untuk tujuan komersial, termasuk:**
+**Setiap individu atau organisasi dapat menggunakan TERVION untuk tujuan komersial, termasuk namun tidak terbatas pada:**
 
-- hosting mandiri dan penyebaran internal;
-- layanan proxy / node berbayar;
-- SaaS, hosting, operasi terkelola dan integrasi sistem untuk pihak ketiga;
-- modifikasi, kustomisasi dan distribusi (termasuk bersama perangkat keras atau sebagai bagian dari solusi).
+- Hosting mandiri dan penerapan internal;
+- Menjalankan layanan proxy/node berbayar untuk pihak ketiga;
+- Menyediakan SaaS, hosting, operasi terkelola, atau integrasi sistem kepada pihak ketiga dengan biaya tertentu;
+- Pengembangan, penyesuaian, dan distribusi sekunder (termasuk pengiriman dengan perangkat keras atau sebagai bagian dari solusi).
 
-**Kecuali Pihak yang Dikecualikan, tidak diperlukan izin tambahan atau biaya lisensi.**
+**Penggunaan komersial dan hosting komersial di atas tidak memerlukan otorisasi terpisah dan tidak ada biaya lisensi atau bagi hasil.**
 
-Ketentuan MITNC-1.1 berlaku:
+Satu-satunya kewajiban adalah kewajiban AGPL-3.0 itu sendiri, terutama dua:
 
-- Redistribusi dan karya turunan (termasuk kumpulan data, tolok ukur, dan bobot yang disetel ulang dari proyek) harus mempertahankan pemberitahuan hak cipta, teks lisensi lengkap (termasuk Bagian 1 dan 2), dan pengenal SPDX; lisensi tidak boleh diteruskan kepada Pihak yang Dikecualikan.
-- Komponen pihak ketiga (lihat bagian 3) tetap tunduk pada lisensi masing-masing dan tidak terpengaruh oleh pengecualian.
-- Tidak ada hak yang diberikan kepada Pihak yang Dikecualikan dan semua hak ekstraksi teks dan data dicadangkan.
+1. **Saat mendistribusikan binari** (§4–§6): berikan Sumber Koresponden kepada penerima (sumber koresponden lengkap), atau penawaran tertulis yang efektif berdasarkan §6; menyimpan pemberitahuan hak cipta dan teks lisensi.
+2. **Saat menyediakan versi modifikasi melalui jaringan** (§13): jika Anda memublikasikan versi modifikasi dan membiarkan pihak ketiga berinteraksi dengannya melalui jaringan, Anda harus **menawarkan kepada pengguna tersebut Sumber Sesuai dari versi modifikasi secara gratis** (misalnya, tautan unduhan/repositori sumber terkemuka di panel).
+
+Catatan tambahan:
+
+- Menyebarkan salinan **yang tidak dimodifikasi** dan melayani pengguna tidak dengan sendirinya memicu kewajiban sumber §13; mendistribusikan biner masih termasuk dalam item 1.
+- Menagih uang tidak dilarang; AGPL mengatur **ketersediaan sumber**, bukan model bisnis. Anda tidak dapat menolak §13 untuk versi modifikasi hanya karena Anda beroperasi secara komersial atau sumber tertutup.
+- Jika Anda menginginkan **lisensi komersial sumber tertutup yang tidak tunduk pada AGPL**, hubungi pemegang hak cipta secara terpisah. Perhatikan bahwa proyek ini menghubungkan komponen copyleft pihak ketiga (lihat bagian 3); versi sumber tertutup apa pun harus mematuhi ketentuan lisensinya terlebih dahulu.
+
 ## 3. Komponen pihak ketiga dan redistribusi
 
 Komponen pihak ketiga utama dan lisensinya tercantum di [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.id.md).
@@ -78,7 +87,8 @@ Panel dapat menyimpan akun, detail kontak, pesanan, panggilan balik pembayaran, 
 
 ## 6. Penafian
 
-Perangkat lunak ini disediakan “apa adanya” di bawah MITNC-1.1, tanpa jaminan tersurat maupun tersirat, termasuk kelayakan untuk diperdagangkan, kesesuaian untuk tujuan tertentu dan non-pelanggaran. Pemegang hak cipta tidak bertanggung jawab atas kerugian langsung, tidak langsung, insidental, atau konsekuensial yang timbul dari penggunaan perangkat lunak ini.
+Perangkat lunak ini disediakan “sebagaimana adanya” berdasarkan AGPL-3.0 §§15–17, tanpa jaminan tersurat maupun tersirat, termasuk kelayakan untuk diperdagangkan, kesesuaian untuk tujuan tertentu, dan non-pelanggaran. Pemegang hak cipta tidak bertanggung jawab atas kerugian langsung, tidak langsung, insidental, atau konsekuensial yang timbul dari penggunaan perangkat lunak ini.
+
 ## 7. Kontak
 
 - Proyek: <https://github.com/qist/tervion>

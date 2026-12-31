@@ -1,4 +1,4 @@
-<!-- source: README.md | locale: tr | updated: 2026-12-29 -->
+<!-- source: README.md | locale: tr | updated: 2026-10-23 -->
 # TERVION
 
 > Diller: [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md) · Türkçe · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
@@ -14,24 +14,25 @@ Proxy hizmeti operasyon paneli (Panel + Temsilci + istemci portalı): Düğümle
 
 ## Lisans
 
-Bu proje **MIT + No Capture License (MITNC-1.1)** (source-available, OSI açık kaynak değil) altında yayımlanmıştır; tam metin için [LICENSE](./LICENSE) dosyasına bakın.
+Bu proje **GNU Affero Genel Kamu Lisansı v3.0 (AGPL-3.0)** kapsamında yayınlanmıştır; tam metin için bkz. [LICENSE](./LICENSE).
 
 ```
-Copyright (c) 2026 qist
+Copyright (C) 2026 qist
 ```
 
 ### Ticari kullanım ve ticari barındırma
 
-**Herhangi bir kişi veya kuruluş, kendi barındırma, ücretli hizmetler, SaaS / barındırma / yönetilen operasyonlar ve değiştirme veya yeniden dağıtma dahil ticari amaçlarla bu projeyi kullanabilir. Aşağıda açıklanan hariç tutulan taraflar dışında ek yetki veya lisans ücreti gerekmez.**
+**Herhangi bir kişi veya kuruluş bu projeyi, kendi kendine barındırılan işlemler, ücretli hizmetler, SaaS / barındırma / yönetilen işlemler ve değişiklik veya yeniden dağıtım dahil olmak üzere, ek yetki veya lisans ücreti olmadan ticari amaçlarla kullanabilir.**
 
-MITNC-1.1 önemli noktaları:
+AGPL-3.0 yükümlülüklerine uymalısınız:
 
-- MIT tarzı kullanma, kopyalama, değiştirme, birleştirme, yayımlama, dağıtma, alt lisanslama ve satma hakları Hariç Tutulan Taraflar dışındaki herkese verilir. Hariç Tutulan Taraf, kamuya açık üçüncü taraf eserler üzerinde genel amaçlı veya temel bir yapay zekâ modeli eğiten ya da eğitimini sipariş eden ve bu modele "Asimetrik Araştırma Kısıtlaması" (Asymmetric Research Restriction) veya "Asimetrik VIP Geçitleme" (Asymmetric VIP Gating) uygulayan kuruluştur (kontrol grubu, onun adına hareket eden personel ve kapsam dahilinde kısıtlı modeli barındıran veya dağıtan aracılar dahil); 30 gün üst üste düzeltme sonrasında haklar ileriye dönük olarak yeniden başlar.
-- Yeniden dağıtımlar ve türev eserler (projeden türetilen veri kümeleri, kıyaslamalar ve ince ayarlanmış ağırlıklar dahil), telif hakkı bildirimini, tam lisans metnini (Bölüm 1 ve 2 dahil) ve SPDX tanımlayıcısını korumalıdır; hiçbir lisans Hariç Tutulan Taraflara aktarılamaz; metin ve veri madenciliği hakları açıkça saklıdır.
-- Üçüncü taraf bileşenler (LGPL-3.0 altındaki `juju/ratelimit`, MPL-2.0 altındaki xray-core ve ayrı `sing-box` ikili dosyası dahil) kendi lisanslarına tabi kalır ve hariç tutmadan etkilenmez ([THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) dosyasına bakın).
+- İkili dosyaları dağıtırken, alıcılara ilgili kaynağın tamamını sağlayın ve telif hakkı ile lisans bildirimlerini saklayın;
+- **Değiştirilmiş bir sürüm** yayınlarsanız ve üçüncü tarafların bunu bir ağ üzerinden kullanmasına izin verirseniz, bu kullanıcılara değiştirilmiş sürümün ilgili kaynağını ücretsiz olarak sunmalısınız (AGPL §13);
+- Değiştirilmemiş bir kopyanın barındırılması, yalnızca barındırma nedeniyle §13'ü tetiklemez.
 
-Tam ayrıntılar ve bölgesel uyum notları için:
+Tüm ayrıntılar, bölgesel uyumluluk notları ve üçüncü taraf bileşenleri için bkz.:
 
-- [LEGAL.tr.md](./LEGAL.tr.md) — yasal ve uyum notları
+- [LEGAL.tr.md](./LEGAL.tr.md) — yasal ve uyumluluk notları (lisans, ticari barındırma politikası, bölgesel uyumluluk, veri koruma, sorumluluk reddi beyanı)
 - [THIRD_PARTY_LICENSES.tr.md](./THIRD_PARTY_LICENSES.tr.md) — üçüncü taraf bileşenler ve lisanslar
+
 > Not: Mevcut bağımlılık ağacı `sing` / `sing-shadowsocks` içermiyor. Ayrı olarak dağıtılan `sing-box` programı GPL-3.0 veya üstüdür; ürününüzle birlikte gönderirseniz ilgili kaynağı sağlayın (bkz. [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).

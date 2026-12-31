@@ -1,4 +1,4 @@
-<!-- source: LEGAL.md | locale: es | updated: 2026-12-29 -->
+<!-- source: LEGAL.md | locale: es | updated: 2026-10-23 -->
 # Notas legales y de cumplimiento
 
 > Esta traducción se ofrece únicamente para facilitar la consulta. En caso de discrepancia, prevalece el original en chino.
@@ -11,32 +11,41 @@
 >
 > *Esta traducción se proporciona para su comodidad. Si difiere del original chino, prevalecerá la versión china.*
 
-## 1. Licencia del proyecto
+## 1. Licencia de proyecto
 
-TERVION se publica bajo la **MIT + No Capture License (MITNC-1.1)** (source-available, no es código abierto OSI); consulte [LICENSE](./LICENSE) para obtener el texto completo.
+TERVION se publica bajo la **Licencia pública general GNU Affero v3.0 (AGPL-3.0)**; consulte [LICENSE](./LICENSE) para obtener el texto completo.
 
 ```
-Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Copyright (C) 2026 qist
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 ```
 
-La licencia concede derechos de estilo MIT para usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y vender a todos, excepto a las Partes Excluidas. Una Parte Excluida es una entidad que entrena o encarga el entrenamiento de un modelo de IA general o de base con obras de terceros disponibles públicamente y le impone a ese modelo una «restricción de investigación asimétrica» (Asymmetric Research Restriction) o un «acceso VIP asimétrico» (Asymmetric VIP Gating) (incluido su grupo controlado, el personal que actúa en su nombre y los intermediarios que alojan o distribuyen el modelo restringido en la medida cubierta). No se conceden derechos de autor, patentes ni otros derechos a las Partes Excluidas, y todos los derechos de minería de textos y datos quedan expresamente reservados; los derechos se restablecen automáticamente con efecto futuro tras 30 días consecutivos de subsanación verificable públicamente.
-## 2. Uso comercial y alojamiento comercial: explícitamente permitido
+## 2. Uso comercial y hosting comercial: expresamente permitido
 
-**Cualquier persona u organización puede utilizar TERVION con fines comerciales, incluidos:**
+**Cualquier individuo u organización puede utilizar TERVION con fines comerciales, incluidos, entre otros:**
 
-- autohospedaje e implementación interna;
-- servicios de pago de proxy / nodos;
-- SaaS, alojamiento, operación gestionada e integración de sistemas para terceros;
-- modificación, personalización y distribución (incluso con hardware o como parte de una solución).
+- Autohospedaje e implementación interna;
+- Ejecutar un servicio de proxy/nodo pago para terceros;
+- Proporcionar SaaS, alojamiento, operaciones gestionadas o integración de sistemas a terceros a cambio de una tarifa;
+- Desarrollo secundario, personalización y distribución (incluida la entrega con hardware o como parte de una solución).
 
-**Salvo las Partes Excluidas, no se requiere autorización adicional ni pago de licencia.**
+**El uso comercial y el alojamiento comercial mencionados anteriormente no requieren autorización por separado ni tarifa de licencia ni participación en los ingresos.**
 
-Se aplican los términos de MITNC-1.1:
+Las únicas obligaciones son las de la propia AGPL-3.0, principalmente dos:
 
-- Las redistribuciones y obras derivadas (incluidos conjuntos de datos, benchmarks y pesos ajustados derivados del proyecto) deben conservar el aviso de derechos de autor, el texto completo de la licencia (incluidas las secciones 1 y 2) y el identificador SPDX; no se puede transferir ninguna licencia a las Partes Excluidas.
-- Los componentes de terceros (consulte la sección 3) siguen bajo sus propias licencias y no se ven afectados por la exclusión.
-- No se conceden derechos a las Partes Excluidas y se reservan todos los derechos de extracción de texto y datos.
+1. **Al distribuir archivos binarios** (§4–§6): proporcione a los destinatarios la fuente correspondiente (fuente correspondiente completa) o una oferta escrita efectiva conforme al §6; conservar los avisos de derechos de autor y el texto de la licencia.
+2. **Al proporcionar una versión modificada a través de una red** (§13): si publica una versión modificada y permite que terceros interactúen con ella a través de una red, debe **ofrecer a esos usuarios la fuente correspondiente de la versión modificada de forma gratuita** (por ejemplo, un enlace destacado de descarga/repositorio de la fuente en el panel).
+
+Notas adicionales:
+
+- Implementar una copia **sin modificar** y servir a los usuarios no activa, por sí solo, la obligación de fuente §13; la distribución de binarios todavía se incluye en el punto 1.
+- No está prohibido cobrar dinero; AGPL rige la **disponibilidad de la fuente**, no el modelo de negocio. No puede rechazar el artículo 13 de una versión modificada simplemente porque opera comercialmente o es de código cerrado.
+- Si desea una **licencia comercial de código cerrado no sujeta a AGPL**, comuníquese con el titular de los derechos de autor por separado. Tenga en cuenta que este proyecto vincula componentes copyleft de terceros (consulte la sección 3); cualquier versión de código cerrado debe cumplir primero con sus licencias.
+
 ## 3. Componentes de terceros y redistribución
 
 Los principales componentes de terceros y sus licencias se enumeran en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.es.md).
@@ -78,7 +87,8 @@ El panel puede almacenar cuentas, detalles de contacto, pedidos, devoluciones de
 
 ## 6. Descargo de responsabilidad
 
-Este software se proporciona «tal cual» según MITNC-1.1, sin ninguna garantía expresa o implícita, incluida la comerciabilidad, idoneidad para un propósito particular y no infracción. El titular del copyright no es responsable de los daños directos, indirectos, incidentales o consecuentes que surjan del uso de este software.
+Este software se proporciona "tal cual" según AGPL-3.0 §§15-17, sin ninguna garantía expresa o implícita, incluida la comerciabilidad, la idoneidad para un propósito particular y la no infracción. El titular de los derechos de autor no es responsable de los daños directos, indirectos, incidentales o consecuentes que surjan del uso de este software.
+
 ## 7. Contacto
 
 - Proyecto: <https://github.com/qist/tervion>

@@ -1,4 +1,4 @@
-<!-- source: README.md | locale: id | updated: 2026-12-29 -->
+<!-- source: README.md | locale: id | updated: 2026-10-23 -->
 # TERVION
 
 > Bahasa: [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · Bahasa Indonesia · [ไทย](README.th.md) · [Tiếng Việt](README.vi.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
@@ -14,24 +14,25 @@ Panel operasi layanan proxy (Panel + Agen + portal klien): mengelola node dan Ag
 
 ## Lisensi
 
-Proyek ini dirilis di bawah **MIT + No Capture License (MITNC-1.1)** (source-available, bukan open source OSI); lihat [LICENSE](./LICENSE) untuk teks lengkap.
+Proyek ini dirilis di bawah **GNU Affero General Public License v3.0 (AGPL-3.0)**; lihat [LICENSE](./LICENSE) untuk teks selengkapnya.
 
 ```
-Copyright (c) 2026 qist
+Copyright (C) 2026 qist
 ```
 
 ### Penggunaan komersial dan hosting komersial
 
-**Setiap orang atau organisasi dapat menggunakan proyek ini untuk tujuan komersial, termasuk operasi mandiri, layanan berbayar, SaaS / hosting / operasi terkelola, serta modifikasi atau redistribusi, tanpa izin tambahan atau biaya lisensi, kecuali pihak yang dikecualikan di bawah ini.**
+**Setiap individu atau organisasi dapat menggunakan proyek ini untuk tujuan komersial, termasuk operasi yang dihosting sendiri, layanan berbayar, SaaS/hosting/operasi terkelola, dan modifikasi atau distribusi ulang, tanpa biaya otorisasi atau lisensi tambahan.**
 
-Poin utama MITNC-1.1:
+Anda harus mematuhi kewajiban AGPL-3.0:
 
-- Hak bergaya MIT untuk menggunakan, menyalin, mengubah, menggabungkan, menerbitkan, mendistribusikan, mensublisensikan, dan menjual diberikan kepada semua orang kecuali Pihak yang Dikecualikan. Pihak yang Dikecualikan adalah entitas yang melatih atau memerintahkan pelatihan model AI serbaguna atau fondasi pada karya pihak ketiga yang tersedia untuk umum dan menerapkan "Pembatasan Penelitian Asimetris" (Asymmetric Research Restriction) atau "Gerbang VIP Asimetris" (Asymmetric VIP Gating) pada model tersebut (termasuk Grup Terkendali, personel yang bertindak atas namanya, dan perantara yang meng-host atau mendistribusikan model yang dibatasi sejauh cakupannya); hak dilanjutkan secara prospektif setelah 30 hari berturut-turut perbaikan.
-- Redistribusi dan karya turunan (termasuk kumpulan data, tolok ukur, dan bobot yang disetel ulang dari proyek) harus mempertahankan pemberitahuan hak cipta, teks lisensi lengkap (termasuk Bagian 1 dan 2), dan pengenal SPDX; lisensi tidak boleh diteruskan kepada Pihak yang Dikecualikan; hak penambangan teks dan data secara tegas dicadangkan.
-- Komponen pihak ketiga (termasuk `juju/ratelimit` dengan LGPL-3.0, xray-core dengan MPL-2.0 dan biner `sing-box` yang terpisah) tetap tunduk pada lisensi masing-masing dan tidak terpengaruh oleh pengecualian (lihat [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
+- Saat mendistribusikan biner, berikan sumber lengkap yang sesuai kepada penerima dan simpan pemberitahuan hak cipta dan lisensi;
+- Jika Anda memublikasikan **versi modifikasi** dan mengizinkan pihak ketiga menggunakannya melalui jaringan, Anda harus menawarkan kepada pengguna tersebut sumber terkait dari versi modifikasi tersebut secara gratis (AGPL §13);
+- Menghosting salinan yang tidak dimodifikasi tidak memicu §13 hanya karena hostingnya.
 
-Untuk detail lengkap dan catatan kepatuhan wilayah, lihat:
+Untuk rincian selengkapnya, catatan kepatuhan regional dan komponen pihak ketiga, lihat:
 
-- [LEGAL.id.md](./LEGAL.id.md) — catatan hukum dan kepatuhan
+- [LEGAL.id.md](./LEGAL.id.md) — catatan hukum dan kepatuhan (lisensi, kebijakan hosting komersial, kepatuhan regional, perlindungan data, penafian)
 - [THIRD_PARTY_LICENSES.id.md](./THIRD_PARTY_LICENSES.id.md) — komponen dan lisensi pihak ketiga
+
 > Catatan: pohon dependensi saat ini tidak menyertakan `sing` / `sing-shadowsocks`. Program `sing-box` yang didistribusikan terpisah menggunakan GPL-3.0 atau lebih baru; jika Anda mengirimkannya bersama produk, sertakan sumber yang sesuai (lihat [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).

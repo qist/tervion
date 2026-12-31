@@ -1,4 +1,4 @@
-<!-- source: README.md | locale: vi | updated: 2026-12-29 -->
+<!-- source: README.md | locale: vi | updated: 2026-10-23 -->
 # TERVION
 
 > Ngôn ngữ: [简体中文](README.md) · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · Tiếng Việt · [العربية](README.ar.md) · [فارسی](README.fa.md)
@@ -14,24 +14,25 @@ Bảng điều khiển hoạt động dịch vụ proxy (Bảng điều khiển 
 
 ## Giấy phép
 
-Dự án này được phát hành theo **MIT + No Capture License (MITNC-1.1)** (source-available, không phải mã nguồn mở theo OSI); xem toàn văn tại [LICENSE](./LICENSE).
+Dự án này được phát hành theo **GNU Affero General Public License v3.0 (AGPL-3.0)**; xem [LICENSE](./LICENSE) để biết toàn văn.
 
 ```
-Copyright (c) 2026 qist
+Copyright (C) 2026 qist
 ```
 
 ### Sử dụng thương mại và lưu trữ thương mại
 
-**Bất kỳ cá nhân hoặc tổ chức nào cũng có thể sử dụng dự án cho mục đích thương mại, bao gồm tự lưu trữ, dịch vụ trả phí, SaaS / lưu trữ / vận hành được quản lý, và sửa đổi hoặc phân phối lại, không cần ủy quyền bổ sung hay phí giấy phép, ngoại trừ các bên bị loại trừ mô tả bên dưới.**
+**Bất kỳ cá nhân hoặc tổ chức nào cũng có thể sử dụng dự án này cho mục đích thương mại, bao gồm hoạt động tự lưu trữ, dịch vụ trả phí, hoạt động SaaS/lưu trữ/được quản lý cũng như sửa đổi hoặc phân phối lại mà không cần ủy quyền hoặc phí giấy phép bổ sung.**
 
-Điểm chính của MITNC-1.1:
+Bạn phải tuân thủ các nghĩa vụ AGPL-3.0:
 
-- Quyền kiểu MIT để sử dụng, sao chép, sửa đổi, hợp nhất, xuất bản, phân phối, cấp phép lại và bán được cấp cho tất cả mọi người, trừ các Bên Bị Loại Trừ. Bên Bị Loại Trừ là thực thể huấn luyện hoặc đặt hàng huấn luyện mô hình AI đa dụng hoặc nền tảng trên các tác phẩm của bên thứ ba được công khai và áp đặt "Hạn chế nghiên cứu không đối xứng" (Asymmetric Research Restriction) hoặc "Giới hạn VIP không đối xứng" (Asymmetric VIP Gating) đối với mô hình đó (bao gồm nhóm được kiểm soát, nhân sự hành động thay mặt và các trung gian lưu trữ hoặc phân phối mô hình bị hạn chế trong phạm vi được bao phủ); quyền sẽ phục hồi cho tương lai sau 30 ngày liên tục khắc phục.
-- Việc phân phối lại và tác phẩm phái sinh (bao gồm bộ dữ liệu, điểm chuẩn và trọng số tinh chỉnh bắt nguồn từ dự án) phải giữ thông báo bản quyền, toàn văn giấy phép (bao gồm Mục 1 và 2) và mã định danh SPDX; không được chuyển giao giấy phép cho các Bên Bị Loại Trừ; quyền khai thác văn bản và dữ liệu được bảo lưu rõ ràng.
-- Thành phần bên thứ ba (bao gồm `juju/ratelimit` theo LGPL-3.0, xray-core theo MPL-2.0 và tệp nhị phân `sing-box` độc lập) vẫn theo giấy phép riêng và không bị ảnh hưởng bởi điều khoản loại trừ (xem [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
+- Khi phân phối các tệp nhị phân, hãy cung cấp cho người nhận nguồn tương ứng đầy đủ và giữ lại các thông báo về bản quyền và giấy phép;
+- Nếu bạn xuất bản **phiên bản sửa đổi** và cho phép các bên thứ ba sử dụng nó qua mạng, bạn phải cung cấp miễn phí cho những người dùng đó nguồn tương ứng của phiên bản sửa đổi (AGPL §13);
+- Lưu trữ một bản sao chưa sửa đổi không kích hoạt §13 chỉ vì lưu trữ.
 
-Xem chi tiết đầy đủ và lưu ý tuân thủ khu vực tại:
+Để biết chi tiết đầy đủ, ghi chú tuân thủ khu vực và các thành phần của bên thứ ba, hãy xem:
 
-- [LEGAL.vi.md](./LEGAL.vi.md) — ghi chú pháp lý và tuân thủ
-- [THIRD_PARTY_LICENSES.vi.md](./THIRD_PARTY_LICENSES.vi.md) — thành phần và giấy phép bên thứ ba
+- [LEGAL.vi.md](./LEGAL.vi.md) — ghi chú pháp lý và tuân thủ (giấy phép, chính sách lưu trữ thương mại, tuân thủ khu vực, bảo vệ dữ liệu, tuyên bố từ chối trách nhiệm)
+- [THIRD_PARTY_LICENSES.vi.md](./THIRD_PARTY_LICENSES.vi.md) — thành phần và giấy phép của bên thứ ba
+
 > Lưu ý: cây phụ thuộc hiện tại không chứa `sing` / `sing-shadowsocks`. Chương trình `sing-box` được phân phối riêng dùng GPL-3.0 trở lên; nếu bạn gửi kèm, hãy cung cấp nguồn tương ứng (xem [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).

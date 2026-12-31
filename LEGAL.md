@@ -8,14 +8,17 @@
 
 ## 1. 项目许可证
 
-TERVION 以 **MIT + No Capture License (MITNC-1.1)**（source-available，非 OSI 开源）发布，全文见 [LICENSE](./LICENSE)。
+TERVION 以 **GNU Affero General Public License v3.0（AGPL-3.0）** 发布，全文见 [LICENSE](./LICENSE)。
 
 ```
-Copyright (c) 2026 qist
-SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Copyright (C) 2026 qist
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published
+by the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 ```
 
-该许可以 MIT 式条款授权除 Excluded Party 外的任何人使用、复制、修改、合并、发布、分发、再许可和销售本项目；Excluded Party 指在公开可获取的第三方作品上训练或委托训练通用/基础 AI 模型，并对其模型实施「不对称研究限制」或「不对称 VIP 门控」的实体（含其控制集团、代表其行事的人员，以及为相关模型提供托管或分发服务的中介）。对 Excluded Party 不授予任何版权、专利或其他权利，并明确保留文本与数据挖掘权利；停止相关行为连续 30 天并可公开核实后，未来权利自动恢复。
 ## 2. 商业使用与商业托管：明确允许
 
 **任何个人或组织都可以将 TERVION 用于商业目的，包括但不限于：**
@@ -25,13 +28,19 @@ SPDX-License-Identifier: LicenseRef-MITNC-1.1
 - 以 SaaS、托管、代运维、系统集成等方式向第三方提供服务并收费；
 - 二次开发、定制、分发（包括随硬件或整体方案交付）。
 
-**除 Excluded Party 外，上述商业使用无需另行授权或支付许可费。**
+**上述商业使用和商业托管无需向本项目另行申请授权，也无需支付任何许可费或分成。**
 
-需遵守 MITNC-1.1 的条款：
+唯一需要遵守的是 AGPL-3.0 本身的义务，核心有两条：
 
-- 再分发或衍生作品（含由本项目衍生的数据集、基准与微调权重）须保留版权声明、完整许可文本（含第 1、2 节）和 SPDX 标识；不得向 Excluded Party 传递许可。
-- 第三方组件（见第 3 节）继续适用各自许可证，不受排除条款影响。
-- 对 Excluded Party 不授予任何权利，并保留文本与数据挖掘权利。
+1. **分发二进制时**（§4–§6）：向接收者提供 Corresponding Source（完整对应源码），或按 §6 提供有效的书面获取途径；保留版权声明和许可证文本。
+2. **修改后通过网络提供服务时**（§13）：如果发布了修改版，并让第三方通过网络与修改版交互，必须向这些用户**免费提供修改版的 Corresponding Source**（例如在面板显著位置放置源码下载/仓库链接）。
+
+补充说明：
+
+- **未修改**地原样部署并对外提供服务，不因"托管"这一行为触发 §13 的源码提供义务；但分发二进制仍适用第 1 条。
+- 收费本身不被禁止；AGPL 约束的是**源码提供**，而不是商业模式。修改版对外提供服务时不能以"商业/闭源运营"为由拒绝履行 §13。
+- 如果你希望获得**不受 AGPL 约束的闭源商业授权**，需要单独联系版权人；注意本项目链接了第三方 copyleft 组件（见第 3 节），任何闭源版本都必须先遵守其许可证义务。
+
 ## 3. 第三方组件与再分发
 
 主要第三方组件及其许可证见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
@@ -73,7 +82,8 @@ TERVION 是**通用软件**：它不提供任何代理或网络服务，不内�
 
 ## 6. 免责声明
 
-本软件按 MITNC-1.1 “按原样”提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性和不侵权的担保。版权人不对因使用本软件产生的直接、间接、偶然或后果性损失承担责任。
+本软件按 AGPL-3.0 第 15–17 条"按原样"提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性和不侵权的担保。版权人不对因使用本软件产生的直接、间接、偶然或后果性损失承担责任。
+
 ## 7. 联系
 
 - 项目地址：<https://github.com/qist/tervion>
