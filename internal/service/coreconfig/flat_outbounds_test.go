@@ -408,3 +408,75 @@ func TestConvertChainOutboundsToSingboxFlatSettings(t *testing.T) {
 		t.Fatalf("hy2 扁平链出站转换错误: %#v", second)
 	}
 }
+
+func TestNormalizeXrayOutboundsBlackholeToFirewall(t *testing.T) {
+	build := func() map[string]interface{} {
+		return map[string]interface{}{"outbounds": []interface{}{
+			map[string]interface{}{"protocol": "blackhole", "tag": "blocked"},
+			map[string]interface{}{
+				"protocol": "blackhole", "tag": "blocked-http",
+				"settings": map[string]interface{}{"response": map[string]interface{}{"type": "http"}},
+			},
+			map[string]interface{}{
+				"protocol": "blackhole", "tag": "blocked-custom",
+				"settings": map[string]interface{}{"response": map[string]interface{}{"type": "custom", "customResponseData": "Y3VzdG9t"}},
+			},
+			map[string]interface{}{"protocol": "freedom", "tag": "direct"},
+		}}
+	}
+
+	cfg := build()
+	NormalizeXrayOutbounds(cfg, "Xray 26.12.31")
+	obs := cfg["outbounds"].([]interface{})
+
+	for i, wantTag := range []string{"blocked", "blocked-http", "blocked-custom"} {
+		ob := obs[i].(map[string]interface{})
+		if ob["tag"] != wantTag {
+			t.Fatalf("outbound %d tag = %v, want %v", i, ob["tag"], wantTag)
+		}
+		if ob["protocol"] != "freedom" {
+			t.Fatalf("%s should migrate to freedom, got %#v", wantTag, ob["protocol"])
+		}
+		settings, ok := ob["settings"].(map[string]interface{})
+		if !ok {
+			t.Fatalf("%s missing settings: %#v", wantTag, ob)
+		}
+		fw, ok := settings["firewall"].([]interface{})
+		if !ok || len(fw) != 1 {
+			t.Fatalf("%s firewall rule wrong: %#v", wantTag, settings)
+		}
+		rule := fw[0].(map[string]interface{})
+		if rule["action"] != "block" || rule["logLevel"] != "none" || rule["delay"] != 0 {
+			t.Fatalf("%s firewall rule base fields wrong: %#v", wantTag, rule)
+		}
+		switch i {
+		case 0:
+			if _, has := rule["reply"]; has {
+				t.Fatalf("plain blackhole should not carry reply: %#v", rule)
+			}
+		case 1:
+			reply, _ := rule["reply"].(map[string]interface{})
+			if reply["type"] != "http" {
+				t.Fatalf("http response should map to reply type http: %#v", rule)
+			}
+		case 2:
+			reply, _ := rule["reply"].(map[string]interface{})
+			if reply["type"] != "custom" || reply["customResponseData"] != "Y3VzdG9t" {
+				t.Fatalf("custom response should map to reply custom: %#v", rule)
+			}
+		}
+	}
+	if direct := obs[3].(map[string]interface{}); direct["protocol"] != "freedom" || direct["settings"] != nil {
+		t.Fatalf("normal freedom outbound must stay untouched: %#v", direct)
+	}
+
+	// 旧核心或未知版本必须保留 blackhole，不能输出旧核心不认的 firewall 字段
+	for _, version := range []string{"Xray 26.12.21", "Xray 26.11.9", "", "unknown"} {
+		old := build()
+		NormalizeXrayOutbounds(old, version)
+		ob := old["outbounds"].([]interface{})[0].(map[string]interface{})
+		if ob["protocol"] != "blackhole" {
+			t.Errorf("version %q should keep blackhole, got %#v", version, ob)
+		}
+	}
+}

@@ -31,6 +31,12 @@ var transportMethodMinVersion = [3]int{26, 7, 11}
 // （v26.12.22 / #7505 移除嵌套 vnext/servers，#7599 给出明确迁移报错）。
 var flatOutboundMinVersion = [3]int{26, 12, 22}
 
+// firewallBlockMinVersion 是 xray 弃用 blackhole 出站的版本：构建 blackhole 会打印
+// 「"blackhole" outbound is deprecated … migrated to "freedom" outbound with a
+// blocking "firewall" rule」警告。新写法在 freedom.settings.firewall 里放一条
+// action=block 的规则（v26.12.22 起随 #7505 同一批改动引入，两者版本一致）。
+var firewallBlockMinVersion = [3]int{26, 12, 22}
+
 var coreVersionPattern = regexp.MustCompile(`(\d+)\.(\d+)\.(\d+)`)
 
 // CoreVersionProvider 返回指定服务器上某核心的实际版本字符串
@@ -69,6 +75,13 @@ func SupportsTransportMethod(version string) bool {
 // 解析不出版本时返回 false（按旧核心输出嵌套格式，保证旧核心不退化）。
 func SupportsFlatOutbounds(version string) bool {
 	return coreVersionAtLeast(version, flatOutboundMinVersion)
+}
+
+// SupportsFirewallBlock 判断某个 xray 版本是否已弃用 blackhole 出站、应输出
+// freedom + settings.firewall block 规则。解析不出版本时返回 false（保留 blackhole，
+// 旧核心不支持 firewall 字段）。
+func SupportsFirewallBlock(version string) bool {
+	return coreVersionAtLeast(version, firewallBlockMinVersion)
 }
 
 func coreVersionAtLeast(version string, want [3]int) bool {

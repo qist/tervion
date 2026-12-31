@@ -1,5 +1,7 @@
 package coreconfig
 
+import "strings"
+
 // Xray v26.12.22（#7505 / #7599）移除了代理出站的嵌套写法：
 //   - VLESS/VMess: settings.vnext[0].{address,port,users[0].*}
 //   - Trojan/Shadowsocks/SOCKS/HTTP: settings.servers[0].{address,port,...}
@@ -10,8 +12,11 @@ package coreconfig
 // 面板数据库里的存量出站配置、链式链路的中间形状仍是嵌套格式；sing-box 转换
 // （convertChainOutboundsToSingbox）也消费嵌套形状。因此在 PrepareFullConfig 输出
 // xray 运行配置前按**目标核心版本**做双向归一：
-//   - 核心 >= 26.12.22：旧参数 → 新参数（嵌套 → 扁平，mux → settings.multiplex）
-//   - 核心更旧或未知：新参数 → 旧参数（扁平 → 嵌套，settings.multiplex → mux）
+//   - 核心 >= 26.12.22：旧参数 → 新参数（嵌套 → 扁平，mux → settings.multiplex），
+//     并把 blackhole 出站迁移为 freedom 出站 + settings.firewall block 规则
+//     （v26.12.22 起 blackhole 构建会打印弃用警告，提示迁移到 freedom + firewall）
+//   - 核心更旧或未知：新参数 → 旧参数（扁平 → 嵌套，settings.multiplex → mux），
+//     blackhole 保持原样
 //
 // 与 ApplyTransportMethodAlias（network ↔ method，门槛 26.7.11）使用同一套版本判断，
 // 存储层无需数据迁移脚本。
@@ -26,16 +31,65 @@ func NormalizeXrayOutbounds(fullConfig map[string]interface{}, coreVersion strin
 		return
 	}
 	useFlat := SupportsFlatOutbounds(coreVersion)
+	useFirewallBlock := SupportsFirewallBlock(coreVersion)
 	for _, raw := range items {
 		ob, ok := raw.(map[string]interface{})
 		if !ok {
 			continue
+		}
+		if useFirewallBlock {
+			convertXrayBlackholeToFirewall(ob)
 		}
 		if useFlat {
 			toFlatXrayOutboundSettings(ob)
 		} else {
 			toNestedXrayOutboundSettings(ob)
 		}
+	}
+}
+
+// convertXrayBlackholeToFirewall 把 blackhole 出站改写为 v26.12.22+ 的等价写法：
+// freedom 出站 + settings.firewall 里一条全局 action=block 规则。
+//
+// 旧 blackhole 构建出的规则等价于：action=block、delay=0（不延迟）、logLevel=none
+// （不打印日志）、reply 按 settings.response（none/http/custom）映射。
+// 只在目标核心支持 firewall 时调用；存储层（DB/前端）仍保留 blackhole 协议。
+func convertXrayBlackholeToFirewall(ob map[string]interface{}) {
+	protocol, _ := ob["protocol"].(string)
+	if !strings.EqualFold(strings.TrimSpace(protocol), "blackhole") {
+		return
+	}
+
+	rule := map[string]interface{}{
+		"action":   "block",
+		"delay":    0,
+		"logLevel": "none",
+	}
+	if settings, ok := ob["settings"].(map[string]interface{}); ok {
+		if resp, ok := settings["response"].(map[string]interface{}); ok {
+			typ, _ := resp["type"].(string)
+			switch strings.ToLower(strings.TrimSpace(typ)) {
+			case "":
+			case "none":
+				// 无响应体，保持旧 blackhole 的静默行为
+			case "http":
+				rule["reply"] = map[string]interface{}{"type": "http"}
+			case "custom":
+				data, _ := resp["customResponseData"].(string)
+				rule["reply"] = map[string]interface{}{
+					"type":               "custom",
+					"customResponseData": data,
+				}
+			default:
+				// 未知 response 类型原样带上，让核心照旧报错而不是静默吞掉
+				rule["reply"] = map[string]interface{}{"type": typ}
+			}
+		}
+	}
+
+	ob["protocol"] = "freedom"
+	ob["settings"] = map[string]interface{}{
+		"firewall": []interface{}{rule},
 	}
 }
 
