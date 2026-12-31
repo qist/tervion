@@ -297,13 +297,52 @@ func (a *AgentApp) appliedBasisPath(coreType string) string {
 	return strings.TrimSuffix(rt, filepath.Ext(rt)) + ".applied"
 }
 
+// appliedBasisStampVersion 是「运行态基准」的信任语义版本。
+//
+// v1.5.1 起 basis 只在配置真正应用到进程时写入（启动 / 重启 / 热下发成功），且附带
+// 信任戳；更早的 agent（含旧 CoreFusion）在只写盘不重启时也会更新 basis 文件，
+// 导致「文件已更新、进程没重启」被误判为已生效 —— 线上实测：配置转换（blackhole →
+// freedom+firewall）写盘后核心从未重启，一直跑旧配置。读到无戳或版本不符的 basis
+// 一律按「无基准」处理 → 下一次下发按变更重启一次对齐运行态（代价是每核心一次性
+// 重启，换来配置必然生效）。
+const appliedBasisStampVersion = 1
+
+type appliedBasisStamp struct {
+	Version int `json:"basis_version"`
+}
+
+func appliedBasisStampPath(runtimePath string) string {
+	return appliedBasisPathFor(runtimePath) + ".meta"
+}
+
+// appliedBasisStampValid 校验 basis 的信任戳是否存在且语义版本匹配。
+func appliedBasisStampValid(runtimePath string) bool {
+	raw, err := os.ReadFile(appliedBasisStampPath(runtimePath))
+	if err != nil || len(raw) == 0 {
+		return false
+	}
+	var stamp appliedBasisStamp
+	if err := json.Unmarshal(raw, &stamp); err != nil {
+		return false
+	}
+	return stamp.Version == appliedBasisStampVersion
+}
+
 // readAppliedBasis 读取「上次应用到运行态的配置」。
-// 基准文件不存在（首次升级 / 历史数据）时回退 fallback（写盘前读到的磁盘旧配置）；
-// 此时若文件已被 SyncConfig 抢先更新，会退化为「判定未变」，但下一次真实变更即恢复
-// （保守方向：宁可漏一次热更、下次补上，也不能错误地重复下发）。
+// 基准文件不存在 / 无信任戳 / 版本不符（首次升级 / 旧版 agent 写入 / 历史数据）时
+// 回退 fallback（写盘前读到的磁盘旧配置）；此时按「运行态未知」处理，下一次内容
+// 下发会触发一次对齐重启 —— 宁可一次性重启，也不能让变更静默不生效。
 func (a *AgentApp) readAppliedBasis(coreType string, fallback []byte) []byte {
-	data, err := os.ReadFile(a.appliedBasisPath(coreType))
+	return readAppliedBasisFile(a.appliedBasisPath(coreType), fallback)
+}
+
+// readAppliedBasisFile 是 readAppliedBasis 的路径版（可独立单测）。
+func readAppliedBasisFile(runtimePath string, fallback []byte) []byte {
+	data, err := os.ReadFile(appliedBasisPathFor(runtimePath))
 	if err != nil || len(data) == 0 {
+		return fallback
+	}
+	if !appliedBasisStampValid(runtimePath) {
 		return fallback
 	}
 	return data
@@ -344,6 +383,15 @@ func writeAppliedBasisFile(runtimePath string, data []byte) {
 	}
 	if err := os.WriteFile(path, data, 0640); err != nil {
 		log.Printf("[HotReload] write applied basis failed: %v", err)
+		return
+	}
+	// 写信任戳：无戳 / 版本不符的 basis 在读取时按「不可信」处理。
+	stampRaw, err := json.Marshal(appliedBasisStamp{Version: appliedBasisStampVersion})
+	if err != nil {
+		return
+	}
+	if err := os.WriteFile(appliedBasisStampPath(runtimePath), stampRaw, 0600); err != nil {
+		log.Printf("[HotReload] write applied basis stamp failed: %v", err)
 	}
 }
 

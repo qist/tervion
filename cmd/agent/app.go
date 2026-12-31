@@ -13,7 +13,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/qist/tervion/internal/domain"
 	"github.com/qist/tervion/internal/model/entity"
 	agent "github.com/qist/tervion/internal/runtime/agent"
 	ratelimit "github.com/qist/tervion/internal/runtime/agent/ratelimit"
@@ -436,13 +435,15 @@ func (a *AgentApp) syncGithubAccelSettings(ctx context.Context, accelDomain, pro
 // StartLocalDaemons starts process.Manager's seed + reconcile, which provides
 // independent local crash-recovery (Guardian) even if the panel is unreachable.
 // After reconcile, it also restores firewall rules for hysteria port hopping.
-// applySyncedConfig 写入面板下发的运行时配置，并对**不支持热应用**的核心（sing-box）
-// 在内容变化时**重启核心**使其生效。
+// applySyncedConfig 写入面板下发的运行时配置；与「运行态基准」相比内容变化时重启核心生效。
 //
-// ⚠ 为什么必须这么做 ✗：远程节点收到的是 `PanelCommand.SyncConfig`（只写盘、不动进程），
-// 而 `SyncData` 只推 **xray** 配置 —— 于是 **sing-box 的配置变更（新建入站 / 链式出站）
-// 在远程节点永远不生效**（真机复现：新建 sing-box 入站后端口一直不监听，直到手动重启/
-// Agent 重启）。xray 由面板走 SyncData 热下发，这里保持"只落盘"即可。
+// ⚠ 为什么必须这么做 ✗：远程节点收到的是 `PanelCommand.SyncConfig`（只写盘、不动进程）。
+// 此前 SupportsHotApply 的核心（xray）在这里被跳过重启，完全依赖面板的 SyncData 热下发；
+// 但配置**转换/归一化**（按核心版本重写，如 blackhole→freedom+firewall）没有对应的
+// SyncData 事件，只经 SyncConfig 下发 → 文件写了进程永远不重启，转换静默不生效
+// （线上实测：节点核心两天没重载，磁盘是新配置、进程跑旧配置）。
+// 现在统一为：只要与运行态基准不同就重启生效。热下发场景不受影响 —— SyncData 成功后
+// 基准已更新为最新内容，后续 SyncConfig 内容相同 → 不重启（既有优化保留）。
 //
 // 变更判定用「运行态基准」：磁盘文件可能是本次刚写的（或面板并发写的），不能代表进程运行态。
 func (a *AgentApp) applySyncedConfig(ctx context.Context, coreType string, config []byte, version int64) error {
@@ -453,7 +454,7 @@ func (a *AgentApp) applySyncedConfig(ctx context.Context, coreType string, confi
 	if err := a.localAgent.SyncConfigSync(ctx, coreType, config, version); err != nil {
 		return err
 	}
-	if domain.CoreType(coreType).SupportsHotApply() || !changed {
+	if !changed {
 		return nil
 	}
 	serviceID := int64(0)
@@ -471,7 +472,7 @@ func (a *AgentApp) applySyncedConfig(ctx context.Context, coreType string, confi
 		log.Printf("[Agent] %s restart after config change skipped: %v", coreType, err)
 		return nil
 	}
-	log.Printf("[Agent] %s does not support hot-apply → restarted core to apply synced config", coreType)
+	log.Printf("[Agent] %s config changed → restarted core to apply synced config", coreType)
 	return nil
 }
 
