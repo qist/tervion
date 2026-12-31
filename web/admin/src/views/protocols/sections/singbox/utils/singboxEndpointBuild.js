@@ -9,7 +9,7 @@
 // ikev2-client / ikev2-server 是 sing-box 1.15+ 的 IKEv2/IPsec 端点。
 export const ENDPOINT_TYPES = [
   'wireguard', 'tailscale', 'openconnect', 'openvpn-client', 'openvpn-server',
-  'masque-client', 'masque-server', 'ikev2-client', 'ikev2-server',
+  'masque-client', 'masque-server', 'ikev2-client', 'ikev2-server', 'netbird',
 ]
 
 // 端点类型显示名
@@ -23,6 +23,7 @@ export const ENDPOINT_TYPE_LABELS = {
   'masque-server': 'MASQUE Server',
   'ikev2-client': 'IKEv2 Client',
   'ikev2-server': 'IKEv2 Server',
+  netbird: 'NetBird',
 }
 
 // 逗号/换行分隔的字符串 → 数组（端点表单的列表字段统一走它）
@@ -302,6 +303,7 @@ export const TAG_PREFIX_BY_TYPE = {
   'masque-server': 'mq-s-',
   'ikev2-client': 'ik-c-',
   'ikev2-server': 'ik-s-',
+  netbird: 'nb-',
 }
 
 // defaultTagForType 生成某端点类型的默认 tag（与 defaults 同款）。
@@ -319,6 +321,7 @@ export const IFACE_PREFIX_BY_TYPE = {
   'masque-server': 'mq-s-',
   'ikev2-client': 'ik-c-',
   'ikev2-server': 'ik-s-',
+  netbird: 'nb-',
 }
 
 // defaultIfaceName 生成「带协议语义 + 长度合法」的默认网卡名。
@@ -928,6 +931,34 @@ export function endpointDefaultsForType(type, customPort) {
         tcp_keep_alive: '', tcp_keep_alive_interval: '', udp_fragment: false, detour: '',
       }
 
+    case 'netbird': {
+      return {
+        ...base,
+        tag: 'nb-' + randSuffix(),
+        system: false,
+        name: defaultIfaceName('netbird'),
+        mtu: 0,
+        state_directory: '',
+        management_url: '',
+        setup_key: '',
+        hostname: '',
+        extra_dns_labels: [],
+        _extraDnsLabelsStr: '',
+        pre_shared_key: '',
+        post_quantum: '',
+        listen_port: 0,
+        exit_node: '',
+        udp_timeout: '',
+        udp_mapping: '',
+        udp_filtering: '',
+        udp_nat_max: 0,
+        on_demand: false,
+        _relayDialerStr: '',
+        _wireguardDialerStr: '',
+        ...dialFieldDefaults(),
+      }
+    }
+
     default:
       return base
   }
@@ -1515,6 +1546,35 @@ function buildEndpointTyped(ep) {
       applyHTTPVersionOptions(out, ep, out.version)
       const tls = buildInboundTLS(ep)
       if (tls) out.tls = tls
+      return out
+    }
+
+    case 'netbird': {
+      const out = { type: 'netbird' }
+      if (ep.tag) out.tag = ep.tag
+      if (ep.system) out.system = true
+      if (ep.name) out.name = normalizeIfaceName(ep.name, ep.tag)
+      if (ep.mtu > 0) out.mtu = ep.mtu
+      if (ep.state_directory) out.state_directory = ep.state_directory
+      if (ep.management_url) out.management_url = ep.management_url
+      if (ep.setup_key) out.setup_key = ep.setup_key
+      if (ep.hostname) out.hostname = ep.hostname
+      const labels = ep._extraDnsLabelsStr ? splitCSV(ep._extraDnsLabelsStr) : (ep.extra_dns_labels || [])
+      if (labels.length) out.extra_dns_labels = labels
+      if (ep.pre_shared_key) out.pre_shared_key = ep.pre_shared_key
+      if (ep.post_quantum) out.post_quantum = ep.post_quantum
+      if (ep.listen_port > 0) out.listen_port = ep.listen_port
+      if (ep.exit_node) out.exit_node = ep.exit_node
+      if (ep.udp_timeout) out.udp_timeout = ep.udp_timeout
+      if (ep.udp_mapping) out.udp_mapping = ep.udp_mapping
+      if (ep.udp_filtering) out.udp_filtering = ep.udp_filtering
+      if (ep.udp_nat_max > 0) out.udp_nat_max = ep.udp_nat_max
+      if (ep.on_demand) out.on_demand = true
+      const rd = parseJsonObjectField(ep._relayDialerStr)
+      if (rd) out.relay_dialer = rd
+      const wd = parseJsonObjectField(ep._wireguardDialerStr)
+      if (wd) out.wireguard_dialer = wd
+      applyDialOptions(out, ep)
       return out
     }
 
@@ -2150,6 +2210,32 @@ export function parseEndpoint(ep) {
         detour: ep.detour || '',
       }
     }
+
+    case 'netbird':
+      return {
+        ...base,
+        ...parseDialOptions(ep),
+        system: !!ep.system,
+        name: ep.name ? normalizeIfaceName(ep.name, ep.tag) : '',
+        mtu: ep.mtu || 0,
+        state_directory: ep.state_directory || '',
+        management_url: ep.management_url || '',
+        setup_key: ep.setup_key || '',
+        hostname: ep.hostname || '',
+        extra_dns_labels: Array.isArray(ep.extra_dns_labels) ? ep.extra_dns_labels : [],
+        _extraDnsLabelsStr: Array.isArray(ep.extra_dns_labels) ? ep.extra_dns_labels.join(', ') : '',
+        pre_shared_key: ep.pre_shared_key || '',
+        post_quantum: ep.post_quantum || '',
+        listen_port: ep.listen_port || 0,
+        exit_node: ep.exit_node || '',
+        udp_timeout: ep.udp_timeout || '',
+        udp_mapping: ep.udp_mapping || '',
+        udp_filtering: ep.udp_filtering || '',
+        udp_nat_max: ep.udp_nat_max || 0,
+        on_demand: !!ep.on_demand,
+        _relayDialerStr: ep.relay_dialer ? jsonFieldToStr(ep.relay_dialer) : '',
+        _wireguardDialerStr: ep.wireguard_dialer ? jsonFieldToStr(ep.wireguard_dialer) : '',
+      }
 
     default:
       return base

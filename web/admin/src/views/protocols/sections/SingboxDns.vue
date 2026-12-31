@@ -103,6 +103,7 @@
             <span v-if="r._domainSuffix" style="font-size:12px;color:#909399">suffix: {{ r._domainSuffix }}</span>
             <span v-if="r._ipCIDR" style="font-size:12px;color:#909399">ip: {{ r._ipCIDR }}</span>
             <span v-if="r._protocol?.length" style="font-size:12px;color:#909399">{{ r._protocol.join(',') }}</span>
+            <el-tag v-if="r.ipMatchPtr || r.ip_match_ptr" size="small" type="info">ip_match_ptr</el-tag>
           </div>
           <div>
             <el-button size="small" @click="editRule(i)">Edit</el-button>
@@ -185,7 +186,7 @@
           <el-input v-model="srvForm.endpoint" :placeholder="t('singboxDns.endpointTagHint')" />
           <div class="hint">{{ t('protoHint.dns.endpointTag') }}</div>
         </el-form-item>
-        <template v-if="srvForm.type === 'ikev2'">
+        <template v-if="['ikev2', 'sstp', 'netbird'].includes(srvForm.type)">
           <el-form-item :label="t('singboxDns.acceptDefaultResolvers')">
             <el-switch v-model="srvForm.accept_default_resolvers" />
           </el-form-item>
@@ -235,6 +236,10 @@
         </el-form-item>
         <el-form-item :label="t('subfmt.dnsFallbackIPCIDR')">
           <el-input v-model="ruleForm._ipCIDR" type="textarea" :rows="2" :placeholder="t('singboxRoute.oneCidrPerLine')" />
+        </el-form-item>
+        <el-form-item :label="t('singboxDns.ipMatchPtr')">
+          <el-switch v-model="ruleForm.ipMatchPtr" />
+          <div class="hint">{{ t('protoHint.dns.ipMatchPtr') }}</div>
         </el-form-item>
         <el-form-item :label="t('protoCenter.protocol')">
           <el-select v-model="ruleForm._protocol" multiple style="width:100%">
@@ -369,11 +374,13 @@ const DNS_SERVER_TYPES = [
   { value: 'openconnect', label: 'openconnect' },
   { value: 'openvpn', label: 'openvpn' },
   { value: 'ikev2', label: 'ikev2' },
+  { value: 'sstp', label: 'sstp' },
+  { value: 'netbird', label: 'netbird' },
 ]
 const REMOTE_TYPES = ['udp', 'tcp', 'tls', 'https', 'h3', 'quic']
-const ENDPOINT_TYPES = ['tailscale', 'openconnect', 'openvpn', 'ikev2']
+const ENDPOINT_TYPES = ['tailscale', 'openconnect', 'openvpn', 'ikev2', 'sstp', 'netbird']
 // 不支持 server/server_port 的类型
-const NO_SERVER_TYPES = ['local', 'dhcp', 'mdns', 'hosts', 'fakeip', 'resolved', 'tailscale', 'openconnect', 'openvpn', 'ikev2']
+const NO_SERVER_TYPES = ['local', 'dhcp', 'mdns', 'hosts', 'fakeip', 'resolved', 'tailscale', 'openconnect', 'openvpn', 'ikev2', 'sstp', 'netbird']
 // 支持拨号字段（detour / domain_resolver）的类型：hosts、fakeip 与 endpoint 类不支持
 const DIAL_TYPES = ['udp', 'tcp', 'tls', 'https', 'h3', 'quic', 'local', 'dhcp', 'mdns']
 const TYPE_HINTS = {
@@ -393,6 +400,8 @@ const TYPE_HINTS = {
   openconnect: t('protoHint.dns.hintOpenconnect'),
   openvpn: t('protoHint.dns.hintOpenvpn'),
   ikev2: t('singboxDns.ikev2Hint'),
+  sstp: t('singboxDns.endpointTagHint'),
+  netbird: t('singboxDns.endpointTagHint'),
 }
 const srvForm = reactive({
   type: 'udp', tag: '', server: '', server_port: 0, detour: '', domain_resolver: '',
@@ -420,7 +429,7 @@ const ruleForm = reactive({
   _ipCIDR: '', _protocol: [], server: '', outbound: '', action: '',
   _queryDnssec: false, _queryClientSubnet: '', speculative: false,
   evaluateTag: '', evaluateTimeout: '', matchResponse: false, matchResponseTag: '',
-  responseRcode: '', ipAcceptAny: false, _responseAnswer: '', _responseNs: '', _responseExtra: '',
+  responseRcode: '', ipAcceptAny: false, ipMatchPtr: false, _responseAnswer: '', _responseNs: '', _responseExtra: '',
 })
 
 function showAddServer() {
@@ -506,7 +515,7 @@ function saveServer() {
     else if (ifs.length) srv.interface = ifs
   }
   if (ENDPOINT_TYPES.includes(srvForm.type) && srvForm.endpoint) srv.endpoint = srvForm.endpoint
-  if (srvForm.type === 'ikev2') {
+  if (['ikev2', 'sstp', 'netbird'].includes(srvForm.type)) {
     if (srvForm.accept_default_resolvers) srv.accept_default_resolvers = true
     if (srvForm.accept_search_domain) srv.accept_search_domain = true
   }
@@ -528,7 +537,7 @@ function showAddRule() {
     _ipCIDR: '', _protocol: [], server: '', outbound: '', action: '',
     _queryDnssec: false, _queryClientSubnet: '', speculative: false,
     evaluateTag: '', evaluateTimeout: '', matchResponse: false, matchResponseTag: '',
-    responseRcode: '', ipAcceptAny: false, _responseAnswer: '', _responseNs: '', _responseExtra: '',
+    responseRcode: '', ipAcceptAny: false, ipMatchPtr: false, _responseAnswer: '', _responseNs: '', _responseExtra: '',
   })
   ruleDlg.value = true
 }
@@ -545,7 +554,7 @@ function editRule(i) {
     evaluateTag: r.tag || '', evaluateTimeout: r.timeout || '',
     matchResponse: !!r.match_response,
     matchResponseTag: (typeof r.match_response === 'string' ? r.match_response : ''),
-    responseRcode: r.response_rcode || '', ipAcceptAny: !!r.ip_accept_any,
+    responseRcode: r.response_rcode || '', ipAcceptAny: !!r.ip_accept_any, ipMatchPtr: !!r.ip_match_ptr,
     _responseAnswer: (r.response_answer || []).join('\n'),
     _responseNs: (r.response_ns || []).join('\n'),
     _responseExtra: (r.response_extra || []).join('\n'),
@@ -583,14 +592,15 @@ function saveRule() {
   if (ruleForm.matchResponse) rule.match_response = ruleForm.matchResponseTag ? ruleForm.matchResponseTag : true
   if (ruleForm.responseRcode) rule.response_rcode = ruleForm.responseRcode
   if (ruleForm.ipAcceptAny) rule.ip_accept_any = true
+  if (ruleForm.ipMatchPtr) rule.ip_match_ptr = true
   const rans = (ruleForm._responseAnswer || '').split('\n').map(x => x.trim()).filter(Boolean)
   if (rans.length) rule.response_answer = rans
   const rns = (ruleForm._responseNs || '').split('\n').map(x => x.trim()).filter(Boolean)
   if (rns.length) rule.response_ns = rns
   const rex = (ruleForm._responseExtra || '').split('\n').map(x => x.trim()).filter(Boolean)
   if (rex.length) rule.response_extra = rex
-  if (editingRuleIdx.value >= 0) form.rules[editingRuleIdx.value] = { ...rule, _domain: ruleForm._domain, _domainSuffix: ruleForm._domainSuffix, _domainKeyword: ruleForm._domainKeyword, _ipCIDR: ruleForm._ipCIDR, _protocol: ruleForm._protocol, _queryDnssec: ruleForm._queryDnssec, _queryClientSubnet: ruleForm._queryClientSubnet, speculative: ruleForm.speculative, evaluateTag: ruleForm.evaluateTag, evaluateTimeout: ruleForm.evaluateTimeout, matchResponse: ruleForm.matchResponse, matchResponseTag: ruleForm.matchResponseTag, responseRcode: ruleForm.responseRcode, ipAcceptAny: ruleForm.ipAcceptAny, _responseAnswer: ruleForm._responseAnswer, _responseNs: ruleForm._responseNs, _responseExtra: ruleForm._responseExtra }
-  else form.rules.push({ ...rule, _domain: ruleForm._domain, _domainSuffix: ruleForm._domainSuffix, _domainKeyword: ruleForm._domainKeyword, _ipCIDR: ruleForm._ipCIDR, _protocol: ruleForm._protocol, _queryDnssec: ruleForm._queryDnssec, _queryClientSubnet: ruleForm._queryClientSubnet, speculative: ruleForm.speculative, evaluateTag: ruleForm.evaluateTag, evaluateTimeout: ruleForm.evaluateTimeout, matchResponse: ruleForm.matchResponse, matchResponseTag: ruleForm.matchResponseTag, responseRcode: ruleForm.responseRcode, ipAcceptAny: ruleForm.ipAcceptAny, _responseAnswer: ruleForm._responseAnswer, _responseNs: ruleForm._responseNs, _responseExtra: ruleForm._responseExtra })
+  if (editingRuleIdx.value >= 0) form.rules[editingRuleIdx.value] = { ...rule, _domain: ruleForm._domain, _domainSuffix: ruleForm._domainSuffix, _domainKeyword: ruleForm._domainKeyword, _ipCIDR: ruleForm._ipCIDR, _protocol: ruleForm._protocol, _queryDnssec: ruleForm._queryDnssec, _queryClientSubnet: ruleForm._queryClientSubnet, speculative: ruleForm.speculative, evaluateTag: ruleForm.evaluateTag, evaluateTimeout: ruleForm.evaluateTimeout, matchResponse: ruleForm.matchResponse, matchResponseTag: ruleForm.matchResponseTag, responseRcode: ruleForm.responseRcode, ipAcceptAny: ruleForm.ipAcceptAny, ipMatchPtr: ruleForm.ipMatchPtr, _responseAnswer: ruleForm._responseAnswer, _responseNs: ruleForm._responseNs, _responseExtra: ruleForm._responseExtra }
+  else form.rules.push({ ...rule, _domain: ruleForm._domain, _domainSuffix: ruleForm._domainSuffix, _domainKeyword: ruleForm._domainKeyword, _ipCIDR: ruleForm._ipCIDR, _protocol: ruleForm._protocol, _queryDnssec: ruleForm._queryDnssec, _queryClientSubnet: ruleForm._queryClientSubnet, speculative: ruleForm.speculative, evaluateTag: ruleForm.evaluateTag, evaluateTimeout: ruleForm.evaluateTimeout, matchResponse: ruleForm.matchResponse, matchResponseTag: ruleForm.matchResponseTag, responseRcode: ruleForm.responseRcode, ipAcceptAny: ruleForm.ipAcceptAny, ipMatchPtr: ruleForm.ipMatchPtr, _responseAnswer: ruleForm._responseAnswer, _responseNs: ruleForm._responseNs, _responseExtra: ruleForm._responseExtra })
   ruleDlg.value = false
   emit()
 }
@@ -735,6 +745,7 @@ function build() {
     if (r.matchResponse) rule.match_response = r.matchResponseTag ? r.matchResponseTag : true
     if (r.responseRcode) rule.response_rcode = r.responseRcode
     if (r.ipAcceptAny) rule.ip_accept_any = true
+    if (r.ipMatchPtr || r.ip_match_ptr) rule.ip_match_ptr = true
     const ra2 = (r._responseAnswer || '').split('\n').map(x => x.trim()).filter(Boolean)
     if (ra2.length) rule.response_answer = ra2
     const rn2 = (r._responseNs || '').split('\n').map(x => x.trim()).filter(Boolean)

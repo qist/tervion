@@ -257,6 +257,82 @@
               </el-form-item>
             </template>
 
+            <!-- ===== NetBird (1.15.0-beta.7+) ===== -->
+            <template v-if="rf.type === 'netbird'">
+              <el-divider content-position="left">{{ t('singbox.protocol.endpoint.nbSection') }}</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbManagementUrl')">
+                <el-input v-model="rf.management_url" placeholder="https://api.netbird.io" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbSetupKey')">
+                <el-input v-model="rf.setup_key" placeholder="setup key" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbHostname')">
+                <el-input v-model="rf.hostname" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbExtraDnsLabels')">
+                <el-input v-model="rf._extraDnsLabelsStr" placeholder="label1, label2" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbPreSharedKey')">
+                <el-input v-model="rf.pre_shared_key" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbPostQuantum')">
+                <el-select v-model="rf.post_quantum" clearable style="width:100%">
+                  <el-option label="preferred" value="preferred" /><el-option label="required" value="required" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbExitNode')">
+                <el-input v-model="rf.exit_node" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbStateDirectory')">
+                <el-input v-model="rf.state_directory" placeholder="netbird" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.listenPort')">
+                <el-input-number v-model="rf.listen_port" :min="0" :max="65535" style="width:100%" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.mtu')">
+                <el-input-number v-model="rf.mtu" :min="0" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpTimeout')">
+                <el-input v-model="rf.udp_timeout" placeholder="5m" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpMapping')">
+                <el-select v-model="rf.udp_mapping" style="width:100%" clearable>
+                  <el-option :label="t('singbox.protocol.endpoint.udpBehaviorDefault')" value="" />
+                  <el-option label="endpoint_independent" value="endpoint_independent" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpFiltering')">
+                <el-select v-model="rf.udp_filtering" style="width:100%" clearable>
+                  <el-option :label="t('singbox.protocol.endpoint.udpBehaviorDefault')" value="" />
+                  <el-option label="endpoint_independent" value="endpoint_independent" />
+                </el-select>
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.udpNatMax')">
+                <el-input-number v-model="rf.udp_nat_max" :min="0" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.system')">
+                <el-switch v-model="rf.system" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.name')">
+                <el-input v-model="rf.name" />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.ts.onDemand')">
+                <el-switch v-model="rf.on_demand" />
+              </el-form-item>
+              <el-divider content-position="left">Dialers</el-divider>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbRelayDialer')">
+                <el-input v-model="rf._relayDialerStr" type="textarea" :rows="3" placeholder='{"detour":"..."}' />
+              </el-form-item>
+              <el-form-item :label="t('singbox.protocol.endpoint.nbWireguardDialer')">
+                <el-input v-model="rf._wireguardDialerStr" type="textarea" :rows="3" placeholder='{"detour":"..."}' />
+              </el-form-item>
+              <el-collapse>
+                <el-collapse-item :title="t('singbox.protocol.endpoint.masque.dialSection')">
+                  <EndpointDialFields :model="rf" :server-id="serverId" />
+                </el-collapse-item>
+              </el-collapse>
+            </template>
+
             <!-- ===== OpenConnect ===== -->
             <template v-if="rf.type === 'openconnect'">
               <el-divider content-position="left">{{ t('singbox.protocol.endpoint.oc.serverConfig') }}</el-divider>

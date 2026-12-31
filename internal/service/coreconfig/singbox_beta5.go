@@ -18,6 +18,8 @@ package coreconfig
 //     disable_capsule_context_id（语义取反）；Tailcat derp_servers 改为
 //     server/server_port/stun_port/tls；WireGuard peers 废弃 allowed_ips、
 //     引用支持 Tag Options（peer / exit_node）；Tailscale 新增自定义 DERP
+//   - >= 1.15.0-beta.7：新增 NetBird endpoint / DNS server 与 DNS rule
+//     ip_match_ptr；旧核心不认识这些类型/字段，必须剥离避免严格解码 FATAL
 //
 // 版本获取不到时不改写任何字段，保证存量配置不会被误转换。
 
@@ -34,6 +36,7 @@ const (
 	singboxTLSFragmentMinVersion = "1.15.0-beta.2"
 	singboxNaiveWindowMinVersion = "1.15.0-beta.4"
 	singboxBeta5MinVersion       = "1.15.0-beta.5"
+	singboxBeta7MinVersion       = "1.15.0-beta.7"
 )
 
 var singboxVersionPattern = regexp.MustCompile(`(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?`)
@@ -143,6 +146,7 @@ func NormalizeSingboxBeta5(fullConfig map[string]interface{}, coreVersion string
 	beta2 := singboxVersionAtLeast(coreVersion, singboxTLSFragmentMinVersion)
 	beta4 := singboxVersionAtLeast(coreVersion, singboxNaiveWindowMinVersion)
 	beta5 := singboxVersionAtLeast(coreVersion, singboxBeta5MinVersion)
+	beta7 := singboxVersionAtLeast(coreVersion, singboxBeta7MinVersion)
 
 	walkSingboxItems(fullConfig, func(itemType string, item map[string]interface{}) {
 		if !alpha1 {
@@ -202,8 +206,45 @@ func NormalizeSingboxBeta5(fullConfig map[string]interface{}, coreVersion string
 		}
 	})
 
-	normalizeSingboxRouteRules(fullConfig, beta2, beta4)
+	normalizeSingboxRouteRules(fullConfig, beta2, beta4, beta7)
 	normalizeSingboxTagOptions(fullConfig, beta5)
+	normalizeSingboxBeta7(fullConfig, beta7)
+}
+
+// normalizeSingboxBeta7 处理 1.15.0-beta.7 新增的 NetBird 类型与 DNS 规则字段：
+// 旧核心严格解码不认识 netbird / ip_match_ptr，直接下发会启动 FATAL。
+func normalizeSingboxBeta7(fullConfig map[string]interface{}, beta7 bool) {
+	if fullConfig == nil || beta7 {
+		return
+	}
+	// 端点：移除 netbird endpoint
+	if eps, ok := fullConfig["endpoints"].([]interface{}); ok {
+		kept := make([]interface{}, 0, len(eps))
+		for _, raw := range eps {
+			if m, ok := raw.(map[string]interface{}); ok {
+				if typ, _ := m["type"].(string); strings.EqualFold(strings.TrimSpace(typ), "netbird") {
+					continue
+				}
+			}
+			kept = append(kept, raw)
+		}
+		fullConfig["endpoints"] = kept
+	}
+	// DNS server：移除 netbird server
+	if dns, ok := fullConfig["dns"].(map[string]interface{}); ok {
+		if servers, ok := dns["servers"].([]interface{}); ok {
+			kept := make([]interface{}, 0, len(servers))
+			for _, raw := range servers {
+				if m, ok := raw.(map[string]interface{}); ok {
+					if typ, _ := m["type"].(string); strings.EqualFold(strings.TrimSpace(typ), "netbird") {
+						continue
+					}
+				}
+				kept = append(kept, raw)
+			}
+			dns["servers"] = kept
+		}
+	}
 }
 
 // normalizeSingboxTagOptions 递归处理所有引用位置（含嵌套 dialer / handshake / rule_set download_detour）。
@@ -257,7 +298,7 @@ func walkSingboxItems(fullConfig map[string]interface{}, fn func(itemType string
 	}
 }
 
-func normalizeSingboxRouteRules(fullConfig map[string]interface{}, beta2, beta4 bool) {
+func normalizeSingboxRouteRules(fullConfig map[string]interface{}, beta2, beta4, beta7 bool) {
 	for _, section := range []string{"route", "dns"} {
 		root, ok := fullConfig[section].(map[string]interface{})
 		if !ok {
@@ -280,6 +321,21 @@ func normalizeSingboxRouteRules(fullConfig map[string]interface{}, beta2, beta4 
 			}
 			if !beta4 && rule["action"] == "resolve" {
 				delete(rule, "route_only")
+			}
+			if !beta7 {
+				stripSingboxIPMatchPTR(rule)
+			}
+		}
+	}
+}
+
+// stripSingboxIPMatchPTR 递归删除 DNS 规则的 ip_match_ptr（含 logical 嵌套 rules）。
+func stripSingboxIPMatchPTR(rule map[string]interface{}) {
+	delete(rule, "ip_match_ptr")
+	if children, ok := rule["rules"].([]interface{}); ok {
+		for _, child := range children {
+			if m, ok := child.(map[string]interface{}); ok {
+				stripSingboxIPMatchPTR(m)
 			}
 		}
 	}

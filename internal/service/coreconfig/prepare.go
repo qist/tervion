@@ -400,6 +400,7 @@ func PrepareFullConfig(opts PrepareFullConfigOptions) ([]byte, error) {
 		// 嵌套 vnext/servers ↔ 扁平 settings 与 mux ↔ settings.multiplex（26.12.22）。
 		ApplyTransportMethodAlias(fullConfig, coreVersion)
 		NormalizeXrayOutbounds(fullConfig, coreVersion)
+		NormalizeXrayVersionedFeatures(fullConfig, coreVersion)
 	} else {
 		// 按目标核心版本互转 sing-box 1.15 系列新旧字段（TLS 分片、
 		// Naive 接收窗口、MASQUE Context ID、Tailcat DERP、WireGuard Tag Options）。
@@ -2196,7 +2197,7 @@ func singboxDNSServerAllowedFields(typ string) map[string]bool {
 	case "fakeip":
 		// FakeIPDNSServerOptions: 只有 inet4_range / inet6_range
 		return map[string]bool{"type": true, "tag": true, "inet4_range": true, "inet6_range": true}
-	case "tailscale", "openconnect", "openvpn", "ikev2":
+	case "tailscale", "openconnect", "openvpn", "ikev2", "sstp", "netbird":
 		return map[string]bool{
 			"type": true, "tag": true, "endpoint": true,
 			"accept_default_resolvers": true, "accept_search_domain": true,

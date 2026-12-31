@@ -555,3 +555,64 @@ func TestPrepareFullConfigSingboxVersionAware(t *testing.T) {
 		t.Errorf("1.14 endpoint = %#v", parsed["endpoints"])
 	}
 }
+
+func TestNormalizeSingboxBeta7StripsNetBirdAndIPMatchPTRForOldCores(t *testing.T) {
+	build := func() map[string]interface{} {
+		return map[string]interface{}{
+			"endpoints": []interface{}{
+				map[string]interface{}{"type": "netbird", "tag": "nb-1", "setup_key": "k"},
+				map[string]interface{}{"type": "wireguard", "tag": "wg-1"},
+			},
+			"dns": map[string]interface{}{
+				"servers": []interface{}{
+					map[string]interface{}{"type": "netbird", "tag": "nb-dns", "endpoint": "nb-1"},
+					map[string]interface{}{"type": "udp", "tag": "dns-1", "server": "1.1.1.1"},
+				},
+				"rules": []interface{}{
+					map[string]interface{}{"ip_match_ptr": true, "ip_cidr": []interface{}{"10.0.0.0/8"}, "server": "dns-1"},
+					map[string]interface{}{
+						"type": "logical", "mode": "and",
+						"rules": []interface{}{map[string]interface{}{"ip_match_ptr": true, "ip_is_private": true}},
+					},
+				},
+			},
+		}
+	}
+
+	old := build()
+	NormalizeSingboxBeta5(old, "sing-box 1.15.0-beta.5")
+	for _, raw := range old["endpoints"].([]interface{}) {
+		if raw.(map[string]interface{})["type"] == "netbird" {
+			t.Fatalf("beta.5 should strip netbird endpoint: %#v", old["endpoints"])
+		}
+	}
+	dnsOld := old["dns"].(map[string]interface{})
+	for _, raw := range dnsOld["servers"].([]interface{}) {
+		if raw.(map[string]interface{})["type"] == "netbird" {
+			t.Fatalf("beta.5 should strip netbird DNS server: %#v", dnsOld["servers"])
+		}
+	}
+	r0 := dnsOld["rules"].([]interface{})[0].(map[string]interface{})
+	if _, has := r0["ip_match_ptr"]; has {
+		t.Fatalf("beta.5 should strip ip_match_ptr: %#v", r0)
+	}
+	nested := dnsOld["rules"].([]interface{})[1].(map[string]interface{})["rules"].([]interface{})[0].(map[string]interface{})
+	if _, has := nested["ip_match_ptr"]; has {
+		t.Fatalf("beta.5 should strip nested ip_match_ptr: %#v", nested)
+	}
+
+	cur := build()
+	NormalizeSingboxBeta5(cur, "sing-box 1.15.0-beta.7")
+	foundNB := false
+	for _, raw := range cur["endpoints"].([]interface{}) {
+		if raw.(map[string]interface{})["type"] == "netbird" {
+			foundNB = true
+		}
+	}
+	if !foundNB {
+		t.Fatal("beta.7 should keep netbird endpoint")
+	}
+	if _, has := cur["dns"].(map[string]interface{})["rules"].([]interface{})[0].(map[string]interface{})["ip_match_ptr"]; !has {
+		t.Fatal("beta.7 should keep ip_match_ptr")
+	}
+}

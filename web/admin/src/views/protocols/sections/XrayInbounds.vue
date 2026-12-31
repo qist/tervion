@@ -1209,30 +1209,53 @@
                 <el-select v-model="rf.streamSettings.xdrive.service" style="width:100%" @change="emit">
                   <el-option label="google-drive" value="google-drive" />
                   <el-option label="s3" value="s3" />
+                  <el-option label="db" value="db" />
                   <el-option label="local" value="local" />
                   <el-option label="template" value="template" />
                 </el-select>
               </el-form-item>
-              <el-form-item :label="t('xrayIn.xdriveRemoteFolder')">
-                <el-input v-model="rf.streamSettings.xdrive.remoteFolder" @change="emit" />
-                <div class="hint">{{ t('xrayIn.xdriveRemoteFolderHint') }}</div>
+              <el-form-item :label="t('xrayIn.xdriveEndpoint')">
+                <el-input v-model="rf.streamSettings.xdrive.endpoint" @change="emit" />
+                <div class="hint">{{ t('xrayIn.xdriveEndpointHint') }}</div>
               </el-form-item>
               <el-form-item v-if="rf.streamSettings.xdrive.service !== 'local'" :label="t('xrayIn.xdriveSecrets')">
                 <el-input v-model="rf.streamSettings.xdrive.secretsStr" type="textarea" :rows="3" @change="emit" />
                 <div class="hint">{{ t('xrayIn.xdriveSecretsHint') }}</div>
-              </el-form-item>
+              
+                <div v-if="rf.streamSettings.xdrive.service === 'db'" class="hint">{{ t('xrayIn.xdriveDbSecretsHint') }}</div>
+                </el-form-item>
               <template v-if="rf.streamSettings.xdrive.service === 's3'">
-                <el-form-item :label="t('xrayIn.xdriveS3Endpoint')">
-                  <el-input v-model="rf.streamSettings.xdrive.s3.endpoint" placeholder="https://s3.example.com" @change="emit" />
+                <el-form-item :label="t('xrayIn.xdriveS3Prefix')">
+                  <el-input v-model="rf.streamSettings.xdrive.s3.prefix" placeholder="xdrive" @change="emit" />
                 </el-form-item>
                 <el-form-item :label="t('xrayIn.xdriveS3Region')">
                   <el-input v-model="rf.streamSettings.xdrive.s3.region" placeholder="us-east-1" @change="emit" />
                 </el-form-item>
-                <el-form-item :label="t('xrayIn.xdriveS3Bucket')">
-                  <el-input v-model="rf.streamSettings.xdrive.s3.bucket" @change="emit" />
+              </template>
+              <template v-if="rf.streamSettings.xdrive.service === 'db'">
+                <el-form-item :label="t('xrayIn.xdriveDbPrefix')">
+                  <el-input v-model="rf.streamSettings.xdrive.db.prefix" placeholder="xdrive" @change="emit" />
                 </el-form-item>
-                <el-form-item :label="t('xrayIn.xdriveS3PathStyle')">
-                  <el-switch v-model="rf.streamSettings.xdrive.s3.pathStyle" @change="emit" />
+                <el-form-item :label="t('xrayIn.xdriveDBAutoCreateTable')">
+                  <el-switch v-model="rf.streamSettings.xdrive.db.autoCreateTable" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveDBMaxOpenConns')">
+                  <el-input-number v-model="rf.streamSettings.xdrive.db.maxOpenConns" :min="0" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveDBMaxIdleConns')">
+                  <el-input-number v-model="rf.streamSettings.xdrive.db.maxIdleConns" :min="0" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveDBDeleteBatchSize')">
+                  <el-input-number v-model="rf.streamSettings.xdrive.db.deleteBatchSize" :min="0" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveDBPrefetchCount')">
+                  <el-input-number v-model="rf.streamSettings.xdrive.db.prefetchCount" :min="0" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveDBPrefetchBytes')">
+                  <el-input-number v-model="rf.streamSettings.xdrive.db.prefetchBytes" :min="0" @change="emit" />
+                </el-form-item>
+                <el-form-item :label="t('xrayIn.xdriveDBDisablePrefetch')">
+                  <el-switch v-model="rf.streamSettings.xdrive.db.disablePrefetch" @change="emit" />
                 </el-form-item>
               </template>
               <template v-if="rf.streamSettings.xdrive.service === 'template'">
@@ -1518,7 +1541,7 @@
                 <el-select v-model="entry.type" style="flex:1" @change="onMaskTypeChange(entry, 'tcp')">
                   <el-option label="(none)" value="" />
                   <el-option label="fragment" value="fragment" />
-                  <el-option label="sudoku" value="sudoku" />
+                  <el-option label="tsudoku" value="tsudoku" />
                   <el-option label="header-custom" value="header-custom" />
                   <el-option label="filter" value="filter" />
                   <el-option label="xmc" value="xmc" />
@@ -1546,84 +1569,25 @@
                   </el-form-item>
                 </el-form>
               </template>
-              <!-- sudoku -->
-              <template v-if="entry.type === 'sudoku'">
+              <!-- tsudoku (26.12.31+，替换旧 sudoku) -->
+              <template v-if="entry.type === 'tsudoku'">
                 <el-form label-width="140px" label-position="left" size="small">
                   <el-form-item :label="t('protoCenter.finalmask.password')">
                     <div style="display:flex;gap:8px;width:100%">
                       <el-input v-model="entry.settings.password" style="flex:1" @change="emit" />
-                      <el-button size="small" @click="entry.settings.password = genPassword(); emit()">{{ t('protoCenter.reality.randomGenerate') }}</el-button>
+                      <el-button size="small" @click="entry.settings.password = genUuid(); emit()">{{ t('protoCenter.reality.randomGenerate') }}</el-button>
                     </div>
+                    <div class="hint">{{ t('protoCenter.finalmask.tsudokuPasswordHint') }}</div>
                   </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.ascii')">
-                    <el-select v-model="entry.settings.ascii" style="width:100%" @change="emit">
-                      <el-option :label="t('protoCenter.finalmask.preferAscii')" value="prefer_ascii" />
-                      <el-option :label="t('protoCenter.finalmask.preferEntropy')" value="prefer_entropy" />
-                    </el-select>
+                  <el-form-item :label="t('protoCenter.finalmask.paddingRate')">
+                    <el-input-number v-model="entry.settings.paddingRate" :min="0" :max="1" :step="0.05" @change="emit" />
+                    <div class="hint">{{ t('protoCenter.finalmask.paddingRateHint') }}</div>
                   </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.customTableMode')">
-                    <el-select v-model="entry.settings._tableMode" style="width:100%" @change="onSudokuTableModeChange(entry)">
-                      <el-option :label="t('protoCenter.finalmask.singleTable')" value="single" />
-                      <el-option :label="t('protoCenter.finalmask.multipleTables')" value="multiple" />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item v-if="entry.settings._tableMode !== 'multiple'" :label="t('protoCenter.finalmask.customTable')">
-                    <div style="display:flex;gap:8px;width:100%">
-                      <el-input v-model="entry.settings.customTable" @change="emit" />
-                      <el-button size="small" @click="randomSudokuTable(entry)">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
-                  </el-form-item>
-                  <el-form-item v-else :label="t('protoCenter.finalmask.customTables')">
-                    <div style="display:flex;gap:8px;width:100%">
-                      <el-input v-model="entry.settings._customTablesStr" type="textarea" :rows="2" :placeholder="t('protoCenter.finalmask.customTablesHint')" @change="emit" />
-                      <el-button size="small" @click="randomSudokuTables(entry)">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.paddingMin')">
-                    <div style="display:flex;gap:8px;align-items:center">
-                      <el-input-number v-model="entry.settings.paddingMin" :min="0" :max="entry.settings.paddingMax" @change="emit" />
-                      <el-button size="small" @click="randomSudokuPadding(entry, 'min')">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.paddingMax')">
-                    <div style="display:flex;gap:8px;align-items:center">
-                      <el-input-number v-model="entry.settings.paddingMax" :min="entry.settings.paddingMin" :max="100" @change="emit" />
-                      <el-button size="small" @click="randomSudokuPadding(entry, 'max')">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
+                  <el-form-item :label="t('protoCenter.finalmask.lowEntropy')">
+                    <el-switch v-model="entry.settings.lowEntropy" @change="emit" />
+                    <div class="hint">{{ t('protoCenter.finalmask.lowEntropyHint') }}</div>
                   </el-form-item>
                 </el-form>
-              </template>
-              <!-- header-custom (TCP) -->
-              <template v-if="entry.type === 'header-custom'">
-                <div v-for="(group, gKey) in {clients:t('protoCenter.finalmask.clients'), servers:t('protoCenter.finalmask.servers'), errors:t('protoCenter.finalmask.errors')}" :key="gKey">
-                  <div style="display:flex;align-items:center;gap:8px;margin:8px 0 4px">
-                    <span style="font-weight:500;font-size:13px">{{ group }}</span>
-                    <el-button size="small" text @click="(entry.settings[gKey] = entry.settings[gKey] || []).push([newClientServerItem()]);emit()">{{ t('protoCenter.finalmask.addGroup') }}</el-button>
-                  </div>
-                  <div v-for="(grp, gi) in (entry.settings[gKey] || [])" :key="gi" style="border:1px dashed #dcdfe6;border-radius:4px;padding:8px;margin-bottom:6px;margin-left:12px">
-                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                      <span style="font-size:12px;color:#909399">{{ t('protoCenter.finalmask.groupNum') }} {{ gi+1 }}</span>
-                      <el-button size="small" text type="danger" @click="entry.settings[gKey].splice(gi,1);emit()">X</el-button>
-                      <el-button size="small" text @click="grp.push(newClientServerItem());emit()">{{ t('protoCenter.finalmask.addItem') }}</el-button>
-                    </div>
-                    <div v-for="(item, ii) in grp" :key="ii" style="display:flex;gap:6px;margin-bottom:4px;align-items:center;flex-wrap:wrap">
-                      <span style="font-size:12px">delay</span>
-                      <el-input-number v-model="item.delay" :min="0" size="small" style="width:90px" @change="emit" />
-                      <span style="font-size:12px">rand</span>
-                      <el-input-number v-model="item.rand" :min="0" size="small" style="width:90px" @change="onRandChange(item)" />
-                      <span style="font-size:12px">randRange</span>
-                      <el-input v-model="item.randRange" size="small" placeholder="0-255" style="width:80px" @change="emit" />
-                      <span style="font-size:12px">type</span>
-                      <el-select v-model="item.type" size="small" style="width:90px" @change="onPacketTypeChange(item)">
-                        <el-option label="array" value="array" /><el-option label="str" value="str" /><el-option label="hex" value="hex" /><el-option label="base64" value="base64" />
-                      </el-select>
-                      <span style="font-size:12px">packet</span>
-                      <el-input v-model="item._packetStr" size="small" :placeholder="item.rand ? t('xray.randEnabled') : t('xray.commaSeparatedData')" :disabled="!!item.rand" style="flex:1;min-width:140px" @change="onPacketChange(item)" />
-                      <el-button size="small" :disabled="!!item.rand" @click="generatePacket(item)">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                      <el-button size="small" type="danger" text @click="grp.splice(ii,1);emit()">X</el-button>
-                    </div>
-                  </div>
-                </div>
               </template>
               <!-- filter -->
               <template v-if="entry.type === 'filter'">
@@ -1688,7 +1652,8 @@
                   <el-option label="mkcp-legacy" value="mkcp-legacy" />
                   <el-option label="noise" value="noise" />
                   <el-option label="salamander" value="salamander" />
-                  <el-option label="sudoku" value="sudoku" />
+                  <el-option label="tsudoku" value="tsudoku" />
+                  <el-option label="turn" value="turn" />
                   <el-option label="xdns" value="xdns" />
                   <el-option label="xicmp" value="xicmp" />
                   <el-option label="realm" value="realm" />
@@ -1800,106 +1765,40 @@
                   </el-form-item>
                 </el-form>
               </template>
-              <!-- sudoku -->
-              <template v-if="entry.type === 'sudoku'">
+              <!-- tsudoku (UDP) -->
+              <template v-if="entry.type === 'tsudoku'">
                 <el-form label-width="140px" label-position="left" size="small">
                   <el-form-item :label="t('protoCenter.finalmask.password')">
                     <div style="display:flex;gap:8px;width:100%">
                       <el-input v-model="entry.settings.password" style="flex:1" @change="emit" />
-                      <el-button size="small" @click="entry.settings.password = genPassword(); emit()">{{ t('protoCenter.reality.randomGenerate') }}</el-button>
+                      <el-button size="small" @click="entry.settings.password = genUuid(); emit()">{{ t('protoCenter.reality.randomGenerate') }}</el-button>
                     </div>
+                    <div class="hint">{{ t('protoCenter.finalmask.tsudokuPasswordHint') }}</div>
                   </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.ascii')">
-                    <el-select v-model="entry.settings.ascii" style="width:100%" @change="emit">
-                      <el-option :label="t('protoCenter.finalmask.preferAscii')" value="prefer_ascii" />
-                      <el-option :label="t('protoCenter.finalmask.preferEntropy')" value="prefer_entropy" />
-                    </el-select>
+                  <el-form-item :label="t('protoCenter.finalmask.paddingRate')">
+                    <el-input-number v-model="entry.settings.paddingRate" :min="0" :max="1" :step="0.05" @change="emit" />
                   </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.customTableMode')">
-                    <el-select v-model="entry.settings._tableMode" style="width:100%" @change="onSudokuTableModeChange(entry)">
-                      <el-option :label="t('protoCenter.finalmask.singleTable')" value="single" />
-                      <el-option :label="t('protoCenter.finalmask.multipleTables')" value="multiple" />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item v-if="entry.settings._tableMode !== 'multiple'" :label="t('protoCenter.finalmask.customTable')">
-                    <div style="display:flex;gap:8px;width:100%">
-                      <el-input v-model="entry.settings.customTable" @change="emit" />
-                      <el-button size="small" @click="randomSudokuTable(entry)">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
-                  </el-form-item>
-                  <el-form-item v-else :label="t('protoCenter.finalmask.customTables')">
-                    <div style="display:flex;gap:8px;width:100%">
-                      <el-input v-model="entry.settings._customTablesStr" type="textarea" :rows="2" :placeholder="t('protoCenter.finalmask.customTablesHint')" @change="emit" />
-                      <el-button size="small" @click="randomSudokuTables(entry)">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.paddingMin')">
-                    <div style="display:flex;gap:8px;align-items:center">
-                      <el-input-number v-model="entry.settings.paddingMin" :min="0" :max="entry.settings.paddingMax" @change="emit" />
-                      <el-button size="small" @click="randomSudokuPadding(entry, 'min')">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.paddingMax')">
-                    <div style="display:flex;gap:8px;align-items:center">
-                      <el-input-number v-model="entry.settings.paddingMax" :min="entry.settings.paddingMin" :max="100" @change="emit" />
-                      <el-button size="small" @click="randomSudokuPadding(entry, 'max')">{{ t('protoCenter.finalmask.randomGenerate') }}</el-button>
-                    </div>
+                  <el-form-item :label="t('protoCenter.finalmask.lowEntropy')">
+                    <el-switch v-model="entry.settings.lowEntropy" @change="emit" />
                   </el-form-item>
                 </el-form>
               </template>
-              <!-- xdns -->
-              <template v-if="entry.type === 'xdns'">
+              <!-- turn (26.12.22+) -->
+              <template v-if="entry.type === 'turn'">
                 <el-form label-width="140px" label-position="left" size="small">
-                  <el-form-item :label="t('protoCenter.finalmask.domains')">
-                    <el-input v-model="entry.settings._domainsStr" type="textarea" :rows="2" placeholder="t.example.com&#10;domain:method (txt/a/aaaa)" @change="emit" />
-                    <div class="hint">{{ t('protoCenter.finalmask.domainsHint') }}</div>
+                  <el-form-item :label="t('protoCenter.finalmask.turnServers')">
+                    <div v-for="(srv, si) in entry.settings._servers" :key="si" style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+                      <el-input v-model="srv.server" size="small" :placeholder="t('protoCenter.finalmask.turnServer')" style="width:220px" @change="emit" />
+                      <el-input v-model="srv.username" size="small" :placeholder="t('protoCenter.finalmask.turnUsername')" style="width:120px" @change="emit" />
+                      <el-input v-model="srv.password" size="small" :placeholder="t('protoCenter.finalmask.turnPassword')" style="width:120px" @change="emit" />
+                      <el-button size="small" type="danger" text @click="entry.settings._servers.splice(si,1);emit()">X</el-button>
+                    </div>
+                    <el-button size="small" @click="entry.settings._servers.push({server:'',username:'',password:''});emit()">{{ t('protoCenter.finalmask.addItem') }}</el-button>
                   </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.resolvers')">
-                    <el-input v-model="entry.settings._resolversStr" type="textarea" :rows="2" placeholder="t.example.com+udp://8.8.8.8:53" @change="emit" />
-                    <div class="hint">{{ t('protoCenter.finalmask.resolversHint') }}</div>
-                  </el-form-item>
-                </el-form>
-              </template>
-              <!-- xicmp -->
-              <template v-if="entry.type === 'xicmp'">
-                <el-form label-width="140px" label-position="left" size="small">
-                  <el-form-item :label="t('protoCenter.finalmask.dgram')">
-                    <el-switch v-model="entry.settings.dgram" @change="emit" />
-                    <div class="hint">{{ t('protoCenter.finalmask.dgramHint') }}</div>
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.ips')">
-                    <el-input v-model="entry.settings._ipsStr" type="textarea" :rows="2" placeholder="IP/CIDR" @change="emit" />
-                  </el-form-item>
-                </el-form>
-              </template>
-              <!-- realm -->
-              <template v-if="entry.type === 'realm'">
-                <el-form label-width="140px" label-position="left" size="small">
-                  <el-form-item :label="t('protoCenter.finalmask.realmUrl')">
-                    <el-input v-model="entry.settings.url" :placeholder="t('protoCenter.finalmask.realmUrlHint')" @change="emit" />
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.stunServers')">
-                    <el-input v-model="entry.settings._stunServersStr" type="textarea" :rows="2" placeholder="stun.nextcloud.com:3478" @change="emit" />
-                  </el-form-item>
-                </el-form>
-                <el-divider content-position="left" style="margin:8px 0">{{ t('protoCenter.finalmask.realmTls') }}</el-divider>
-                <el-form label-width="140px" label-position="left" size="small">
-                  <el-form-item :label="t('protoCenter.finalmask.serverName')">
-                    <el-input v-model="entry.settings._tlsServerName" @change="emit" />
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.alpn')">
-                    <el-select v-model="entry.settings._tlsAlpn" style="width:100%" multiple clearable @change="emit">
-                      <el-option label="h3" value="h3" /><el-option label="h2" value="h2" /><el-option label="http/1.1" value="http/1.1" />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.fingerprint')">
-                    <el-select v-model="entry.settings._tlsFingerprint" style="width:100%" clearable @change="emit">
-                      <el-option v-for="fp in UTLS_FINGERPRINTS" :key="fp" :label="fp" :value="fp" />
-                    </el-select>
-                  </el-form-item>
-                  <el-form-item :label="t('protoCenter.finalmask.allowInsecure')">
-                    <el-switch v-model="entry.settings._tlsAllowInsecure" @change="emit" />
-                  </el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.turnTimeout')"><el-input-number v-model="entry.settings.timeout" :min="0" @change="emit" /></el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.turnLifetime')"><el-input-number v-model="entry.settings.lifetime" :min="0" @change="emit" /></el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.turnIdle')"><el-input-number v-model="entry.settings.idle" :min="0" @change="emit" /></el-form-item>
+                  <el-form-item :label="t('protoCenter.finalmask.turnNoChannelBind')"><el-switch v-model="entry.settings.noChannelBind" @change="emit" /></el-form-item>
                 </el-form>
               </template>
               <!-- filter (UDP) -->
@@ -2059,7 +1958,7 @@ import { ALPN_OPTIONS, alpnToArray, alpnToString } from './utils/alpn'
 import { findCertByRef } from './utils/certbind'
 import { readSalamanderGecko, formatSalamanderPacketSize, randomSalamanderPacketSize } from './utils/salamander'
 import { UTLS_FINGERPRINTS, defaultXdriveSettings, parseXdriveSettings, buildXdriveSettings } from './xray/utils/xdrive'
-import { validateXmcEntries } from './xray/utils/finalmask'
+import { validateXmcEntries, validateTsudokuEntries, legacySudokuToTsudokuSettings, newTsudokuSettings, genUuid } from './xray/utils/finalmask'
 import { useQueryState } from '../../../composables/useQueryState'
 import { notifyXrayRuntimeApplyFailure } from '../../../utils/xrayRuntime'
 import { generateQrDataUrl, isQrDataTooLargeError } from '../../../utils/qrcode'
@@ -4055,7 +3954,7 @@ function parseFinalmask(fm) {
   const qp = fm.quicParams || {}
   // Parse TCP entry
   const parseTcpEntry = e => {
-    const s = { ...(e.settings || {}) }
+    let s = { ...(e.settings || {}) }
     if (e.type === 'header-custom') {
       return { type: 'header-custom', settings: {
         clients: (s.clients || []).map(g => (g || []).map(i => ({ delay: i.delay || 0, rand: i.rand || 0, randRange: i.randRange || '0-255', type: i.type || 'array', _packetStr: Array.isArray(i.packet) ? i.packet.join(',') : (i.packet || '') }))),
@@ -4072,9 +3971,10 @@ function parseFinalmask(fm) {
       delete s.delay
     }
     if (e.type === 'sudoku') {
-      s.ascii = s.ascii || 'prefer_ascii'
-      s._tableMode = Array.isArray(s.customTables) && s.customTables.length ? 'multiple' : 'single'
-      s._customTablesStr = (s.customTables || []).join('\n')
+      e.type = 'tsudoku'
+      s = legacySudokuToTsudokuSettings(s)
+    } else if (e.type === 'tsudoku') {
+      s = legacySudokuToTsudokuSettings(s)
     }
     if (e.type === 'filter') {
       s._blockedIpsStr = (s.blockedSourceIPs || []).join('\n')
@@ -4110,9 +4010,13 @@ function parseFinalmask(fm) {
       base.settings._tlsAllowInsecure = tls.allowInsecure || false
     }
     if (e.type === 'sudoku') {
-      base.settings.ascii = base.settings.ascii || 'prefer_ascii'
-      base.settings._tableMode = Array.isArray(s.customTables) && s.customTables.length ? 'multiple' : 'single'
-      base.settings._customTablesStr = (s.customTables || []).join('\n')
+      base.type = 'tsudoku'
+      base.settings = legacySudokuToTsudokuSettings(s)
+    } else if (e.type === 'tsudoku') {
+      base.settings = legacySudokuToTsudokuSettings(s)
+    }
+    if (e.type === 'turn') {
+      base.settings._servers = (s.servers || []).map(sv => ({ server: sv.server || '', username: sv.username || '', password: sv.password || '' }))
     }
     if (e.type === 'salamander') {
       const gecko = readSalamanderGecko(s)
@@ -4235,7 +4139,8 @@ function onMaskTypeChange(entry, protocol) {
     else entry.settings = { client: [newUdpClientServerItem()], server: [newUdpClientServerItem()] }
   }
   if (entry.type === 'fragment') entry.settings = { packets: 'tlshello', _lengthsStr: '3-5\n6-8\n10-20', _delaysStr: '10-20', maxSplit: '3-6' }
-  if (entry.type === 'sudoku') entry.settings = newSudokuSettings()
+  if (entry.type === 'tsudoku') entry.settings = newTsudokuSettings()
+  if (entry.type === 'turn') entry.settings = { _servers: [{ server: '', username: '', password: '' }], timeout: 0, lifetime: 0, idle: 0, noChannelBind: false }
   if (entry.type === 'salamander') entry.settings = { password: genPassword(), _gecko: false, _geckoMin: 512, _geckoMax: 1200 }
   if (entry.type === 'mkcp-legacy') entry.settings = { header: '', value: genAES128Key() }
   if (entry.type === 'noise') entry.settings = { reset: 0, _noise: [newNoiseItem()] }
@@ -4810,9 +4715,15 @@ function buildInbound(ib, isApiCall = false) {
           if (s._lengthsStr) s.lengths = s._lengthsStr.split(/[\n,]+/).map(v => v.trim()).filter(Boolean)
           if (s._delaysStr) s.delays = s._delaysStr.split(/[\n,]+/).map(v => v.trim()).filter(Boolean)
         }
-        if (e.type === 'sudoku') {
-          if (s._tableMode === 'multiple') { delete s.customTable; if (s._customTablesStr) s.customTables = s._customTablesStr.split('\n').map(d => d.trim()).filter(Boolean) }
-          else delete s.customTables
+        if (e.type === 'tsudoku') {
+          return { type: 'tsudoku', settings: { password: s.password || '', paddingRate: Number(s.paddingRate) || 0, lowEntropy: !!s.lowEntropy } }
+        }
+        if (e.type === 'turn') {
+          return { type: 'turn', settings: {
+            servers: (s._servers || []).filter(sv => sv && sv.server).map(sv => ({ server: sv.server, username: sv.username || '', password: sv.password || '' })),
+            ...(s.timeout ? { timeout: s.timeout } : {}), ...(s.lifetime ? { lifetime: s.lifetime } : {}),
+            ...(s.idle ? { idle: s.idle } : {}), ...(s.noChannelBind ? { noChannelBind: true } : {}),
+          } }
         }
         if (e.type === 'filter') {
           const out = {}
@@ -4872,12 +4783,15 @@ function buildInbound(ib, isApiCall = false) {
           if (Object.keys(tlsCfg).length) s.tlsConfig = tlsCfg
           delete s._stunServersStr; delete s._tlsServerName; delete s._tlsAlpn; delete s._tlsFingerprint; delete s._tlsAllowInsecure
         }
-        if (e.type === 'sudoku') {
-          if (s._tableMode === 'multiple' && s._customTablesStr) s.customTables = s._customTablesStr.split('\n').map(d => d.trim()).filter(Boolean)
-          if (s._tableMode === 'multiple') delete s.customTable
-          else delete s.customTables
-          delete s._customTablesStr
-          delete s._tableMode
+        if (e.type === 'tsudoku') {
+          return { type: 'tsudoku', settings: { password: s.password || '', paddingRate: Number(s.paddingRate) || 0, lowEntropy: !!s.lowEntropy } }
+        }
+        if (e.type === 'turn') {
+          return { type: 'turn', settings: {
+            servers: (s._servers || []).filter(sv => sv && sv.server).map(sv => ({ server: sv.server, username: sv.username || '', password: sv.password || '' })),
+            ...(s.timeout ? { timeout: s.timeout } : {}), ...(s.lifetime ? { lifetime: s.lifetime } : {}),
+            ...(s.idle ? { idle: s.idle } : {}), ...(s.noChannelBind ? { noChannelBind: true } : {}),
+          } }
         }
         // mkcp-legacy: preserve header field even when empty
         if (e.type === 'mkcp-legacy') {
@@ -5493,6 +5407,10 @@ async function saveInbound() {
   if (xdriveErr) {
     ElMessage.error(xdriveErr)
     return
+  }
+  if (rf.finalmask?._enabled && (!validateTsudokuEntries(rf.finalmask.tcp) || !validateTsudokuEntries(rf.finalmask.udp))) {
+    ElMessage.error(t('protoCenter.finalmask.tsudokuInvalid'))
+    return false
   }
   if (rf.finalmask?._enabled && (!validateXmcEntries(rf.finalmask.tcp) || !validateXmcEntries(rf.finalmask.udp))) {
     ElMessage.error(t('protoCenter.finalmask.xmcInvalid'))

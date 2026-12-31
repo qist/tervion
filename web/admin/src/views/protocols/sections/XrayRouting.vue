@@ -139,6 +139,7 @@
           <div class="hint">{{ t('protoHint.xrayRouting.osMatch') }}</div>
         </el-form-item>
         <el-form-item :label="t('protoCenter.routing.user')"><el-select v-model="rf._user" multiple filterable allow-create default-first-option :placeholder="t('protoCenter.routing.selectOrType')" style="width:100%"><el-option v-for="tag in userTags" :key="tag" :label="tag" :value="tag" /></el-select></el-form-item>
+        <el-form-item :label="t('protoCenter.routing.userLevel')"><el-input v-model="rf._userLevel" placeholder="0,1-3" /></el-form-item>
         <el-form-item :label="t('protoCenter.routing.vlessRoute')"><el-input v-model="rf._vlessRoute" placeholder="53,443,1000-2000" /></el-form-item>
         <el-form-item :label="t('protoCenter.routing.attrs')">
           <div v-for="(a, i) in rf._attrs" :key="i" style="display:flex;gap:8px;margin-bottom:6px"><el-input v-model="a.key" placeholder=":method" style="width:40%" /><el-input v-model="a.value" placeholder="GET" style="width:40%" /><el-button size="small" type="danger" text @click="rf._attrs.splice(i,1)">X</el-button></div>
@@ -336,7 +337,7 @@ const rf = reactive({
   _network: '', _protocol: [], _sourceIP: [], _localIP: [],
   _inboundTag: [],
   _process: [], _user: [],
-  _attrs: [], _vlessRoute: '',
+  _attrs: [], _vlessRoute: '', _userLevel: '',
   _webhookUrl: '', _webhookDedup: 0, _webhookHeaders: [],
   outboundTag: 'direct', _actionInboundTag: [], balancerTag: '',
 })
@@ -350,7 +351,7 @@ function resetForm() {
     _network: '', _protocol: [], _sourceIP: [], _localIP: [],
     _inboundTag: [],
     _process: [], _user: [], _localOS: [],
-    _attrs: [], _vlessRoute: '',
+    _attrs: [], _vlessRoute: '', _userLevel: '',
     _webhookUrl: '', _webhookDedup: 0, _webhookHeaders: [],
     outboundTag: 'direct', _actionInboundTag: [], balancerTag: '',
   })
@@ -372,7 +373,7 @@ function editRule(r) {
     _sourceIP: r.sourceIP || r.source || [], _localIP: r.localIP || [],
     _inboundTag: r.inboundTag || [],
     _process: r.process || [], _user: r.user || [], _localOS: r.localOS || [],
-    _attrs: attrs, _vlessRoute: r.vlessRoute || '',
+    _attrs: attrs, _vlessRoute: r.vlessRoute || '', _userLevel: r.userLevel || '',
     _webhookUrl: r.webhook ? r.webhook.url || '' : '',
     _webhookDedup: r.webhook ? r.webhook.deduplication || 0 : 0,
     _webhookHeaders: whHeaders,
@@ -405,6 +406,7 @@ function saveRule() {
     const attrs = {}; rf._attrs.forEach(a => { if (a.key) attrs[a.key] = a.value })
     if (Object.keys(attrs).length) rule.attrs = attrs
   }
+  if (rf._userLevel) rule.userLevel = rf._userLevel
   if (rf._vlessRoute) rule.vlessRoute = rf._vlessRoute
   if (rf._webhookUrl) {
     const wh = { url: rf._webhookUrl }; if (rf._webhookDedup) wh.deduplication = rf._webhookDedup

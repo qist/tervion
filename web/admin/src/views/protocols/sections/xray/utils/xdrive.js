@@ -7,7 +7,7 @@ export const UTLS_FINGERPRINTS = [
   '360', 'qq', 'random', 'randomized', 'randomizednoalpn', 'unsafe',
 ]
 
-export const XDRIVE_SERVICES = ['google-drive', 's3', 'local', 'template']
+export const XDRIVE_SERVICES = ['google-drive', 's3', 'db', 'local', 'template']
 
 const XDRIVE_UINT_FIELDS = [
   'segmentBytes', 'flushIntervalMs', 'pollIntervalMs', 'maxPollIntervalMs',
@@ -28,7 +28,7 @@ function emptyXmux() {
 export function defaultXdriveSettings() {
   return {
     service: 'google-drive',
-    remoteFolder: '',
+    endpoint: '',
     secretsStr: '',
     segmentBytes: 0,
     flushIntervalMs: 0,
@@ -39,7 +39,12 @@ export function defaultXdriveSettings() {
     eagerWindowMs: 0,
     holeTimeoutMs: 0,
     templateStr: '',
-    s3: { endpoint: '', region: '', bucket: '', pathStyle: true },
+    s3: { prefix: '', region: '' },
+    db: {
+      prefix: '', autoCreateTable: true, deleteBatchSize: 0,
+      prefetchCount: 0, prefetchBytes: 0, disablePrefetch: false,
+      maxOpenConns: 0, maxIdleConns: 0,
+    },
     xmux: emptyXmux(),
   }
 }
@@ -54,8 +59,15 @@ export function parseXdriveSettings(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
   const xmux = raw.xmux || {}
   const s3 = raw.s3 || {}
+  const db = raw.db || {}
   out.service = raw.service || 'google-drive'
-  out.remoteFolder = raw.remoteFolder || ''
+  // 兼容旧存储：remoteFolder（非 S3 时等同 endpoint；S3 时是对象前缀）
+  let endpoint = raw.endpoint || ''
+  if (!endpoint && raw.service !== 's3') endpoint = raw.remoteFolder || ''
+  if (!endpoint && raw.service === 's3' && s3.endpoint) {
+    endpoint = legacyS3Endpoint(raw)
+  }
+  out.endpoint = endpoint
   out.secretsStr = Array.isArray(raw.secrets) ? raw.secrets.join('\n') : ''
   for (const key of XDRIVE_UINT_FIELDS) {
     const n = Number(raw[key])
@@ -67,10 +79,18 @@ export function parseXdriveSettings(raw) {
       : JSON.stringify(raw.template, null, 2)
   }
   out.s3 = {
-    endpoint: s3.endpoint || '',
+    prefix: s3.prefix || (raw.service === 's3' ? (raw.remoteFolder || '') : ''),
     region: s3.region || '',
-    bucket: s3.bucket || '',
-    pathStyle: s3.pathStyle === undefined ? true : !!s3.pathStyle,
+  }
+  out.db = {
+    prefix: db.prefix || '',
+    autoCreateTable: db.autoCreateTable === undefined ? true : !!db.autoCreateTable,
+    deleteBatchSize: Number(db.deleteBatchSize) > 0 ? Math.trunc(Number(db.deleteBatchSize)) : 0,
+    prefetchCount: Number(db.prefetchCount) > 0 ? Math.trunc(Number(db.prefetchCount)) : 0,
+    prefetchBytes: Number(db.prefetchBytes) > 0 ? Math.trunc(Number(db.prefetchBytes)) : 0,
+    disablePrefetch: !!db.disablePrefetch,
+    maxOpenConns: Number(db.maxOpenConns) > 0 ? Math.trunc(Number(db.maxOpenConns)) : 0,
+    maxIdleConns: Number(db.maxIdleConns) > 0 ? Math.trunc(Number(db.maxIdleConns)) : 0,
   }
   out.xmux = {
     maxConcurrency: rangeString(xmux.maxConcurrency),
@@ -81,6 +101,28 @@ export function parseXdriveSettings(raw) {
     hKeepAlivePeriod: Number(xmux.hKeepAlivePeriod) || 0,
   }
   return out
+}
+
+// legacyS3Endpoint 把旧 S3 字段（s3.endpoint + s3.bucket + s3.pathStyle）
+// 拼成新核心要求的完整 bucket URL（26.12.31+）。
+function legacyS3Endpoint(raw) {
+  const s3 = raw.s3 || {}
+  const base = String(s3.endpoint || '').trim().replace(/\/+$/, '')
+  const bucket = String(s3.bucket || '').trim()
+  if (!base) return raw.endpoint || raw.remoteFolder || ''
+  if (!bucket) return base
+  try {
+    const u = new URL(base)
+    const pathStyle = s3.pathStyle === undefined ? true : !!s3.pathStyle
+    if (pathStyle) {
+      u.pathname = (u.pathname.replace(/\/+$/, '') + '/' + bucket)
+      return u.toString().replace(/\/$/, '')
+    }
+    u.host = bucket + '.' + u.host
+    return u.toString()
+  } catch {
+    return base
+  }
 }
 
 function splitLines(v) {
@@ -114,29 +156,39 @@ export function buildXdriveSettings(form = {}) {
   else if (!XDRIVE_SERVICES.includes(service)) errors.push('xdriveServiceInvalid')
   if (service) cfg.service = service
 
-  const remoteFolder = String(f.remoteFolder || '').trim()
-  if (!remoteFolder) errors.push('xdriveRemoteFolderRequired')
-  else cfg.remoteFolder = remoteFolder
+  const endpoint = String(f.endpoint || f.remoteFolder || '').trim()
+  if (!endpoint) errors.push('xdriveEndpointRequired')
+  else cfg.endpoint = endpoint
 
   const secrets = splitLines(f.secretsStr)
   if (service === 'google-drive') {
     if (secrets.length !== 3) errors.push('xdriveGoogleSecretsRequired')
   } else if (service === 's3') {
     if (secrets.length < 2 || secrets.length > 3) errors.push('xdriveS3SecretsRequired')
+  } else if (service === 'db') {
+    if (secrets.length < 1 || secrets.length > 2) errors.push('xdriveDbSecretsRequired')
   }
   if (secrets.length) cfg.secrets = secrets
 
   if (service === 's3') {
+    if (!/^https?:\/\//i.test(endpoint)) errors.push('xdriveS3EndpointRequired')
     const s3 = f.s3 || {}
-    const endpoint = String(s3.endpoint || '').trim()
-    const bucket = String(s3.bucket || '').trim()
-    if (!endpoint || !bucket) errors.push('xdriveS3ConfigRequired')
-    cfg.s3 = {
-      endpoint,
-      region: String(s3.region || '').trim(),
-      bucket,
-      pathStyle: s3.pathStyle !== false,
+    const s3cfg = {}
+    if (String(s3.region || '').trim()) s3cfg.region = String(s3.region).trim()
+    if (String(s3.prefix || '').trim()) s3cfg.prefix = String(s3.prefix).trim()
+    if (Object.keys(s3cfg).length) cfg.s3 = s3cfg
+  }
+  if (service === 'db') {
+    const db = f.db || {}
+    const dbcfg = {}
+    if (String(db.prefix || '').trim()) dbcfg.prefix = String(db.prefix).trim()
+    if (db.autoCreateTable === false) dbcfg.autoCreateTable = false
+    for (const key of ['deleteBatchSize', 'prefetchCount', 'prefetchBytes', 'maxOpenConns', 'maxIdleConns']) {
+      const n = toUint(db[key])
+      if (n > 0) dbcfg[key] = n
     }
+    if (db.disablePrefetch) dbcfg.disablePrefetch = true
+    if (Object.keys(dbcfg).length) cfg.db = dbcfg
   }
 
   if (service === 'template') {
