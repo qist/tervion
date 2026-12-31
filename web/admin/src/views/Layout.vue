@@ -600,6 +600,14 @@ const createdApiToken = ref('')
 const apiTokenWriteOperationOptions = [
   { id: 'client.suspend', labelKey: 'auth.apiTokenOperationSuspend' },
   { id: 'client.restore', labelKey: 'auth.apiTokenOperationRestore' },
+  { id: 'client.reset_usage', labelKey: 'auth.apiTokenOperationResetUsage' },
+  { id: 'client.update', labelKey: 'auth.apiTokenOperationUpdateClient' },
+  { id: 'plan_template.create', labelKey: 'auth.apiTokenOperationPlanTemplateCreate' },
+  { id: 'plan_template.update', labelKey: 'auth.apiTokenOperationPlanTemplateUpdate' },
+  { id: 'traffic_pack.create', labelKey: 'auth.apiTokenOperationTrafficPackCreate' },
+  { id: 'traffic_pack.update', labelKey: 'auth.apiTokenOperationTrafficPackUpdate' },
+  { id: 'ticket.reply', labelKey: 'auth.apiTokenOperationTicketReply' },
+  { id: 'ticket.close', labelKey: 'auth.apiTokenOperationTicketClose' },
 ]
 const apiTokenForm = ref({ name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [], unrestricted_writes: false })
 const apiTokenRoleOptions = computed(() => {

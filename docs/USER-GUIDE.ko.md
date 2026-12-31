@@ -1896,7 +1896,7 @@ Skills는 AI가 실행하는 워크플로 안내(읽기 전용 진단, 관리자
 | `tervion-subscription-support` | 고객, 구독, 할당량, 기간별 트래픽, 구독 접근 로그 조사 |
 | `tervion-cert` | 인증서 만료, 갱신 실패, 발급 노드 상태 조사 |
 | `tervion-db-health` | 데이터베이스 런타임 통계, 연결 풀, 유지보수 모드 및 DB 이상에 대한 읽기 전용 진단 |
-| `tervion-change-approval` | 통제된 A 등급 쓰기 작업 `plan_change` / `confirm_change` (`client.suspend` / `client.restore`만 가능) |
+| `tervion-change-approval` | 통제된 A 등급 쓰기 작업 `plan_change` / `confirm_change` (Operation Catalog의 모든 A 등급 작업 포함: 클라이언트 일시 정지/복원/사용량 초기화/설정 업데이트, 플랜 템플릿·트래픽 팩 생성/업데이트, 티켓 답변/닫기) |
 | `tervion-deploy` | 새 서버 설치 및 배포, 초기 설정, 노드 Agent 배포와 업그레이드/제거 (관리자 작업) |
 | `tervion-backup` | 백업, 예약 백업, 원격 저장소, 복원 관리자 작업 (C 등급, MCP는 읽기 전용 진단 및 검증) |
 | `tervion-db-migrate` | SQLite/MySQL/PostgreSQL 상호 마이그레이션, 데이터베이스 전환 및 데이터 디렉터리 이전 관리자 작업 (C 등급) |

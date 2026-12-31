@@ -7,7 +7,7 @@ description: TERVION 客户/订阅/配额/访问日志的只读排查工作流�
 
 ## 前置
 - 需要客户 ID（`client_id`）或订阅 ID（`subscription_id`）；只有邮箱/关键字时先用 `list_clients`（分页）或 `list_subscriptions` 定位，多个匹配先向用户确认。
-- 使用 TERVION MCP Server 只读工具；任何账号/配额/订阅变更只给建议，不执行写操作。
+- 使用 TERVION MCP Server 只读工具；任何账号/配额/订阅变更只给建议，不主动执行写操作。若用户明确要求且属于 A 级目录操作（如 `client.update` 配额/限速/到期调整），可按 `tervion-change-approval` 流程先 `plan_change` 预览，等用户确认后 `confirm_change` 提交；其余变更仍只给建议。
 
 ## 排查顺序
 1. `list_clients`（可按 `status`、`plan_id` 过滤）定位客户；用 `get_client` 查看状态、套餐、配额、到期时间等。

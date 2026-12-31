@@ -1913,7 +1913,7 @@ Skills adalah instruksi alur kerja untuk AI (diagnostik hanya-baca, panduan oper
 | `tervion-subscription-support` | Klien, langganan, kuota, lalu lintas per periode, dan log akses langganan |
 | `tervion-cert` | Kedaluwarsa sertifikat, kegagalan perpanjangan, dan status node penerbit |
 | `tervion-db-health` | Diagnostik hanya-baca atas statistik runtime database, koneksi pool, mode pemeliharaan, dan anomali database |
-| `tervion-change-approval` | Operasi tulis terkendali tingkat A `plan_change` / `confirm_change` (hanya `client.suspend` / `client.restore`) |
+| `tervion-change-approval` | Operasi tulis terkendali tingkat A `plan_change` / `confirm_change` (mencakup semua operasi tingkat A katalog: menangguhkan/pulihkan/atur ulang penggunaan/perbarui klien, membuat/memperbarui templat paket dan paket lalu lintas, membalas/menutup tiket) |
 | `tervion-deploy` | Pemasangan server baru, inisialisasi awal, pemasangan dan peningkatan/uninstal Agent (operasi admin) |
 | `tervion-backup` | Operasi admin untuk cadangan, jadwal cadangan, penyimpanan jarak jauh, dan pemulihan (tingkat C; diagnostik dan verifikasi MCP hanya-baca) |
 | `tervion-db-migrate` | Operasi admin untuk migrasi SQLite/MySQL/PostgreSQL, pergantian database, dan migrasi direktori data (tingkat C) |

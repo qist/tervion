@@ -2246,6 +2246,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 			trafficPackGroup := protected.Group("/traffic-packs")
 			{
 				trafficPackGroup.GET("", planH.ListTrafficPacks)
+				trafficPackGroup.GET("/:id", planH.GetTrafficPack)
 				// 流量包价格/配额属经济配置：写操作仅 Admin。
 				trafficPackWrite := protected.Group("/traffic-packs").Use(middleware.RequireRole(domainuser.RoleAdmin))
 				trafficPackWrite.POST("", planH.CreateTrafficPack)

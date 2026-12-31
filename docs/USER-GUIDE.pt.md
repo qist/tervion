@@ -1915,7 +1915,7 @@ Skills são instruções de fluxo de trabalho para IA (diagnóstico somente leit
 | `tervion-subscription-support` | Clientes, assinaturas, cotas, tráfego por período e logs de acesso de assinaturas |
 | `tervion-cert` | Expiração de certificados, falhas de renovação e status do nó emissor |
 | `tervion-db-health` | Diagnóstico somente leitura de estatísticas do banco de dados, pool de conexões, modo de manutenção e anomalias do banco de dados |
-| `tervion-change-approval` | Gravações controladas de grau A `plan_change` / `confirm_change` (somente `client.suspend` / `client.restore`) |
+| `tervion-change-approval` | Gravações controladas de grau A `plan_change` / `confirm_change` (cobre todas as operações de grau A do catálogo: suspender/restaurar/redefinir uso/atualizar cliente, criar/atualizar modelos de plano e pacotes de tráfego, responder/fechar tickets) |
 | `tervion-deploy` | Implantação de novo servidor, inicialização, implantação e atualização/desinstalação do Agent (operação de administrador) |
 | `tervion-backup` | Operações de administrador para backups, agendamentos, armazenamento remoto e restauração (grau C; diagnóstico e verificação MCP somente leitura) |
 | `tervion-db-migrate` | Operações de administrador para migração SQLite/MySQL/PostgreSQL, troca de banco de dados e migração do diretório de dados (grau C) |

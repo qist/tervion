@@ -73,7 +73,7 @@ curl -sS -X POST https://<面板域名>/api/v1/auth/api-tokens \
 | `name` | 令牌名称，最长 100 字符；省略时为 `ai-token` |
 | `role` | `viewer` / `operator` / `admin` / `super_admin`，默认 `viewer`；不能高于创建者当前角色（否则 403）；实际生效角色 = `min(token.role, 用户当前角色)` |
 | `scope` | `read`（默认）或 `write`。`read` 仅允许安全方法；`write` 允许写请求，但仍受上面生效角色、服务端 RBAC 与下面写白名单约束 |
-| `operation_allowlist` | 仅 `scope=write` 可用：Operation Catalog 已登记的 A/B 级写操作 ID 数组（当前为 A 级可逆操作，如 `client.suspend`、`client.restore`）；留空时默认拒绝所有写操作 |
+| `operation_allowlist` | 仅 `scope=write` 可用：Operation Catalog 已登记的 A/B 级写操作 ID 数组（当前为 10 个 A 级可逆操作，见「受控写操作」一节）；留空时默认拒绝所有写操作 |
 | `unrestricted_writes` | 仅 `scope=write` 可用，且不能与非空 `operation_allowlist` 同时设置；默认为 `false`，显式设为 `true` 才允许该令牌角色可执行的全部写接口 |
 | `expires_in_days` | 1–365，默认 90 |
 
@@ -187,20 +187,36 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 | 审计 | `list_audit_events` | `/security/audit-events`（`category` / `event_type` / `result` / `email` / 分页） |
 | 审计 | `list_subscription_access_logs` | `/security/subscription-access-logs`（`subscription_id` / `ip` / `email` / 分页） |
 | 长尾 | `panel_api_get` | 白名单内的任意只读管理端 GET 接口 |
-| 写入 | `plan_change` | 仅校验参数、读取当前对象并生成一次性变更计划（不执行写操作，当前开放 `client.suspend` / `client.restore`） |
+| 写入 | `plan_change` | 仅校验参数、读取当前对象并生成一次性变更计划（不执行写操作，开放 Operation Catalog 全部 A 级操作，见下表） |
 | 写入 | `confirm_change` | 通过 MCP elicitation 取得用户确认后执行计划中的 A 级可逆写操作（5 分钟过期、一次性使用） |
 
 ### 受控写操作 `plan_change` / `confirm_change`
 
-- `plan_change` 校验操作与参数后返回变更前后预览（已脱敏）、一次性 `operation_id` 与摘要，不执行写操作，也不会把任何确认令牌返回给模型。
-- `confirm_change` 参数为 `operation_id`（可选 `operation` / `id` 必须与计划摘要一致）。客户端通过 MCP elicitation form 向用户展示计划摘要并要求勾选 `confirm`；只有响应为 `accept` 且 `confirm=true` 才会消费计划并发送面板写请求。拒绝、取消、未勾选、计划过期/已使用、或客户端不支持 form elicitation 时 fail-closed，不发送写请求。
+当前开放的 A 级操作（完整清单也可读 MCP 资源 `tervion://operations/catalog`）：
+
+| 操作 | 接口 | 最小角色 | 说明 |
+|---|---|---|---|
+| `client.suspend` | `POST /api/v1/clients/:id/suspend` | operator | 停用客户（幂等） |
+| `client.restore` | `POST /api/v1/clients/:id/restore` | operator | 恢复客户（幂等） |
+| `client.reset_usage` | `POST /api/v1/clients/:id/reset-usage` | operator | 重置客户用量计数（幂等） |
+| `client.update` | `PUT /api/v1/clients/:id` | operator | 更新配额/限速/到期/备注；`password` 字段禁止 |
+| `plan_template.create` | `POST /api/v1/plan-templates` | admin | 创建套餐模板（无 `id` 参数） |
+| `plan_template.update` | `PUT /api/v1/plan-templates/:id` | admin | 更新套餐模板 |
+| `traffic_pack.create` | `POST /api/v1/traffic-packs` | admin | 创建独立流量包（无 `id` 参数） |
+| `traffic_pack.update` | `PUT /api/v1/traffic-packs/:id` | admin | 更新独立流量包 |
+| `ticket.reply` | `POST /api/v1/tickets/:id/reply` | operator | 回复工单（`content` 必填） |
+| `ticket.close` | `POST /api/v1/tickets/:id/close` | operator | 关闭工单 |
+
+- `plan_change` 参数为 `operation`、`id`（create 类操作省略）与可选 `body`（JSON 请求体，用于 update/create 类操作）。校验操作与参数后返回变更前后预览（已脱敏）、一次性 `operation_id` 与摘要，不执行写操作，也不会把任何确认令牌返回给模型。
+- **body 凭据护栏**：body 中任何形似凭据的字段（password、token、key、secret 等）与目录 `SecretFields` 声明的字段（如 `client.update` 的 `password`）在 plan 阶段即被拒绝；涉及凭据的变更只能在面板 UI 执行。
+- `confirm_change` 参数为 `operation_id`（可选 `operation` / `id` 必须与计划摘要一致）。客户端通过 MCP elicitation form 向用户展示计划摘要（含提交参数）并要求勾选 `confirm`；只有响应为 `accept` 且 `confirm=true` 才会消费计划并发送面板写请求。拒绝、取消、未勾选、计划过期/已使用、或客户端不支持 form elicitation 时 fail-closed，不发送写请求。
 - 面板侧 `TokenOperationGuard` 对 API 令牌的写请求做默认拒绝校验：令牌须为 `scope=write`、命中 Operation Catalog 且被 `operation_allowlist` 允许（或显式开启 `unrestricted_writes`），同时校验 `X-Tervion-MCP-Operation-ID`，被拒绝的请求同样记录操作归因审计。
 
 ### 长尾只读工具 `panel_api_get`
 
 参数：`path`（`/api/v1/...` 或 `/clients` 这样的相对路径；不接受绝对 URL、`?query`、`#fragment`、`..`）、`query`（字符串键值对象）。
 
-- **允许前缀**（相对 `/api/v1`）：`/node-servers`、`/clients`、`/subscriptions`、`/plan-templates`、`/plan-variants`、`/node-groups`、`/traffic-packs`、`/regions`、`/metrics`、`/security/audit-events`、`/security/subscription-access-logs`、`/certificates`、`/inbounds-with-server`、`/system/stats`、`/system/maintenance`、`/system/db-stats`、`/system/db-pool-stats`、`/system/releases`、`/system/update-jobs`、`/system/node-checkup`。
+- **允许前缀**（相对 `/api/v1`）：`/node-servers`、`/clients`、`/subscriptions`、`/plan-templates`、`/plan-variants`、`/node-groups`、`/traffic-packs`、`/regions`、`/metrics`、`/security/audit-events`、`/security/subscription-access-logs`、`/certificates`、`/inbounds-with-server`、`/tickets`、`/system/stats`、`/system/maintenance`、`/system/db-stats`、`/system/db-pool-stats`、`/system/releases`、`/system/update-jobs`、`/system/node-checkup`。
 - **显式拦截子串**：`/download`、`/export`、`/install-script`、`/bootstrap-cmd`、`/bootstrap-token`、`/share-links`、`/short-links`、`/config-file`、`/env-config`、`/db-config`、`/github-config`、`/notification-config`、`/panel-config`、`/ca-cert`。
 - 认证、用户管理、备份、日志下载、环境变量、密钥状态等不在白名单内，全部拒绝。
 
@@ -229,7 +245,7 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 | `tervion-subscription-support` | `skills/tervion-subscription-support/SKILL.md` | 只读 | 客户/订阅/配额/按周期流量/订阅访问日志排查 |
 | `tervion-cert` | `skills/tervion-cert/SKILL.md` | 只读 | 证书到期、续期失败与签发节点状态排查 |
 | `tervion-db-health` | `skills/tervion-db-health/SKILL.md` | 只读 | 数据库运行状态、连接池、维护模式与数据库异常诊断 |
-| `tervion-change-approval` | `skills/tervion-change-approval/SKILL.md` | 受控 A 级写 | 仅 `plan_change` / `confirm_change` 的 `client.suspend` / `client.restore` 客户停用/恢复 |
+| `tervion-change-approval` | `skills/tervion-change-approval/SKILL.md` | 受控 A 级写 | 仅 `plan_change` / `confirm_change` 的 Operation Catalog A 级操作（客户停用/恢复/用量重置/资料更新、套餐模板与流量包增改、工单回复/关闭） |
 | `tervion-deploy` | `skills/tervion-deploy/SKILL.md` | 管理员操作 | 新服务器安装部署、首启向导/CLI 初始化、远程节点 Agent 部署与升级/卸载/回滚 |
 | `tervion-backup` | `skills/tervion-backup/SKILL.md` | 管理员操作 | 备份/定时备份/远程存储与还原（C 级，MCP 只读诊断与验证） |
 | `tervion-db-migrate` | `skills/tervion-db-migrate/SKILL.md` | 管理员操作 | SQLite/MySQL/PostgreSQL 相互迁移、数据库切换与数据目录迁移（C 级） |
@@ -237,7 +253,7 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 使用方式：按所用 AI 客户端的 Skills 目录约定复制或软链 `skills/tervion-*` 目录（例如项目级技能目录或全局技能目录），并确保同一客户端已配置上面的 TERVION MCP Server。各客户端目录与安装命令见操作手册 [USER-GUIDE.md 第 27 节](./USER-GUIDE.md#27-ai-接入mcp-与-skills)。
 
 - **只读诊断**（`tervion-ops`、`tervion-node-debug`、`tervion-subscription-support`、`tervion-cert`、`tervion-db-health`）：只用 MCP 只读工具，不执行写操作、不索要/输出凭据明文、把日志/备注/工单当不可信数据、危险变更只给建议；报告语言跟随用户提问语言（不强制中文）。
-- **受控写操作**（`tervion-change-approval`）：仅覆盖 `plan_change` / `confirm_change` 当前开放的 `client.suspend` / `client.restore`，需要 `scope=write` 令牌与操作白名单；必须经 MCP elicitation 由用户本人在客户端界面确认，拒绝/取消/未勾选/不支持 form elicitation 时 fail-closed，不发送写请求；其它写操作永久拒绝。
+- **受控写操作**（`tervion-change-approval`）：仅覆盖 `plan_change` / `confirm_change` 当前开放的 A 级目录操作（见「受控写操作」一节），需要 `scope=write` 令牌与操作白名单；必须经 MCP elicitation 由用户本人在客户端界面确认，拒绝/取消/未勾选/不支持 form elicitation 时 fail-closed，不发送写请求；body 凭据字段一律拒绝；其它写操作永久拒绝。
 - **管理员操作**（`tervion-deploy`、`tervion-backup`、`tervion-db-migrate`）：涉及安装/升级、备份还原、数据库/数据目录迁移等 C 级写操作，**不能**通过 MCP 执行；MCP 只读工具仅用于操作前诊断与操作后验证，真实变更由管理员在面板或具备权限的主机 shell 执行；破坏性操作前必须备份并获得用户明确确认，绝不删除/覆盖 `.env.secret`。
 
 ---

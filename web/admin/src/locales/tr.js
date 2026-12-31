@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "Tüm yazmalar reddedildi",
     "apiTokenUnrestrictedWrites": "Tüm yazmalara izin ver",
     "apiTokenOperationSuspend": "İstemciyi askıya al (client.suspend)",
-    "apiTokenOperationRestore": "İstemciyi geri yükle (client.restore)"
+    "apiTokenOperationRestore": "İstemciyi geri yükle (client.restore)",
+    "apiTokenOperationResetUsage": "İstemci kullanımını sıfırla (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "İstemci ayarlarını güncelle (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "Plan şablonu oluştur (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "Plan şablonunu güncelle (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "Trafik paketi oluştur (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "Trafik paketini güncelle (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "Talebe yanıt ver (ticket.reply)",
+    "apiTokenOperationTicketClose": "Talebi kapat (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "Xray çalışma zamanına uygulanamadı",

@@ -843,7 +843,15 @@ export default {
     apiTokenOperationAllowlistDenied: '拒绝所有写操作',
     apiTokenUnrestrictedWrites: '允许所有写操作',
     apiTokenOperationSuspend: '暂停客户 (client.suspend)',
-    apiTokenOperationRestore: '恢复客户 (client.restore)'
+    apiTokenOperationRestore: '恢复客户 (client.restore)',
+    apiTokenOperationResetUsage: '重置客户用量 (client.reset_usage)',
+    apiTokenOperationUpdateClient: '更新客户设置 (client.update)',
+    apiTokenOperationPlanTemplateCreate: '创建套餐模板 (plan_template.create)',
+    apiTokenOperationPlanTemplateUpdate: '更新套餐模板 (plan_template.update)',
+    apiTokenOperationTrafficPackCreate: '创建流量包 (traffic_pack.create)',
+    apiTokenOperationTrafficPackUpdate: '更新流量包 (traffic_pack.update)',
+    apiTokenOperationTicketReply: '回复工单 (ticket.reply)',
+    apiTokenOperationTicketClose: '关闭工单 (ticket.close)'
   },
   xrayRuntime: {
     applyFailed: '应用到 Xray 运行时失败',

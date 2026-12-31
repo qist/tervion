@@ -20,9 +20,13 @@ import (
 
 const changePlanTTL = 5 * time.Minute
 
+// maxPlanBodyBytes caps the serialized size of a planned request body.
+const maxPlanBodyBytes = 64 << 10
+
 type planChangeInput struct {
-	Operation string `json:"operation" jsonschema:"write operation ID from the Operation Catalog (currently client.suspend or client.restore)"`
-	ID        int64  `json:"id" jsonschema:"target object ID (positive integer; client ID for client.suspend/client.restore)"`
+	Operation string `json:"operation" jsonschema:"write operation ID from the Operation Catalog (A-grade only; see the tervion://operations/catalog resource)"`
+	ID        int64  `json:"id,omitempty" jsonschema:"target object ID (positive integer; required when the operation path contains :id, omit for create operations)"`
+	Body      map[string]any `json:"body,omitempty" jsonschema:"JSON request body for create/update operations (e.g. client.update quota/speed/expiry fields, plan template fields, ticket reply content). Credential-like fields (password, token, key, secret) are rejected"`
 }
 
 type confirmChangeInput struct {
@@ -58,6 +62,7 @@ type pendingChange struct {
 	Method      string
 	Path        string
 	InspectPath string
+	BodyJSON    string // canonical JSON of the planned request body; "" when none
 	Digest      string
 	Summary     string
 	Before      any
@@ -111,7 +116,7 @@ func (s *changeStore) lookupLocked(planID, claimedOp string, claimedID int64) (*
 		delete(s.plans, planID)
 		return nil, errors.New("argument digest mismatch: id does not match the plan")
 	}
-	expected := changeDigest(p.OperationID, p.Method, p.Path, p.InspectPath, p.TargetID)
+	expected := changeDigest(p.OperationID, p.Method, p.Path, p.InspectPath, p.BodyJSON, p.TargetID)
 	if expected != p.Digest {
 		delete(s.plans, planID)
 		return nil, errors.New("argument digest mismatch: plan integrity check failed")
@@ -148,19 +153,88 @@ func (s *changeStore) discard(planID string) {
 	delete(s.plans, planID)
 }
 
-func changeDigest(opID, method, path, inspectPath string, targetID int64) string {
+func changeDigest(opID, method, path, inspectPath, bodyJSON string, targetID int64) string {
 	payload := struct {
 		Operation   string `json:"operation"`
 		Method      string `json:"method"`
 		Path        string `json:"path"`
 		InspectPath string `json:"inspect_path"`
+		Body        string `json:"body"`
 		TargetID    int64  `json:"target_id"`
 	}{
-		Operation: opID, Method: method, Path: path, InspectPath: inspectPath, TargetID: targetID,
+		Operation: opID, Method: method, Path: path, InspectPath: inspectPath, Body: bodyJSON, TargetID: targetID,
 	}
 	b, _ := json.Marshal(payload)
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:])
+}
+
+// validatePlanBody checks the caller-supplied request body of a planned write
+// operation and returns its canonical JSON form. Credential-like keys and
+// catalog-declared SecretFields are rejected wherever they appear (top level
+// or nested), so the model can never transmit credentials through a write
+// operation; anything sensitive belongs in the panel UI instead.
+func validatePlanBody(op operation.Operation, body map[string]any) (string, error) {
+	if len(body) == 0 {
+		return "", nil
+	}
+	if err := rejectSecretKeys(op, "", body); err != nil {
+		return "", err
+	}
+	b, err := json.Marshal(body)
+	if err != nil {
+		return "", fmt.Errorf("encode request body: %w", err)
+	}
+	if len(b) > maxPlanBodyBytes {
+		return "", fmt.Errorf("request body exceeds %d bytes", maxPlanBodyBytes)
+	}
+	return string(b), nil
+}
+
+func rejectSecretKeys(op operation.Operation, prefix string, v map[string]any) error {
+	for key, val := range v {
+		full := key
+		if prefix != "" {
+			full = prefix + "." + key
+		}
+		declared := false
+		for _, sf := range op.SecretFields {
+			if strings.EqualFold(sf, key) {
+				declared = true
+				break
+			}
+		}
+		if declared || isSensitiveKey(key) {
+			return fmt.Errorf("body field %q looks like a credential or is a declared secret field of %s and cannot be filled by AI; apply this change in the panel UI instead", full, op.ID)
+		}
+		switch t := val.(type) {
+		case map[string]any:
+			if err := rejectSecretKeys(op, full, t); err != nil {
+				return err
+			}
+		case []any:
+			for _, item := range t {
+				if m, ok := item.(map[string]any); ok {
+					if err := rejectSecretKeys(op, full+"[]", m); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// bodyName extracts the human-readable object name from a planned body for
+// the change summary (create/update operations typically carry a name field).
+func bodyName(body map[string]any) string {
+	if body == nil {
+		return ""
+	}
+	if s, ok := body["name"].(string); ok {
+		return strings.TrimSpace(s)
+	}
+	return ""
 }
 
 func randomHandle(prefix string, n int) (string, error) {
@@ -208,10 +282,15 @@ func supportsFormElicitation(req *sdk.CallToolRequest) bool {
 }
 
 func confirmPromptMessage(pl *pendingChange) string {
-	return fmt.Sprintf(
-		"请确认是否立即执行以下 TERVION 写操作：\n操作: %s（%s 级可逆）\n%s\n计划 ID: %s\n确认后将立即调用面板 API 并记入审计；拒绝或取消不会产生任何变更。",
+	msg := fmt.Sprintf(
+		"请确认是否立即执行以下 TERVION 写操作：\n操作: %s（%s 级可逆）\n%s\n计划 ID: %s\n",
 		pl.OperationID, operation.GradeA, pl.Summary, pl.PlanID,
 	)
+	if pl.BodyJSON != "" {
+		msg += fmt.Sprintf("提交参数: %s\n", truncateString(pl.BodyJSON, 1200))
+	}
+	msg += "确认后将立即调用面板 API 并记入审计；拒绝或取消不会产生任何变更。"
+	return msg
 }
 
 func addWriteTool[In any](s *sdk.Server, name, description string, destructive, idempotent bool, h func(context.Context, *sdk.CallToolRequest, In) (any, error)) {
@@ -245,13 +324,13 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 	changes := newChangeStore()
 
 	addWriteTool(s, "plan_change",
-		"Plan a reversible A-grade write operation without executing it. Validates the operation against the Operation Catalog, reads the current object state, and returns a change preview with a one-time operation_id, digest and expiry (no confirm token is ever returned to the model). Only client.suspend and client.restore are currently open; C-level/unknown operations are hard-denied. After showing the preview to the user and the user explicitly agrees, call confirm_change with operation_id; confirm_change will ask the user directly in the MCP client UI and only runs the write if the user confirms there.",
+		"Plan a reversible A-grade write operation without executing it. Validates the operation against the Operation Catalog, reads the current object state (when the operation has an inspect path), and returns a change preview with a one-time operation_id, digest and expiry (no confirm token is ever returned to the model). Open operations are the A-grade entries of the Operation Catalog (client suspend/restore/reset-usage/update, plan template create/update, traffic pack create/update, ticket reply/close; see the tervion://operations/catalog resource). B-grade, C-grade and unknown operations are hard-denied. After showing the preview to the user and the user explicitly agrees, call confirm_change with operation_id; confirm_change will ask the user directly in the MCP client UI and only runs the write if the user confirms there.",
 		false, false,
 		func(ctx context.Context, _ *sdk.CallToolRequest, in planChangeInput) (any, error) {
 			opID := strings.TrimSpace(in.Operation)
 			op, ok := operation.ByID(opID)
 			if !ok || op.Grade == operation.GradeRead || op.Grade == operation.GradeC {
-				return nil, fmt.Errorf("operation %q is not an allowed write operation; only A-grade catalog operations (client.suspend, client.restore) can be planned", opID)
+				return nil, fmt.Errorf("operation %q is not an allowed write operation; only A-grade catalog operations can be planned (see the tervion://operations/catalog resource)", opID)
 			}
 			if op.Grade == operation.GradeB {
 				return nil, fmt.Errorf("operation %q is B-grade and requires out-of-band approval, which is not enabled", opID)
@@ -259,30 +338,46 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 			if op.Grade != operation.GradeA {
 				return nil, fmt.Errorf("operation %q is not an allowed A-grade write operation", opID)
 			}
-			if in.ID <= 0 {
-				return nil, errors.New("id must be a positive integer")
+			needsID := operation.RequiresID(op)
+			if needsID && in.ID <= 0 {
+				return nil, errors.New("id must be a positive integer for operation " + opID)
 			}
-			path, err := operation.ExpandPath(op, in.ID)
+			if !needsID && in.ID != 0 {
+				return nil, fmt.Errorf("operation %q does not take an id; omit it", opID)
+			}
+			path, err := operation.CanonicalPath(op, in.ID)
 			if err != nil {
 				return nil, err
 			}
 			if matched, ok := operation.MatchWrite(op.Method, path); !ok || matched.ID != op.ID {
 				return nil, fmt.Errorf("operation %q did not resolve to its registered catalog path", opID)
 			}
-			inspectPath, err := operation.ExpandInspectPath(op, in.ID)
+			bodyJSON, err := validatePlanBody(op, in.Body)
 			if err != nil {
 				return nil, err
 			}
-			before, err := c.Do(ctx, http.MethodGet, inspectPath, nil, nil)
-			if err != nil {
-				return nil, fmt.Errorf("failed to read current state before planning %s: %w", opID, err)
+			summary := op.Summary
+			var before any
+			inspectPath := ""
+			if op.InspectPath != "" {
+				inspectPath, err = operation.ExpandInspectPath(op, in.ID)
+				if err != nil {
+					return nil, err
+				}
+				before, err = c.Do(ctx, http.MethodGet, inspectPath, nil, nil)
+				if err != nil {
+					return nil, fmt.Errorf("failed to read current state before planning %s: %w", opID, err)
+				}
+				summary = fmt.Sprintf("%s #%d (current: %s)", op.Summary, in.ID, stateSummary(before))
+			} else if name := bodyName(in.Body); name != "" {
+				summary = fmt.Sprintf("%s: %s", op.Summary, name)
 			}
 			planID, err := randomHandle("chg_", 16)
 			if err != nil {
 				return nil, fmt.Errorf("generate operation_id: %w", err)
 			}
 			now := changes.now()
-			digest := changeDigest(op.ID, op.Method, path, inspectPath, in.ID)
+			digest := changeDigest(op.ID, op.Method, path, inspectPath, bodyJSON, in.ID)
 			pl := &pendingChange{
 				PlanID:      planID,
 				OperationID: op.ID,
@@ -290,25 +385,34 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 				Method:      op.Method,
 				Path:        path,
 				InspectPath: inspectPath,
+				BodyJSON:    bodyJSON,
 				Digest:      digest,
-				Summary:     fmt.Sprintf("%s #%d (current: %s)", op.Summary, in.ID, stateSummary(before)),
+				Summary:     summary,
 				Before:      before,
 				CreatedAt:   now,
 				ExpiresAt:   now.Add(changePlanTTL),
 			}
 			changes.put(pl)
-			return map[string]any{
+			out := map[string]any{
 				"status":       "planned",
 				"operation_id": planID,
 				"operation":    op.ID,
 				"risk":         op.Grade,
-				"target_id":    in.ID,
 				"summary":      pl.Summary,
-				"before":       before,
 				"digest":       digest,
 				"expires_at":   pl.ExpiresAt.UTC().Format(time.RFC3339),
 				"next":         "Show this preview to the user. Only after the user explicitly agrees, call confirm_change with operation_id. The MCP client will then ask the user to confirm directly; without an accepting user in the client UI no write happens. The plan is one-time and expires in 5 minutes.",
-			}, nil
+			}
+			if needsID {
+				out["target_id"] = in.ID
+			}
+			if len(in.Body) > 0 {
+				out["body"] = redactValue(in.Body)
+			}
+			if before != nil {
+				out["before"] = before
+			}
+			return out, nil
 		})
 
 	addWriteTool(s, "confirm_change",
@@ -361,7 +465,13 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 			if err != nil {
 				return nil, err
 			}
-			res, err := c.DoWithOperation(ctx, pl.Method, pl.Path, nil, nil, pl.OperationID)
+			var body any
+			if pl.BodyJSON != "" {
+				if err := json.Unmarshal([]byte(pl.BodyJSON), &body); err != nil {
+					return nil, fmt.Errorf("decode planned body: %w", err)
+				}
+			}
+			res, err := c.DoWithOperation(ctx, pl.Method, pl.Path, nil, body, pl.OperationID)
 			if err != nil {
 				return nil, fmt.Errorf("panel rejected confirmed operation %s: %w", pl.OperationID, err)
 			}
@@ -370,16 +480,22 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 				"operation_id": planID,
 				"operation":    pl.OperationID,
 				"risk":         operation.GradeA,
-				"target_id":    pl.TargetID,
 				"summary":      pl.Summary,
 				"digest":       pl.Digest,
-				"before":       pl.Before,
 				"panel_result": res,
 			}
-			if after, aerr := c.Do(ctx, http.MethodGet, pl.InspectPath, nil, nil); aerr == nil {
-				out["after"] = after
-			} else {
-				out["after_error"] = aerr.Error()
+			if pl.TargetID > 0 {
+				out["target_id"] = pl.TargetID
+			}
+			if pl.Before != nil {
+				out["before"] = pl.Before
+			}
+			if pl.InspectPath != "" {
+				if after, aerr := c.Do(ctx, http.MethodGet, pl.InspectPath, nil, nil); aerr == nil {
+					out["after"] = after
+				} else {
+					out["after_error"] = aerr.Error()
+				}
 			}
 			return out, nil
 		})

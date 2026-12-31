@@ -863,6 +863,18 @@ func (s *Service) CreateTrafficPack(ctx context.Context, input CreateTrafficPack
 	return variant, nil
 }
 
+// GetTrafficPack returns one standalone traffic pack by ID.
+func (s *Service) GetTrafficPack(ctx context.Context, id int64) (*entity.PlanVariant, error) {
+	variant, err := s.variantRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("traffic pack not found: %w", err)
+	}
+	if variant.VariantType != entity.VariantTypeTrafficPack {
+		return nil, fmt.Errorf("variant is not a traffic pack")
+	}
+	return variant, nil
+}
+
 // UpdateTrafficPack updates a standalone traffic pack.
 func (s *Service) UpdateTrafficPack(ctx context.Context, id int64, input UpdateVariantInput) (*entity.PlanVariant, error) {
 	variant, err := s.variantRepo.GetByID(ctx, id)

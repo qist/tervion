@@ -276,6 +276,21 @@ func (h *Handler) ListTrafficPacks(c *gin.Context) {
 	response.Paginated(c, packs, total, pg.Limit, pg.Offset)
 }
 
+// GetTrafficPack handles GET /api/v1/traffic-packs/:id.
+func (h *Handler) GetTrafficPack(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.BadRequest(c, "INVALID_ID", "invalid traffic pack id")
+		return
+	}
+	pack, err := h.svc.GetTrafficPack(c.Request.Context(), id)
+	if err != nil {
+		response.NotFound(c, "TRAFFIC_PACK_NOT_FOUND", err.Error())
+		return
+	}
+	response.OK(c, pack)
+}
+
 // CreateTrafficPack handles POST /api/v1/traffic-packs.
 func (h *Handler) CreateTrafficPack(c *gin.Context) {
 	var input planSvc.CreateTrafficPackInput

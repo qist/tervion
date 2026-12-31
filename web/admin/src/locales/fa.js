@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "رد تمام نوشتن‌ها",
     "apiTokenUnrestrictedWrites": "اجازه همه نوشتن‌ها",
     "apiTokenOperationSuspend": "تعلیق مشتری (client.suspend)",
-    "apiTokenOperationRestore": "بازیابی مشتری (client.restore)"
+    "apiTokenOperationRestore": "بازیابی مشتری (client.restore)",
+    "apiTokenOperationResetUsage": "بازنشانی مصرف مشتری (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "به‌روزرسانی تنظیمات مشتری (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "ایجاد قالب پلن (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "به‌روزرسانی قالب پلن (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "ایجاد بسته ترافیک (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "به‌روزرسانی بسته ترافیک (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "پاسخ به تیکت (ticket.reply)",
+    "apiTokenOperationTicketClose": "بستن تیکت (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "اعمال روی محیط اجرای Xray ناموفق بود",

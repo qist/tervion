@@ -1909,7 +1909,7 @@ Skills là hướng dẫn quy trình dành cho AI (chẩn đoán chỉ đọc, h
 | `tervion-subscription-support` | Khách hàng, gói đăng ký, hạn mức, lưu lượng theo kỳ và nhật ký truy cập gói đăng ký |
 | `tervion-cert` | Hết hạn chứng chỉ, lỗi gia hạn và trạng thái nút cấp chứng chỉ |
 | `tervion-db-health` | Chẩn đoán chỉ đọc thống kê vận hành cơ sở dữ liệu, bể kết nối, chế độ bảo trì và bất thường cơ sở dữ liệu |
-| `tervion-change-approval` | Ghi cấp A có kiểm soát `plan_change` / `confirm_change` (chỉ `client.suspend` / `client.restore`) |
+| `tervion-change-approval` | Ghi cấp A có kiểm soát `plan_change` / `confirm_change` (bao gồm mọi thao tác cấp A trong danh mục: tạm dừng/khôi phục/đặt lại mức sử dụng/cập nhật khách hàng, tạo/cập nhật mẫu gói và gói lưu lượng, trả lời/đóng ticket) |
 | `tervion-deploy` | Cài đặt máy chủ mới, khởi tạo ban đầu, triển khai và nâng cấp/gỡ cài đặt Agent (thao tác quản trị) |
 | `tervion-backup` | Thao tác quản trị cho sao lưu, lịch sao lưu, lưu trữ từ xa và khôi phục (cấp C; MCP chẩn đoán và xác minh chỉ đọc) |
 | `tervion-db-migrate` | Thao tác quản trị cho di chuyển SQLite/MySQL/PostgreSQL, chuyển đổi cơ sở dữ liệu và di chuyển thư mục dữ liệu (cấp C) |

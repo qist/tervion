@@ -843,7 +843,15 @@ export default {
     apiTokenOperationAllowlistDenied: 'All writes denied',
     apiTokenUnrestrictedWrites: 'Allow all writes',
     apiTokenOperationSuspend: 'Suspend client (client.suspend)',
-    apiTokenOperationRestore: 'Restore client (client.restore)'
+    apiTokenOperationRestore: 'Restore client (client.restore)',
+    apiTokenOperationResetUsage: 'Reset client usage (client.reset_usage)',
+    apiTokenOperationUpdateClient: 'Update client settings (client.update)',
+    apiTokenOperationPlanTemplateCreate: 'Create plan template (plan_template.create)',
+    apiTokenOperationPlanTemplateUpdate: 'Update plan template (plan_template.update)',
+    apiTokenOperationTrafficPackCreate: 'Create traffic pack (traffic_pack.create)',
+    apiTokenOperationTrafficPackUpdate: 'Update traffic pack (traffic_pack.update)',
+    apiTokenOperationTicketReply: 'Reply to ticket (ticket.reply)',
+    apiTokenOperationTicketClose: 'Close ticket (ticket.close)'
   },
   xrayRuntime: {
     applyFailed: 'Failed to apply to Xray runtime',

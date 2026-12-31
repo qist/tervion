@@ -40,6 +40,10 @@ type Operation struct {
 	Idempotent  bool   // MCP IdempotentHint for write operations
 	Summary     string // human-readable action summary for write operations
 	InspectPath string // read-only path template used to snapshot before/after state
+	// SecretFields lists request body keys the model must never fill
+	// (credentials, private keys, one-time secrets). They are rejected at
+	// plan time; sensitive-looking keys are rejected even when not listed.
+	SecretFields []string
 }
 
 // readOperations covers every curated read-only MCP tool (25 in total).
@@ -98,6 +102,14 @@ var readOperations = []Operation{
 // writeOperations lists the only writes permitted to be exposed to AI tools.
 // Everything absent is GradeC by default (fail-closed), so C-level paths such
 // as env/database/secrets/restart/update/restore/export/funds never reach the panel.
+//
+// A-grade semantics per the MCP write design:
+//   - client.* are operator-grade, reversible single-object actions.
+//   - plan_template.* / traffic_pack.* are economic configuration (admin-only,
+//     matching the panel's RequireRole wiring) that can be corrected by a
+//     follow-up update operation.
+//   - ticket.* are operator-grade support actions; message content is treated
+//     as untrusted data and shown verbatim in the confirmation prompt.
 var writeOperations = []Operation{
 	{ID: "client.suspend", Method: http.MethodPost, Grade: GradeA,
 		Paths:       []string{"/api/v1/clients/:id/suspend"},
@@ -113,6 +125,61 @@ var writeOperations = []Operation{
 		Idempotent:  true,
 		Summary:     "Restore client",
 		InspectPath: "/api/v1/clients/:id"},
+	{ID: "client.reset_usage", Method: http.MethodPost, Grade: GradeA,
+		Paths:       []string{"/api/v1/clients/:id/reset-usage"},
+		MinRole:     "operator",
+		Destructive: false,
+		Idempotent:  true,
+		Summary:     "Reset client usage counters",
+		InspectPath: "/api/v1/clients/:id"},
+	{ID: "client.update", Method: http.MethodPut, Grade: GradeA,
+		Paths:       []string{"/api/v1/clients/:id"},
+		MinRole:     "operator",
+		Destructive: false,
+		Idempotent:  true,
+		Summary:     "Update client settings (quota, speed limit, expiry, remark)",
+		InspectPath: "/api/v1/clients/:id",
+		SecretFields: []string{"password", "new_password", "old_password"}},
+	{ID: "plan_template.create", Method: http.MethodPost, Grade: GradeA,
+		Paths:       []string{"/api/v1/plan-templates"},
+		MinRole:     "admin",
+		Destructive: false,
+		Idempotent:  false,
+		Summary:     "Create plan template"},
+	{ID: "plan_template.update", Method: http.MethodPut, Grade: GradeA,
+		Paths:       []string{"/api/v1/plan-templates/:id"},
+		MinRole:     "admin",
+		Destructive: false,
+		Idempotent:  true,
+		Summary:     "Update plan template",
+		InspectPath: "/api/v1/plan-templates/:id"},
+	{ID: "traffic_pack.create", Method: http.MethodPost, Grade: GradeA,
+		Paths:       []string{"/api/v1/traffic-packs"},
+		MinRole:     "admin",
+		Destructive: false,
+		Idempotent:  false,
+		Summary:     "Create standalone traffic pack"},
+	{ID: "traffic_pack.update", Method: http.MethodPut, Grade: GradeA,
+		Paths:       []string{"/api/v1/traffic-packs/:id"},
+		MinRole:     "admin",
+		Destructive: false,
+		Idempotent:  true,
+		Summary:     "Update standalone traffic pack",
+		InspectPath: "/api/v1/traffic-packs/:id"},
+	{ID: "ticket.reply", Method: http.MethodPost, Grade: GradeA,
+		Paths:       []string{"/api/v1/tickets/:id/reply"},
+		MinRole:     "operator",
+		Destructive: false,
+		Idempotent:  false,
+		Summary:     "Reply to support ticket",
+		InspectPath: "/api/v1/tickets/:id"},
+	{ID: "ticket.close", Method: http.MethodPost, Grade: GradeA,
+		Paths:       []string{"/api/v1/tickets/:id/close"},
+		MinRole:     "operator",
+		Destructive: false,
+		Idempotent:  true,
+		Summary:     "Close support ticket",
+		InspectPath: "/api/v1/tickets/:id"},
 }
 
 var catalog = func() []Operation {
@@ -147,6 +214,7 @@ var catalogReadPrefixes = []string{
 	"/security/subscription-access-logs",
 	"/certificates",
 	"/inbounds-with-server",
+	"/tickets",
 	"/system/stats",
 	"/system/maintenance",
 	"/system/db-stats",
@@ -292,6 +360,29 @@ func IsWriteOperation(id string) bool {
 	return ok && (op.Grade == GradeA || op.Grade == GradeB)
 }
 
+// RequiresID reports whether the operation's path templates are parameterized
+// by an object ID (":id"). Create operations typically are not.
+func RequiresID(op Operation) bool {
+	for _, p := range op.Paths {
+		if strings.Contains(p, ":id") {
+			return true
+		}
+	}
+	return false
+}
+
+// CanonicalPath resolves the concrete request path of op: with :id expanded
+// for ID-parameterized operations, or the single registered path otherwise.
+func CanonicalPath(op Operation, id int64) (string, error) {
+	if !RequiresID(op) {
+		if len(op.Paths) != 1 {
+			return "", fmt.Errorf("operation %q must register exactly one path", op.ID)
+		}
+		return op.Paths[0], nil
+	}
+	return ExpandPath(op, id)
+}
+
 // Validate enforces the catalog invariants; called at startup so any drift
 // between read tools, generic allowlist, and risk grades fails fast.
 func Validate() error {
@@ -343,12 +434,20 @@ func Validate() error {
 			if op.Summary == "" || op.MinRole == "" {
 				return fmt.Errorf("write operation %q needs summary and min role", op.ID)
 			}
+			for _, sf := range op.SecretFields {
+				if strings.TrimSpace(sf) == "" || sf != strings.ToLower(sf) {
+					return fmt.Errorf("write operation %q has invalid secret field %q", op.ID, sf)
+				}
+			}
 			for _, p := range op.Paths {
 				if !strings.HasPrefix(p, "/api/v1/") {
 					return fmt.Errorf("write operation %q path %q must start with /api/v1/", op.ID, p)
 				}
 			}
 			if op.InspectPath != "" {
+				if !RequiresID(op) {
+					return fmt.Errorf("write operation %q has an inspect path but no :id path template", op.ID)
+				}
 				probe := strings.Replace(op.InspectPath, ":id", "1", 1)
 				if !strings.HasPrefix(probe, "/api/v1/") {
 					return fmt.Errorf("write operation %q inspect path %q must start with /api/v1/", op.ID, op.InspectPath)

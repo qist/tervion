@@ -1977,7 +1977,7 @@ Skills 是给 AI 执行的工作流说明（只读诊断、管理员操作指引
 | `tervion-subscription-support` | 客户、订阅、配额、按周期流量与订阅访问日志排查 |
 | `tervion-cert` | 证书到期、续期失败与签发节点状态排查 |
 | `tervion-db-health` | 数据库运行状态、连接池、维护模式与数据库异常只读诊断 |
-| `tervion-change-approval` | 受控 A 级写操作 `plan_change` / `confirm_change`（仅 `client.suspend` / `client.restore`） |
+| `tervion-change-approval` | 受控 A 级写操作 `plan_change` / `confirm_change`（涵盖 Operation Catalog 全部 A 级操作：客户停用/恢复/用量重置/资料更新、套餐模板与流量包增改、工单回复/关闭） |
 | `tervion-deploy` | 新服务器安装部署、首启初始化、节点 Agent 部署与升级/卸载（管理员操作） |
 | `tervion-backup` | 备份、定时备份、远程存储与还原的管理员操作（C 级；MCP 只读诊断与验证） |
 | `tervion-db-migrate` | SQLite/MySQL/PostgreSQL 相互迁移、数据库切换与数据目录迁移的管理员操作（C 级） |

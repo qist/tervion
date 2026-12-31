@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "Вся запись запрещена",
     "apiTokenUnrestrictedWrites": "Разрешить всю запись",
     "apiTokenOperationSuspend": "Приостановить клиента (client.suspend)",
-    "apiTokenOperationRestore": "Восстановить клиента (client.restore)"
+    "apiTokenOperationRestore": "Восстановить клиента (client.restore)",
+    "apiTokenOperationResetUsage": "Сбросить использование клиента (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "Обновить настройки клиента (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "Создать шаблон тарифа (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "Обновить шаблон тарифа (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "Создать трафик-пак (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "Обновить трафик-пак (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "Ответить на тикет (ticket.reply)",
+    "apiTokenOperationTicketClose": "Закрыть тикет (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "Не удалось применить изменения к среде выполнения Xray",

@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "すべての書き込みを拒否",
     "apiTokenUnrestrictedWrites": "すべての書き込みを許可",
     "apiTokenOperationSuspend": "クライアントを一時停止 (client.suspend)",
-    "apiTokenOperationRestore": "クライアントを復元 (client.restore)"
+    "apiTokenOperationRestore": "クライアントを復元 (client.restore)",
+    "apiTokenOperationResetUsage": "クライアント使用量をリセット (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "クライアント設定を更新 (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "プランテンプレートを作成 (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "プランテンプレートを更新 (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "トラフィックパックを作成 (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "トラフィックパックを更新 (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "チケットに返信 (ticket.reply)",
+    "apiTokenOperationTicketClose": "チケットを閉じる (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "Xray ランタイムへの適用に失敗しました",

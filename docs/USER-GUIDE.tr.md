@@ -1914,7 +1914,7 @@ Skills, yapay zeka için iş akışı talimatlarıdır (salt okunur tanılama, y
 | `tervion-subscription-support` | İstemciler, abonelikler, kotalar, dönem bazlı trafik ve abonelik erişim günlükleri |
 | `tervion-cert` | Sertifika süresi, yenileme hataları ve veren düğüm durumu |
 | `tervion-db-health` | Veritabanı çalışma istatistikleri, bağlantı havuzu, bakım modu ve veritabanı anormallikleri için salt okunur tanılama |
-| `tervion-change-approval` | Kontrollü A düzeyi yazma işlemleri `plan_change` / `confirm_change` (yalnızca `client.suspend` / `client.restore`) |
+| `tervion-change-approval` | Kontrollü A düzeyi yazma işlemleri `plan_change` / `confirm_change` (kataloğun tüm A düzeyi işlemlerini kapsar: istemci askıya alma/geri yükleme/kullanım sıfırlama/ayar güncelleme, plan şablonu ve trafik paketi oluşturma/güncelleme, talep yanıtlama/kapatma) |
 | `tervion-deploy` | Yeni sunucu kurulumu, ilk kurulum, düğüm Agent kurulumu ve yükseltme/kaldırma (yönetici işlemi) |
 | `tervion-backup` | Yedekleme, zamanlanmış yedekleme, uzak depolama ve geri yükleme için yönetici işlemleri (C düzeyi; MCP salt okunur tanılama ve doğrulama) |
 | `tervion-db-migrate` | SQLite/MySQL/PostgreSQL geçişi, veritabanı değiştirme ve veri dizini taşıma için yönetici işlemleri (C düzeyi) |

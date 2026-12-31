@@ -218,11 +218,12 @@ func TestPathPolicy(t *testing.T) {
 }
 
 type fakePanel struct {
-	mu           sync.Mutex
-	calls        []string
-	writeHeaders []string
-	clientStatus string
-	ts           *httptest.Server
+	mu            sync.Mutex
+	calls         []string
+	writeHeaders  []string
+	lastWriteBody string
+	clientStatus  string
+	ts            *httptest.Server
 }
 
 func newFakePanel(t *testing.T) *fakePanel {
@@ -233,6 +234,8 @@ func newFakePanel(t *testing.T) *fakePanel {
 		fp.calls = append(fp.calls, r.Method+" "+r.URL.RequestURI())
 		if r.Method != http.MethodGet {
 			fp.writeHeaders = append(fp.writeHeaders, r.Method+" "+r.URL.Path+" op="+r.Header.Get("X-Tervion-MCP-Operation-ID"))
+			raw, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+			fp.lastWriteBody = string(raw)
 		}
 		fp.mu.Unlock()
 
@@ -252,15 +255,22 @@ func newFakePanel(t *testing.T) *fakePanel {
 		case "/api/v1/clients":
 			_, _ = io.WriteString(w, `{"data":{"items":[],"total":0}}`)
 		case "/api/v1/clients/123":
-			if r.Method != http.MethodGet {
+			if r.Method == http.MethodGet {
+				fp.mu.Lock()
+				status := fp.clientStatus
+				fp.mu.Unlock()
+				_, _ = fmt.Fprintf(w, `{"data":{"id":123,"email":"test@example.com","status":%q,"password":"leak"}}`, status)
+				return
+			}
+			if r.Method != http.MethodPut {
 				w.WriteHeader(http.StatusNotFound)
 				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
 				return
 			}
 			fp.mu.Lock()
-			status := fp.clientStatus
+			fp.clientStatus = "updated"
 			fp.mu.Unlock()
-			_, _ = fmt.Fprintf(w, `{"data":{"id":123,"email":"test@example.com","status":%q,"password":"leak"}}`, status)
+			_, _ = io.WriteString(w, `{"data":{"id":123,"email":"test@example.com","status":"active","quota_bytes":107374182400}}`)
 		case "/api/v1/clients/123/suspend":
 			if r.Method != http.MethodPost {
 				w.WriteHeader(http.StatusNotFound)
@@ -281,6 +291,70 @@ func newFakePanel(t *testing.T) *fakePanel {
 			fp.clientStatus = "active"
 			fp.mu.Unlock()
 			_, _ = io.WriteString(w, `{"data":{"message":"client restored"}}`)
+		case "/api/v1/clients/123/reset-usage":
+			if r.Method != http.MethodPost {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"message":"usage reset"}}`)
+		case "/api/v1/plan-templates":
+			if r.Method != http.MethodPost {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"id":55,"name":"starter","enabled":true}}`)
+		case "/api/v1/plan-templates/55":
+			if r.Method == http.MethodGet {
+				_, _ = io.WriteString(w, `{"data":{"id":55,"name":"starter","enabled":true}}`)
+				return
+			}
+			if r.Method != http.MethodPut {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"id":55,"name":"starter","enabled":false}}`)
+		case "/api/v1/traffic-packs":
+			if r.Method != http.MethodPost {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"id":9,"name":"topup-100g","quota_bytes":107374182400}}`)
+		case "/api/v1/traffic-packs/9":
+			if r.Method == http.MethodGet {
+				_, _ = io.WriteString(w, `{"data":{"id":9,"name":"topup-100g","quota_bytes":107374182400}}`)
+				return
+			}
+			if r.Method != http.MethodPut {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"id":9,"name":"topup-100g","quota_bytes":214748364800}}`)
+		case "/api/v1/tickets/77":
+			if r.Method != http.MethodGet {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"ticket":{"id":77,"status":"open","title":"cannot connect"},"messages":[]}}`)
+		case "/api/v1/tickets/77/reply":
+			if r.Method != http.MethodPost {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"message":"replied"}}`)
+		case "/api/v1/tickets/77/close":
+			if r.Method != http.MethodPost {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			_, _ = io.WriteString(w, `{"data":{"message":"closed"}}`)
 		case "/api/v1/node-servers/checkup/summary":
 			_, _ = io.WriteString(w, `{"data":[{"server_id":1,"summary":{"high":1,"warn":3}}]}`)
 		default:
@@ -306,6 +380,12 @@ func (fp *fakePanel) snapshotWriteHeaders() []string {
 	out := make([]string, len(fp.writeHeaders))
 	copy(out, fp.writeHeaders)
 	return out
+}
+
+func (fp *fakePanel) lastWriteBodyJSON() string {
+	fp.mu.Lock()
+	defer fp.mu.Unlock()
+	return fp.lastWriteBody
 }
 
 func (fp *fakePanel) currentClientStatus() string {

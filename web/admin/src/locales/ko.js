@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "모든 쓰기 작업 거부",
     "apiTokenUnrestrictedWrites": "모든 쓰기 작업 허용",
     "apiTokenOperationSuspend": "클라이언트 일시 정지 (client.suspend)",
-    "apiTokenOperationRestore": "클라이언트 복원 (client.restore)"
+    "apiTokenOperationRestore": "클라이언트 복원 (client.restore)",
+    "apiTokenOperationResetUsage": "클라이언트 사용량 초기화 (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "클라이언트 설정 업데이트 (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "플랜 템플릿 생성 (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "플랜 템플릿 업데이트 (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "트래픽 팩 생성 (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "트래픽 팩 업데이트 (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "티켓 답변 (ticket.reply)",
+    "apiTokenOperationTicketClose": "티켓 닫기 (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "Xray 런타임에 적용하지 못했습니다",

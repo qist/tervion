@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "ปฏิเสธการเขียนทั้งหมด",
     "apiTokenUnrestrictedWrites": "อนุญาตการเขียนทั้งหมด",
     "apiTokenOperationSuspend": "ระงับไคลเอนต์ (client.suspend)",
-    "apiTokenOperationRestore": "คืนสถานะไคลเอนต์ (client.restore)"
+    "apiTokenOperationRestore": "คืนสถานะไคลเอนต์ (client.restore)",
+    "apiTokenOperationResetUsage": "รีเซ็ตการใช้งานไคลเอนต์ (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "อัปเดตการตั้งค่าไคลเอนต์ (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "สร้างเทมเพลตแพ็กเกจ (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "อัปเดตเทมเพลตแพ็กเกจ (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "สร้างแพ็กทราฟฟิก (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "อัปเดตแพ็กทราฟฟิก (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "ตอบตั๋ว (ticket.reply)",
+    "apiTokenOperationTicketClose": "ปิดตั๋ว (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "นำไปใช้กับรันไทม์ Xray ไม่สำเร็จ",

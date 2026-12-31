@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "Semua penulisan ditolak",
     "apiTokenUnrestrictedWrites": "Izinkan semua penulisan",
     "apiTokenOperationSuspend": "Tangguhkan klien (client.suspend)",
-    "apiTokenOperationRestore": "Pulihkan klien (client.restore)"
+    "apiTokenOperationRestore": "Pulihkan klien (client.restore)",
+    "apiTokenOperationResetUsage": "Atur ulang penggunaan klien (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "Perbarui pengaturan klien (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "Buat templat paket (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "Perbarui templat paket (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "Buat paket lalu lintas (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "Perbarui paket lalu lintas (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "Balas tiket (ticket.reply)",
+    "apiTokenOperationTicketClose": "Tutup tiket (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "Gagal menerapkan ke runtime Xray",

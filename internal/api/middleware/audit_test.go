@@ -194,6 +194,7 @@ func TestDeniedScopedTokenWritesAuditedWithAttribution(t *testing.T) {
 	r.POST("/api/v1/clients/:id/suspend", handler)
 	r.POST("/api/v1/clients/:id/restore", handler)
 	r.POST("/api/v1/clients/:id/reset-usage", handler)
+	r.POST("/api/v1/clients/:id/renew", handler)
 
 	cases := []struct {
 		token, path, code string
@@ -201,6 +202,7 @@ func TestDeniedScopedTokenWritesAuditedWithAttribution(t *testing.T) {
 		{"tv_read", "/api/v1/clients/5/suspend", "API_TOKEN_READ_ONLY"},
 		{"tv_suspend", "/api/v1/clients/5/restore", "API_TOKEN_OPERATION_DENIED"},
 		{"tv_suspend", "/api/v1/clients/5/reset-usage", "API_TOKEN_OPERATION_DENIED"},
+		{"tv_suspend", "/api/v1/clients/5/renew", "API_TOKEN_OPERATION_DENIED"},
 	}
 	for _, tc := range cases {
 		w := operationReq(r, http.MethodPost, tc.path, tc.token, "")
@@ -223,7 +225,8 @@ func TestDeniedScopedTokenWritesAuditedWithAttribution(t *testing.T) {
 	wants := map[string]want{
 		"client_suspend":     {31, "client.suspend"},
 		"client_restore":     {32, "client.restore"},
-		"client_reset_usage": {32, ""},
+		"client_reset_usage": {32, "client.reset_usage"},
+		"client_renew":       {32, ""},
 	}
 	for _, ev := range rows {
 		w, ok := wants[ev.EventType]

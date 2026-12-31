@@ -18,8 +18,19 @@ func TestCatalogValidate(t *testing.T) {
 			writes++
 		}
 	}
-	if writes != 2 {
-		t.Fatalf("write operations = %d, want 2", writes)
+	if writes != 10 {
+		t.Fatalf("write operations = %d, want 10", writes)
+	}
+	for _, id := range []string{
+		"client.suspend", "client.restore", "client.reset_usage", "client.update",
+		"plan_template.create", "plan_template.update",
+		"traffic_pack.create", "traffic_pack.update",
+		"ticket.reply", "ticket.close",
+	} {
+		op, ok := ByID(id)
+		if !ok || op.Grade != GradeA {
+			t.Errorf("A-grade operation %q missing from catalog", id)
+		}
 	}
 }
 
@@ -29,6 +40,14 @@ func TestMatchWriteAndGrade(t *testing.T) {
 	}{
 		{http.MethodPost, "/api/v1/clients/1/suspend", "client.suspend"},
 		{http.MethodPost, "/api/v1/clients/42/restore", "client.restore"},
+		{http.MethodPost, "/api/v1/clients/7/reset-usage", "client.reset_usage"},
+		{http.MethodPut, "/api/v1/clients/7", "client.update"},
+		{http.MethodPost, "/api/v1/plan-templates", "plan_template.create"},
+		{http.MethodPut, "/api/v1/plan-templates/3", "plan_template.update"},
+		{http.MethodPost, "/api/v1/traffic-packs", "traffic_pack.create"},
+		{http.MethodPut, "/api/v1/traffic-packs/4", "traffic_pack.update"},
+		{http.MethodPost, "/api/v1/tickets/9/reply", "ticket.reply"},
+		{http.MethodPost, "/api/v1/tickets/9/close", "ticket.close"},
 	}
 	for _, tc := range allowed {
 		op, ok := MatchWrite(tc.method, tc.path)
@@ -55,7 +74,12 @@ func TestMatchWriteAndGrade(t *testing.T) {
 		{http.MethodPost, "/api/v1/charge-orders/1/refund"},
 		{http.MethodDelete, "/api/v1/users/1"},
 		{http.MethodPost, "/api/v1/auth/api-tokens"},
-		{http.MethodPost, "/api/v1/clients/1/reset-usage"},
+		{http.MethodPost, "/api/v1/clients/1/renew"},
+		{http.MethodPost, "/api/v1/clients/1/upgrade"},
+		{http.MethodDelete, "/api/v1/clients/1"},
+		{http.MethodPost, "/api/v1/tickets/1/assign"},
+		{http.MethodDelete, "/api/v1/plan-templates/1"},
+		{http.MethodDelete, "/api/v1/traffic-packs/1"},
 	}
 	for _, tc := range denied {
 		if op, ok := MatchWrite(tc.method, tc.path); ok {
@@ -117,7 +141,12 @@ func TestValidateReadPath(t *testing.T) {
 }
 
 func TestIsWriteOperation(t *testing.T) {
-	for _, id := range []string{"client.suspend", "client.restore"} {
+	for _, id := range []string{
+		"client.suspend", "client.restore", "client.reset_usage", "client.update",
+		"plan_template.create", "plan_template.update",
+		"traffic_pack.create", "traffic_pack.update",
+		"ticket.reply", "ticket.close",
+	} {
 		if !IsWriteOperation(id) {
 			t.Errorf("IsWriteOperation(%q) = false", id)
 		}

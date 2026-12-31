@@ -415,7 +415,7 @@ func TestChangeStoreExpiry(t *testing.T) {
 		Method:      "POST",
 		Path:        "/api/v1/clients/7/restore",
 		InspectPath: "/api/v1/clients/7",
-		Digest:      changeDigest("client.restore", "POST", "/api/v1/clients/7/restore", "/api/v1/clients/7", 7),
+		Digest:      changeDigest("client.restore", "POST", "/api/v1/clients/7/restore", "/api/v1/clients/7", "", 7),
 		CreatedAt:   base,
 		ExpiresAt:   base.Add(changePlanTTL),
 	}
@@ -446,7 +446,7 @@ func TestChangeStoreExpiry(t *testing.T) {
 
 func TestChangeStoreClaimsAndTamperInvalidatePlan(t *testing.T) {
 	store := newChangeStore()
-	digest := changeDigest("client.suspend", "POST", "/api/v1/clients/5/suspend", "/api/v1/clients/5", 5)
+	digest := changeDigest("client.suspend", "POST", "/api/v1/clients/5/suspend", "/api/v1/clients/5", "", 5)
 	newPlan := func() *pendingChange {
 		return &pendingChange{
 			PlanID:      "chg_ok",
@@ -498,5 +498,210 @@ func TestChangeStoreClaimsAndTamperInvalidatePlan(t *testing.T) {
 	store.discard("chg_ok")
 	if _, err := store.peek("chg_ok", "", 0); err == nil {
 		t.Fatal("discarded plan should not be usable")
+	}
+}
+
+// TestPlanAndConfirmChangeWithBody covers a body-carrying A-grade operation
+// (client.update): the planned body reaches the panel verbatim and the
+// confirmation prompt shows the submitted parameters.
+func TestPlanAndConfirmChangeWithBody(t *testing.T) {
+	fp := newFakePanel(t)
+	el := newFakeElicitor()
+	cs := newTestSessionWithElicitation(t, fp, el.handler, "")
+
+	plan, isErr, text := callToolJSON(t, cs, "plan_change", map[string]any{
+		"operation": "client.update", "id": 123,
+		"body": map[string]any{"quota_bytes": 107374182400, "remark": "raise quota"},
+	})
+	if isErr {
+		t.Fatalf("plan_change failed: %s", text)
+	}
+	if plan["status"] != "planned" || plan["operation"] != "client.update" {
+		t.Fatalf("unexpected plan preview: %+v", plan)
+	}
+	before, _ := plan["before"].(map[string]any)
+	if before["status"] != "active" {
+		t.Fatalf("before state mismatch: %+v", before)
+	}
+	bodyOut, _ := plan["body"].(map[string]any)
+	if bodyOut["quota_bytes"] == nil {
+		t.Fatalf("plan preview must echo the submitted body: %+v", plan)
+	}
+
+	applied, isErr, text := callToolJSON(t, cs, "confirm_change", map[string]any{
+		"operation_id": plan["operation_id"], "operation": "client.update", "id": 123,
+	})
+	if isErr {
+		t.Fatalf("confirm_change failed: %s", text)
+	}
+	if applied["status"] != "applied" || applied["operation"] != "client.update" {
+		t.Fatalf("unexpected confirm result: %+v", applied)
+	}
+	calls := fp.snapshotCalls()
+	wantCalls := []string{
+		"GET /api/v1/clients/123",
+		"PUT /api/v1/clients/123",
+		"GET /api/v1/clients/123",
+	}
+	if len(calls) != len(wantCalls) {
+		t.Fatalf("calls = %v, want %v", calls, wantCalls)
+	}
+	for i := range wantCalls {
+		if calls[i] != wantCalls[i] {
+			t.Fatalf("calls = %v, want %v", calls, wantCalls)
+		}
+	}
+	headers := fp.snapshotWriteHeaders()
+	if len(headers) != 1 || headers[0] != "PUT /api/v1/clients/123 op=client.update" {
+		t.Fatalf("write attribution header mismatch: %v", headers)
+	}
+	var sent map[string]any
+	if err := json.Unmarshal([]byte(fp.lastWriteBodyJSON()), &sent); err != nil {
+		t.Fatalf("panel write body is not JSON: %v (%s)", err, fp.lastWriteBodyJSON())
+	}
+	if sent["quota_bytes"] == nil || sent["remark"] != "raise quota" {
+		t.Fatalf("panel write body mismatch: %v", sent)
+	}
+	prompts := el.snapshot()
+	if len(prompts) != 1 {
+		t.Fatalf("expected one user confirmation prompt, got %d", len(prompts))
+	}
+	if msg := prompts[0].Params.Message; !strings.Contains(msg, "client.update") || !strings.Contains(msg, "quota_bytes") {
+		t.Fatalf("confirmation prompt must show the submitted parameters, got %q", msg)
+	}
+}
+
+// TestPlanCreateOperationFlow covers ID-less create operations
+// (plan_template.create): no id accepted, no before snapshot, body committed.
+func TestPlanCreateOperationFlow(t *testing.T) {
+	fp := newFakePanel(t)
+	el := newFakeElicitor()
+	cs := newTestSessionWithElicitation(t, fp, el.handler, "")
+
+	// Create operations must reject a supplied id.
+	_, isErr, text := callToolJSON(t, cs, "plan_change", map[string]any{
+		"operation": "plan_template.create", "id": 55,
+		"body":      map[string]any{"name": "starter"},
+	})
+	if !isErr || !strings.Contains(text, "does not take an id") {
+		t.Fatalf("create op with id should be rejected, got err=%v text=%s", isErr, text)
+	}
+
+	plan, isErr, text := callToolJSON(t, cs, "plan_change", map[string]any{
+		"operation": "plan_template.create",
+		"body":      map[string]any{"name": "starter", "default_quota_bytes": 107374182400},
+	})
+	if isErr {
+		t.Fatalf("plan_change failed: %s", text)
+	}
+	if plan["status"] != "planned" || plan["operation"] != "plan_template.create" {
+		t.Fatalf("unexpected plan preview: %+v", plan)
+	}
+	if _, has := plan["before"]; has {
+		t.Fatalf("create op must not have a before snapshot: %+v", plan)
+	}
+	if !strings.Contains(plan["summary"].(string), "starter") {
+		t.Fatalf("create summary should mention the object name: %+v", plan)
+	}
+
+	applied, isErr, text := callToolJSON(t, cs, "confirm_change", map[string]any{
+		"operation_id": plan["operation_id"],
+	})
+	if isErr {
+		t.Fatalf("confirm_change failed: %s", text)
+	}
+	if applied["status"] != "applied" {
+		t.Fatalf("unexpected confirm result: %+v", applied)
+	}
+	if _, has := applied["after"]; has {
+		t.Fatalf("create op has no inspect path, must not read after state: %+v", applied)
+	}
+	calls := fp.snapshotCalls()
+	if len(calls) != 1 || calls[0] != "POST /api/v1/plan-templates" {
+		t.Fatalf("create op must send exactly one write, got %v", calls)
+	}
+	var sent map[string]any
+	if err := json.Unmarshal([]byte(fp.lastWriteBodyJSON()), &sent); err != nil {
+		t.Fatalf("panel write body is not JSON: %v", err)
+	}
+	if sent["name"] != "starter" {
+		t.Fatalf("panel write body mismatch: %v", sent)
+	}
+}
+
+// TestPlanBodySecretRejection verifies the credential guard on planned bodies:
+// catalog SecretFields, generic sensitive keys, and nested occurrences are all
+// rejected before any state is read or written.
+func TestPlanBodySecretRejection(t *testing.T) {
+	fp := newFakePanel(t)
+	cs := newTestSession(t, fp)
+
+	cases := []struct {
+		name string
+		args map[string]any
+		want string
+	}{
+		{"declared secret field", map[string]any{
+			"operation": "client.update", "id": 123,
+			"body": map[string]any{"password": "hunter2"},
+		}, "cannot be filled by AI"},
+		{"generic sensitive key", map[string]any{
+			"operation": "plan_template.create",
+			"body":      map[string]any{"name": "t", "smtp_token": "x"},
+		}, "cannot be filled by AI"},
+		{"nested sensitive key", map[string]any{
+			"operation": "plan_template.create",
+			"body": map[string]any{"name": "t", "extra": map[string]any{
+				"api_key": "x",
+			}},
+		}, "cannot be filled by AI"},
+	}
+	for _, tc := range cases {
+		_, isErr, text := callToolJSON(t, cs, "plan_change", tc.args)
+		if !isErr || !strings.Contains(text, tc.want) {
+			t.Errorf("%s: err=%v text=%s; want substring %q", tc.name, isErr, text, tc.want)
+		}
+	}
+	if calls := fp.snapshotCalls(); len(calls) != 0 {
+		t.Fatalf("rejected bodies must not reach the panel: %v", calls)
+	}
+}
+
+// TestPlanChangeOpenOperations runs plan (no confirm) across every newly
+// opened A-grade operation to catch catalog drift: each must produce a plan
+// without touching a write endpoint.
+func TestPlanChangeOpenOperations(t *testing.T) {
+	fp := newFakePanel(t)
+	cs := newTestSession(t, fp)
+
+	cases := []struct {
+		op   string
+		args map[string]any
+	}{
+		{"client.reset_usage", map[string]any{"operation": "client.reset_usage", "id": 123}},
+		{"traffic_pack.update", map[string]any{"operation": "traffic_pack.update", "id": 9,
+			"body": map[string]any{"quota_bytes": 214748364800}}},
+		{"ticket.reply", map[string]any{"operation": "ticket.reply", "id": 77,
+			"body": map[string]any{"content": "please retry"}}},
+		{"ticket.close", map[string]any{"operation": "ticket.close", "id": 77}},
+	}
+	for _, tc := range cases {
+		plan, isErr, text := callToolJSON(t, cs, "plan_change", tc.args)
+		if isErr {
+			t.Errorf("%s: plan_change failed: %s", tc.op, text)
+			continue
+		}
+		if plan["operation"] != tc.op || plan["status"] != "planned" {
+			t.Errorf("%s: unexpected plan preview: %+v", tc.op, plan)
+		}
+	}
+	calls := fp.snapshotCalls()
+	for _, c := range calls {
+		if !strings.HasPrefix(c, "GET ") {
+			t.Fatalf("plan phase must only issue GETs, got %v", calls)
+		}
+	}
+	if h := fp.snapshotWriteHeaders(); len(h) != 0 {
+		t.Fatalf("plan phase must not write: %v", h)
 	}
 }

@@ -1915,7 +1915,7 @@ Les Skills sont des instructions de flux de travail pour l'IA (diagnostic en lec
 | `tervion-subscription-support` | Clients, abonnements, quotas, trafic par période et journaux d'accès aux abonnements |
 | `tervion-cert` | Expiration des certificats, échecs de renouvellement et état du nœud émetteur |
 | `tervion-db-health` | Diagnostic en lecture seule des statistiques de base de données, du pool de connexions, du mode maintenance et des anomalies de base de données |
-| `tervion-change-approval` | Écritures contrôlées de niveau A `plan_change` / `confirm_change` (uniquement `client.suspend` / `client.restore`) |
+| `tervion-change-approval` | Écritures contrôlées de niveau A `plan_change` / `confirm_change` (couvre toutes les opérations de niveau A du catalogue : suspension/restauration/réinitialisation/mise à jour du client, création et mise à jour des modèles de plan et packs de trafic, réponse/fermeture des tickets) |
 | `tervion-deploy` | Déploiement d'un nouveau serveur, initialisation initiale, déploiement et mise à jour/désinstallation de l'Agent (opération administrateur) |
 | `tervion-backup` | Opérations administrateur pour sauvegardes, planifications, stockage distant et restauration (niveau C ; diagnostic et vérification MCP en lecture seule) |
 | `tervion-db-migrate` | Opérations administrateur pour la migration SQLite/MySQL/PostgreSQL, le changement de base de données et la migration du répertoire de données (niveau C) |

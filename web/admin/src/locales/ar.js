@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "رفض جميع عمليات الكتابة",
     "apiTokenUnrestrictedWrites": "السماح بجميع عمليات الكتابة",
     "apiTokenOperationSuspend": "تعليق العميل (client.suspend)",
-    "apiTokenOperationRestore": "استعادة العميل (client.restore)"
+    "apiTokenOperationRestore": "استعادة العميل (client.restore)",
+    "apiTokenOperationResetUsage": "إعادة تعيين استخدام العميل (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "تحديث إعدادات العميل (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "إنشاء قالب الخطة (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "تحديث قالب الخطة (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "إنشاء حزمة البيانات (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "تحديث حزمة البيانات (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "الرد على التذكرة (ticket.reply)",
+    "apiTokenOperationTicketClose": "إغلاق التذكرة (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "فشل التطبيق على بيئة تشغيل Xray",

@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "Todas las escrituras denegadas",
     "apiTokenUnrestrictedWrites": "Permitir todas las escrituras",
     "apiTokenOperationSuspend": "Suspender cliente (client.suspend)",
-    "apiTokenOperationRestore": "Restaurar cliente (client.restore)"
+    "apiTokenOperationRestore": "Restaurar cliente (client.restore)",
+    "apiTokenOperationResetUsage": "Restablecer uso del cliente (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "Actualizar ajustes del cliente (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "Crear plantilla de plan (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "Actualizar plantilla de plan (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "Crear paquete de tráfico (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "Actualizar paquete de tráfico (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "Responder al ticket (ticket.reply)",
+    "apiTokenOperationTicketClose": "Cerrar ticket (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "No se pudo aplicar al entorno de ejecución de Xray",

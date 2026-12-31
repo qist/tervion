@@ -845,7 +845,15 @@ export default {
     "apiTokenOperationAllowlistDenied": "Từ chối mọi thao tác ghi",
     "apiTokenUnrestrictedWrites": "Cho phép mọi thao tác ghi",
     "apiTokenOperationSuspend": "Tạm dừng khách hàng (client.suspend)",
-    "apiTokenOperationRestore": "Khôi phục khách hàng (client.restore)"
+    "apiTokenOperationRestore": "Khôi phục khách hàng (client.restore)",
+    "apiTokenOperationResetUsage": "Đặt lại mức sử dụng khách hàng (client.reset_usage)",
+    "apiTokenOperationUpdateClient": "Cập nhật cài đặt khách hàng (client.update)",
+    "apiTokenOperationPlanTemplateCreate": "Tạo mẫu gói (plan_template.create)",
+    "apiTokenOperationPlanTemplateUpdate": "Cập nhật mẫu gói (plan_template.update)",
+    "apiTokenOperationTrafficPackCreate": "Tạo gói lưu lượng (traffic_pack.create)",
+    "apiTokenOperationTrafficPackUpdate": "Cập nhật gói lưu lượng (traffic_pack.update)",
+    "apiTokenOperationTicketReply": "Trả lời ticket (ticket.reply)",
+    "apiTokenOperationTicketClose": "Đóng ticket (ticket.close)"
   },
   "xrayRuntime": {
     "applyFailed": "Áp dụng vào Xray runtime thất bại",
