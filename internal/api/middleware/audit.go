@@ -162,6 +162,9 @@ func recordWriteAudit(c *gin.Context) {
 			metadata["risk"] = string(op.Grade)
 		}
 	}
+	if approvalID := auditInt64(c, "mcp_approval_id"); approvalID != 0 {
+		metadata["mcp_approval_id"] = approvalID
+	}
 	audit.Record(audit.Event{
 		Category:       category,
 		EventType:      event,

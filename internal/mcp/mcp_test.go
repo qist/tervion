@@ -218,12 +218,14 @@ func TestPathPolicy(t *testing.T) {
 }
 
 type fakePanel struct {
-	mu            sync.Mutex
-	calls         []string
-	writeHeaders  []string
-	lastWriteBody string
-	clientStatus  string
-	ts            *httptest.Server
+	mu               sync.Mutex
+	calls            []string
+	writeHeaders     []string
+	lastWriteBody    string
+	lastApprovalCode string
+	clientStatus     string
+	maintenanceOn    bool
+	ts               *httptest.Server
 }
 
 func newFakePanel(t *testing.T) *fakePanel {
@@ -236,6 +238,7 @@ func newFakePanel(t *testing.T) *fakePanel {
 			fp.writeHeaders = append(fp.writeHeaders, r.Method+" "+r.URL.Path+" op="+r.Header.Get("X-Tervion-MCP-Operation-ID"))
 			raw, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 			fp.lastWriteBody = string(raw)
+			fp.lastApprovalCode = r.Header.Get("X-Tervion-MCP-Approval-Code")
 		}
 		fp.mu.Unlock()
 
@@ -355,6 +358,24 @@ func newFakePanel(t *testing.T) *fakePanel {
 				return
 			}
 			_, _ = io.WriteString(w, `{"data":{"message":"closed"}}`)
+		case "/api/v1/system/maintenance":
+			if r.Method == http.MethodGet {
+				_, _ = fmt.Fprintf(w, `{"data":{"enabled":%v,"message":""}}`, fp.maintenanceOn)
+				return
+			}
+			if r.Method != http.MethodPut {
+				w.WriteHeader(http.StatusNotFound)
+				_, _ = io.WriteString(w, `{"code":"NOT_FOUND","message":"not found"}`)
+				return
+			}
+			var body struct {
+				Enabled bool `json:"enabled"`
+			}
+			fp.mu.Lock()
+			_ = json.Unmarshal([]byte(fp.lastWriteBody), &body)
+			fp.maintenanceOn = body.Enabled
+			fp.mu.Unlock()
+			_, _ = fmt.Fprintf(w, `{"data":{"message":"maintenance updated"}}`)
 		case "/api/v1/node-servers/checkup/summary":
 			_, _ = io.WriteString(w, `{"data":[{"server_id":1,"summary":{"high":1,"warn":3}}]}`)
 		default:
@@ -386,6 +407,18 @@ func (fp *fakePanel) lastWriteBodyJSON() string {
 	fp.mu.Lock()
 	defer fp.mu.Unlock()
 	return fp.lastWriteBody
+}
+
+func (fp *fakePanel) lastApprovalHeader() string {
+	fp.mu.Lock()
+	defer fp.mu.Unlock()
+	return fp.lastApprovalCode
+}
+
+func (fp *fakePanel) maintenanceState() bool {
+	fp.mu.Lock()
+	defer fp.mu.Unlock()
+	return fp.maintenanceOn
 }
 
 func (fp *fakePanel) currentClientStatus() string {

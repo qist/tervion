@@ -3,7 +3,6 @@ package mcp
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -33,6 +32,7 @@ type confirmChangeInput struct {
 	OperationID string `json:"operation_id" jsonschema:"pending change ID returned by plan_change (starts with chg_)"`
 	Operation   string `json:"operation,omitempty" jsonschema:"optional expected operation ID; if supplied it must match the planned operation digest"`
 	ID          int64  `json:"id,omitempty" jsonschema:"optional expected target ID; if supplied it must match the planned parameter digest"`
+	ApprovalCode string `json:"approval_code,omitempty" jsonschema:"REQUIRED for B-grade operations: one-time administrator approval code (tva_...) generated in the panel (security → MCP approvals) and bound to this plan's digest; obtain it out-of-band from the administrator"`
 }
 
 // confirmRequestSchema is the form schema shown to the human by the MCP
@@ -58,6 +58,7 @@ const (
 type pendingChange struct {
 	PlanID      string // one-time handle returned as operation_id to the caller
 	OperationID string // Operation Catalog ID, e.g. client.suspend
+	Grade       operation.Grade
 	TargetID    int64
 	Method      string
 	Path        string
@@ -116,7 +117,8 @@ func (s *changeStore) lookupLocked(planID, claimedOp string, claimedID int64) (*
 		delete(s.plans, planID)
 		return nil, errors.New("argument digest mismatch: id does not match the plan")
 	}
-	expected := changeDigest(p.OperationID, p.Method, p.Path, p.InspectPath, p.BodyJSON, p.TargetID)
+	op, _ := operation.ByID(p.OperationID)
+	expected := operation.RequestDigest(op, p.Path, p.BodyJSON, p.TargetID)
 	if expected != p.Digest {
 		delete(s.plans, planID)
 		return nil, errors.New("argument digest mismatch: plan integrity check failed")
@@ -151,22 +153,6 @@ func (s *changeStore) discard(planID string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.plans, planID)
-}
-
-func changeDigest(opID, method, path, inspectPath, bodyJSON string, targetID int64) string {
-	payload := struct {
-		Operation   string `json:"operation"`
-		Method      string `json:"method"`
-		Path        string `json:"path"`
-		InspectPath string `json:"inspect_path"`
-		Body        string `json:"body"`
-		TargetID    int64  `json:"target_id"`
-	}{
-		Operation: opID, Method: method, Path: path, InspectPath: inspectPath, Body: bodyJSON, TargetID: targetID,
-	}
-	b, _ := json.Marshal(payload)
-	sum := sha256.Sum256(b)
-	return hex.EncodeToString(sum[:])
 }
 
 // validatePlanBody checks the caller-supplied request body of a planned write
@@ -282,9 +268,15 @@ func supportsFormElicitation(req *sdk.CallToolRequest) bool {
 }
 
 func confirmPromptMessage(pl *pendingChange) string {
+	gradeNote := fmt.Sprintf("%s 级", pl.Grade)
+	if pl.Grade == operation.GradeA {
+		gradeNote += "可逆"
+	} else {
+		gradeNote += "（需管理员审批码）"
+	}
 	msg := fmt.Sprintf(
-		"请确认是否立即执行以下 TERVION 写操作：\n操作: %s（%s 级可逆）\n%s\n计划 ID: %s\n",
-		pl.OperationID, operation.GradeA, pl.Summary, pl.PlanID,
+		"请确认是否立即执行以下 TERVION 写操作：\n操作: %s（%s）\n%s\n计划 ID: %s\n",
+		pl.OperationID, gradeNote, pl.Summary, pl.PlanID,
 	)
 	if pl.BodyJSON != "" {
 		msg += fmt.Sprintf("提交参数: %s\n", truncateString(pl.BodyJSON, 1200))
@@ -320,23 +312,64 @@ func addWriteTool[In any](s *sdk.Server, name, description string, destructive, 
 	})
 }
 
+// requestRateLimiter is a fixed-window per-key rate limiter guarding the MCP
+// write tools: it bounds how many plans/commits can be issued per minute
+// (globally and per operation) so repeated or looping tool calls cannot
+// amplify impact on the panel or its nodes.
+type requestRateLimiter struct {
+	mu     sync.Mutex
+	window time.Duration
+	now    func() time.Time
+	events map[string]*rateWindow
+}
+
+type rateWindow struct {
+	start time.Time
+	count int
+}
+
+func newRateLimiter(window time.Duration) *requestRateLimiter {
+	return &requestRateLimiter{window: window, now: time.Now, events: map[string]*rateWindow{}}
+}
+
+func (l *requestRateLimiter) allow(key string, limit int) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.now()
+	w, ok := l.events[key]
+	if !ok || now.Sub(w.start) >= l.window {
+		w = &rateWindow{start: now}
+		l.events[key] = w
+	}
+	w.count++
+	if w.count > limit {
+		wait := l.window - now.Sub(w.start)
+		return fmt.Errorf("rate limit exceeded for %s (max %d per %s); retry in ~%ds", key, limit, l.window, int(wait.Seconds())+1)
+	}
+	return nil
+}
+
 func registerWriteTools(s *sdk.Server, c *Client) {
 	changes := newChangeStore()
+	limiter := newRateLimiter(time.Minute)
 
 	addWriteTool(s, "plan_change",
-		"Plan a reversible A-grade write operation without executing it. Validates the operation against the Operation Catalog, reads the current object state (when the operation has an inspect path), and returns a change preview with a one-time operation_id, digest and expiry (no confirm token is ever returned to the model). Open operations are the A-grade entries of the Operation Catalog (client suspend/restore/reset-usage/update, plan template create/update, traffic pack create/update, ticket reply/close; see the tervion://operations/catalog resource). B-grade, C-grade and unknown operations are hard-denied. After showing the preview to the user and the user explicitly agrees, call confirm_change with operation_id; confirm_change will ask the user directly in the MCP client UI and only runs the write if the user confirms there.",
+		"Plan a reversible catalog write operation without executing it. Validates the operation against the Operation Catalog, reads the current object state (when the operation has an inspect path), and returns a change preview with a one-time operation_id, digest and expiry (no confirm token is ever returned to the model). Open operations: A-grade (client suspend/restore/reset-usage/update, plan template create/update, traffic pack create/update, ticket reply/close) commit after user confirmation; B-grade (maintenance mode, full backup, certificate renew, geo rules sync, runtime apply/rollback, node agent update) additionally require a one-time administrator approval code generated in the panel and bound to this plan's digest. C-grade and unknown operations are hard-denied. See the tervion://operations/catalog resource. After showing the preview to the user and the user explicitly agrees, call confirm_change with operation_id; confirm_change will ask the user directly in the MCP client UI and only runs the write if the user confirms there.",
 		false, false,
 		func(ctx context.Context, _ *sdk.CallToolRequest, in planChangeInput) (any, error) {
+			if err := limiter.allow("plan", 30); err != nil {
+				return nil, err
+			}
 			opID := strings.TrimSpace(in.Operation)
 			op, ok := operation.ByID(opID)
 			if !ok || op.Grade == operation.GradeRead || op.Grade == operation.GradeC {
-				return nil, fmt.Errorf("operation %q is not an allowed write operation; only A-grade catalog operations can be planned (see the tervion://operations/catalog resource)", opID)
+				return nil, fmt.Errorf("operation %q is not an allowed write operation; only A/B-grade catalog operations can be planned (see the tervion://operations/catalog resource)", opID)
 			}
-			if op.Grade == operation.GradeB {
-				return nil, fmt.Errorf("operation %q is B-grade and requires out-of-band approval, which is not enabled", opID)
+			if op.Grade != operation.GradeA && op.Grade != operation.GradeB {
+				return nil, fmt.Errorf("operation %q is not an allowed write operation", opID)
 			}
-			if op.Grade != operation.GradeA {
-				return nil, fmt.Errorf("operation %q is not an allowed A-grade write operation", opID)
+			if err := limiter.allow("plan:"+opID, 10); err != nil {
+				return nil, err
 			}
 			needsID := operation.RequiresID(op)
 			if needsID && in.ID <= 0 {
@@ -377,10 +410,11 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 				return nil, fmt.Errorf("generate operation_id: %w", err)
 			}
 			now := changes.now()
-			digest := changeDigest(op.ID, op.Method, path, inspectPath, bodyJSON, in.ID)
+			digest := operation.RequestDigest(op, path, bodyJSON, in.ID)
 			pl := &pendingChange{
 				PlanID:      planID,
 				OperationID: op.ID,
+				Grade:       op.Grade,
 				TargetID:    in.ID,
 				Method:      op.Method,
 				Path:        path,
@@ -393,6 +427,10 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 				ExpiresAt:   now.Add(changePlanTTL),
 			}
 			changes.put(pl)
+			next := "Show this preview to the user. Only after the user explicitly agrees, call confirm_change with operation_id. The MCP client will then ask the user to confirm directly; without an accepting user in the client UI no write happens. The plan is one-time and expires in 5 minutes."
+			if op.Grade == operation.GradeB {
+				next = "This is a B-grade operation: it additionally requires a one-time administrator approval code. An administrator must review this plan in the panel (security → MCP approvals), create an approval bound to this plan's digest (" + digest[:12] + "…), and hand the tva_ code to the user. Pass it as approval_code in confirm_change. The plan is one-time and expires in 5 minutes."
+			}
 			out := map[string]any{
 				"status":       "planned",
 				"operation_id": planID,
@@ -401,7 +439,10 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 				"summary":      pl.Summary,
 				"digest":       digest,
 				"expires_at":   pl.ExpiresAt.UTC().Format(time.RFC3339),
-				"next":         "Show this preview to the user. Only after the user explicitly agrees, call confirm_change with operation_id. The MCP client will then ask the user to confirm directly; without an accepting user in the client UI no write happens. The plan is one-time and expires in 5 minutes.",
+				"next":         next,
+			}
+			if op.Grade == operation.GradeB {
+				out["approval_required"] = true
 			}
 			if needsID {
 				out["target_id"] = in.ID
@@ -416,7 +457,7 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 		})
 
 	addWriteTool(s, "confirm_change",
-		"Commit a previously planned change. Requires an explicit confirmation from the human via the MCP client's elicitation form: on the first round it returns an input request showing the planned operation, target and summary; the write executes only when the user accepts and ticks the confirm checkbox. Without client elicitation support, or if the user declines/cancels or the plan expired, nothing is written. Verifies optional operation/id against the plan digest and sends the registered write request with the MCP operation attribution header.",
+		"Commit a previously planned change. Requires an explicit confirmation from the human via the MCP client's elicitation form: on the first round it returns an input request showing the planned operation, target and summary; the write executes only when the user accepts and ticks the confirm checkbox. B-grade operations additionally require approval_code: a one-time administrator approval code (tva_...) generated in the panel and bound to the plan digest. Without client elicitation support, or if the user declines/cancels or the plan expired, nothing is written. Verifies optional operation/id against the plan digest and sends the registered write request with the MCP operation attribution header.",
 		true, false,
 		func(ctx context.Context, req *sdk.CallToolRequest, in confirmChangeInput) (any, error) {
 			planID := strings.TrimSpace(in.OperationID)
@@ -431,6 +472,9 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 				pl, err := changes.peek(planID, claimedOp, in.ID)
 				if err != nil {
 					return nil, err
+				}
+				if pl.Grade == operation.GradeB && strings.TrimSpace(in.ApprovalCode) == "" {
+					return nil, errors.New("this is a B-grade operation: obtain a one-time approval code from an administrator (panel → security → MCP approvals, bound to the plan digest) and pass it as approval_code; no write request was sent")
 				}
 				if !supportsFormElicitation(req) {
 					return nil, errors.New("user confirmation is unavailable: this MCP client does not support elicitation, so the write operation was not executed; use a client with elicitation support or apply the change in the panel UI")
@@ -465,13 +509,28 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 			if err != nil {
 				return nil, err
 			}
+			if err := limiter.allow("commit", 20); err != nil {
+				return nil, err
+			}
+			if err := limiter.allow("commit:"+pl.OperationID, 6); err != nil {
+				return nil, err
+			}
 			var body any
 			if pl.BodyJSON != "" {
 				if err := json.Unmarshal([]byte(pl.BodyJSON), &body); err != nil {
 					return nil, fmt.Errorf("decode planned body: %w", err)
 				}
 			}
-			res, err := c.DoWithOperation(ctx, pl.Method, pl.Path, nil, body, pl.OperationID)
+			var res any
+			if pl.Grade == operation.GradeB {
+				code := strings.TrimSpace(in.ApprovalCode)
+				if code == "" {
+					return nil, errors.New("this is a B-grade operation: approval_code is required; no write request was sent")
+				}
+				res, err = c.DoWithApproval(ctx, pl.Method, pl.Path, nil, json.RawMessage(pl.BodyJSON), pl.OperationID, code)
+			} else {
+				res, err = c.DoWithOperation(ctx, pl.Method, pl.Path, nil, body, pl.OperationID)
+			}
 			if err != nil {
 				return nil, fmt.Errorf("panel rejected confirmed operation %s: %w", pl.OperationID, err)
 			}
@@ -479,7 +538,7 @@ func registerWriteTools(s *sdk.Server, c *Client) {
 				"status":       "applied",
 				"operation_id": planID,
 				"operation":    pl.OperationID,
-				"risk":         operation.GradeA,
+				"risk":         pl.Grade,
 				"summary":      pl.Summary,
 				"digest":       pl.Digest,
 				"panel_result": res,

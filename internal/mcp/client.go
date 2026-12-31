@@ -55,16 +55,22 @@ func NewClient(baseURL, token string, insecureSkipVerify bool) *Client {
 // Do issues an authenticated admin API request and returns the redacted,
 // unwrapped `data` payload. HTTP >= 300 and non-zero API codes become errors.
 func (c *Client) Do(ctx context.Context, method, apiPath string, query map[string]string, body any) (any, error) {
-	return c.do(ctx, method, apiPath, query, body, "")
+	return c.do(ctx, method, apiPath, query, body, "", "")
 }
 
 // DoWithOperation is Do plus the Operation Catalog attribution header used by
 // panel-side authorization/audit middleware for AI-driven write operations.
 func (c *Client) DoWithOperation(ctx context.Context, method, apiPath string, query map[string]string, body any, operationID string) (any, error) {
-	return c.do(ctx, method, apiPath, query, body, operationID)
+	return c.do(ctx, method, apiPath, query, body, operationID, "")
 }
 
-func (c *Client) do(ctx context.Context, method, apiPath string, query map[string]string, body any, operationID string) (any, error) {
+// DoWithApproval is DoWithOperation plus the one-time administrator approval
+// code header required by the panel for B-grade write operations.
+func (c *Client) DoWithApproval(ctx context.Context, method, apiPath string, query map[string]string, body any, operationID, approvalCode string) (any, error) {
+	return c.do(ctx, method, apiPath, query, body, operationID, approvalCode)
+}
+
+func (c *Client) do(ctx context.Context, method, apiPath string, query map[string]string, body any, operationID, approvalCode string) (any, error) {
 	if c.baseURL == "" {
 		return nil, errors.New("panel URL is not configured (set --server or TERVION_MCP_URL)")
 	}
@@ -99,6 +105,9 @@ func (c *Client) do(ctx context.Context, method, apiPath string, query map[strin
 	req.Header.Set("Accept", "application/json")
 	if operationID != "" {
 		req.Header.Set("X-Tervion-MCP-Operation-ID", operationID)
+	}
+	if approvalCode != "" {
+		req.Header.Set("X-Tervion-MCP-Approval-Code", approvalCode)
 	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")

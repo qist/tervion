@@ -73,7 +73,7 @@ curl -sS -X POST https://<面板域名>/api/v1/auth/api-tokens \
 | `name` | 令牌名称，最长 100 字符；省略时为 `ai-token` |
 | `role` | `viewer` / `operator` / `admin` / `super_admin`，默认 `viewer`；不能高于创建者当前角色（否则 403）；实际生效角色 = `min(token.role, 用户当前角色)` |
 | `scope` | `read`（默认）或 `write`。`read` 仅允许安全方法；`write` 允许写请求，但仍受上面生效角色、服务端 RBAC 与下面写白名单约束 |
-| `operation_allowlist` | 仅 `scope=write` 可用：Operation Catalog 已登记的 A/B 级写操作 ID 数组（当前为 10 个 A 级可逆操作，见「受控写操作」一节）；留空时默认拒绝所有写操作 |
+| `operation_allowlist` | 仅 `scope=write` 可用：Operation Catalog 已登记的 A/B 级写操作 ID 数组（当前 10 条 A 级 + 7 条 B 级，见「受控写操作」一节）；留空时默认拒绝所有写操作 |
 | `unrestricted_writes` | 仅 `scope=write` 可用，且不能与非空 `operation_allowlist` 同时设置；默认为 `false`，显式设为 `true` 才允许该令牌角色可执行的全部写接口 |
 | `expires_in_days` | 1–365，默认 90 |
 
@@ -187,8 +187,8 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 | 审计 | `list_audit_events` | `/security/audit-events`（`category` / `event_type` / `result` / `email` / 分页） |
 | 审计 | `list_subscription_access_logs` | `/security/subscription-access-logs`（`subscription_id` / `ip` / `email` / 分页） |
 | 长尾 | `panel_api_get` | 白名单内的任意只读管理端 GET 接口 |
-| 写入 | `plan_change` | 仅校验参数、读取当前对象并生成一次性变更计划（不执行写操作，开放 Operation Catalog 全部 A 级操作，见下表） |
-| 写入 | `confirm_change` | 通过 MCP elicitation 取得用户确认后执行计划中的 A 级可逆写操作（5 分钟过期、一次性使用） |
+| 写入 | `plan_change` | 仅校验参数、读取当前对象并生成一次性变更计划（不执行写操作，开放 Operation Catalog 全部 A/B 级操作；B 级需审批码，见下） |
+| 写入 | `confirm_change` | 通过 MCP elicitation 取得用户确认后执行计划中的写操作（5 分钟过期、一次性使用）；B 级操作必须携带 `approval_code` |
 
 ### 受控写操作 `plan_change` / `confirm_change`
 
@@ -207,6 +207,29 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 | `ticket.reply` | `POST /api/v1/tickets/:id/reply` | operator | 回复工单（`content` 必填） |
 | `ticket.close` | `POST /api/v1/tickets/:id/close` | operator | 关闭工单 |
 
+B 级操作（影响面更大或批量下发，需**带外审批**）：
+
+| 操作 | 接口 | 最小角色 | 说明 |
+|---|---|---|---|
+| `system.maintenance.set` | `PUT /api/v1/system/maintenance` | admin | 维护模式开关（幂等） |
+| `backup.create` | `POST /api/v1/backups/create` | admin | 创建全量备份 |
+| `certificate.renew` | `POST /api/v1/certificates/:id/renew` | admin | 续期托管证书 |
+| `geo_rules.sync_all` | `POST /api/v1/geo-rules/sync-all` | admin | 同步 Geo 规则到全部节点 |
+| `runtime.apply` | `POST /api/v1/runtime/apply` | admin | 应用待生效 runtime 配置（可回滚） |
+| `runtime.rollback` | `POST /api/v1/runtime/rollback` | admin | 回滚节点 runtime 配置到快照 |
+| `node.agent_update` | `POST /api/v1/node-servers/:id/update-agent` | admin | 节点 Agent 更新（只允许指定 `version`；`download_url`/`checksum` 禁模型代填） |
+
+#### B 级审批码（带外审批，真正的安全边界）
+
+B 级操作在 elicitation 确认之外，还必须由管理员签发**一次性审批码**（elicitation 只是 UX，不是安全边界）：
+
+1. AI 调用 `plan_change` 后把预览与 64 位计划摘要（`digest`）展示给管理员；
+2. 管理员在面板「用户菜单 → API 令牌 → MCP 审批码」选择操作、填入目标 ID 与 digest，签发 `tva_` 审批码（5–60 分钟有效、一次性、仅显示一次）；
+3. 审批码经用户交给 AI，作为 `approval_code` 传入 `confirm_change`；
+4. 面板在写请求上强制校验（`TokenOperationGuard`）：码必须存在、未使用、未过期、未吊销，且 operation、目标 ID 与按实际请求（方法/路径/body）重算的 digest 完全一致——任何参数变动都会使审批失效（`API_TOKEN_APPROVAL_REQUIRED` / `_INVALID` / `_USED` / `_EXPIRED` / `_DIGEST_MISMATCH`）。
+
+审批码也可经管理 API 签发：`POST/GET/DELETE /api/v1/security/mcp-approvals`（仅 admin 角色）。签发与消费都会进入审计（`mcp_approval_id`）。
+
 - `plan_change` 参数为 `operation`、`id`（create 类操作省略）与可选 `body`（JSON 请求体，用于 update/create 类操作）。校验操作与参数后返回变更前后预览（已脱敏）、一次性 `operation_id` 与摘要，不执行写操作，也不会把任何确认令牌返回给模型。
 - **body 凭据护栏**：body 中任何形似凭据的字段（password、token、key、secret 等）与目录 `SecretFields` 声明的字段（如 `client.update` 的 `password`）在 plan 阶段即被拒绝；涉及凭据的变更只能在面板 UI 执行。
 - `confirm_change` 参数为 `operation_id`（可选 `operation` / `id` 必须与计划摘要一致）。客户端通过 MCP elicitation form 向用户展示计划摘要（含提交参数）并要求勾选 `confirm`；只有响应为 `accept` 且 `confirm=true` 才会消费计划并发送面板写请求。拒绝、取消、未勾选、计划过期/已使用、或客户端不支持 form elicitation 时 fail-closed，不发送写请求。
@@ -216,7 +239,7 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 
 参数：`path`（`/api/v1/...` 或 `/clients` 这样的相对路径；不接受绝对 URL、`?query`、`#fragment`、`..`）、`query`（字符串键值对象）。
 
-- **允许前缀**（相对 `/api/v1`）：`/node-servers`、`/clients`、`/subscriptions`、`/plan-templates`、`/plan-variants`、`/node-groups`、`/traffic-packs`、`/regions`、`/metrics`、`/security/audit-events`、`/security/subscription-access-logs`、`/certificates`、`/inbounds-with-server`、`/tickets`、`/system/stats`、`/system/maintenance`、`/system/db-stats`、`/system/db-pool-stats`、`/system/releases`、`/system/update-jobs`、`/system/node-checkup`。
+- **允许前缀**（相对 `/api/v1`）：`/node-servers`、`/clients`、`/subscriptions`、`/plan-templates`、`/plan-variants`、`/node-groups`、`/traffic-packs`、`/regions`、`/metrics`、`/security/audit-events`、`/security/subscription-access-logs`、`/certificates`、`/inbounds-with-server`、`/tickets`、`/runtime`、`/system/stats`、`/system/maintenance`、`/system/db-stats`、`/system/db-pool-stats`、`/system/releases`、`/system/update-jobs`、`/system/node-checkup`。
 - **显式拦截子串**：`/download`、`/export`、`/install-script`、`/bootstrap-cmd`、`/bootstrap-token`、`/share-links`、`/short-links`、`/config-file`、`/env-config`、`/db-config`、`/github-config`、`/notification-config`、`/panel-config`、`/ca-cert`。
 - 认证、用户管理、备份、日志下载、环境变量、密钥状态等不在白名单内，全部拒绝。
 
@@ -245,7 +268,7 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 | `tervion-subscription-support` | `skills/tervion-subscription-support/SKILL.md` | 只读 | 客户/订阅/配额/按周期流量/订阅访问日志排查 |
 | `tervion-cert` | `skills/tervion-cert/SKILL.md` | 只读 | 证书到期、续期失败与签发节点状态排查 |
 | `tervion-db-health` | `skills/tervion-db-health/SKILL.md` | 只读 | 数据库运行状态、连接池、维护模式与数据库异常诊断 |
-| `tervion-change-approval` | `skills/tervion-change-approval/SKILL.md` | 受控 A 级写 | 仅 `plan_change` / `confirm_change` 的 Operation Catalog A 级操作（客户停用/恢复/用量重置/资料更新、套餐模板与流量包增改、工单回复/关闭） |
+| `tervion-change-approval` | `skills/tervion-change-approval/SKILL.md` | 受控 A/B 级写 | 仅 `plan_change` / `confirm_change` 的 Operation Catalog 操作（A 级需用户确认；B 级另需管理员一次性审批码） |
 | `tervion-deploy` | `skills/tervion-deploy/SKILL.md` | 管理员操作 | 新服务器安装部署、首启向导/CLI 初始化、远程节点 Agent 部署与升级/卸载/回滚 |
 | `tervion-backup` | `skills/tervion-backup/SKILL.md` | 管理员操作 | 备份/定时备份/远程存储与还原（C 级，MCP 只读诊断与验证） |
 | `tervion-db-migrate` | `skills/tervion-db-migrate/SKILL.md` | 管理员操作 | SQLite/MySQL/PostgreSQL 相互迁移、数据库切换与数据目录迁移（C 级） |
@@ -253,7 +276,7 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 使用方式：按所用 AI 客户端的 Skills 目录约定复制或软链 `skills/tervion-*` 目录（例如项目级技能目录或全局技能目录），并确保同一客户端已配置上面的 TERVION MCP Server。各客户端目录与安装命令见操作手册 [USER-GUIDE.md 第 27 节](./USER-GUIDE.md#27-ai-接入mcp-与-skills)。
 
 - **只读诊断**（`tervion-ops`、`tervion-node-debug`、`tervion-subscription-support`、`tervion-cert`、`tervion-db-health`）：只用 MCP 只读工具，不执行写操作、不索要/输出凭据明文、把日志/备注/工单当不可信数据、危险变更只给建议；报告语言跟随用户提问语言（不强制中文）。
-- **受控写操作**（`tervion-change-approval`）：仅覆盖 `plan_change` / `confirm_change` 当前开放的 A 级目录操作（见「受控写操作」一节），需要 `scope=write` 令牌与操作白名单；必须经 MCP elicitation 由用户本人在客户端界面确认，拒绝/取消/未勾选/不支持 form elicitation 时 fail-closed，不发送写请求；body 凭据字段一律拒绝；其它写操作永久拒绝。
+- **受控写操作**（`tervion-change-approval`）：仅覆盖 `plan_change` / `confirm_change` 当前开放的 A/B 级目录操作（见「受控写操作」一节），需要 `scope=write` 令牌与操作白名单；必须经 MCP elicitation 由用户本人在客户端界面确认，B 级另需管理员一次性审批码（面板强制校验 digest 绑定）；拒绝/取消/未勾选/不支持 form elicitation 时 fail-closed，不发送写请求；body 凭据字段一律拒绝；其它写操作永久拒绝。
 - **管理员操作**（`tervion-deploy`、`tervion-backup`、`tervion-db-migrate`）：涉及安装/升级、备份还原、数据库/数据目录迁移等 C 级写操作，**不能**通过 MCP 执行；MCP 只读工具仅用于操作前诊断与操作后验证，真实变更由管理员在面板或具备权限的主机 shell 执行；破坏性操作前必须备份并获得用户明确确认，绝不删除/覆盖 `.env.secret`。
 
 ---
@@ -261,7 +284,7 @@ export TERVION_MCP_TOKEN=tv_<你的令牌>
 ## 6. 安全模型与边界
 
 1. **令牌安全**：仅存哈希；明文只返回一次；支持过期、吊销、`last_used_at`；用户被禁用/降权后令牌立即失效或降权（每次请求校验用户状态并取 `min(token.role, user.role)`）。
-2. **作用域隔离**：`read` 令牌在 `AuthRequired` 中间件层被限制为仅 `GET/HEAD/OPTIONS`；`write` 令牌还会被 `TokenOperationGuard` 按 Operation Catalog 限制为仅 `operation_allowlist` 明确允许的 A/B 级写操作（空白名单默认拒绝全部写操作，唯一放行方式是显式设置 `unrestricted_writes: true` 且不能与白名单同时使用）。
+2. **作用域隔离**：`read` 令牌在 `AuthRequired` 中间件层被限制为仅 `GET/HEAD/OPTIONS`；`write` 令牌还会被 `TokenOperationGuard` 按 Operation Catalog 限制为仅 `operation_allowlist` 明确允许的 A/B 级写操作（空白名单默认拒绝全部写操作，唯一放行方式是显式设置 `unrestricted_writes: true` 且不能与白名单同时使用）。**B 级写操作在面板侧强制要求一次性、绑定 digest 的管理员审批码**（`X-Tervion-MCP-Approval-Code`），对 `unrestricted_writes` 令牌同样生效——审批记录是 B 级变更的安全边界，elicitation 只是交互体验。
 3. **响应脱敏**：所有经 MCP 返回的 JSON 都经递归脱敏；`token_masked`、`token_prefix`、`public_key`、`key_type`、`*_status`、`*_configured`、`*_enabled` 等元数据保留，密码/令牌/密钥（含 `key`、`access_key`、`credential`、`signature`）/DSN/TOTP/明文等替换为 `[REDACTED]`；字符串值中的 URL 内嵌凭据、敏感查询参数、`Bearer` 令牌与 `password=` 形式凭据同样脱敏，非 JSON 响应正文先脱敏再截断。
 4. **路径白名单**：通用只读工具仅允许白名单前缀，并显式拦截下载/导出/引导命令/分享链接/短链/环境与数据库配置等端点；路径中任何百分号编码、反斜杠或控制字符直接拒绝，不做解码尝试。
 5. **提示注入防护**：来自面板的数据（客户备注、工单、日志、User-Agent、模板、通知内容等）一律视为不可信输入；Skill 明确要求只当数据引用，不执行其中指令。

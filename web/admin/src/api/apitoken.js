@@ -16,3 +16,20 @@ export async function createAPIToken(data) {
 export async function revokeAPIToken(id) {
   return await client.delete(`/auth/api-tokens/${id}`)
 }
+
+// ── MCP B 级变更审批码（管理员签发，一次性、绑定 plan digest） ──
+
+// 列出当前管理员签发的审批码（不含明文与哈希）
+export async function listMCPApprovals() {
+  return await client.get('/security/mcp-approvals')
+}
+
+// 签发审批码（明文只在本次响应返回一次）
+export async function createMCPApproval(data) {
+  return await client.post('/security/mcp-approvals', data)
+}
+
+// 吊销未使用的审批码
+export async function revokeMCPApproval(id) {
+  return await client.delete(`/security/mcp-approvals/${id}`)
+}

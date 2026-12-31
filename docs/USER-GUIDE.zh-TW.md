@@ -1969,7 +1969,7 @@ Skills 是給 AI 執行的工作流程說明（唯讀診斷、管理員操作指
 | `tervion-subscription-support` | 客戶、訂閱、配額、按週期流量與訂閱存取日誌排查 |
 | `tervion-cert` | 憑證到期、續期失敗與簽發節點狀態排查 |
 | `tervion-db-health` | 資料庫執行狀態、連線池、維護模式與資料庫異常的唯讀診斷 |
-| `tervion-change-approval` | 受控 A 級寫入操作 `plan_change` / `confirm_change`（涵蓋 Operation Catalog 全部 A 級操作：客戶停用/恢復/用量重置/資料更新、套餐模板與流量包增改、工單回覆/關閉） |
+| `tervion-change-approval` | 受控 A 級寫入操作 `plan_change` / `confirm_change`（A 級全覆蓋；B 級——維護模式/完整備份/憑證續期/Geo 同步/runtime apply 與 rollback/節點 Agent 更新——另需管理員一次性審批碼） |
 | `tervion-deploy` | 新伺服器安裝部署、首啟初始化、節點 Agent 部署與升級/卸載（管理員操作） |
 | `tervion-backup` | 備份、定時備份、遠端儲存與還原的管理員操作（C 級；MCP 唯讀診斷與驗證） |
 | `tervion-db-migrate` | SQLite/MySQL/PostgreSQL 相互遷移、資料庫切換與資料目錄遷移的管理員操作（C 級） |

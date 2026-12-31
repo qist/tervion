@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/qist/tervion/internal/model/entity"
+	"github.com/qist/tervion/internal/operation"
+	"github.com/qist/tervion/internal/service/mcpapproval"
+	"github.com/qist/tervion/internal/store/repository"
 	apitoken "github.com/qist/tervion/internal/service/apitoken"
 )
 
@@ -323,4 +328,138 @@ func TestTokenOperationGuardAttributesDeniedMatchedOperation(t *testing.T) {
 	if hits != 0 {
 		t.Fatalf("denied writes reached handler %d times", hits)
 	}
+}
+
+// TestTokenOperationGuardRequiresBGradeApproval 验证 B 级写操作的带外审批强制：
+// 无码/坏码/重放/摘要不符全部 403 fail-closed；有效码放行、一次性消费、
+// 审批绑定 digest（body 变动即失效）；body 在守卫读取后必须对 handler 可用。
+func TestTokenOperationGuardRequiresBGradeApproval(t *testing.T) {
+	db := setupAuditTestDB(t)
+	if err := db.AutoMigrate(&entity.MCPChangeApproval{}); err != nil {
+		t.Fatal(err)
+	}
+	svc := mcpapproval.NewService(repository.NewMCPChangeApprovalRepository(db))
+	oldValidator := mcpApprovalValidator
+	SetMCPApprovalValidator(svc.Validate)
+	t.Cleanup(func() { SetMCPApprovalValidator(oldValidator) })
+
+	gin.SetMode(gin.TestMode)
+	old := apiTokenAuthenticator
+	SetAPITokenAuthenticator(&stubAPITokenAuth{principals: map[string]*apitoken.Principal{
+		"tv_b": {
+			TokenID: 51, UserID: 7, Username: "ops", Role: "admin",
+			Scope: apitoken.ScopeWrite, OperationAllowlist: []string{"system.maintenance.set"},
+		},
+		"tv_unrestricted": {
+			TokenID: 52, UserID: 7, Username: "ops", Role: "admin",
+			Scope: apitoken.ScopeWrite, UnrestrictedWrites: true,
+		},
+	}})
+	t.Cleanup(func() { SetAPITokenAuthenticator(old) })
+
+	ctx := context.Background()
+	const bodyOn = `{"enabled":true,"message":"mcp"}`
+	digestOn := operation.RequestDigest(mustOp(t, "system.maintenance.set"), "/api/v1/system/maintenance", bodyOn, 0)
+	created, err := svc.Create(ctx, 2, mcpapproval.CreateInput{Operation: "system.maintenance.set", TargetID: 0, Digest: digestOn, TTLMinutes: 5})
+	if err != nil {
+		t.Fatalf("create approval: %v", err)
+	}
+	code := created.Plaintext
+
+	var seenEnabled bool
+	var seenMessage string
+	r := gin.New()
+	r.Use(AuthRequired(), TokenOperationGuard())
+	r.PUT("/api/v1/system/maintenance", func(c *gin.Context) {
+		var body struct {
+			Enabled bool   `json:"enabled"`
+			Message string `json:"message"`
+		}
+		if err := c.ShouldBindJSON(&body); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"code": "BIND_FAILED"})
+			return
+		}
+		seenEnabled = body.Enabled
+		seenMessage = body.Message
+		c.Status(http.StatusOK)
+	})
+
+	reqWithCode := func(token, body, approval string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/system/maintenance", strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("Content-Type", "application/json")
+		if approval != "" {
+			req.Header.Set("X-Tervion-MCP-Approval-Code", approval)
+		}
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		return w
+	}
+
+	// 无审批码 → 403 REQUIRED，handler 不执行。
+	w := reqWithCode("tv_b", bodyOn, "")
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_APPROVAL_REQUIRED" {
+		t.Fatalf("missing approval: want 403 REQUIRED, got %d %s", w.Code, w.Body.String())
+	}
+	// 坏码 → INVALID。
+	w = reqWithCode("tv_b", bodyOn, "tva_0000000000000000000000000000000000000000000000000000000000000000")
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_APPROVAL_INVALID" {
+		t.Fatalf("bad approval: want 403 INVALID, got %d %s", w.Code, w.Body.String())
+	}
+	// 绑定其它 digest 的码 → DIGEST_MISMATCH。
+	createdOff, _ := svc.Create(ctx, 2, mcpapproval.CreateInput{Operation: "system.maintenance.set", TargetID: 0,
+		Digest: operation.RequestDigest(mustOp(t, "system.maintenance.set"), "/api/v1/system/maintenance", `{"enabled":false}`, 0), TTLMinutes: 5})
+	w = reqWithCode("tv_b", bodyOn, createdOff.Plaintext)
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_APPROVAL_DIGEST_MISMATCH" {
+		t.Fatalf("mismatched approval: want 403 DIGEST_MISMATCH, got %d %s", w.Code, w.Body.String())
+	}
+	// unrestricted 令牌同样被强制审批。
+	w = reqWithCode("tv_unrestricted", bodyOn, "")
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_APPROVAL_REQUIRED" {
+		t.Fatalf("unrestricted without approval: want 403 REQUIRED, got %d %s", w.Code, w.Body.String())
+	}
+	// 有效码 → 200，body 已还原给 handler，审批一次性消费。
+	w = reqWithCode("tv_b", bodyOn, code)
+	if w.Code != http.StatusOK {
+		t.Fatalf("valid approval: want 200, got %d %s", w.Code, w.Body.String())
+	}
+	if !seenEnabled || seenMessage != "mcp" {
+		t.Fatalf("handler body not restored: enabled=%v message=%q", seenEnabled, seenMessage)
+	}
+	// 重放同一码 → USED。
+	w = reqWithCode("tv_b", bodyOn, code)
+	if w.Code != http.StatusForbidden || errorCode(t, w) != "API_TOKEN_APPROVAL_USED" {
+		t.Fatalf("replay: want 403 USED, got %d %s", w.Code, w.Body.String())
+	}
+
+	// 审计：成功的 B 级写带 mcp_approval_id + risk=B；被拒写同样归因。
+	r2 := gin.New()
+	r2.Use(AuthRequired(), AuditWrites(), TokenOperationGuard())
+	r2.PUT("/api/v1/system/maintenance", func(c *gin.Context) { c.Status(http.StatusOK) })
+	created2, _ := svc.Create(ctx, 2, mcpapproval.CreateInput{Operation: "system.maintenance.set", TargetID: 0, Digest: digestOn, TTLMinutes: 5})
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/system/maintenance", strings.NewReader(bodyOn))
+	req.Header.Set("Authorization", "Bearer tv_b")
+	req.Header.Set("X-Tervion-MCP-Approval-Code", created2.Plaintext)
+	w2 := httptest.NewRecorder()
+	r2.ServeHTTP(w2, req)
+	if w2.Code != http.StatusOK {
+		t.Fatalf("audit path write: want 200, got %d %s", w2.Code, w2.Body.String())
+	}
+	rows := waitAuditRows[entity.SecurityAuditEvent](t, db, 1)
+	meta := map[string]any{}
+	if err := json.Unmarshal([]byte(rows[0].MetadataJSON), &meta); err != nil {
+		t.Fatalf("metadata parse: %v", err)
+	}
+	if meta["risk"] != "B" || meta["mcp_approval_id"] == nil {
+		t.Fatalf("audit metadata missing approval attribution: %v", meta)
+	}
+}
+
+func mustOp(t *testing.T, id string) operation.Operation {
+	t.Helper()
+	op, ok := operation.ByID(id)
+	if !ok {
+		t.Fatalf("operation %q missing from catalog", id)
+	}
+	return op
 }

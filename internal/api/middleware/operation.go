@@ -1,6 +1,10 @@
 package middleware
 
 import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
 	"net/http"
 	"strings"
 
@@ -8,12 +12,25 @@ import (
 
 	"github.com/qist/tervion/internal/api/response"
 	"github.com/qist/tervion/internal/operation"
+	"github.com/qist/tervion/internal/service/mcpapproval"
 )
 
 const (
 	ctxAPITokenOperationAllowlist = "api_token_operation_allowlist"
 	ctxAPITokenUnrestrictedWrites = "api_token_unrestricted_writes"
+	ctxMCPApprovalID              = "mcp_approval_id"
 )
+
+// mcpApprovalValidator validates a one-time B-grade approval code against the
+// concrete request (operation, target, recomputed digest) and consumes it.
+// Wired from the router with the mcpapproval service.
+var mcpApprovalValidator func(ctx context.Context, code, operationID string, targetID int64, digest string) (int64, error)
+
+// SetMCPApprovalValidator wires the approval validator used to enforce
+// B-grade out-of-band approval for API-token writes.
+func SetMCPApprovalValidator(fn func(ctx context.Context, code, operationID string, targetID int64, digest string) (int64, error)) {
+	mcpApprovalValidator = fn
+}
 
 // apiTokenOperationAllowlist returns the allowlist injected by AuthRequired
 // for API-token principals. ok is false for non-API-token (JWT/ticket) callers,
@@ -72,9 +89,15 @@ func TokenOperationGuard() gin.HandlerFunc {
 			c.Next()
 			return
 		}
+		op, matched := operation.MatchWrite(c.Request.Method, c.Request.URL.Path)
 		if apiTokenUnrestrictedWrites(c) {
-			if op, matched := operation.MatchWrite(c.Request.Method, c.Request.URL.Path); matched && operation.IsWriteOperation(op.ID) {
+			// Unrestricted tokens may write beyond the catalog (still RBAC-
+			// capped), but B-grade catalog writes always need an approval.
+			if matched && operation.IsWriteOperation(op.ID) {
 				c.Set("mcp_operation_id", op.ID)
+				if op.Grade == operation.GradeB && !enforceBGradeApproval(c, op) {
+					return
+				}
 				if !verifyOperationHeader(c, op.ID) {
 					return
 				}
@@ -82,7 +105,6 @@ func TokenOperationGuard() gin.HandlerFunc {
 			c.Next()
 			return
 		}
-		op, matched := operation.MatchWrite(c.Request.Method, c.Request.URL.Path)
 		if !matched || !operation.IsWriteOperation(op.ID) {
 			response.Forbidden(c, "API_TOKEN_OPERATION_DENIED",
 				"api token operation_allowlist does not permit this write endpoint")
@@ -90,6 +112,12 @@ func TokenOperationGuard() gin.HandlerFunc {
 			return
 		}
 		c.Set("mcp_operation_id", op.ID)
+		// B-grade writes always require an out-of-band administrator approval,
+		// regardless of unrestricted_writes: the approval record (one-time,
+		// digest-bound) is the security boundary, elicitation is only UX.
+		if op.Grade == operation.GradeB && !enforceBGradeApproval(c, op) {
+			return
+		}
 		if len(allowlist) == 0 {
 			response.Forbidden(c, "API_TOKEN_OPERATION_DENIED",
 				"api token has no operation_allowlist; writes are denied unless unrestricted_writes is explicitly enabled")
@@ -107,6 +135,69 @@ func TokenOperationGuard() gin.HandlerFunc {
 		}
 		c.Next()
 	}
+}
+
+// approvalCodeHeader carries the one-time administrator approval code for
+// B-grade writes.
+const approvalCodeHeader = "X-Tervion-MCP-Approval-Code"
+
+// enforceBGradeApproval validates the mandatory approval code for a B-grade
+// write: the code must exist, be unused/unexpired, and match the operation,
+// target and the digest recomputed from the actual request (method, path,
+// body). The approval ID is stored for audit attribution. Aborts with 403 on
+// any failure.
+func enforceBGradeApproval(c *gin.Context, op operation.Operation) bool {
+	code := strings.TrimSpace(c.GetHeader(approvalCodeHeader))
+	if code == "" {
+		response.Forbidden(c, "API_TOKEN_APPROVAL_REQUIRED",
+			"B-grade write operations require an administrator approval code in the "+approvalCodeHeader+" header")
+		c.Abort()
+		return false
+	}
+	if mcpApprovalValidator == nil {
+		response.Forbidden(c, "API_TOKEN_APPROVAL_REQUIRED",
+			"approval validation is not configured; B-grade writes are denied")
+		c.Abort()
+		return false
+	}
+	raw := requestBodyForDigest(c)
+	target := operation.TargetIDFromPath(op, c.Request.URL.Path)
+	digest := operation.RequestDigest(op, c.Request.URL.Path, raw, target)
+	approvalID, err := mcpApprovalValidator(c.Request.Context(), code, op.ID, target, digest)
+	if err != nil {
+		apiCode := "API_TOKEN_APPROVAL_INVALID"
+		switch {
+		case errors.Is(err, mcpapproval.ErrUsed):
+			apiCode = "API_TOKEN_APPROVAL_USED"
+		case errors.Is(err, mcpapproval.ErrExpired):
+			apiCode = "API_TOKEN_APPROVAL_EXPIRED"
+		case errors.Is(err, mcpapproval.ErrMismatch):
+			apiCode = "API_TOKEN_APPROVAL_DIGEST_MISMATCH"
+		}
+		response.Forbidden(c, apiCode, err.Error())
+		c.Abort()
+		return false
+	}
+	c.Set(ctxMCPApprovalID, approvalID)
+	return true
+}
+
+// requestBodyForDigest reads the full request body (up to 1 MiB) for digest
+// computation and restores it so the downstream handler can bind it.
+func requestBodyForDigest(c *gin.Context) string {
+	if c.Request.Body == nil {
+		return ""
+	}
+	raw, _ := io.ReadAll(io.LimitReader(c.Request.Body, 1<<20))
+	if c.Request.Body != nil {
+		_ = c.Request.Body.Close()
+	}
+	if len(raw) > 0 {
+		c.Request.Body = io.NopCloser(bytes.NewReader(raw))
+	} else {
+		c.Request.Body = http.NoBody
+	}
+	return string(raw)
 }
 
 // verifyOperationHeader rejects a forged X-Tervion-MCP-Operation-ID header

@@ -1915,7 +1915,7 @@ Skills sind Arbeitsablauf-Anleitungen für KI (schreibgeschützte Diagnose, Admi
 | `tervion-subscription-support` | Kunden, Abonnements, Kontingente, periodischer Traffic und Zugriffsprotokolle |
 | `tervion-cert` | Zertifikatsablauf, Erneuerungsfehler und Status des ausstellenden Knotens |
 | `tervion-db-health` | Schreibgeschützte Diagnose von Datenbank-Laufzeitstatistiken, Verbindungspool, Wartungsmodus und Datenbankanomalien |
-| `tervion-change-approval` | Kontrollierte Schreibvorgänge der Stufe A `plan_change` / `confirm_change` (deckt alle A-Stufen-Operationen des Katalogs ab: Client sperren/wiederherstellen/Nutzung zurücksetzen/Einstellungen aktualisieren, Planvorlagen- und Traffic-Paket-Erstellung/Aktualisierung, Ticket-Antwort/Schließung) |
+| `tervion-change-approval` | Kontrollierte Schreibvorgänge der Stufe A `plan_change` / `confirm_change` (alle A-Stufen-Operationen; B-Stufen-Operationen — Wartungsmodus, Vollbackup, Zertifikatserneuerung, Geo-Sync, Runtime Apply/Rollback, Knoten-Agent-Update — erfordern zusätzlich einen einmaligen Freigabecode des Administrators) |
 | `tervion-deploy` | Installation neuer Server, Erstkonfiguration, Agent-Bereitstellung und Upgrade/Deinstallation (Admin-Betrieb) |
 | `tervion-backup` | Admin-Betrieb für Backups, Zeitpläne, Remote-Speicher und Wiederherstellung (Stufe C; schreibgeschützte MCP-Diagnose und -Prüfung) |
 | `tervion-db-migrate` | Admin-Betrieb für SQLite/MySQL/PostgreSQL-Migration, Datenbankwechsel und Datenverzeichnis-Umzug (Stufe C) |

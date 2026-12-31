@@ -27,6 +27,7 @@ func Models() []interface{} {
 		// User & Auth
 		&entity.User{},
 		&entity.APIToken{},
+		&entity.MCPChangeApproval{},
 		&entity.WebAuthnCredential{},
 		&entity.RecoveryCode{},
 

@@ -1896,7 +1896,7 @@ Skills は AI 向けのワークフロー手順書（読み取り専用診断、
 | `tervion-subscription-support` | クライアント、サブスクリプション、クォータ、期間別トラフィック、アクセスログ調査 |
 | `tervion-cert` | 証明書期限、更新失敗、発行ノード状態の調査 |
 | `tervion-db-health` | データベースの稼働統計、コネクションプール、メンテナンスモード、DB 異常の読み取り専用診断 |
-| `tervion-change-approval` | 制御された A 級書き込み操作 `plan_change` / `confirm_change`（Operation Catalog の全 A 級操作を対象：クライアントの一時停止/復元/使用量リセット/設定更新、プランテンプレートとトラフィックパックの作成・更新、チケットの返信・閉鎖） |
+| `tervion-change-approval` | 制御された A 級書き込み操作 `plan_change` / `confirm_change`（A 級全操作を対象。B 級——メンテナンスモード/フルバックアップ/証明書更新/Geo 同期/runtime apply・rollback/ノード Agent 更新——は別途管理者のワンタイム承認コードが必要） |
 | `tervion-deploy` | 新サーバーの導入、初回セットアップ、ノード Agent の導入と更新/アンインストール（管理者操作） |
 | `tervion-backup` | バックアップ、定期バックアップ、リモートストレージ、復元の管理者操作（C 級。MCP は読み取り専用の診断と検証） |
 | `tervion-db-migrate` | SQLite/MySQL/PostgreSQL 間の移行、データベース切替、データディレクトリ移行の管理者操作（C 級） |

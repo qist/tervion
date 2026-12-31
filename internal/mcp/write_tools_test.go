@@ -408,14 +408,16 @@ func TestChangeStoreExpiry(t *testing.T) {
 		t.Fatal("client.restore missing from catalog")
 	}
 
+	opRestore, _ := operation.ByID("client.restore")
 	expired := &pendingChange{
 		PlanID:      "chg_expired",
 		OperationID: "client.restore",
+		Grade:       operation.GradeA,
 		TargetID:    7,
 		Method:      "POST",
 		Path:        "/api/v1/clients/7/restore",
 		InspectPath: "/api/v1/clients/7",
-		Digest:      changeDigest("client.restore", "POST", "/api/v1/clients/7/restore", "/api/v1/clients/7", "", 7),
+		Digest:      operation.RequestDigest(opRestore, "/api/v1/clients/7/restore", "", 7),
 		CreatedAt:   base,
 		ExpiresAt:   base.Add(changePlanTTL),
 	}
@@ -446,11 +448,13 @@ func TestChangeStoreExpiry(t *testing.T) {
 
 func TestChangeStoreClaimsAndTamperInvalidatePlan(t *testing.T) {
 	store := newChangeStore()
-	digest := changeDigest("client.suspend", "POST", "/api/v1/clients/5/suspend", "/api/v1/clients/5", "", 5)
+	opSuspend, _ := operation.ByID("client.suspend")
+	digest := operation.RequestDigest(opSuspend, "/api/v1/clients/5/suspend", "", 5)
 	newPlan := func() *pendingChange {
 		return &pendingChange{
 			PlanID:      "chg_ok",
 			OperationID: "client.suspend",
+			Grade:       operation.GradeA,
 			TargetID:    5,
 			Method:      "POST",
 			Path:        "/api/v1/clients/5/suspend",
@@ -703,5 +707,85 @@ func TestPlanChangeOpenOperations(t *testing.T) {
 	}
 	if h := fp.snapshotWriteHeaders(); len(h) != 0 {
 		t.Fatalf("plan phase must not write: %v", h)
+	}
+}
+
+// TestPlanAndConfirmBGradeRequiresApprovalCode covers the B-grade flow:
+// planning works, confirm without an approval code fails closed before any
+// user prompt, and a code supplied by the caller is forwarded to the panel.
+func TestPlanAndConfirmBGradeRequiresApprovalCode(t *testing.T) {
+	fp := newFakePanel(t)
+	el := newFakeElicitor()
+	cs := newTestSessionWithElicitation(t, fp, el.handler, "")
+
+	plan, isErr, text := callToolJSON(t, cs, "plan_change", map[string]any{
+		"operation": "system.maintenance.set",
+		"body":      map[string]any{"enabled": true, "message": "upgrade"},
+	})
+	if isErr {
+		t.Fatalf("plan_change(B) failed: %s", text)
+	}
+	if plan["status"] != "planned" || plan["risk"] != "B" || plan["approval_required"] != true {
+		t.Fatalf("unexpected B-grade plan preview: %+v", plan)
+	}
+	before, _ := plan["before"].(map[string]any)
+	if before["enabled"] != false {
+		t.Fatalf("before state mismatch: %+v", before)
+	}
+
+	// Confirm without approval_code must fail closed before eliciting.
+	_, isErr, text = callToolJSON(t, cs, "confirm_change", map[string]any{
+		"operation_id": plan["operation_id"], "operation": "system.maintenance.set",
+	})
+	if !isErr || !strings.Contains(text, "approval_code") {
+		t.Fatalf("B-grade confirm without approval code should fail closed, got err=%v text=%s", isErr, text)
+	}
+	if prompts := el.snapshot(); len(prompts) != 0 {
+		t.Fatalf("B-grade confirm without code must not prompt the user, got %d prompts", len(prompts))
+	}
+	if h := fp.snapshotWriteHeaders(); len(h) != 0 {
+		t.Fatalf("B-grade confirm without code must not write: %v", h)
+	}
+
+	// With an approval code the write is sent with both attribution headers.
+	applied, isErr, text := callToolJSON(t, cs, "confirm_change", map[string]any{
+		"operation_id": plan["operation_id"], "operation": "system.maintenance.set",
+		"approval_code": "tva_testcode0000000000000000000000000000000000000000000000000000",
+	})
+	if isErr {
+		t.Fatalf("confirm_change(B) failed: %s", text)
+	}
+	if applied["status"] != "applied" || applied["risk"] != "B" {
+		t.Fatalf("unexpected B-grade confirm result: %+v", applied)
+	}
+	headers := fp.snapshotWriteHeaders()
+	if len(headers) != 1 || headers[0] != "PUT /api/v1/system/maintenance op=system.maintenance.set" {
+		t.Fatalf("B-grade write header mismatch: %v", headers)
+	}
+	if code := fp.lastApprovalHeader(); !strings.HasPrefix(code, "tva_") {
+		t.Fatalf("panel must receive the approval code header, got %q", code)
+	}
+	if !fp.maintenanceState() {
+		t.Fatal("panel maintenance state did not change")
+	}
+}
+
+// TestRateLimiter windows guards the write tools against amplification.
+func TestRateLimiter(t *testing.T) {
+	l := newRateLimiter(time.Minute)
+	for i := 0; i < 3; i++ {
+		if err := l.allow("k", 3); err != nil {
+			t.Fatalf("call %d within limit failed: %v", i+1, err)
+		}
+	}
+	if err := l.allow("k", 3); err == nil || !strings.Contains(err.Error(), "rate limit") {
+		t.Fatalf("call past limit should fail, got %v", err)
+	}
+	if err := l.allow("other", 3); err != nil {
+		t.Fatalf("independent key must have its own window: %v", err)
+	}
+	l.now = func() time.Time { return time.Now().Add(2 * time.Minute) }
+	if err := l.allow("k", 3); err != nil {
+		t.Fatalf("window must reset after expiry: %v", err)
 	}
 }

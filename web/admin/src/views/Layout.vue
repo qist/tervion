@@ -299,6 +299,77 @@
         </el-table-column>
       </el-table>
     </div>
+
+    <el-divider content-position="left">{{ t('auth.mcpApprovals') }}</el-divider>
+    <div style="font-size:12px;color:#909399;line-height:1.6;margin-bottom:10px">
+      {{ t('auth.mcpApprovalsHint') }}
+    </div>
+    <el-alert v-if="createdApprovalCode" type="success" :closable="false" show-icon style="margin-bottom:14px">
+      <template #title>{{ t('auth.mcpApprovalCreatedTitle') }}</template>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <el-input :model-value="createdApprovalCode" readonly style="flex:1;min-width:240px;font-family:monospace">
+          <template #append>
+            <el-button @click="copyCreatedApproval">{{ t('common.copy') }}</el-button>
+          </template>
+        </el-input>
+        <el-button @click="dismissCreatedApproval">{{ t('auth.apiTokenSaved') }}</el-button>
+      </div>
+      <div style="font-size:12px;color:#e6a23c;margin-top:6px">{{ t('auth.mcpApprovalCreatedHint') }}</div>
+    </el-alert>
+    <el-form :inline="true" @submit.prevent>
+      <el-form-item :label="t('auth.mcpApprovalOperation')">
+        <el-select v-model="approvalForm.operation" style="width:250px" :placeholder="t('auth.mcpApprovalOperation')">
+          <el-option v-for="op in mcpBGradeOptions" :key="op.id" :label="t(op.labelKey)" :value="op.id" />
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="t('auth.mcpApprovalTargetId')">
+        <el-input-number v-model="approvalForm.target_id" :min="0" :step="1" style="width:120px" />
+      </el-form-item>
+      <el-form-item :label="t('auth.mcpApprovalDigest')">
+        <el-input v-model="approvalForm.digest" maxlength="64" style="width:300px;font-family:monospace" :placeholder="t('auth.mcpApprovalDigestPlaceholder')" />
+      </el-form-item>
+      <el-form-item :label="t('auth.mcpApprovalTtl')">
+        <el-input-number v-model="approvalForm.ttl_minutes" :min="5" :max="60" :step="5" style="width:110px" />
+      </el-form-item>
+      <el-form-item :label="t('auth.mcpApprovalRemark')">
+        <el-input v-model="approvalForm.remark" maxlength="200" style="width:160px" />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" :loading="approvalCreating" :disabled="!approvalForm.operation || approvalForm.digest.length !== 64" @click="handleCreateMCPApproval">{{ t('auth.mcpApprovalCreate') }}</el-button>
+      </el-form-item>
+    </el-form>
+    <div class="table-scroll">
+      <el-table :data="approvalList" v-loading="approvalLoading" style="width:100%" :empty-text="t('auth.mcpApprovalEmpty')">
+        <el-table-column :label="t('auth.mcpApprovalOperation')" min-width="180">
+          <template #default="{ row }">{{ apiTokenOperationLabel(row.operation_id) }}</template>
+        </el-table-column>
+        <el-table-column :label="t('auth.mcpApprovalTargetId')" width="90">
+          <template #default="{ row }">{{ row.target_id || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="digest" min-width="150">
+          <template #default="{ row }">
+            <span style="font-family:monospace;font-size:12px">{{ (row.digest || '').slice(0, 16) }}…</span>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('common.status')" width="95">
+          <template #default="{ row }">
+            <el-tag size="small" :type="approvalStatusType(row)">{{ approvalStatusLabel(row) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('auth.mcpApprovalExpiresAt')" width="165">
+          <template #default="{ row }">{{ formatTime(row.expires_at) }}</template>
+        </el-table-column>
+        <el-table-column :label="t('auth.mcpApprovalUsedAt')" width="165">
+          <template #default="{ row }">{{ row.used_at ? formatTime(row.used_at) : '-' }}</template>
+        </el-table-column>
+        <el-table-column :label="t('common.action')" width="90" fixed="right">
+          <template #default="{ row }">
+            <el-button v-if="!row.used_at && !row.revoked_at" link type="danger" @click="handleRevokeMCPApproval(row)">{{ t('auth.apiTokenRevoke') }}</el-button>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
   </el-dialog>
 </template>
 
@@ -314,6 +385,7 @@ import { useTheme } from '../composables/useTheme'
 import { hasRole, ROLE_RANK } from '../utils/permission'
 import QRCode from 'qrcode'
 import { getPasskeyStatus, listPasskeys, deletePasskey, passkeyRegisterBegin, passkeyRegisterFinish } from '../api/passkey'
+import { listAPITokens, createAPIToken, revokeAPIToken, listMCPApprovals, createMCPApproval, revokeMCPApproval } from '../api/apitoken'
 import {
   twofaStatus as apiTwofaStatus,
   twofaSetup as apiTwofaSetup,
@@ -321,7 +393,6 @@ import {
   twofaDisable as apiTwofaDisable,
   twofaRegenerateRecovery as apiTwofaRegenerate,
 } from '../api/twofa'
-import { listAPITokens, createAPIToken, revokeAPIToken } from '../api/apitoken'
 import { createCredential, hasWebAuthn } from '../utils/webauthn'
 
 const { t, locale } = useI18n()
@@ -598,17 +669,116 @@ const apiTokenCreating = ref(false)
 const createdApiToken = ref('')
 // 写操作白名单选项：必须与 internal/operation/catalog.go 的 writeOperations 保持一致。
 const apiTokenWriteOperationOptions = [
-  { id: 'client.suspend', labelKey: 'auth.apiTokenOperationSuspend' },
-  { id: 'client.restore', labelKey: 'auth.apiTokenOperationRestore' },
-  { id: 'client.reset_usage', labelKey: 'auth.apiTokenOperationResetUsage' },
-  { id: 'client.update', labelKey: 'auth.apiTokenOperationUpdateClient' },
-  { id: 'plan_template.create', labelKey: 'auth.apiTokenOperationPlanTemplateCreate' },
-  { id: 'plan_template.update', labelKey: 'auth.apiTokenOperationPlanTemplateUpdate' },
-  { id: 'traffic_pack.create', labelKey: 'auth.apiTokenOperationTrafficPackCreate' },
-  { id: 'traffic_pack.update', labelKey: 'auth.apiTokenOperationTrafficPackUpdate' },
-  { id: 'ticket.reply', labelKey: 'auth.apiTokenOperationTicketReply' },
-  { id: 'ticket.close', labelKey: 'auth.apiTokenOperationTicketClose' },
+  { id: 'client.suspend', labelKey: 'auth.apiTokenOperationSuspend', grade: 'A' },
+  { id: 'client.restore', labelKey: 'auth.apiTokenOperationRestore', grade: 'A' },
+  { id: 'client.reset_usage', labelKey: 'auth.apiTokenOperationResetUsage', grade: 'A' },
+  { id: 'client.update', labelKey: 'auth.apiTokenOperationUpdateClient', grade: 'A' },
+  { id: 'plan_template.create', labelKey: 'auth.apiTokenOperationPlanTemplateCreate', grade: 'A' },
+  { id: 'plan_template.update', labelKey: 'auth.apiTokenOperationPlanTemplateUpdate', grade: 'A' },
+  { id: 'traffic_pack.create', labelKey: 'auth.apiTokenOperationTrafficPackCreate', grade: 'A' },
+  { id: 'traffic_pack.update', labelKey: 'auth.apiTokenOperationTrafficPackUpdate', grade: 'A' },
+  { id: 'ticket.reply', labelKey: 'auth.apiTokenOperationTicketReply', grade: 'A' },
+  { id: 'ticket.close', labelKey: 'auth.apiTokenOperationTicketClose', grade: 'A' },
+  { id: 'system.maintenance.set', labelKey: 'auth.apiTokenOperationMaintenanceSet', grade: 'B' },
+  { id: 'backup.create', labelKey: 'auth.apiTokenOperationBackupCreate', grade: 'B' },
+  { id: 'certificate.renew', labelKey: 'auth.apiTokenOperationCertificateRenew', grade: 'B' },
+  { id: 'geo_rules.sync_all', labelKey: 'auth.apiTokenOperationGeoSyncAll', grade: 'B' },
+  { id: 'runtime.apply', labelKey: 'auth.apiTokenOperationRuntimeApply', grade: 'B' },
+  { id: 'runtime.rollback', labelKey: 'auth.apiTokenOperationRuntimeRollback', grade: 'B' },
+  { id: 'node.agent_update', labelKey: 'auth.apiTokenOperationNodeAgentUpdate', grade: 'B' },
 ]
+const mcpBGradeOptions = apiTokenWriteOperationOptions.filter(o => o.grade === 'B')
+
+// MCP B 级审批码（管理员签发，一次性、绑定 plan digest）
+const approvalList = ref([])
+const approvalLoading = ref(false)
+const approvalCreating = ref(false)
+const createdApprovalCode = ref('')
+const approvalForm = ref({ operation: '', target_id: 0, digest: '', ttl_minutes: 15, remark: '' })
+
+function approvalPending(row) {
+  return !row.used_at && !row.revoked_at && row.expires_at && new Date(row.expires_at).getTime() > Date.now()
+}
+
+function approvalStatusType(row) {
+  if (row.used_at) return 'success'
+  if (row.revoked_at) return 'danger'
+  if (!approvalPending(row)) return 'info'
+  return 'warning'
+}
+
+function approvalStatusLabel(row) {
+  if (row.used_at) return t('auth.mcpApprovalStatusUsed')
+  if (row.revoked_at) return t('auth.mcpApprovalStatusRevoked')
+  if (!approvalPending(row)) return t('auth.mcpApprovalStatusExpired')
+  return t('auth.mcpApprovalStatusPending')
+}
+
+async function loadMCPApprovals() {
+  approvalLoading.value = true
+  try {
+    const res = await listMCPApprovals()
+    approvalList.value = res?.items || []
+  } catch (e) {
+    approvalList.value = []
+  } finally {
+    approvalLoading.value = false
+  }
+}
+
+async function handleCreateMCPApproval() {
+  if (!approvalForm.value.operation || approvalForm.value.digest.trim().length !== 64) {
+    ElMessage.error(t('auth.mcpApprovalDigestRequired'))
+    return
+  }
+  approvalCreating.value = true
+  try {
+    const res = await createMCPApproval({
+      operation: approvalForm.value.operation,
+      target_id: approvalForm.value.target_id || 0,
+      digest: approvalForm.value.digest.trim().toLowerCase(),
+      ttl_minutes: approvalForm.value.ttl_minutes,
+      remark: approvalForm.value.remark,
+    })
+    createdApprovalCode.value = res?.plaintext || ''
+    approvalForm.value.digest = ''
+    approvalForm.value.remark = ''
+    ElMessage.success(t('auth.mcpApprovalCreatedMsg'))
+    await loadMCPApprovals()
+  } catch (e) {
+    // 错误提示由 axios 拦截器统一处理
+  } finally {
+    approvalCreating.value = false
+  }
+}
+
+async function copyCreatedApproval() {
+  try {
+    await navigator.clipboard.writeText(createdApprovalCode.value)
+    ElMessage.success(t('common.copySuccess'))
+  } catch (e) {
+    ElMessage.warning(createdApprovalCode.value)
+  }
+}
+
+function dismissCreatedApproval() {
+  createdApprovalCode.value = ''
+}
+
+async function handleRevokeMCPApproval(row) {
+  try {
+    await ElMessageBox.confirm(t('auth.mcpApprovalRevokeConfirm', { op: apiTokenOperationLabel(row.operation_id) }), t('common.tip'), { type: 'warning' })
+  } catch (e) {
+    return
+  }
+  try {
+    await revokeMCPApproval(row.id)
+    ElMessage.success(t('auth.mcpApprovalRevokedMsg'))
+    await loadMCPApprovals()
+  } catch (e) {
+    ElMessage.error(t('common.failed'))
+  }
+}
 const apiTokenForm = ref({ name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [], unrestricted_writes: false })
 const apiTokenRoleOptions = computed(() => {
   const curRank = ROLE_RANK[authStore.role] || 0
@@ -627,8 +797,11 @@ function roleI18nKey(role) {
 async function openApiTokensDialog() {
   apiTokensVisible.value = true
   createdApiToken.value = ''
+  createdApprovalCode.value = ''
   apiTokenForm.value = { name: '', scope: 'read', role: 'viewer', expires_in_days: 90, operation_allowlist: [], unrestricted_writes: false }
+  approvalForm.value = { operation: '', target_id: 0, digest: '', ttl_minutes: 15, remark: '' }
   await loadApiTokens()
+  await loadMCPApprovals()
 }
 
 async function loadApiTokens() {

@@ -2022,7 +2022,7 @@ Skills are workflow instructions for AI (read-only diagnostics, admin operation 
 | `tervion-subscription-support` | Clients, subscriptions, quotas, per-period traffic and subscription access logs |
 | `tervion-cert` | Certificate expiry, renewal failures and issuing-node status |
 | `tervion-db-health` | Read-only diagnosis of database runtime stats, connection pool, maintenance mode and database anomalies |
-| `tervion-change-approval` | Controlled A-grade writes via `plan_change` / `confirm_change` (covers every Operation Catalog A-grade operation: client suspend/restore/reset-usage/update, plan template and traffic pack create/update, ticket reply/close) |
+| `tervion-change-approval` | Controlled A-grade writes via `plan_change` / `confirm_change` (all A-grade operations; B-grade operations — maintenance mode, full backup, certificate renew, Geo sync, runtime apply/rollback, node agent update — additionally require a one-time administrator approval code) |
 | `tervion-deploy` | New server deployment, first-boot init, node Agent deployment and upgrade/uninstall (admin operation) |
 | `tervion-backup` | Admin operations for backups, schedules, remote storage and restore (C-grade; read-only MCP diagnosis and verification) |
 | `tervion-db-migrate` | Admin operations for SQLite/MySQL/PostgreSQL migration, database switch and data-directory migration (C-grade) |

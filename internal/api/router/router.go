@@ -26,6 +26,7 @@ import (
 	extNodeHandler "github.com/qist/tervion/internal/api/handlers"
 	agentHandler "github.com/qist/tervion/internal/api/handlers/agent"
 	apiTokenHandler "github.com/qist/tervion/internal/api/handlers/apitoken"
+	mcpApprovalHandler "github.com/qist/tervion/internal/api/handlers/mcpapproval"
 	authHandler "github.com/qist/tervion/internal/api/handlers/auth"
 	backupsHandler "github.com/qist/tervion/internal/api/handlers/backups"
 	chainlinkHandler "github.com/qist/tervion/internal/api/handlers/chainlink"
@@ -80,6 +81,7 @@ import (
 	"github.com/qist/tervion/internal/runtime/healthcheck"
 	"github.com/qist/tervion/internal/runtime/process"
 	apitokenSvc "github.com/qist/tervion/internal/service/apitoken"
+	mcpapprovalSvc "github.com/qist/tervion/internal/service/mcpapproval"
 	"github.com/qist/tervion/internal/service/audit"
 	authService "github.com/qist/tervion/internal/service/auth"
 	backupService "github.com/qist/tervion/internal/service/backup"
@@ -752,6 +754,10 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 	// 并把身份（user_id / username / role / scope）写进上下文后继续走 RBAC。
 	apiTokenSvc := apitokenSvc.NewService(repository.NewAPITokenRepository(database))
 	middleware.SetAPITokenAuthenticator(apiTokenSvc)
+	// MCP B 级变更审批（一次性、绑定 digest 的带外审批码）：管理员在面板生成，
+	// 写请求必须携带明文码，面板按 operation+target+digest 校验并一次性消费。
+	mcpApprovalSvc := mcpapprovalSvc.NewService(repository.NewMCPChangeApprovalRepository(database))
+	middleware.SetMCPApprovalValidator(mcpApprovalSvc.Validate)
 	// 让鉴权中间件能校验令牌版本（登出即吊销旧 token，M8）
 	middleware.SetTokenVersionProvider(userRepo)
 	// 一次性短时票据（M10）：SSE/下载这类无法自定义 Header 的场景用它替代 URL 里的长期 token
@@ -1281,6 +1287,7 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 	twoFASvc := twofaSvc.NewService(userRepo, repository.NewRecoveryCodeRepository(database), "TERVION Panel")
 	authH := authHandler.NewHandler(authSvc, twoFASvc)
 	apiTokenH := apiTokenHandler.NewHandler(apiTokenSvc)
+	mcpApprovalH := mcpApprovalHandler.NewHandler(mcpApprovalSvc)
 	twofaH := twofaHandler.NewHandler(twoFASvc, authSvc)
 	// Passkey（WebAuthn 通行密钥）：注册/登录/白名单管理。
 	// RP 显示名用面板品牌名，浏览器授权弹窗展示给用户。
@@ -3619,6 +3626,11 @@ func NewWithFullConfig(database *gorm.DB, jwtSecret string, webPath string, data
 				// 订阅访问日志：/subscriptions/:id/access-logs 只有单订阅视图，
 				// 管理端需要一个全局排查入口（curl 拉订阅后能看到记录）。
 				securityGroup.GET("/subscription-access-logs", securityH.ListSubscriptionAccessLogs)
+				// MCP B 级变更审批码：管理员审阅 plan_change 摘要后签发一次性码，
+				// 明文只返回一次；写请求面板侧按 operation+target+digest 校验并消费。
+				securityGroup.POST("/mcp-approvals", mcpApprovalH.Create)
+				securityGroup.GET("/mcp-approvals", mcpApprovalH.List)
+				securityGroup.DELETE("/mcp-approvals/:id", mcpApprovalH.Revoke)
 			}
 
 			// Backups — admin for read/manage; destructive restore/delete/upload

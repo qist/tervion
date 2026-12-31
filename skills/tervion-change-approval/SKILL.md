@@ -1,6 +1,6 @@
 ---
 name: tervion-change-approval
-description: TERVION 受控 A 级写操作（plan_change / confirm_change）工作流。仅当用户明确要求执行 Operation Catalog 内的 A 级变更（客户停用/恢复/用量重置/资料更新、套餐模板或流量包增改、工单回复/关闭）、且当前 MCP 令牌具备 write 作用域与对应操作白名单时使用。
+description: TERVION 受控写操作（plan_change / confirm_change）工作流。仅当用户明确要求执行 Operation Catalog 内的变更——A 级（客户停用/恢复/用量重置/资料更新、套餐模板或流量包增改、工单回复/关闭）或 B 级（维护模式、全量备份、证书续期、Geo 规则同步、runtime apply/rollback、节点 Agent 更新，另需管理员一次性审批码）——且当前 MCP 令牌具备 write 作用域与对应操作白名单时使用。
 ---
 
 # TERVION 受控变更（A 级写操作 plan_change / confirm_change）
@@ -23,8 +23,21 @@ description: TERVION 受控 A 级写操作（plan_change / confirm_change）工�
   | `ticket.close` | `POST /api/v1/tickets/:id/close` | operator | 关闭工单 |
 
 - 请求 body 规则：body 是 JSON 对象，仅用于 update/create 类操作（`client.update`、`plan_template.*`、`traffic_pack.*`、`ticket.reply`）；create 类操作不接受 `id`。任何形似凭据的字段（password、token、key、secret 等）与目录 `SecretFields` 声明的字段在 plan 阶段即被拒绝——涉及凭据的变更请引导管理员在面板执行。
-- 其他写操作（证书、节点/入站/出站、订阅、数据库配置、迁移、备份、还原、环境变量、密钥、重启、升级、导入导出、资金、删除类接口等）都是 B/C 级或未登记：**MCP 永久拒绝**，只能由管理员在面板处理；不要尝试用 `panel_api_get`、curl 或任何方式绕过。
-- 令牌要求：`scope=write`；`operation_allowlist` 包含对应操作 ID（或显式 `unrestricted_writes: true`）；令牌角色与用户当前角色均不低于操作的最小角色（实际生效角色取两者较小值）；否则面板返回 403（如 `API_TOKEN_OPERATION_DENIED`）。只读令牌一定失败。
+- **B 级操作**（影响面更大或批量下发，需带外审批）：
+
+  | 操作 | 接口 | 说明 |
+  |---|---|---|
+  | `system.maintenance.set` | `PUT /api/v1/system/maintenance` | 维护模式开关（body `{enabled, message}`） |
+  | `backup.create` | `POST /api/v1/backups/create` | 创建全量备份（无 body） |
+  | `certificate.renew` | `POST /api/v1/certificates/:id/renew` | 续期托管证书（body 可选） |
+  | `geo_rules.sync_all` | `POST /api/v1/geo-rules/sync-all` | Geo 规则同步到全部节点（无 body） |
+  | `runtime.apply` | `POST /api/v1/runtime/apply` | 应用待生效 runtime 配置（body `{reason?, server_ids?}`） |
+  | `runtime.rollback` | `POST /api/v1/runtime/rollback` | 回滚 runtime 配置到快照（body `{snapshot_id, reason?, server_ids?}`） |
+  | `node.agent_update` | `POST /api/v1/node-servers/:id/update-agent` | 节点 Agent 更新（只允许 `version`；`download_url`/`checksum` 禁止代填） |
+
+- **B 级审批码流程**（真正的安全边界，elicitation 只是 UX）：plan_change 会返回 `approval_required: true` 与 64 位 `digest`。必须让管理员在面板「用户菜单 → API 令牌 → MCP 审批码」按（操作、目标 ID、digest）签发一次性 `tva_` 审批码（5–60 分钟有效），经用户把审批码交给模型，再作为 `confirm_change` 的 `approval_code` 传入。没有审批码时**绝不调用** B 级 confirm；面板会对 operation+target+digest 强制校验并一次性消费（参数任何变动都会使审批失效：`API_TOKEN_APPROVAL_REQUIRED/_INVALID/_USED/_EXPIRED/_DIGEST_MISMATCH`）。
+- 其他写操作（证书签发/上传/删除、CA 吊销、环境变量、数据库配置、迁移、还原、重启、升级、导入导出、资金、删除类接口等）是 C 级或未登记：**MCP 永久拒绝**，只能由管理员在面板处理；不要尝试用 `panel_api_get`、curl 或任何方式绕过。
+- 令牌要求：`scope=write`；`operation_allowlist` 包含对应操作 ID（或显式 `unrestricted_writes: true`；B 级审批校验对 unrestricted 令牌同样生效）；令牌角色与用户当前角色均不低于操作的最小角色（实际生效角色取两者较小值）；否则面板返回 403（如 `API_TOKEN_OPERATION_DENIED`）。只读令牌一定失败。
 
 ## 流程
 1. **确认意图与对象**：用户必须明确要求执行某个变更及对象。若只有邮箱/用户名/名称，先用 `list_clients`（分页）定位；多个匹配时先向用户确认对象 ID。用对应只读工具读取当前状态（客户用 `get_client`，模板/流量包/工单可用 `panel_api_get`）：
@@ -47,7 +60,8 @@ description: TERVION 受控 A 级写操作（plan_change / confirm_change）工�
 - **后续建议**：仅管理员可做的其它变更及面板路径。
 
 ## 硬约束
-- 只允许 `plan_change` / `confirm_change`，且仅限上表列出的 A 级操作；不调用其它写接口，不用 `panel_api_get` 绕过。
+- 只允许 `plan_change` / `confirm_change`，且仅限上表列出的 A/B 级操作；不调用其它写接口，不用 `panel_api_get` 绕过。
+- B 级操作必须有管理员签发的 `tva_` 审批码且与计划 digest 绑定；绝不编造、猜测、复用审批码；审批码失效后必须重新 plan 并请管理员重新签发。
 - 绝不在 body 中填写或转述密码、令牌、私钥、密钥等凭据字段；被拒绝后不要换写法重试。
 - 绝不伪造、复用、猜测 `operation_id`；不绕过 elicitation；不代替用户勾选确认；不向用户索要令牌、密码、2FA 码。
 - 用户拒绝或未确认后不得自动重试；不要因为“已生成计划”就视为用户同意。
