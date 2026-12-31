@@ -122,6 +122,18 @@ type Manager struct {
 	// concurrent access (StartProxy can be called from Guardian's crash-recovery
 	// goroutine)
 	mu sync.Mutex
+	// versionMu protects versionCache. 版本探测要 exec 一次二进制（caddy/nginx
+	// 每次 ~数百毫秒）；DetectProxy 又被状态轮询高频调用，缓存后避免重复 exec，
+	// 也避免探测子进程被旧的 pgrep -f 误判成「正在运行」。按 path+size+mtime
+	// 失效，升级替换二进制后自动重新探测。
+	versionMu    sync.Mutex
+	versionCache map[string]versionCacheEntry
+}
+
+type versionCacheEntry struct {
+	size    int64
+	modTime time.Time
+	version string
 }
 
 // 节点归属（serverID / isLocal）一律由调用方**按参数**传入，manager 不再保存
@@ -381,6 +393,7 @@ func NewManager(dataDir string, siteRepo *repository.ProxySiteRepository, settin
 		guardians:    make(map[ProxyType]*healthcheck.Guardian),
 		processPIDs:  make(map[ProxyType]int),
 		restarting:   make(map[ProxyType]bool),
+		versionCache: make(map[string]versionCacheEntry),
 	}
 }
 
@@ -414,7 +427,7 @@ func (m *Manager) DetectProxy(proxyType ProxyType) *ProxyInfo {
 		info.Version = version
 		info.Installed = path != ""
 		info.Managed = managed
-		info.Status = m.getProcessStatus(m.proxyProcessName(ProxyNginx))
+		info.Status = m.getProxyStatusByExe(ProxyNginx, path)
 	case ProxyCaddy:
 		info.Name = "Caddy"
 		info.ConfigPath = m.toRelative(filepath.Join(m.configDir, "Caddyfile"))
@@ -423,7 +436,7 @@ func (m *Manager) DetectProxy(proxyType ProxyType) *ProxyInfo {
 		info.Version = version
 		info.Installed = path != ""
 		info.Managed = managed
-		info.Status = m.getProcessStatus(m.proxyProcessName(ProxyCaddy))
+		info.Status = m.getProxyStatusByExe(ProxyCaddy, path)
 	}
 
 	return info
@@ -487,6 +500,15 @@ func (m *Manager) systemPaths(name string) []string {
 }
 
 func (m *Manager) getVersion(path string) string {
+	info, statErr := os.Stat(path)
+	if statErr == nil {
+		m.versionMu.Lock()
+		ent, ok := m.versionCache[path]
+		m.versionMu.Unlock()
+		if ok && ent.size == info.Size() && ent.modTime.Equal(info.ModTime()) {
+			return ent.version
+		}
+	}
 	for _, flag := range []string{"version", "-v", "--version"} {
 		cmd := exec.Command(path, flag)
 		// Use separate stdout/stderr buffers because nginx writes its version
@@ -512,6 +534,14 @@ func (m *Manager) getVersion(path string) string {
 		}
 		v := parseProxyVersion(raw)
 		if v != "" {
+			if statErr == nil {
+				m.versionMu.Lock()
+				if m.versionCache == nil {
+					m.versionCache = make(map[string]versionCacheEntry)
+				}
+				m.versionCache[path] = versionCacheEntry{size: info.Size(), modTime: info.ModTime(), version: v}
+				m.versionMu.Unlock()
+			}
 			return v
 		}
 	}
@@ -1456,20 +1486,23 @@ func (m *Manager) startProxyInternal(ctx context.Context, proxyType ProxyType) e
 
 	// Check if already running
 	if info.Status == "running" {
-		// If guardian already exists, just skip
-		m.mu.Lock()
-		_, hasGuardian := m.guardians[proxyType]
-		m.mu.Unlock()
-		if hasGuardian {
-			log.Printf("proxy %s: already running with guardian, skipping start", proxyType)
-			return nil
-		}
-
-		// Process is running but no guardian (e.g. panel restarted while proxy kept running).
-		logMode := m.getProxyLogMode(proxyType)
-
-		pid := m.findProxyPID(m.proxyProcessName(proxyType))
+		// 先按精确可执行文件匹配拿到真实 PID（nginx 优先 master）。只有真找到
+		// 进程才进入接管/跳过逻辑；状态为 running 但找不到匹配进程（例如状态
+		// 判定被瞬时进程干扰的历史场景）按未运行处理，继续走下面的启动流程，
+		// 避免「接口返回成功但进程根本没起来」。
+		pid := pickProxyPID(m.findProxyPIDs(proxyType))
 		if pid > 0 {
+			// If guardian already exists, just skip
+			m.mu.Lock()
+			_, hasGuardian := m.guardians[proxyType]
+			m.mu.Unlock()
+			if hasGuardian {
+				log.Printf("proxy %s: already running with guardian, skipping start", proxyType)
+				return nil
+			}
+
+			// Process is running but no guardian (e.g. panel restarted while proxy kept running).
+			logMode := m.getProxyLogMode(proxyType)
 			if m.isLegacyStdoutPipeProxy(proxyType) {
 				// 旧版 stdout 是 /dev/stdout 软链或进程管道，父进程重启后日志已断；
 				// 重启一次切到真实文件，之后再重启面板即可直接接管。
@@ -1491,8 +1524,7 @@ func (m *Manager) startProxyInternal(ctx context.Context, proxyType ProxyType) e
 				return nil
 			}
 		} else {
-			log.Printf("proxy %s: already running, skipping start", proxyType)
-			return nil
+			log.Printf("proxy %s: status=running but no matching process found (stale status), starting anyway", proxyType)
 		}
 	}
 
@@ -1669,20 +1701,12 @@ func (m *Manager) startProxyInternal(ctx context.Context, proxyType ProxyType) e
 }
 
 func (m *Manager) stopExisting(proxyType ProxyType) {
-	procName := m.proxyProcessName(proxyType)
-	switch runtime.GOOS {
-	case "windows":
-		exec.Command("taskkill", "/IM", procName+".exe", "/F").Run()
-	default:
-		// First try graceful stop via signal
-		exec.Command("pkill", "-f", procName).Run()
-		time.Sleep(1 * time.Second)
-		// Force kill any remaining processes
-		exec.Command("pkill", "-9", "-f", procName).Run()
-		time.Sleep(500 * time.Millisecond)
+	if err := m.killProxyProcess(proxyType); err != nil {
+		// 没有匹配进程时 pkill 会返回 exit 1，这里忽略即可
+		log.Printf("proxy %s: stopExisting: %v", proxyType, err)
 	}
 	// Wait for process to fully exit
-	time.Sleep(1 * time.Second)
+	time.Sleep(time.Second)
 }
 
 // StopProxy stops a proxy service and marks it as manually stopped.
@@ -1723,18 +1747,39 @@ func (m *Manager) StopProxyForShutdown(ctx context.Context, proxyType ProxyType)
 	return m.killProxyProcess(proxyType)
 }
 
-// killProxyProcess stops the proxy process. If a tracked PID is available
-// (from StartProxy), it uses a precise PID-based kill to avoid accidentally
-// killing other processes whose command line contains the proxy type name.
-// Falls back to pkill -f if no PID is tracked.
+// killProxyProcess stops every running proxy process. On Linux it matches by
+// /proc/<pid>/exe (exact executable), never by pgrep/pkill -f substring, so a
+// transient `nginx -t` / `caddy version` / `ps | grep ...` process can neither
+// be mistaken for the proxy nor be killed by accident.
 func (m *Manager) killProxyProcess(proxyType ProxyType) error {
-	// Try precise PID kill first
+	// Tracked PID (from StartProxy) is used first, but verify its executable
+	// still matches — a reused PID must never be killed.
 	m.mu.Lock()
 	pid, hasPID := m.processPIDs[proxyType]
 	if hasPID {
 		delete(m.processPIDs, proxyType)
 	}
 	m.mu.Unlock()
+
+	exePath := m.proxyExePath(proxyType)
+	var pids []int
+	if runtime.GOOS == "linux" {
+		if hasPID && pid > 0 && isProcessRunningExe(pid, exePath) {
+			pids = append(pids, pid)
+		}
+		if exePath != "" {
+			for _, p := range findLivePIDsByExe(exePath) {
+				if !containsPID(pids, p) {
+					pids = append(pids, p)
+				}
+			}
+		}
+		if len(pids) == 0 {
+			return nil
+		}
+		log.Printf("proxy %s: killing process(es) %v (exe=%s)", proxyType, pids, exePath)
+		return terminateProxyPIDs(pids)
+	}
 
 	if hasPID && pid > 0 {
 		if isProcessAlive(pid) {
@@ -1754,7 +1799,7 @@ func (m *Manager) killProxyProcess(proxyType ProxyType) error {
 		log.Printf("proxy %s: tracked PID %d is no longer alive, falling back to pkill", proxyType, pid)
 	}
 
-	// Fallback: pkill using precise binary name
+	// Non-Linux fallback: pkill/taskkill using binary name
 	procName := m.proxyProcessName(proxyType)
 	switch runtime.GOOS {
 	case "windows":
@@ -1997,11 +2042,25 @@ func (m *Manager) RestartProxy(ctx context.Context, proxyType ProxyType) error {
 		log.Printf("proxy %s: async restart begin", proxyType)
 		m.killProxyProcess(proxyType)
 		time.Sleep(time.Second)
-		if err := m.startProxyInternal(context.Background(), proxyType); err != nil {
-			log.Printf("proxy %s: async restart failed: %v", proxyType, err)
-		} else {
-			log.Printf("proxy %s: async restart completed", proxyType)
+		// 重启是「先杀后起」：起不来不能只打一行日志就结束（否则旧进程已死、
+		// 新进程没起，代理长时间失踪——2026-12-29 caddy 事故就是这么停了 41 小时）。
+		// 有限次重试覆盖瞬时错误（配置刚写完、端口释放慢、并发的状态探测等）；
+		// 仍失败则明确记录代理保持停止。
+		const maxAttempts = 3
+		var lastErr error
+		for attempt := 1; attempt <= maxAttempts; attempt++ {
+			if err := m.startProxyInternal(context.Background(), proxyType); err == nil {
+				log.Printf("proxy %s: async restart completed", proxyType)
+				return
+			} else {
+				lastErr = err
+				log.Printf("proxy %s: async restart start attempt %d/%d failed: %v", proxyType, attempt, maxAttempts, err)
+			}
+			if attempt < maxAttempts {
+				time.Sleep(time.Duration(attempt) * time.Second)
+			}
 		}
+		log.Printf("proxy %s: async restart failed after %d attempts: %v (proxy remains stopped)", proxyType, maxAttempts, lastErr)
 	}()
 
 	return nil
