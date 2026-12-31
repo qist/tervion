@@ -206,6 +206,15 @@ func (m *Manager) WriteRuntimeConfig(coreType string, data []byte) error {
 		return fmt.Errorf("create runtime dir: %w", err)
 	}
 	configPath := filepath.Join(runtimeDir, coreType+".jsonc")
+	// 内容未变化时跳过写入：保住文件 mtime，让「磁盘 mtime vs 进程启动时间」的运行态
+	// 推断成立（Agent 升级后的基准自愈依赖它）。否则每次同步都刷新 mtime，进程启动后
+	// 磁盘永远「比进程新」→ 运行态不可判定 → 被迫反复重启。
+	if old, err := os.ReadFile(configPath); err == nil &&
+		bytes.Equal(bytes.TrimSpace(old), bytes.TrimSpace(data)) {
+		// 运行时配置已交付（与磁盘一致），下次 Start 仍跳过 configGen 直接用本文件。
+		m.skipConfigGen.Store(true)
+		return nil
+	}
 	// 先写临时文件并做核心自检，通过后才原子替换：
 	// 坏配置（unknown field/语义错误）直接拒绝落盘，旧配置与运行中的核心保持不动，
 	// 避免「写坏配置 → 崩溃重启」循环。检查器自身异常时 fail-open 放行。
@@ -228,6 +237,30 @@ func (m *Manager) WriteRuntimeConfig(coreType string, data []byte) error {
 	// Signal to Start() that config is already written — skip configGen
 	m.skipConfigGen.Store(true)
 	return nil
+}
+
+// ProcessStartTime 返回进程的启动时刻（用于「磁盘 mtime vs 进程启动时间」的运行态
+// 推断：磁盘最后写入早于进程启动 → 进程必然加载的就是当前磁盘内容）。进程未跟踪或
+// 启动时间不可得时返回 false。
+func (m *Manager) ProcessStartTime(serviceID int64) (time.Time, bool) {
+	m.mu.RLock()
+	p, ok := m.processes[serviceID]
+	var pid int
+	var startedAt time.Time
+	if ok {
+		pid, startedAt = p.pid, p.startedAt
+	}
+	m.mu.RUnlock()
+	if !ok || pid <= 0 {
+		return time.Time{}, false
+	}
+	if startedAt.IsZero() {
+		startedAt = GetProcessStartTime(pid)
+	}
+	if startedAt.IsZero() {
+		return time.Time{}, false
+	}
+	return startedAt, true
 }
 
 // SeedCores creates default service entries for all supported core types if they don't exist.

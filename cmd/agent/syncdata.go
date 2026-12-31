@@ -530,20 +530,44 @@ func (a *AgentApp) handleSyncData(ctx context.Context, req *agentpb.SyncDataRequ
 		// 无法代表远程节点；geoip.dat/geosite.dat 缺失时核心会整份拒载）。
 		configData = stripMissingGeoDataForLocalConfig(configData, coreType, a.dataDir)
 
+		// 解析 serviceID 与运行状态 —— 必须在写盘与基准推断**之前**完成：
+		// 「磁盘 mtime vs 进程启动时间」的运行态自愈需要进程是否在跑（写盘会刷新 mtime）。
+		// Resolve the correct serviceID from DB — must match what ControlCore uses,
+		// otherwise the healthcheck will monitor a different serviceID and report "crashed".
+		serviceID := int64(0)
+		if a.svcRepo != nil {
+			services, _, err := a.svcRepo.List(ctx, 1, coreType, 1, 0)
+			if err == nil && len(services) > 0 {
+				serviceID = services[0].ID
+			}
+		}
+		isRunning := false
+		if serviceID > 0 {
+			isRunning = a.procMgr.IsRunning(serviceID)
+		}
+
 		// 先判断"写下去是否真的会改变配置" —— 用于 reload_strategy=none 时决定要不要重启核心
 		// （见下面 NONE 分支：变更才重启，避免每次同步都白重启一次 ✗）。
 		configChanged := false
 		// 供 HOT_RELOAD 分支做新旧 diff —— 必须在**写盘之前**读取旧运行配置。
 		var oldConfig []byte
+		var oldConfigMod time.Time
+		basisTrusted := false
 		if len(configData) > 0 {
 			oldConfig, _ = os.ReadFile(a.procMgr.RuntimeConfigPath(coreType))
+			if st, err := os.Stat(a.procMgr.RuntimeConfigPath(coreType)); err == nil {
+				oldConfigMod = st.ModTime()
+			}
 			// ⚠ 变更判定用「运行态基准」而不是磁盘文件 ✗：面板的 `PanelCommand.SyncConfig`
 			// 是**只写盘、不动进程**，且会与 SyncData **并发**下发 —— 它抢先写盘后，这里
 			// 再读磁盘就已经是新内容 → 永远判「未变」→ 变更只更新了文件、从未应用到运行中的
 			// 进程（真机复现：创建链式代理后入口核心不重载，链式路由静默不生效、流量落到
-			// direct 直连）。基准文件只在「配置真正应用到进程」时写入（见 hotreload.go），
-			// 因此能如实反映"进程当前跑的是哪份配置"。
-			basis := a.readAppliedBasis(coreType, oldConfig)
+			// direct 直连）。基准只在「配置真正应用到进程」时写入（见 hotreload.go）；
+			// 基准不可信时用「磁盘 mtime vs 进程启动时间」自愈：磁盘早于进程启动 → 采信磁盘
+			// 补盖新戳（配置没变就不因 Agent 升级而重启）；磁盘晚于进程启动 → 视为可能漂移，
+			// 按变更重启一次对齐（见 appliedBasisForDecision）。
+			var basis []byte
+			basis, basisTrusted = a.appliedBasisForDecision(coreType, serviceID, isRunning, oldConfig, oldConfigMod)
 			configChanged = runtimeConfigDiffers(basis, configData)
 		}
 
@@ -556,17 +580,6 @@ func (a *AgentApp) handleSyncData(ctx context.Context, req *agentpb.SyncDataRequ
 			resp.ConfigGenerated = true
 		}
 
-		// Start or restart the core process based on reload_strategy.
-		// Resolve the correct serviceID from DB — must match what ControlCore uses,
-		// otherwise the healthcheck will monitor a different serviceID and report "crashed".
-		serviceID := int64(0)
-		if a.svcRepo != nil {
-			services, _, err := a.svcRepo.List(ctx, 1, coreType, 1, 0)
-			if err == nil && len(services) > 0 {
-				serviceID = services[0].ID
-			}
-		}
-
 		// Determine the reload strategy:
 		// - NONE:       only update config file, don't touch the running process
 		// - RESTART:    restart the core if it's already running (default for mirror nodes)
@@ -574,25 +587,14 @@ func (a *AgentApp) handleSyncData(ctx context.Context, req *agentpb.SyncDataRequ
 		//               routing without restarting
 		// Default (0/none) preserves backward compatibility: Start is a no-op if running.
 		strategy := req.ReloadStrategy
-		isRunning := false
-		if serviceID > 0 {
-			isRunning = a.procMgr.IsRunning(serviceID)
-		}
-
-		// 运行态基准不可信（旧版 agent 写入 / Agent 跨版本升级后遗留）→ 运行中的进程
-		// 加载的是哪份配置无法证明：磁盘内容可能早已被只写盘的 SyncConfig 更新成与本次
-		// 推送一致，「diff 恒空」并不代表已应用（线上实测：v1.5.1 在此把说谎的基准洗白，
-		// xray 从未重启）。此时跳过「未变更 / 热应用」捷径，先对齐重启一次建立可信基准
-		// （每核心一次，随 Agent 升级触发；见 hotreload.go 信任戳说明）。
-		basisTrusted := appliedBasisStampValid(a.appliedBasisPath(coreType))
 
 		switch strategy {
 		case agentpb.SyncDataRequest_RELOAD_STRATEGY_NONE:
 			// ⚠ 语义修正（2026-09-22）：NONE 原本是"只写文件、绝不碰运行中的进程" ✗，
 			// 真机上这会让**配置变更静默不生效**（实测远程节点核心两天没重载，链式配置写了从未加载 ✗）。
-			// 现在改为：**内容真的变了** 或 **运行态基准不可信** → 重启核心对齐 ✓；
+			// 现在改为：**内容真的变了**（含基准不可信且磁盘晚于进程启动的漂移）→ 重启核心对齐 ✓；
 			// 内容没变且基准可信 → 不动核心 ✓（避免定时同步每次都白重启一次 ✗）；核心本来没跑 → 仍然启动 ✓。
-			if isRunning && (configChanged || !basisTrusted) {
+			if isRunning && configChanged {
 				if err := a.procMgr.Restart(ctx, serviceID, coreType); err != nil {
 					resp.Error = fmt.Sprintf("restart core: %v", err)
 					log.Printf("[Agent] SyncData: core restart failed (config changed): %v", err)

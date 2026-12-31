@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"time"
 
 	"github.com/qist/tervion/internal/constants"
 	agentpb "github.com/qist/tervion/internal/runtime/agent/proto"
@@ -339,6 +340,35 @@ func readAppliedBasisFile(runtimePath string, fallback []byte) []byte {
 		return fallback
 	}
 	return data
+}
+
+// appliedBasisForDecision 返回变更判定用的「运行态基准」：(基准内容, 是否可信)。
+//
+// basis 信任戳无效（旧版 agent 写入 / Agent 跨版本升级遗留）时，用磁盘文件与进程
+// 启动时间的关系**自愈**，而不是无脑重启 —— 配置没变就不该因 Agent 升级而重启：
+//   - 磁盘最后写入早于进程启动 → 进程启动时加载的必然就是当前磁盘内容（内容相同的
+//     写盘不刷新 mtime，见 WriteRuntimeConfig 的同内容跳写）→ 直接采信磁盘并补盖
+//     当前版本信任戳，**不重启**；
+//   - 磁盘在进程启动后被改过 → 进程可能还在跑旧配置 → 返回不可信（调用方按变更重启
+//     一次对齐；重启后基准带新戳，恢复稳定）；
+//   - 核心没在跑 → 无需推断（启动成功会盖新戳）→ 返回不可信。
+func (a *AgentApp) appliedBasisForDecision(coreType string, serviceID int64, running bool, diskBefore []byte, diskModTime time.Time) ([]byte, bool) {
+	rt := a.procMgr.RuntimeConfigPath(coreType)
+	if appliedBasisStampValid(rt) {
+		return readAppliedBasisFile(rt, diskBefore), true
+	}
+	if !running || len(diskBefore) == 0 {
+		return nil, false
+	}
+	start, ok := a.procMgr.ProcessStartTime(serviceID)
+	if !ok || diskModTime.After(start) {
+		// 启动时间不可得（保守：视为可能漂移）或磁盘晚于进程启动 → 可能未应用。
+		return nil, false
+	}
+	// 磁盘早于/等于进程启动 → 进程加载的就是当前磁盘内容：采信磁盘并补盖当前版本戳。
+	writeAppliedBasisFile(rt, diskBefore)
+	log.Printf("[Agent] %s applied basis untrusted but disk mtime predates process start → trust disk config (no restart)", coreType)
+	return diskBefore, true
 }
 
 // runtimeConfigDiffers 判断本次下发的 configData 相对「运行态基准」是否真的发生了变化。

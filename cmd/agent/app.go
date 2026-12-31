@@ -450,18 +450,29 @@ func (a *AgentApp) applySyncedConfig(ctx context.Context, coreType string, confi
 	if len(config) == 0 {
 		return nil
 	}
-	changed := runtimeConfigDiffers(a.readAppliedBasis(coreType, nil), config)
+	rtPath := a.procMgr.RuntimeConfigPath(coreType)
+	// 写盘前采集磁盘状态：基准不可信时用「磁盘 mtime vs 进程启动时间」自愈
+	// （写盘会刷新 mtime，必须在写之前采集）。
+	diskBefore, _ := os.ReadFile(rtPath)
+	var diskModTime time.Time
+	if st, err := os.Stat(rtPath); err == nil {
+		diskModTime = st.ModTime()
+	}
+	serviceID := int64(0)
+	running := false
+	if a.svcRepo != nil {
+		if services, _, err := a.svcRepo.List(ctx, 1, coreType, 1, 0); err == nil && len(services) > 0 {
+			serviceID = services[0].ID
+			running = a.procMgr.IsRunning(serviceID)
+		}
+	}
+	basis, _ := a.appliedBasisForDecision(coreType, serviceID, running, diskBefore, diskModTime)
+	changed := runtimeConfigDiffers(basis, config)
 	if err := a.localAgent.SyncConfigSync(ctx, coreType, config, version); err != nil {
 		return err
 	}
 	if !changed {
 		return nil
-	}
-	serviceID := int64(0)
-	if a.svcRepo != nil {
-		if services, _, err := a.svcRepo.List(ctx, 1, coreType, 1, 0); err == nil && len(services) > 0 {
-			serviceID = services[0].ID
-		}
 	}
 	if serviceID <= 0 {
 		return nil
